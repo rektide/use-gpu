@@ -3,7 +3,7 @@ import type { ColorSpace, DataTexture } from '@use-gpu/core';
 
 import { use, useCallback } from '@use-gpu/live';
 import { patch } from '@use-gpu/state';
-import { Fetch } from './fetch';
+import { Fetch, FetchAPIOptions } from './fetch';
 
 import { parseHDR } from '../codec/hdr';
 import { parseRGBM16 } from '../codec/rgbm16';
@@ -23,7 +23,10 @@ type LoadedImage = {
 
 export type ImageLoaderProps = {
   /** URL For image */
-  url: string,
+  url?: string,
+  /** fetch() API options */
+  options?: FetchAPIOptions,
+
   /** Type hint (extension or mime type) */
   format?: string,
   /** Pixel format override for texture */
@@ -41,6 +44,8 @@ export const ImageLoader: LiveComponent<ImageLoaderProps> = (props) => {
 
   const {
     url,
+    options,
+
     format,
     pixelFormat,
     colorSpace = 'srgb',
@@ -150,6 +155,8 @@ export const ImageLoader: LiveComponent<ImageLoaderProps> = (props) => {
 
   return use(Fetch, {
     url,
+    options,
+
     loading: null,
     render,
     children,

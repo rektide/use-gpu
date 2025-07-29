@@ -1,5 +1,6 @@
 import type { LiveComponent, LiveElement } from '@use-gpu/live';
 import { yeet, suspend, useAwait, useNoAwait, useMemo, useOne } from '@use-gpu/live';
+import { toMurmur53 } from '@use-gpu/state';
 import { useSuspenseContext } from '../providers/suspense-provider';
 import { getRenderFunc } from '../hooks/useRenderProp';
 
@@ -50,7 +51,7 @@ export const Fetch: LiveComponent<FetchProps<any>> = (props: FetchProps<any>) =>
     const go = (url ?? request) ? (slow ? () => delay(f(), slow) : f) : async () => null;
     return go;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [url, request, JSON.stringify(options), type, then, version]);
+  }, [url, request, toMurmur53(options), type, then, version]);
 
   const [resolved, fetchError, isLoading] = useAwait(run, [run]);
   const [mapped, mapError] = resolved !== undefined && then

@@ -3,6 +3,7 @@ import type { XY, ColorSpace, TextureSource } from '@use-gpu/core';
 
 import { use, yeet, gather, suspend, useMemo } from '@use-gpu/live';
 import { getTextureSampleType, makeDynamicTexture, uploadDataTexture, uploadExternalTexture, updateMipTextureChain } from '@use-gpu/core';
+import { FetchAPIOptions } from './fetch';
 import { ImageLoader } from './image-loader';
 
 import { useDeviceContext } from '../providers/device-provider';
@@ -14,6 +15,8 @@ import { useRenderProp, getRenderFunc } from '../hooks/useRenderProp';
 export type ImageTextureProps = {
   /** URL to image */
   url: string,
+  /** fetch() API options */
+  options?: FetchAPIOptions,
   /** Type hint */
   format?: string,
   /** Pixel format override for texture */
@@ -39,6 +42,7 @@ export const ImageTexture: LiveComponent<ImageTextureProps> = (props) => {
 
   const {
     url,
+    options,
     sampler,
     format,
     pixelFormat,
@@ -49,7 +53,7 @@ export const ImageTexture: LiveComponent<ImageTextureProps> = (props) => {
   const inspect = useInspectable();
   const suspense = useSuspenseContext();
 
-  const fetch = use(ImageLoader, {url, format, pixelFormat, colorSpace});
+  const fetch = use(ImageLoader, {url, options, format, pixelFormat, colorSpace});
 
   return gather(fetch, ([resource]: any[]) => {
     const render = getRenderFunc(props);

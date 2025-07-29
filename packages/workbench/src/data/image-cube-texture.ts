@@ -11,11 +11,14 @@ import { useSuspenseContext } from '../providers/suspense-provider';
 import { useInspectable } from '../hooks/useInspectable';
 import { useRenderProp, getRenderFunc } from '../hooks/useRenderProp';
 
+import { FetchAPIOptions } from './fetch';
 import { ImageLoader } from './image-loader';
 
 export type ImageCubeTextureProps = {
   /** URLs to 6 images (+x, -x, +y, -y, +z, -z) */
   urls: string[],
+  /** fetch() API options */
+  options?: FetchAPIOptions,
   /** Type hint */
   format?: string,
   /** Pixel format override for texture */
@@ -41,6 +44,7 @@ export const ImageCubeTexture: LiveComponent<ImageCubeTextureProps> = (props) =>
 
   const {
     urls,
+    options,
     sampler,
     format,
     pixelFormat,
@@ -52,9 +56,9 @@ export const ImageCubeTexture: LiveComponent<ImageCubeTextureProps> = (props) =>
   const suspense = useSuspenseContext();
 
   const fetch = useMemo(
-    () => wrap(Suspense, urls.map((url: string) => keyed(ImageLoader, url, {url, format, pixelFormat, colorSpace}))),
+    () => wrap(Suspense, urls.map((url: string) => keyed(ImageLoader, url, {url, options, format, pixelFormat, colorSpace}))),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [...urls, format, colorSpace]
+    [...urls, options, format, colorSpace]
   );
 
   return gather(fetch, (resources: any[]) => {
