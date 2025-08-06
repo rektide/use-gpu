@@ -1,4 +1,4 @@
-0.16.0-dev
+0.16.0
 - `@use-gpu/app`: Add Binet plot example
 - `@use-gpu/interact`: New package for camera controls and gizmos (e.g. `OrbitControls`)
 - `@use-gpu/interact`: Add move/rotate/scale gizmo
