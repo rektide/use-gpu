@@ -1,12 +1,12 @@
 {
   "name": "@use-gpu/glsl-loader",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "main": "src/index.ts",
   "author": "Steven Wittens <steven@acko.net>",
   "module": true,
   "license": "MIT",
   "dependencies": {
-    "@use-gpu/shader": "^0.15.0",
+    "@use-gpu/shader": "^0.16.0",
     "@rollup/pluginutils": "^5.1.0",
     "schema-utils": "^3.1.1"
   },
