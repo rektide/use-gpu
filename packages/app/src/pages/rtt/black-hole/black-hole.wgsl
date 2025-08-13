@@ -152,7 +152,7 @@ fn getDisc(uv: vec2<f32>, t: f32) -> vec4<f32> {
   var weight = 1.0;
 
   //let band = smoothstep(0.75, 0.0, abs(r - 1.0));
-  let band = smoothstep(0.0, 1.0, min(r * 2.0 + 0.3, 9.0 - r) / 6.0);
+  let band = smoothstep(0.0, 1.0, min(r * 2.0 + 0.1, 9.0 - r) / 6.0);
 
   for (var i = 0; i < 12; i++) {
     let nm = gradientNoiseDeriv(uvl, u32(i + getSeed()), scale);
