@@ -30,6 +30,7 @@ export type RenderCubeTargetProps = {
   history?: number,
   samples?: number,
   resolution?: number,
+  mip?: number | boolean,
 
   format?: GPUTextureFormat | null,
   depthStencil?: GPUTextureFormat | null,
@@ -66,6 +67,7 @@ export const RenderCubeTarget: LiveComponent<RenderCubeTargetProps> = (props: Re
     samples = renderContext.samples,
     format = PRESENTATION_FORMAT,
     history = 0,
+    mip = false,
     sampler = NO_SAMPLER,
     depthStencil = DEPTH_STENCIL_FORMAT,
     backgroundColor = EMPTY_COLOR,
@@ -82,6 +84,11 @@ export const RenderCubeTarget: LiveComponent<RenderCubeTargetProps> = (props: Re
 
   const height = width;
 
+  const mips = (
+    typeof mip === 'number' ? mip :
+    mip ? countMips(width, height) : 1
+  );
+
   const [renderTexture, resolveTexture, bufferTextures, bufferViews, bufferLayers, counter] = useMemo(
     () => {
       const counter = { current: 0 };
@@ -95,6 +102,7 @@ export const RenderCubeTarget: LiveComponent<RenderCubeTargetProps> = (props: Re
           samples > 1 ? 1 : 6,
           format,
           samples,
+          samples > 1 ? 1 : mips,
         );
 
       const resolve = samples > 1 ?
@@ -104,6 +112,8 @@ export const RenderCubeTarget: LiveComponent<RenderCubeTargetProps> = (props: Re
           height,
           6,
           format,
+          1,
+          mips,
         ) : null;
 
       const buffers = history > 0 ? seq(history).map(() =>
@@ -113,6 +123,8 @@ export const RenderCubeTarget: LiveComponent<RenderCubeTargetProps> = (props: Re
           height,
           6,
           format,
+          1,
+          mips,
         )
       ) : null;
       if (buffers) buffers.push(resolve ?? render);
@@ -139,7 +151,7 @@ export const RenderCubeTarget: LiveComponent<RenderCubeTargetProps> = (props: Re
 
       return [render, resolve, buffers, views, layers, counter];
     },
-    [device, width, height, format, samples, history, label]
+    [device, width, height, format, samples, history, mips, label]
   );
 
   const targetTexture = resolveTexture ?? renderTexture;
@@ -190,7 +202,7 @@ export const RenderCubeTarget: LiveComponent<RenderCubeTargetProps> = (props: Re
 
   const [source, depth] = useMemo(() => {
 
-    const size = [width, height] as [number, number];
+    const size = [width, height, 6] as [number, number];
     let source: TextureTarget | undefined;
     let sources: TextureTarget[] | undefined;
 
@@ -227,6 +239,7 @@ export const RenderCubeTarget: LiveComponent<RenderCubeTargetProps> = (props: Re
         sampler,
         layout,
         format,
+        mips,
         variant,
         absolute,
         colorSpace,
@@ -259,7 +272,7 @@ export const RenderCubeTarget: LiveComponent<RenderCubeTargetProps> = (props: Re
     swap?.();
 
     return [source, depth];
-  }, [targetTexture, depthTexture, width, height, format, variant, absolute, samples, history, sampler, depthStencil, hint, bufferLayers, bufferTextures, bufferViews, colorSpace, counter, resolveTexture, viewAttachments]);
+  }, [targetTexture, depthTexture, width, height, format, variant, absolute, samples, history, mips, sampler, depthStencil, hint, bufferLayers, bufferTextures, bufferViews, colorSpace, counter, resolveTexture, viewAttachments]);
 
   const rttContext = useMemo(() => ({
     ...renderContext,

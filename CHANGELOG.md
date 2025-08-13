@@ -1,3 +1,7 @@
+0.17.0-dev
+- `@use-gpu/app`: Add black hole demo.
+- `@use-gpu/workbench`: Add `mip` to RenderTarget / RenderCubeTarget.
+
 0.16.0
 - `@use-gpu/app`: Add Binet plot example
 - `@use-gpu/interact`: New package for camera controls and gizmos (e.g. `OrbitControls`)

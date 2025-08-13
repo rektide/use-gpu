@@ -2,7 +2,7 @@ import type { LiveComponent, LiveElement } from '@use-gpu/live';
 import type { XY, ColorSpace, TextureSource } from '@use-gpu/core';
 
 import { use, yeet, gather, suspend, useMemo } from '@use-gpu/live';
-import { getTextureSampleType, makeDynamicTexture, uploadDataTexture, uploadExternalTexture, updateMipTextureChain } from '@use-gpu/core';
+import { countMips, getTextureSampleType, makeDynamicTexture, uploadDataTexture, uploadExternalTexture, updateMipTextureChain } from '@use-gpu/core';
 import { FetchAPIOptions } from './fetch';
 import { ImageLoader } from './image-loader';
 
@@ -31,11 +31,6 @@ export type ImageTextureProps = {
   render?: (source: TextureSource | null) => LiveElement,
   children?: (source: TextureSource | null) => LiveElement,
 };
-
-const countMips = (width: number, height: number): number => {
-  const max = Math.max(width, height);
-  return Math.floor(Math.log2(max));
-}
 
 export const ImageTexture: LiveComponent<ImageTextureProps> = (props) => {
   const device = useDeviceContext();

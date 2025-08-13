@@ -1,3 +1,7 @@
+import type { LC } from '@use-gpu/live';
+import type { GPUAttributes } from '@use-gpu/core';
+import type { ShaderSource } from '@use-gpu/shader';
+
 import React from '@use-gpu/live';
 import {
   Fetch,
@@ -6,6 +10,7 @@ import {
   PointLayer,
 } from '@use-gpu/workbench';
 import { bv2rgb } from './bv2rgb.wgsl';
+
 
 const isDevelopment = process.env.NODE_ENV === 'development';
 const base = isDevelopment ? '/' : '/demo/';

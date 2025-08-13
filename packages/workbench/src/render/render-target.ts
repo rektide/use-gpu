@@ -30,6 +30,7 @@ export type RenderTargetProps = {
   resolution?: number,
   overscan?: number,
   history?: number,
+  mip?: number | boolean,
 
   format?: GPUTextureFormat | null,
   depthStencil?: GPUTextureFormat | null,
@@ -72,6 +73,7 @@ export const RenderTarget: LiveComponent<RenderTargetProps> = (props: RenderTarg
     samples = renderContext.samples,
     format = PRESENTATION_FORMAT,
     history = 0,
+    mip = false,
     sampler = NO_SAMPLER,
     depthStencil = DEPTH_STENCIL_FORMAT,
     depthHistory = false,
@@ -88,6 +90,11 @@ export const RenderTarget: LiveComponent<RenderTargetProps> = (props: RenderTarg
     then,
   } = props;
 
+  const mips = (
+    typeof mip === 'number' ? mip :
+    mip ? countMips(width, height) : 1
+  );
+
   // Color target + history
   const [renderTexture, resolveTexture, bufferTextures, bufferViews, counter] = useMemo(
     () => {
@@ -102,6 +109,7 @@ export const RenderTarget: LiveComponent<RenderTargetProps> = (props: RenderTarg
           1,
           format,
           samples,
+          samples > 1 ? 1 : mips,
         );
 
       const resolve = samples > 1 && !unresolved ?
@@ -111,6 +119,8 @@ export const RenderTarget: LiveComponent<RenderTargetProps> = (props: RenderTarg
           height,
           1,
           format,
+          1,
+          mips,
         ) : null;
 
       const buffers = history > 0 ? seq(history).map(() =>
@@ -120,6 +130,8 @@ export const RenderTarget: LiveComponent<RenderTargetProps> = (props: RenderTarg
           height,
           1,
           format,
+          1,
+          mips,
         )
       ) : null;
       if (buffers) buffers.push(resolve ?? render);
@@ -135,7 +147,7 @@ export const RenderTarget: LiveComponent<RenderTargetProps> = (props: RenderTarg
 
       return [render, resolve, buffers, views, counter];
     },
-    [device, width, height, format, samples, unresolved, history, label]
+    [device, width, height, format, samples, unresolved, history, mips, label]
   );
 
   const targetTexture = resolveTexture ?? renderTexture;
@@ -183,7 +195,7 @@ export const RenderTarget: LiveComponent<RenderTargetProps> = (props: RenderTarg
 
       return [texture, buffers, views, attachment];
     },
-    [device, width, height, depthStencil, depthHistory, history, samples, label]
+    [device, width, height, depthStencil, depthHistory, samples, history, label]
   );
 
   // Color/depth state and attachments
@@ -252,6 +264,7 @@ export const RenderTarget: LiveComponent<RenderTargetProps> = (props: RenderTarg
         sampler,
         layout,
         format,
+        mips,
         variant,
         absolute,
         colorSpace,
@@ -303,7 +316,7 @@ export const RenderTarget: LiveComponent<RenderTargetProps> = (props: RenderTarg
     return [source, depth];
   }, [
     targetTexture, depthTexture,
-    width, height, format, variant, absolute, unresolved, samples, history, sampler, hint,
+    width, height, format, variant, absolute, unresolved, samples, history, mips, sampler, hint,
     bufferTextures, bufferViews, colorAttachments, colorSpace, counter, resolveTexture,
     depthHistory, depthStencil, depthStencilAttachment, depthTextures, depthViews,
   ]);

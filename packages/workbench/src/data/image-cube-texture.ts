@@ -3,7 +3,7 @@ import type { XY, ColorSpace, TextureSource } from '@use-gpu/core';
 
 import { yeet, gather, keyed, wrap, suspend, useMemo } from '@use-gpu/live';
 import { Suspense } from '@use-gpu/workbench';
-import { getTextureSampleType, makeDynamicTexture, uploadDataTexture, uploadExternalTexture, updateMipArrayTextureChain } from '@use-gpu/core';
+import { countMips, getTextureSampleType, makeDynamicTexture, uploadDataTexture, uploadExternalTexture, updateMipArrayTextureChain } from '@use-gpu/core';
 
 import { useDeviceContext } from '../providers/device-provider';
 import { useSuspenseContext } from '../providers/suspense-provider';
@@ -33,11 +33,6 @@ export type ImageCubeTextureProps = {
   render?: (source: TextureSource | null) => LiveElement,
   children?: (source: TextureSource | null) => LiveElement,
 };
-
-const countMips = (width: number, height: number): number => {
-  const max = Math.max(width, height);
-  return Math.floor(Math.log2(max));
-}
 
 export const ImageCubeTexture: LiveComponent<ImageCubeTextureProps> = (props) => {
   const device = useDeviceContext();

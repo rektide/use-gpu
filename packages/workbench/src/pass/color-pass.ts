@@ -2,6 +2,7 @@ import type { LC, PropsWithChildren } from '@use-gpu/live';
 import type { LightEnv, Renderable } from './types';
 
 import { yeet, memo, useMemo } from '@use-gpu/live';
+import { updateMipTextureChain } from '@use-gpu/core';
 
 import { useDeviceContext } from '../providers/device-provider';
 import { usePassContext } from '../providers/pass-provider';
@@ -97,6 +98,8 @@ export const ColorPass: LC<ColorPassProps> = memo((props: ColorPassProps) => {
 
     const command = commandEncoder.finish();
     device.queue.submit([command]);
+
+    if (renderContext.source?.mips > 1) updateMipTextureChain(device, renderContext.source);
 
     inspected.render.vertices = vs;
     inspected.render.triangles = ts;

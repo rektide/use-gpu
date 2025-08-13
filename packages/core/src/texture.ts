@@ -388,3 +388,8 @@ export const splitHistoryTexture = (texture: TextureTarget): TextureSource[] => 
 };
 
 export const notEmptyString = (s?: string | null) => s?.length ? s : null;
+
+export const countMips = (width: number, height: number = width): number => {
+  const max = Math.max(width, height);
+  return Math.floor(Math.log2(max));
+};

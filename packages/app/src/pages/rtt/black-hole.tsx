@@ -1,20 +1,16 @@
 import type { LC, PropsWithChildren } from '@use-gpu/live';
-import type { GPUGeometry, OffscreenRenderContext } from '@use-gpu/core';
-import type { Keyframe } from '@use-gpu/workbench';
+import type { OffscreenRenderContext } from '@use-gpu/core';
 
-import React, { Gather, useMemo } from '@use-gpu/live';
-import { seq } from '@use-gpu/core';
+import React, { Gather } from '@use-gpu/live';
 
 import {
-  Pass,
+  Loop, Pass, Queue,
   CubeCamera, OrbitCamera,
   LinearRGB,
-  Animate,
-  PrefilteredEnvMap, Environment, DirectionalLight,
-  GeometryData, PBRMaterial,
   RenderCubeTarget, RenderToTexture,
-  makeSphereGeometry,
-  makeBoxGeometry,
+  useShader,
+  useShaderRef,
+  useTimeContext,
 } from '@use-gpu/workbench';
 import {
   Cursor, OrbitControls,
@@ -22,101 +18,111 @@ import {
 import {
   Transform,
 } from '@use-gpu/plot';
-import {
-  Scene, Node, Mesh, Instances, InstanceProps,
-} from '@use-gpu/scene';
 import { vec3 } from 'gl-matrix';
 
+import { traceVolumeBH } from './black-hole/black-hole.wgsl';
+import { SphereImpostor } from './black-hole/sphere-imposter';
 import { Stars } from '../data/solar-system/bsc';
 
+import { BHControls } from '../../ui/bh-controls';
 import { InfoBox } from '../../ui/info-box';
 
-const τ = Math.PI * 2;
-
-const sphereGeometry = makeSphereGeometry({ width: 2, uvw: true, detail: [8, 16] });
+const CUBE_SAMPLER: Partial<GPUSamplerDescriptor> = { minFilter: 'linear', magFilter: 'linear' };
 
 export const RTTBlackHolePage: LC = () => {
 
   return (<>
-    <InfoBox>Render to a cube map with &lt;RenderCubeTarget&gt; and use it as an environment map for a &lt;PBRMaterial&gt;</InfoBox>
+    <InfoBox>Render a black hole using a custom sphere imposter that raymarches the gravitational lens.</InfoBox>
 
     <Gather
       children={[
-        <GeometryData {...sphereGeometry} />,
-        <RenderCubeTarget width={1024} label="Cube Target" colorSpace="linear" />
+        <RenderCubeTarget width={2048} label="Cube Target" colorSpace="linear" mip={2} sampler={CUBE_SAMPLER} />
       ]}
       then={([
-        sphereMesh,
         renderCubeTarget,
       ]: [
-        GPUGeometry,
         OffscreenRenderContext,
       ]) => (
-        <RTTCubeView
-          sphereMesh={sphereMesh}
-          renderCubeTarget={renderCubeTarget}
-        />
+        <LinearRGB tonemap="aces">
+          <Cursor cursor='move' />
+
+            <Queue nested>
+              <RenderToTexture target={renderCubeTarget}>
+                <CubeCamera position={[0, 0, 0]} far={1e6}>
+                  <Pass>
+                    <Stars />
+                  </Pass>
+                </CubeCamera>
+              </RenderToTexture>
+            </Queue>
+
+            <Camera>
+              <Pass>
+                <Loop live decimate={4}>
+                  <Transform rotation={[0, 0, 30]}>
+                    <Stars />
+                    <BHControls>{(options) => (
+                      <BlackHoleView
+                        {...options}
+                        renderCubeTarget={renderCubeTarget}
+                      />
+                    )}</BHControls>
+                  </Transform>
+                </Loop>
+
+              </Pass>
+            </Camera>
+
+        </LinearRGB>
       )}
     />
   </>);
 }
 
-type RTTCubeViewProps = {
-  sphereMesh: GPUGeometry,
+type BlackHoleViewProps = {
+  exposure: number,
+  seed: number,
+  red: number,
+  green: number,
+  blue: number,
+  debug: boolean,
   renderCubeTarget: OffscreenRenderContext,
 };
 
-const RTTCubeView: LC<RTTCubeViewProps> = (props: RTTCubeViewProps) => {
-  const {sphereMesh, boxMesh, renderCubeTarget} = props;
+const BlackHoleView: LC<BlackHoleViewProps> = (props: BlackHoleViewProps) => {
+  const {exposure, seed, red, green, blue, debug, renderCubeTarget} = props;
 
-  const getRandomColor = (i: number) => randomColors[i % randomColors.length];
-  const getRandomOffset = (i: number) => randomOffsets[i % randomOffsets.length];
-  const getRandomRotation = (i: number) => randomRotations[i % randomRotations.length];
+  const tc = useTimeContext();
 
-  const scene = useMemo(() => (
-      <Transform rotation={[-90, 0, 0]}>
-        <Stars />
-      </Transform>
-  ), [sphereMesh]);
+  const e = useShaderRef(exposure);
+
+  const r = useShaderRef(red);
+  const g = useShaderRef(green);
+  const b = useShaderRef(blue);
+
+  const s = useShaderRef(seed);
+  const t = useShaderRef((tc.elapsed / 400000) % 2);
+
+  const boundTrace = useShader(traceVolumeBH, [e, s, t, r, g, b, renderCubeTarget.source]);
 
   return (
-    <LinearRGB>
-      <Cursor cursor='move' />
-
-        <RenderToTexture target={renderCubeTarget}>
-          <CubeCamera position={[0, 0, 0]} far={1e6}>
-            <Pass>
-              {scene}
-            </Pass>
-          </CubeCamera>
-        </RenderToTexture>
-
-        <Camera>
-          <Pass>
-            {scene}
-
-            <PrefilteredEnvMap live texture={renderCubeTarget.source}>{
-              (cubeMap) =>
-                <Environment map={cubeMap}>
-                  <PBRMaterial roughness={0.25} metalness={1}>
-                    <Node scale={3}>
-                      <Mesh mesh={sphereMesh} shaded />
-                    </Node>
-                  </PBRMaterial>
-                </Environment>
-            }</PrefilteredEnvMap>
-
-          </Pass>
-        </Camera>
-    </LinearRGB>
+    <SphereImpostor
+      radius={32}
+      trace={boundTrace}
+      debug={debug}
+      emissive
+      inside
+    />
   );
 };
 
 const Camera = ({children}: PropsWithChildren<object>) => (
   <OrbitControls
-    radius={20}
+    radius={8}
     bearing={0.5}
-    pitch={0.6}
+    pitch={0.0}
+    minRadius={0.5}
+    maxRadius={400}
     render={(radius: number, phi: number, theta: number, target: vec3) =>
       <OrbitCamera
         radius={radius}

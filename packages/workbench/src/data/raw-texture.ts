@@ -2,7 +2,7 @@ import type { LiveComponent, LiveElement } from '@use-gpu/live';
 import type { DataTexture, TextureSource } from '@use-gpu/core';
 
 import { yeet, useOne, useMemo, useNoMemo, useContext, useHooks, incrementVersion } from '@use-gpu/live';
-import { makeRawTexture, uploadDataTexture, updateMipTextureChain, updateMipArrayTextureChain } from '@use-gpu/core';
+import { countMips, makeRawTexture, uploadDataTexture, updateMipTextureChain, updateMipArrayTextureChain } from '@use-gpu/core';
 
 import { useInspectable } from '../hooks/useInspectable';
 import { DeviceContext } from '../providers/device-provider';
@@ -29,11 +29,6 @@ export type RawTextureProps = {
   /** Leave empty to yeet source(s) instead. */
   render?: (source: TextureSource) => LiveElement,
 };
-
-const countMips = (width: number, height: number): number => {
-  const max = Math.max(width, height);
-  return Math.floor(Math.log2(max));
-}
 
 /** Use numeric texture data as a 2D texture. */
 export const RawTexture: LiveComponent<RawTextureProps> = (props) => {

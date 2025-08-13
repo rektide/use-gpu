@@ -3,7 +3,7 @@ import type { LightEnv, Renderable } from './types';
 import { mat4 } from 'gl-matrix';
 
 import { yeet, memo, useMemo, useOne } from '@use-gpu/live';
-import { getCubeFaceMatrix, reverseZ, seq, updateViewProjection, updateViewSize } from '@use-gpu/core';
+import { getCubeFaceMatrix, reverseZ, seq, updateMipArrayTextureChain, updateViewProjection, updateViewSize } from '@use-gpu/core';
 
 import { useRenderContext } from '../providers/render-provider';
 import { useDeviceContext } from '../providers/device-provider';
@@ -124,6 +124,8 @@ export const ColorCubePass: LC<ColorCubePassProps> = memo((props: ColorCubePassP
       const command = commandEncoder.finish();
       device.queue.submit([command]);
     }
+
+    if (renderContext.source?.mips > 1) updateMipArrayTextureChain(device, renderContext.source);
 
     inspected.render.vertices = vs;
     inspected.render.triangles = ts;
