@@ -32,7 +32,7 @@ const CUBE_SAMPLER: Partial<GPUSamplerDescriptor> = { minFilter: 'linear', magFi
 export const RTTBlackHolePage: LC = () => {
 
   return (<>
-    <InfoBox>Render a black hole using a custom sphere imposter that raymarches the gravitational lens.</InfoBox>
+    <InfoBox>Render a black hole using a sphere imposter with a raymarching shader, sampling the background as a cubemap.</InfoBox>
 
     <Gather
       children={[
