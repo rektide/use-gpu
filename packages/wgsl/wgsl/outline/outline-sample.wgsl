@@ -72,13 +72,14 @@ use './outline-weight'::{ depthWeightPlus, normalWeight, facetWeight };
     let db = loadDepth(vec2<u32>(sampleXY + vec2<i32>(0,  1)), i);
 
     // Get weights
+    let lnc = length(vec2<f32>(snc.xy));
     let nwl = normalWeight(nl, nc);
     let nwr = normalWeight(nr, nc);
     let nwt = normalWeight(nt, nc);
     let nwb = normalWeight(nb, nc);
 
-    let nw = min(min(min(nwl, nwr), min(nwt, nwb)), fw);
-    let dw = depthWeightPlus(dc, dl, dr, dt, db);
+    let nw = select(1.0, min(min(min(nwl, nwr), min(nwt, nwb)), fw), lnc > 0.0);
+    let dw = select(1.0, depthWeightPlus(dc, dl, dr, dt, db), dc > 0.0);
 
     s += vec2<f32>(1.0 - nw, 1.0 - dw);
   }

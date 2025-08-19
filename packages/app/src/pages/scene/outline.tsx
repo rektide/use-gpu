@@ -64,6 +64,7 @@ const ssaoOptions = {
 const outlineOptions = {
   inner: 1,
   outer: 2,
+  color: [.1, .1, .1, 1],
 };
 
 // 5% extra render margin so SSAO does not disappear at edges
