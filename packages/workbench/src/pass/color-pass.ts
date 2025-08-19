@@ -99,7 +99,7 @@ export const ColorPass: LC<ColorPassProps> = memo((props: ColorPassProps) => {
     const command = commandEncoder.finish();
     device.queue.submit([command]);
 
-    if (renderContext.source?.mips > 1) updateMipTextureChain(device, renderContext.source);
+    if (renderContext.source?.mips! > 1) updateMipTextureChain(device, renderContext.source!);
 
     inspected.render.vertices = vs;
     inspected.render.triangles = ts;
