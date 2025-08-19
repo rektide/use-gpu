@@ -99,7 +99,8 @@ export const ColorPass: LC<ColorPassProps> = memo((props: ColorPassProps) => {
     const command = commandEncoder.finish();
     device.queue.submit([command]);
 
-    if (renderContext.source?.mips! > 1) updateMipTextureChain(device, renderContext.source!);
+    // eslint-disable-next-line
+    if (renderContext.source && renderContext.source.mips! > 1) updateMipTextureChain(device, renderContext.source);
 
     inspected.render.vertices = vs;
     inspected.render.triangles = ts;

@@ -125,7 +125,8 @@ export const ColorCubePass: LC<ColorCubePassProps> = memo((props: ColorCubePassP
       device.queue.submit([command]);
     }
 
-    if (renderContext.source?.mips! > 1) updateMipArrayTextureChain(device, renderContext.source!);
+    // eslint-disable-next-line
+    if (renderContext.source && renderContext.source.mips! > 1) updateMipArrayTextureChain(device, renderContext.source);
 
     inspected.render.vertices = vs;
     inspected.render.triangles = ts;
