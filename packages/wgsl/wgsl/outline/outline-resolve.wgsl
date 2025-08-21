@@ -7,7 +7,7 @@ use '@use-gpu/wgsl/use/view'::{ worldToView, clipToView, viewToClip, viewToWorld
 
 @link fn getInner() -> f32;
 @link fn getOuter() -> f32;
-@link fn getColor() -> vec3<f32>;
+@link fn getColor() -> vec4<f32>;
 
 const LIMIT = 5;
 
@@ -45,6 +45,6 @@ const LIMIT = 5;
     accum += max(ir, or);
   }
 
-  let a = clamp(accum, 0.0, 1.0);
-  return vec4<f32>(color * a, a);
+  let a = clamp(accum, 0.0, 1.0) * color.a;
+  return vec4<f32>(color.rgb * a, a);
 };
