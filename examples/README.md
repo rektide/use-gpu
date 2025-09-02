@@ -1,0 +1,1 @@
+Please copy these examples to a new folder, rather than using them from within the Use.GPU repo checkout.
