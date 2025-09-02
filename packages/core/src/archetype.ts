@@ -392,9 +392,8 @@ export const schemaToAggregate = (
 
   for (const desc of bySelf) buildOne(...desc);
 
-  // Add unwelded attributes to indices if they exist
-  if (byIndex.length) byIndex.push(...byUnwelded);
-  else byVertex.push(...byUnwelded);
+  // Add unwelded attributes to indices
+  byIndex.push(...byUnwelded);
 
   // If only per instance indices, simplify to per vertex
   if (byInstance.length && !byRef.length && !byJs.length && !byVertex.length && !byIndex.length && !bySelf.length) {
