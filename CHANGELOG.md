@@ -1,4 +1,4 @@
-0.16.1
+0.17.0
 - `@use-gpu/app`: Add black hole demo
 - `@use-gpu/app`: Add vertex normals example
 - `@use-gpu/core`: Fix aggregation of unwelded attributes if vertex index is `u8` or `u16`
