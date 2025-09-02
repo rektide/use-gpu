@@ -115,7 +115,7 @@ export const computeVertexNormals = (() => {
     };
 
     // Computed normals + metric
-    const faceNormals: number[] = [];
+    const faceNormals: vec3[] = [];
     const getSmoothVertexNormal = (selfFace: number, adjacentFaces: number[]) => {
       const faceNormal = faceNormals[selfFace];
 
@@ -138,7 +138,7 @@ export const computeVertexNormals = (() => {
 
       // Try every vertex offset in case of 0º corners
       for (let i = 0; i < m - 2; ++i) {
-        let base = vertexIndex + i;
+        const base = vertexIndex + i;
 
         getVertex(v1, base);
         getVertex(v2, base + 1);
@@ -168,13 +168,14 @@ export const computeVertexNormals = (() => {
 
       // Try every vertex offset in case of 0º corners
       for (let i = 0; i < m; ++i) {
-        let base = vertexIndex + i;
+        const base = vertexIndex + i;
 
         getVertex(v1, base);
 
         const hash = toMurmur53(v1);
         if (!vertexMap.has(hash)) vertexMap.set(hash, []);
 
+        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
         const list = vertexMap.get(hash)!;
         list.push(faceIndex);
       }
@@ -188,10 +189,11 @@ export const computeVertexNormals = (() => {
       const m = getFaceVertexCount(faceIndex);
 
       for (let i = 0; i < m; ++i) {
-        let base = vertexIndex + i;
+        const base = vertexIndex + i;
         getVertex(v1, base);
 
         const hash = toMurmur53(v1);
+        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
         const list = vertexMap.get(hash)!;
 
         const smoothNormal = getSmoothVertexNormal(faceIndex, list);

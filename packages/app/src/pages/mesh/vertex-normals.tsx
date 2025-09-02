@@ -8,7 +8,7 @@ import { vec3 } from 'gl-matrix';
 import {
   Pass, LinearRGB,
   OrbitCamera,
-  PointLight, DirectionalLight, Environment,
+  PointLight, DirectionalLight,
   GeometryData, FaceLayer,
   computeMeshNormals,
 } from '@use-gpu/workbench';
@@ -16,23 +16,17 @@ import {
   Cursor,
   OrbitControls,
 } from '@use-gpu/interact';
-import { GLTF, GLTFData, GLTFGeometry, GLTFModel } from '@use-gpu/gltf';
-import { Plot, Point } from '@use-gpu/plot';
+import { GLTF, GLTFData, GLTFGeometry } from '@use-gpu/gltf';
 
-import { HTML } from '@use-gpu/react';
 import { InfoBox } from '../../ui/info-box';
 
 // @ts-ignore
 const isDevelopment = process.env.NODE_ENV === 'development';
 
-const POPUP_STYLE = {position: 'absolute', left: 0, bottom: 0, background: '#000', padding: '10px'};
-
 export const MeshVertexNormalsPage: LC = () => {
 
   const base = isDevelopment ? '/' : '/demo/';
   const url = base + "gltf/DamagedHelmet/DamagedHelmet.gltf";
-
-  const [point, setPoint] = useState<VectorLike | null>(null);
 
   return (<>
     <LinearRGB>
