@@ -21,6 +21,7 @@ import { MaterialEnvMapPage } from './pages/material/envmap';
 import { MapWebMercatorPage } from './pages/map/webmercator';
 import { MeshInterleavedPage } from './pages/mesh/interleaved';
 import { MeshProjectedSamplerPage } from './pages/mesh/projected-sampler';
+import { MeshVertexNormalsPage } from './pages/mesh/vertex-normals';
 import { Plot2DPage } from './pages/plot/2d';
 import { Plot3DPage } from './pages/plot/3d';
 import { PlotTubesPage } from './pages/plot/tubes';
@@ -97,6 +98,7 @@ export const makePages = () => [
   {path: "/plot/binet",                  title: "Plot - Binet",                      element: <PlotBinetPage />},
   {path: "/present/slides",              title: "Present - Slides",                  element: <PresentSlidesPage />},
   {path: "/mesh/projected-sampler",      title: "Raw Mesh - Projected Sampler",      element: <MeshProjectedSamplerPage />},
+  {path: "/mesh/vertex-normals",         title: "Raw Mesh - Vertex Normals",         element: <MeshVertexNormalsPage />},
   {path: "/mesh/interleaved",            title: "Raw Mesh - Native Components",      element: <MeshInterleavedPage />},
   {path: "/debug/atlas",                 title: "Debug - Text Atlas",                element: <DebugAtlasPage />},
   {path: "/debug/axes",                  title: "Debug - Axes",                      element: <DebugAxesPage />},
