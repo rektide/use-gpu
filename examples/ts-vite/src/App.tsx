@@ -1,4 +1,4 @@
-import React, { type LC, type PropsWithChildren } from '@use-gpu/live';
+import React, { type LC, type PropsWithChildren, hot } from '@use-gpu/live';
 
 import { HTML } from '@use-gpu/react';
 import { TextureSource } from '@use-gpu/core';
@@ -26,7 +26,7 @@ const FONTS = [
   },
 ];
 
-export const App: LC = () => {
+export const App: LC = hot(() => {
 
   const root = document.querySelector('#use-gpu')!;
 
@@ -89,7 +89,7 @@ export const App: LC = () => {
 
     </UseInspect>
   );
-};
+}, import.meta);
 
 // Wrap this in its own component to avoid JSX trashing of the view
 type CameraProps = PropsWithChildren<object>;

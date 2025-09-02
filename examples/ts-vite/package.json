@@ -31,6 +31,7 @@
   "dependencies": {
     "@use-gpu/inspect": "^0.16.0",
     "@use-gpu/inspect-gpu": "^0.16.0",
+    "@use-gpu/interact": "^0.16.0",
     "@use-gpu/layout": "^0.16.0",
     "@use-gpu/live": "^0.16.0",
     "@use-gpu/parse": "^0.16.0",

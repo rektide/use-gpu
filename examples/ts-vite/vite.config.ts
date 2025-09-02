@@ -1,3 +1,4 @@
+// import path from 'path';
 import { defineConfig } from 'vite'
 import checker from 'vite-plugin-checker';
 import eslint from 'vite-plugin-eslint';
@@ -19,8 +20,19 @@ export default defineConfig({
     }),
     wgslRollup(),
   ],
+  optimizeDeps: {
+    // if you were developing use-gpu packages locally, uncomment this line so that Vite
+    // pre-bundles the local package for HMR and dependency graph to work correctly
+    // include: ['@use-gpu/live'],
+  },
+
   server: {
     port: 8080,
+    // if you were developing use-gpu packages locally, uncomment this line so that Vite
+    // allows serving files from the packages directory so linked packages work correctly
+    // fs: {
+    //   allow: [path.resolve(__dirname, '../../')],
+    // },
   },
   preview: {
     port: 8080,

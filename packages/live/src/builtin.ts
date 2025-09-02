@@ -99,7 +99,8 @@ export const extend = (
   if (typeof calls === 'string') throw new Error(`Cannot extend props of string child '${calls}'`);
   if (typeof calls === 'number') throw new Error(`Cannot extend props of number child '${calls}'`);
   if (typeof calls === 'function') throw new Error(`Cannot extend props of function child '${calls}'`);
-  if (!calls) return calls;
+  // Only treat `null`, `undefined` or boolean `false` as empty LiveElement here.
+  if (calls == null || calls === false) return calls as LiveElement;
 
   if (Array.isArray(calls)) return calls.map(call => extend(call, props)) as any;
   if ('props' in calls) {
@@ -309,7 +310,8 @@ export interface MakeContext {
 export const makeContext: MakeContext = <T>(initialValue?: T | null, displayName?: string) => ({
   initialValue,
   displayName,
-  context: true,
+  // Ensure this is the literal `true` type so it matches LiveContext.context?: true
+  context: true as const,
 });
 
 /** Make Live capture for holding shared value for child nodes */

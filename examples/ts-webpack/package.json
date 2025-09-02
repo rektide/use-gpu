@@ -30,6 +30,7 @@
     "@use-gpu/react": "^0.16.0",
     "@use-gpu/inspect": "^0.16.0",
     "@use-gpu/inspect-gpu": "^0.16.0",
+    "@use-gpu/interact": "^0.16.0",
     "@use-gpu/parse": "^0.16.0",
     "@use-gpu/shader": "^0.16.0",
     "@use-gpu/traits": "^0.16.0",
@@ -38,7 +39,6 @@
     "@use-gpu/wgsl-loader": "^0.16.0"
   },
   "devDependencies": {
-    "@use-gpu/core": "^0.11.3",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0"
   }
