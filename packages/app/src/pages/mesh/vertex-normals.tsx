@@ -1,8 +1,8 @@
 import type { LC, PropsWithChildren } from '@use-gpu/live';
-import type { CPUGeometry, VectorLike } from '@use-gpu/core';
+import type { CPUGeometry } from '@use-gpu/core';
 
 import React from 'react';
-import { Gather, useMemo, useState } from '@use-gpu/live';
+import { Gather, useMemo } from '@use-gpu/live';
 import { vec3 } from 'gl-matrix';
 
 import {
