@@ -52,7 +52,7 @@ export const ValueShader: LiveComponent<ValueShaderProps> = (props) => {
     const values = bindings.map(() => allArgs.shift());
 
     const def = bundleToAttribute(shader);
-    const input = {name: 'source', format: def.args[0]};
+    const input = {name: 'source', format: def.args?.[0] ?? def.format};
 
     return chainTo(getSource(input, source), getShader(shader, values));
     // eslint-disable-next-line react-hooks/exhaustive-deps
