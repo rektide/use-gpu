@@ -29,7 +29,7 @@ const NO_SOURCE = { length: 0, size: [0] };
 
 /** Map the values inside a data source.
 
-The provided shader is combined with the source's getter and must have the same return type, i.e. (t: T) -> T.
+The provided shader is combined with the source's getter and must have a matching type, i.e. (t: SourceType) -> TargetType.
 
 Unnamed arguments are linked in the order of: args, sources, source | data.
 */
@@ -52,7 +52,9 @@ export const ValueShader: LiveComponent<ValueShaderProps> = (props) => {
     const values = bindings.map(() => allArgs.shift());
 
     const def = bundleToAttribute(shader);
-    return chainTo(getSource(def, source), getShader(shader, values));
+    const input = {name: 'source', format: def.args[0]};
+
+    return chainTo(getSource(input, source), getShader(shader, values));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shader, source, sources, args.length]);
 
