@@ -166,7 +166,6 @@ export const computeVertexNormals = (() => {
     for (let vertexIndex = 0, faceIndex = 0; vertexIndex < vertexCount;) {
       const m = getFaceVertexCount(faceIndex);
 
-      // Try every vertex offset in case of 0º corners
       for (let i = 0; i < m; ++i) {
         const base = vertexIndex + i;
 

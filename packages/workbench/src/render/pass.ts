@@ -33,6 +33,7 @@ export const Pass: LC<PassProps> = memo((props: PassProps) => {
   const {
     mode = 'forward',
 
+    color = true,
     lights = false,
     shadows = false,
     picking = false,
@@ -64,6 +65,7 @@ export const Pass: LC<PassProps> = memo((props: PassProps) => {
     motion: !!ssao,
     normal: !!ssao || !!outline,
 
+    color,
     overlay,
     merge,
 

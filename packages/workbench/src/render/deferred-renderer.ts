@@ -43,7 +43,7 @@ const NO_RESOURCES: PassResources = {
 
 const NO_OPTIONS: DeferredRendererOptions = {};
 
-export type DeferredRendererOptions = Pick<PassFlags, 'shadows' | 'merge' | 'overlay'>;
+export type DeferredRendererOptions = Pick<PassFlags, 'shadows' | 'color' | 'merge' | 'overlay'>;
 
 export type DeferredRendererProps = PropsWithChildren<{
   resources: PassResources,
@@ -82,6 +82,7 @@ export const DeferredRenderer: LC<DeferredRendererProps> = memo((props: Deferred
   const {buffers} = resources;
 
   const {
+    color = true,
     overlay = false,
     merge = false,
     //overscan = 0,
@@ -98,6 +99,7 @@ export const DeferredRenderer: LC<DeferredRendererProps> = memo((props: Deferred
   } = options as Record<string, any>;
 
   const extendedFlags = useMemo(() => ({
+    color,
     overlay,
     merge,
     //overscan,
@@ -121,7 +123,7 @@ export const DeferredRenderer: LC<DeferredRendererProps> = memo((props: Deferred
     shadows ? use(ShadowPass, options) : null,
     use(DeferredGPass, options),
     ssao ? use(SSAOPass, options) : null,
-    use(DeferredResolvePass, options),
+    color ? use(DeferredResolvePass, options) : null,
     outline ? use(OutlinePass, options) : null,
     picking ? use(PickingPass, options) : null,
     debug ? use(DebugPass, options) : null,

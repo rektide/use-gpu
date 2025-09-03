@@ -48,7 +48,7 @@ const NO_RESOURCES: PassResources = {
 
 const NO_OPTIONS: Record<string, any> = {};
 
-export type ForwardRendererFlags = Pick<PassFlags, 'lights' | 'shadows' | 'merge' | 'overlay'>;
+export type ForwardRendererFlags = Pick<PassFlags, 'lights' | 'shadows' | 'color' | 'merge' | 'overlay'>;
 
 export type ForwardRendererProps = PropsWithChildren<{
   resources: PassResources,
@@ -88,6 +88,7 @@ export const ForwardRenderer: LC<ForwardRendererProps> = memo((props: ForwardRen
   const {buffers} = resources;
 
   const {
+    color = true,
     overlay = false,
     merge = false,
     overscan = 0,
@@ -104,6 +105,7 @@ export const ForwardRenderer: LC<ForwardRendererProps> = memo((props: ForwardRen
   } = options as Record<string, any>;
 
   const extendedFlags = useMemo(() => ({
+    color,
     overlay,
     merge,
     overscan,
@@ -130,7 +132,7 @@ export const ForwardRenderer: LC<ForwardRendererProps> = memo((props: ForwardRen
     motion ? use(MotionPass, options) : null,
     ssao ? use(SSAOPass, options) : null,
     shadows ? use(ShadowPass, options) : null,
-    use(DEFAULT_PASS[viewType], options),
+    color ? use(DEFAULT_PASS[viewType], options) : null,
     outline ? use(OutlinePass, options) : null,
     picking ? use(PickingPass, options) : null,
     debug ? use(DebugPass, options) : null,
