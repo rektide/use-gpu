@@ -19,6 +19,7 @@ import { LayoutGlyphPage } from './pages/layout/glyph';
 import { LayoutAlignPage } from './pages/layout/align';
 import { MaterialEnvMapPage } from './pages/material/envmap';
 import { MapWebMercatorPage } from './pages/map/webmercator';
+import { MapQuadTreePage } from './pages/map/quadtree';
 import { MeshInterleavedPage } from './pages/mesh/interleaved';
 import { MeshProjectedSamplerPage } from './pages/mesh/projected-sampler';
 import { MeshVertexNormalsPage } from './pages/mesh/vertex-normals';
@@ -74,6 +75,7 @@ export const makePages = () => [
   {path: "/layout/glyph",                title: "Layout - Glyph Subpixel SDF",       element: <LayoutGlyphPage />},
   {path: "/layout/align",                title: "Layout - Alignment Tests",          element: <LayoutAlignPage />},
   {path: "/map/webmercator",             title: "Map - WebMercator",                 element: <MapWebMercatorPage />},
+  {path: "/map/quadtree",                title: "Map - QuadTree",                    element: <MapQuadTreePage />},
   {path: "/scene/basic",                 title: "Scene - Basic",                     element: <SceneBasicPage />},
   {path: "/scene/instances",             title: "Scene - Instances",                 element: <SceneInstancesPage />},
   {path: "/scene/shadow",                title: "Scene - Shadow",                    element: <SceneShadowPage />},
