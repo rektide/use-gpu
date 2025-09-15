@@ -2,7 +2,9 @@
 - `@use-gpu/app`: Add black hole demo
 - `@use-gpu/app`: Add vertex normals example
 - `@use-gpu/core`: Fix aggregation of unwelded attributes if vertex index is `u8` or `u16`
-- `@use-gpu/workbench`: Add `mip` to RenderTarget / RenderCubeTarget
+- `@use-gpu/live`: Improved hot reload for vite
+- `@use-gpu/workbench`: Add `mip` to RenderTarget / RenderCubeTarget and color passes
+- `@use-gpu/workbench`: Add smooth vertex normal calculation helper for polymeshes
 
 0.16.0
 - `@use-gpu/app`: Add Binet plot example
