@@ -134,7 +134,7 @@
 
 // Screen-space sizing in world space (or absolute)
 @export fn getWorldScale(w: f32, f: f32) -> f32 {
-  return getScreenScale(w, f) * w * viewUniforms.viewWorldScale.x;
+  return getScreenScale(w, f) * getClipToWorldScale() * w;
 }
 
 // Screen-space sizing in screen space (or absolute)
