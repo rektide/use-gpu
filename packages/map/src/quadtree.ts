@@ -46,6 +46,7 @@ export const QuadTree = <T>(props: QuadTreeProps<T>): any => {
   if (!render) return null;
   
   const gatherTreeNode = (node: QuadTreeNode<any>) => strategy(uniforms, parent, node);
+  const loadJSX = (key: number) => keyed(QuadTreeTileLoader, key, {k: key, fetch});
 
   // Cache user-supplied JSX to avoid any redundant re-rendering
   const jsxRenderCache = useOne(() => {
@@ -61,7 +62,7 @@ export const QuadTree = <T>(props: QuadTreeProps<T>): any => {
     };
   }, render);
 
-  const loadJSX = (key: number) => keyed(QuadTreeTileLoader, key, {k: key, fetch});
+  // Using `memo(...)` on a child component would also work, but is not as efficient
   //const renderJSX = (node: QuadTreeNode<any>) => keyed(QuadTreeTileRender, node.key, {node, render});  
   const renderJSX = jsxRenderCache(render);
 
