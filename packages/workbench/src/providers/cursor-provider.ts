@@ -16,6 +16,7 @@ export const CursorProvider: LiveComponent<CursorProviderProps> = (props) => {
     (cursors: string[]) => {
       const cursor = cursors[cursors.length - 1] ?? 'default';
       if (element.style.cursor !== cursor) element.style.cursor = cursor;
+      return null;
     },
     element);
 

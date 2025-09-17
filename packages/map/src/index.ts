@@ -1,4 +1,3 @@
-export * from './map';
 export * from './mvtiles';
 
 export * from './providers/mapbox-provider';
