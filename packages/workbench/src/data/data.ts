@@ -11,6 +11,7 @@ import { useOne, useMemo } from '@use-gpu/live';
 import {
   toCPUDims,
   isUniformArrayType,
+  isTypedArray,
   getUniformDims,
 
   copyRecursiveNumberArray,
@@ -213,16 +214,22 @@ export const Data: LiveComponent<DataProps<DataSchema>> = <S extends DataSchema>
       // Keep CPU-only layout, as useAggregator will widen for us
       const dimsIn = toCPUDims(dims);
 
-      let base = 0;
-      let offset = 0;
+      if (itemCount === 1 && !accessor && isTypedArray(data[0][prop])) {
+        const array = attributes[k] = fields[k].array = data[0][prop];
+        if (slice) slices.push(array.length / dimsIn);
+      }
+      else {
+        let base = 0;
+        let offset = 0;
 
-      for (let i = 0; i < itemCount; ++i) {
-        const from = accessor ? accessor(i + skip) : data ? data[i + skip][prop] : 0;
-        offset += copyRecursiveNumberArray(from, array, dimsIn, dimsIn, depth, offset, 1);
+        for (let i = 0; i < itemCount; ++i) {
+          const from = accessor ? accessor(i + skip) : data ? data[i + skip][prop] : 0;
+          offset += copyRecursiveNumberArray(from, array, dimsIn, dimsIn, depth, offset, 1);
 
-        if (indexed) offsetNumberArray(array, array, offsets[i] || 0, dimsIn, dimsIn, base, base, offset - base);
-        if (slice) slices.push((offset - base) / dimsIn + ((loops === true || (loops as boolean[])?.[i]) ? 3 : 0));
-        base = offset;
+          if (indexed) offsetNumberArray(array, array, offsets[i] || 0, dimsIn, dimsIn, base, base, offset - base);
+          if (slice) slices.push((offset - base) / dimsIn + ((loops === true || (loops as boolean[])?.[i]) ? 3 : 0));
+          base = offset;
+        }
       }
     }
 

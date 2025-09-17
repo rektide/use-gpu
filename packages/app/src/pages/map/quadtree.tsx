@@ -38,6 +38,8 @@ type QuadTreeData = DistanceLODNode & {
   color: VectorLike,
 };
 
+const planeGeometry = makePlaneGeometry({width: 2, height: 2, axes: 'xy', detail: [16, 16]});
+
 const fetchTile = async ({x, y, zoom}: QuadTreeKey) => {
 
   const sz = Math.pow(2, -zoom);
@@ -52,7 +54,7 @@ const fetchTile = async ({x, y, zoom}: QuadTreeKey) => {
   );
 
   const color = [Math.random(), Math.random(), Math.random(), 1];
-  const geometry = transformMesh(makePlaneGeometry({width: 2, height: 2, axes: 'xy', detail: [16, 16]}), matrix);
+  const geometry = transformMesh(planeGeometry, matrix);
   const bounds = toDataBounds(getBoundingBox(geometry.attributes.positions, 4));
 
   const {attributes: {positions}} = geometry;
@@ -71,7 +73,7 @@ const fetchTile = async ({x, y, zoom}: QuadTreeKey) => {
 
 const lodStrategy = distanceLODStrategy({
   maxLevel: 5,
-  tile: 128,
+  tile: 256,
   detail: 1,
 });
 
