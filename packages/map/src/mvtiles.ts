@@ -28,6 +28,7 @@ export type MVTilesProps = {
   strategy?: QuadTreeLODStrategy<MVTileData>,
   minTesselate?: number,
   maxFetches?: number,
+  maxCached?: number,
   flipY?: boolean,
   debug?: boolean,
 };
@@ -57,6 +58,7 @@ export const MVTiles: LC<MVTilesProps> = (props: MVTilesProps) => {
     strategy,
     minTesselate = 0,
     maxFetches = 16,
+    maxCached = Infinity,
     flipY = false,
     debug = false,
   } = props;
@@ -75,6 +77,7 @@ export const MVTiles: LC<MVTilesProps> = (props: MVTilesProps) => {
   return use(QuadTree, {
     strategy,
     maxFetches,
+    maxCached,
     fetch: async ({x, y, zoom}: QuadTreeKey) => {
       const {url, options} = getMVT(x, y, zoom);
       const tesselate = minTesselate - zoom;
@@ -104,6 +107,9 @@ export const MVTiles: LC<MVTilesProps> = (props: MVTilesProps) => {
         out.push(use(AABBHelper, {
           min: data.bounds.min,
           max: data.bounds.max,
+          color: [1, 0.8, 0.2, 0.5],
+          mode: 'transparent',
+          width: 2,
         }));
       };
       

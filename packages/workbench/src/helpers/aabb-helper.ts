@@ -18,6 +18,7 @@ type AABBHelperProps = {
   max?: number[] | TypedArray,
   color?: number[] | TypedArray,
   width?: number,
+  zBias?: number,
 };
 
 const MIN = [-1, -1, -1];
@@ -31,6 +32,7 @@ export const AABBHelper: LC<AABBHelperProps> = memo((props: AABBHelperProps) => 
     max = MAX,
     color = [1, 0.75, 0.5, 1],
     width = 3,
+    zBias = 1,
   } = props;
 
   const geometry = useMemo(() => makeAABBGeometry({
@@ -51,7 +53,7 @@ export const AABBHelper: LC<AABBHelperProps> = memo((props: AABBHelperProps) => 
     ...geometry,
     render: (geometry: Record<string, ShaderSource>) =>
       provide(TransformContext, context,
-        use(LineLayer, { ...geometry.attributes, color, width })
+        use(LineLayer, { ...geometry.attributes, color, width, zBias })
       ),
   });
 }, 'AABBHelper');

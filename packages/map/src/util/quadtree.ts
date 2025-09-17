@@ -1,21 +1,32 @@
-import type { QuadTreeNode, QuadTreeNodes } from '../types';
-import { Update, patch, $apply, $set } from '@use-gpu/state';
+import type { QuadTreeRoot, QuadTreeNode } from '../types';
 
 export const gatherQuadTree = <T>(
+  tree: QuadTreeRoot<T>,
+  shouldSplit: (node: QuadTreeNode<T>) => boolean,
+): [
+  QuadTreeNode<T>[],
+  number[],
+  number[],
+] => gatherQuadTreeNode(tree.root, shouldSplit);
+
+export const gatherQuadTreeNode = <T>(
   node: QuadTreeNode<T> | null,
   shouldSplit: (node: QuadTreeNode<T>) => boolean,
 ): [
   QuadTreeNode<T>[],
   number[],
+  number[],
 ] => {
   const visibles: QuadTreeNode<T>[] = [];
   const missing: number[] = [];
-  
+  const collapsable: number[] = [];
+
   const queue: QuadTreeNode<T>[] = [];
   if (node) queue.push(node);
   else missing.push(0);
 
   while (queue.length) {
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
     const next = queue.shift()!;
     const {nodes} = next;
 
@@ -38,10 +49,13 @@ export const gatherQuadTree = <T>(
     }
     else {
       visibles.push(next);
+      if (next.nodes) collapsable.push(next.key);
     }
   }
+  
+  collapsable.sort(() => Math.random() * 2 - 1);
 
-  return [visibles, missing];
+  return [visibles, missing, collapsable];
 };
 
 export const makeQuadTreeNode = <T>(key: number, data: T): QuadTreeNode<T> => {
@@ -64,26 +78,103 @@ export const parseQuadTreeKey = (v: number) => [v & 0x3FF, (v >> 10) & 0x3FF, (v
 
 export const getQuadTreeNodeIndex = (x: number, y: number) => (x & 1) + ((y & 1) << 1);
 
-export const $addNode = <T>(node: QuadTreeNode<T>) => {
-  // eslint-disable-next-line prefer-const
-  let {x, y, zoom} = node;
+export const addQuadTreeNode = <T>(tree: QuadTreeRoot<T>, node: QuadTreeNode<T>) => {
+  const {root, count} = tree;
+  const {x, y, zoom} = node;
 
-  let op = $set(node as QuadTreeNode<T> | null);
-  for (let z = zoom - 1; z >= 0; --z, x = x >>> 1, y = y >>> 1) {
-    const index = getQuadTreeNodeIndex(x, y);
-    op = {nodes: $upsert(index, op)};
+  if (!root) {
+    if (zoom === 0) return {root: node, count: 1};
+    throw new Error("Insert into non-existent tree");
   }
 
-  return op;
+  let n = root;
+  for (let z = 0; z < zoom - 1; ++z) {
+    const gx = (x >>> (zoom - z - 1)) & 1;
+    const gy = (y >>> (zoom - z - 1)) & 1;
+
+    const gi = getQuadTreeNodeIndex(gx, gy); 
+    const next = n.nodes?.[gi];
+    if (next == null) throw new Error("Insert into non-existent node");
+
+    n = next;
+  }
+
+  if (n.nodes == null) n.nodes = [null, null, null, null];
+
+  const ni = getQuadTreeNodeIndex(x, y);
+  n.nodes[ni] = node;
+
+  return {root, count: count + countQuadTreeNodes(node)};
 };
 
-export const $upsert = <T>(index: number, op: Update<QuadTreeNode<T> | null>): Update<QuadTreeNodes<T>> => {
-  return $apply((nodes: QuadTreeNodes<T>) => {
-    if (nodes === undefined) throw new Error("Insert at undefined node");
-    if (Array.isArray(nodes)) return patch(nodes, {[index]: op});
-    
-    const list: (QuadTreeNode<T> | null)[] = [null, null, null, null];
-    list[index] = patch(null, op);
-    return list;
-  });
+export const collapseQuadTreeNode = <T>(tree: QuadTreeRoot<T>, key: number) => {
+  const {root, count} = tree;
+  const [x, y, zoom] = parseQuadTreeKey(key);
+
+  if (!root) {
+    throw new Error("Remove from non-existent tree");
+  }
+
+  let n = root;
+  for (let z = 0; z < zoom; ++z) {
+    const gx = (x >>> (zoom - z - 1)) & 1;
+    const gy = (y >>> (zoom - z - 1)) & 1;
+
+    const gi = getQuadTreeNodeIndex(gx, gy); 
+    const next = n.nodes?.[gi];
+    if (next == null) throw new Error("Remove from non-existent node");
+
+    n = next;
+  }
+
+  const {nodes} = n;
+  if (!nodes) throw new Error("Collapsing leaf node");
+
+  let c = 0;
+  for (const n of nodes) if (n) {
+    c += countQuadTreeNodes(n);
+  }
+  n.nodes = null;
+
+  return {root, count: count - c};
+};
+
+export const removeQuadTreeNode = <T>(tree: QuadTreeRoot<T>, key: number) => {
+  const {root, count} = tree;
+  const [x, y, zoom] = parseQuadTreeKey(key);
+
+  if (!root) {
+    throw new Error("Remove from non-existent tree");
+  }
+
+  let n = root;
+  for (let z = 0; z < zoom - 1; ++z) {
+    const gx = (x >>> (zoom - z - 1)) & 1;
+    const gy = (y >>> (zoom - z - 1)) & 1;
+
+    const gi = getQuadTreeNodeIndex(gx, gy); 
+    const next = n.nodes?.[gi];
+    if (next == null) throw new Error("Remove from non-existent node");
+
+    n = next;
+  }
+
+  const ni = getQuadTreeNodeIndex(x, y);
+  const prev = n.nodes?.[ni];
+
+  if (n.nodes == null || prev == null) throw new Error("Removing non-existent node");
+
+  n.nodes[ni] = null;
+
+  return {root, count: count - countQuadTreeNodes(prev)};
+};
+
+export const countQuadTreeNodes = <T>(node: QuadTreeNode<T>) => {
+  const {nodes} = node;
+
+  let c = 1;
+  if (!nodes) return c;
+
+  for (const n of nodes) if (n) c += countQuadTreeNodes(n);
+  return c;
 };

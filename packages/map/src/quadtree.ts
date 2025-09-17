@@ -1,11 +1,11 @@
 import type { LiveElement } from '@use-gpu/live';
-import type { QuadTreeKey, QuadTreeNode, QuadTreeLODStrategy } from './types';
+import type { QuadTreeKey, QuadTreeNode, QuadTreeLODStrategy, QuadTreeRoot } from './types';
 
 import { fence, gather, keyed, memo, yeet, useAwait, useOne, useState } from '@use-gpu/live';
-import { patch, toMurmur53, mixBits53 } from '@use-gpu/state';
+import { toMurmur53, mixBits53 } from '@use-gpu/state';
 import { useMatrixContext, useViewContext, usePerFrame, getRenderFunc } from '@use-gpu/workbench';
 
-import { gatherQuadTree, makeQuadTreeNode, parseQuadTreeKey, $addNode } from './util/quadtree';
+import { gatherQuadTree, makeQuadTreeNode, parseQuadTreeKey, addQuadTreeNode, collapseQuadTreeNode } from './util/quadtree';
 
 const DEBUG = false;
 
@@ -14,6 +14,7 @@ export type QuadTreeProps<T> = {
   fetch: (node: QuadTreeKey) => Promise<T>,
 
   maxFetches?: number,
+  maxCached?: number,
 
   render?: (node: QuadTreeNode<T>) => LiveElement,
   children?: (node: QuadTreeNode<T>) => LiveElement,
@@ -31,12 +32,15 @@ type QuadTreeTileLoaderProps<T> = {
 
 type JSXRender<T> = (node: QuadTreeNode<T>) => LiveElement;
 
+const EMPTY_QUAD_TREE: QuadTreeRoot<any> = {root: null, count: 0};
+
 // Return type `any` needed to avoid JSX type confusion between Live and React on generic LC<T>
 export const QuadTree = <T>(props: QuadTreeProps<T>): any => {
   const {
     strategy,
     fetch,
     maxFetches = 16,
+    maxCached = Infinity,
   } = props;
 
   const parent = useMatrixContext();
@@ -69,8 +73,8 @@ export const QuadTree = <T>(props: QuadTreeProps<T>): any => {
   const Run = () => {
     usePerFrame();
 
-    const [tree, setTree] = useState<QuadTreeNode<any> | null>(null);
-    const [visibles, missing] = gatherQuadTree(tree, gatherTreeNode);
+    const [tree, setTree] = useState<QuadTreeRoot<T>>(EMPTY_QUAD_TREE);
+    const [visibles, missing, collapsable] = gatherQuadTree(tree, gatherTreeNode);
 
     const missingHash = toMurmur53(missing) + maxFetches;
     const fetches = useOne(() => missing.slice(0, maxFetches).map(loadJSX), missingHash);
@@ -81,14 +85,27 @@ export const QuadTree = <T>(props: QuadTreeProps<T>): any => {
     return [
       rendered,
       gather(fetches, (nodes: QuadTreeNode<any>[]) => {
-        DEBUG && console.log('[QuadTree]', {visibles, missing, fetched: nodes});
+        DEBUG && console.log('[QuadTree]', {total: tree?.count ?? 0, visibles: visibles.length, missing: missing.length, fetched: nodes.length, collapsable: collapsable.length});
+
+        const toCollapse = Math.min(collapsable.length, tree.count + nodes.length - maxCached);
+        if (toCollapse > 0) {
+          setTree(tree => {
+            for (const key of collapsable.slice(0, toCollapse)) {
+              const [x, y, zoom] = parseQuadTreeKey(key);
+              DEBUG && console.log('[QuadTree] Collapse node', x, y, zoom);
+              tree = collapseQuadTreeNode(tree, key);
+            }
+            return tree;
+          });          
+        }
         if (nodes.length) {
           setTree(tree => {
             for (const node of nodes) {
               const {x, y, zoom} = node;
               DEBUG && console.log('[QuadTree] Add node', x, y, zoom, node);
-              tree = patch(tree, $addNode(node));
+              tree = addQuadTreeNode(tree, node);
             }
+
             return tree;
           });
         }

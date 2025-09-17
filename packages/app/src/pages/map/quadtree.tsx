@@ -85,7 +85,7 @@ export const MapQuadTreePage: LC = () => {
         <Pass>
 
           <Transform rotation={[-90, 0, 0]} position={[0, .1, 0]}>
-            <QuadTree fetch={fetchTile} strategy={lodStrategy} maxFetches={4}>{
+            <QuadTree fetch={fetchTile} strategy={lodStrategy} maxFetches={4} maxCached={1024}>{
               ({key, data: {geometry, color}}: QuadTreeNode<QuadTreeData>) => (
                 <GeometryData key={key} {...geometry}>{
                   (mesh) => (

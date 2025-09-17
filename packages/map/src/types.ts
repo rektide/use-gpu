@@ -34,6 +34,11 @@ export type MVTStyleProperties = {
   },
 };
 
+export type QuadTreeRoot<T> = {
+  root: QuadTreeNode<T> | null,
+  count: number,
+};
+
 export type QuadTreeNode<T> = {
   key: number,
 
