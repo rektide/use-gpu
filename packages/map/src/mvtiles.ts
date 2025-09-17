@@ -1,6 +1,7 @@
 import type { LC } from '@use-gpu/live';
-import type { StorageSource, LambdaSource } from '@use-gpu/core';
-import type { MVTStyleSheet } from './types';
+import type { CPUGeometry, StorageSource, LambdaSource } from '@use-gpu/core';
+import type { FetchAPIOptions } from '@use-gpu/workbench';
+import type { DistanceLODNode, MVTStyleSheet, QuadTreeKey, QuadTreeNode, QuadTreeLODStrategy } from './types';
 
 import { adjustSchema, toDataBounds } from '@use-gpu/core';
 import { use, fragment, useResource } from '@use-gpu/live';
@@ -23,21 +24,8 @@ const SCHEMAS = {
 
 //const URLS = new Set();
 
-type TileWorker = {
-  loadMVT: (
-    x: number,
-    y: number,
-    zoom: number,
-    url: string,
-    options: FetchAPIOptions,
-    styles: MVTStyleSheet,
-    tesselate?: number,
-    flipY?: boolean,
-  ) => Promise<MVTAggregates>,
-};
-
 export type MVTilesProps = {
-  strategy?: QuadTree,
+  strategy?: QuadTreeLODStrategy<MVTileData>,
   minTesselate?: number,
   maxFetches?: number,
   flipY?: boolean,
@@ -49,6 +37,19 @@ export type MVTileData = DistanceLODNode & {
   line?: CPUGeometry,
   ring?: CPUGeometry,
   face?: CPUGeometry,
+};
+
+type TileWorker = {
+  loadMVT: (
+    x: number,
+    y: number,
+    zoom: number,
+    url: string,
+    options: FetchAPIOptions,
+    styles: MVTStyleSheet,
+    tesselate?: number,
+    flipY?: boolean,
+  ) => Promise<MVTAggregates>,
 };
 
 export const MVTiles: LC<MVTilesProps> = (props: MVTilesProps) => {
@@ -74,7 +75,7 @@ export const MVTiles: LC<MVTilesProps> = (props: MVTilesProps) => {
   return use(QuadTree, {
     strategy,
     maxFetches,
-    fetch: async ({x, y, zoom}) => {
+    fetch: async ({x, y, zoom}: QuadTreeKey) => {
       const {url, options} = getMVT(x, y, zoom);
       const tesselate = minTesselate - zoom;
 

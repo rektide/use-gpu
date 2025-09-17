@@ -1,5 +1,5 @@
 import type { ViewUniforms } from '@use-gpu/core';
-import type { DistanceLODNode } from './types';
+import type { DistanceLODNode, QuadTreeNode } from '../types';
 
 import { mat4, vec3 } from 'gl-matrix';
 
@@ -35,9 +35,9 @@ export const distanceLODStrategy = <T extends DistanceLODNode>(options: Distance
 
     const worldUnit = radius * detail / tile;
 
-    if (matrix) vec3.transformMat4(v1, center, matrix);
-    else vec3.copy(v1, center);
-    vec3.sub(v1, vp, v1);
+    if (matrix) vec3.transformMat4(v1, center as vec3, matrix);
+    else vec3.copy(v1, center as vec3);
+    vec3.sub(v1, vp as vec3, v1);
 
     let r = radius;
     if (matrix) {

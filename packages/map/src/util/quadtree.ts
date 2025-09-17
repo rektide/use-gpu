@@ -1,18 +1,5 @@
+import type { QuadTreeNode, QuadTreeNodes } from '../types';
 import { Update, patch, $apply, $set } from '@use-gpu/state';
-
-export type QuadTreeNode<T> = {
-  key: number,
-
-  x: number,
-  y: number,
-  zoom: number,
-
-  data: T,
-
-  nodes: QuadTreeNodes<T>,
-};
-
-export type QuadTreeNodes<T> = [QuadTreeNode<T> | null] | null;
 
 export const gatherQuadTree = <T>(
   node: QuadTreeNode<T> | null,
@@ -24,17 +11,17 @@ export const gatherQuadTree = <T>(
   const visibles: QuadTreeNode<T>[] = [];
   const missing: number[] = [];
   
-  const queue = [];
+  const queue: QuadTreeNode<T>[] = [];
   if (node) queue.push(node);
   else missing.push(0);
 
   while (queue.length) {
-    const next = queue.shift();
+    const next = queue.shift()!;
     const {nodes} = next;
 
     if (shouldSplit(next)) {
       if (next.nodes && next.nodes.indexOf(null) === -1) {
-        queue.push(...next.nodes);
+        queue.push(...next.nodes as QuadTreeNode<T>[]);
       }
       else {
         const x = next.x * 2;
@@ -81,7 +68,7 @@ export const $addNode = <T>(node: QuadTreeNode<T>) => {
   // eslint-disable-next-line prefer-const
   let {x, y, zoom} = node;
 
-  let op = $set(node);
+  let op = $set(node as QuadTreeNode<T> | null);
   for (let z = zoom - 1; z >= 0; --z, x = x >>> 1, y = y >>> 1) {
     const index = getQuadTreeNodeIndex(x, y);
     op = {nodes: $upsert(index, op)};
@@ -90,12 +77,12 @@ export const $addNode = <T>(node: QuadTreeNode<T>) => {
   return op;
 };
 
-export const $upsert = <T>(index: number, op: Update<QuadTreeNode<T>>): Update<QuadTreeNode<T>> => {
+export const $upsert = <T>(index: number, op: Update<QuadTreeNode<T> | null>): Update<QuadTreeNodes<T>> => {
   return $apply((nodes: QuadTreeNodes<T>) => {
     if (nodes === undefined) throw new Error("Insert at undefined node");
     if (Array.isArray(nodes)) return patch(nodes, {[index]: op});
     
-    const list = [null, null, null, null];
+    const list: (QuadTreeNode<T> | null)[] = [null, null, null, null];
     list[index] = patch(null, op);
     return list;
   });

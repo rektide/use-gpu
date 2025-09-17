@@ -252,11 +252,11 @@ export const getMVTShapes = (
       ];
 
       if (t === 1) {
-        const geometry = feature.loadGeometry().map(([{x, y}]) => [x, y]);
+        const geometry = feature.loadGeometry().map(([{x, y}]: Vec2[]) => [x, y]);
         if (geometry) addPoint(geometry, properties, style, transformTile);
       }
       else if (t === 2) {
-        const geometry = feature.loadGeometry().map(rs => rs.map(({x, y}) => [x, y]));
+        const geometry = feature.loadGeometry().map((rs: Vec2[]) => rs.map(({x, y}: Vec2) => [x, y]));
         if (geometry) addLine(geometry, properties, style, transformTile);
       }
       else if (t === 3) {

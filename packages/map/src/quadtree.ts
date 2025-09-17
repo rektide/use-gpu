@@ -1,26 +1,27 @@
 import type { LiveElement } from '@use-gpu/live';
-import type { QuadTreeKey, QuadTreeLODStrategy } from './types';
+import type { QuadTreeKey, QuadTreeNode, QuadTreeLODStrategy } from './types';
 
 import { fence, gather, keyed, memo, yeet, useAwait, useOne, useState } from '@use-gpu/live';
 import { patch, toMurmur53, mixBits53 } from '@use-gpu/state';
 import { useMatrixContext, useViewContext, usePerFrame, getRenderFunc } from '@use-gpu/workbench';
 
-import { gatherQuadTree, makeQuadTreeNode, parseQuadTreeKey, $addNode, QuadTreeNode } from './util/quadtree';
+import { gatherQuadTree, makeQuadTreeNode, parseQuadTreeKey, $addNode } from './util/quadtree';
 
 const DEBUG = false;
 
 export type QuadTreeProps<T> = {
+  strategy: QuadTreeLODStrategy<T>,
+  fetch: (node: QuadTreeKey) => T,
+
   maxFetches?: number,
 
-  strategy?: QuadTreeLODStrategy<T>,
-  fetch: (node: QuadTreeKey) => T,
   render?: (node: QuadTreeNode<T>) => LiveElement,
   children?: (node: QuadTreeNode<T>) => LiveElement,
 };
 
-type QuadTreeTileLoaderProps = {
+type QuadTreeTileLoaderProps<T> = {
   k: number,
-  fetch: (node: QuadTreeKey) => LiveElement,
+  fetch: (node: QuadTreeKey) => T,
 };
 
 //type QuadTreeTileRenderProps<T> = {
@@ -28,7 +29,7 @@ type QuadTreeTileLoaderProps = {
 //  render?: (node: QuadTreeNode<T>) => LiveElement,
 //};
 
-type JSXRender = (node: QuadTreeNode) => LiveElement;
+type JSXRender<T> = (node: QuadTreeNode<T>) => LiveElement;
 
 export const QuadTree = <T>(props: QuadTreeProps<T>) => {
   const {
@@ -41,18 +42,19 @@ export const QuadTree = <T>(props: QuadTreeProps<T>) => {
 
   const {uniforms} = useViewContext();
   const render = getRenderFunc(props);
+  if (!render) return null;
   
   const gatherTreeNode = (node: QuadTreeNode<any>) => strategy(uniforms, parent, node);
 
   // Cache user-supplied JSX to avoid any redundant re-rendering
   const jsxRenderCache = useOne(() => {
     const cache = new Map<number, LiveElement>();
-    return (render: JSXRender) => (node: QuadTreeNode) => {
+    return (render: JSXRender<T>) => (node: QuadTreeNode<T>) => {
       const cached = cache.get(node.key);
       if (cached) return cached;
 
       const jsx = render(node);
-      if (jsx.key == null) throw new Error("QuadTree render JSX must have key");
+      if ((jsx as any)?.key == null) throw new Error("QuadTree render JSX must have key");
       cache.set(node.key, jsx);
       return jsx;
     };
@@ -65,7 +67,7 @@ export const QuadTree = <T>(props: QuadTreeProps<T>) => {
   const Run = () => {
     usePerFrame();
 
-    const [tree, setTree] = useState(null);
+    const [tree, setTree] = useState<QuadTreeNode<any> | null>(null);
     const [visibles, missing] = gatherQuadTree(tree, gatherTreeNode);
 
     const missingHash = toMurmur53(missing) + maxFetches;
@@ -88,6 +90,7 @@ export const QuadTree = <T>(props: QuadTreeProps<T>) => {
             return tree;
           });
         }
+        return null;
       }),
     ];
   };
@@ -100,7 +103,7 @@ export const QuadTree = <T>(props: QuadTreeProps<T>) => {
 //  return render(node);
 //}, 'QuadTreeTileRender');
 
-const QuadTreeTileLoader = memo((props: QuadTreeTileLoaderProps) => {
+const QuadTreeTileLoader = memo(<T>(props: QuadTreeTileLoaderProps<T>) => {
   const {k, fetch} = props;
 
   const [value, error] = useAwait(async () => {
