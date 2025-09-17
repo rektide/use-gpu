@@ -2,6 +2,7 @@
 - `@use-gpu/map`: Add `<QuadTree>` helper for LOD-based map tiles
 - `@use-gpu/map`: Rewrite `<MVTiles>` to use QuadTree
 - `@use-gpu/map`: Replace to `mapbox-vector-tile` with `@mapbox/vector-tile`
+- `@use-gpu/workbench`: Optimize usage of single `TypedArray` fields with `<Data>`
 
 0.17.0
 - `@use-gpu/app`: Add black hole demo
