@@ -11,6 +11,7 @@ export * from './quadtree';
 export * from './traits';
 export * from './types';
 
+export * from './util/lod';
 export * from './util/mvtile';
 export * from './util/quadtree';
 export * from './util/tesselate';

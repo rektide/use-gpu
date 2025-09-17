@@ -6,13 +6,14 @@
   "module": true,
   "license": "MIT",
   "dependencies": {
+    "@mapbox/vector-tile": "^2.0.4",
     "@use-gpu/core": "^0.17.0",
     "@use-gpu/live": "^0.17.0",
     "@use-gpu/shader": "^0.17.0",
     "@use-gpu/workbench": "^0.17.0",
     "@use-gpu/plot": "^0.17.0",
-    "mapbox-vector-tile": "^0.3.0",
-    "comlink": "^4.4.1"
+    "comlink": "^4.4.1",
+    "pbf": "^4.0.1"
   },
   "scripts": {
     "build": "NPM_PACKAGE=map ../../scripts/build-mjs-cjs.sh",

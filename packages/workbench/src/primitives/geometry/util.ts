@@ -1,7 +1,7 @@
 import type { CPUGeometry, TypedArray } from '@use-gpu/core';
 import { vec3, mat3, mat4 } from 'gl-matrix';
 import { UNIFORM_ARRAY_DIMS } from '@use-gpu/core';
-import { patch, toMurmur53 } from '@use-gpu/state';
+import { patch, toMurmur53, $nop } from '@use-gpu/state';
 
 export const forMeshTriangles = (() => {
   const v1 = vec3.create();
@@ -211,6 +211,21 @@ export const computeVertexNormals = (() => {
     return vertexNormals;
   }
 })();
+
+export const transformMesh = (geometry: CPUGeometry, matrix: mat4 | null) => {
+  if (!matrix) return geometry;
+
+  const {attributes: {positions, normals, tangents}, formats} = geometry;
+
+  const ps = positions ? transformPositions(positions, formats.positions, matrix) : $nop();
+  const ns = normals ? transformNormals(normals, formats.normals, matrix) : $nop();
+  const ts = tangents ? transformNormals(tangents, formats.tangents, matrix) : $nop();
+
+  return patch(geometry, {
+    attributes: {positions: ps, normals: ns, tangents: ts},
+    formats: {positions: 'vec4<f32>', normals: 'vec4<f32>', tangents: 'vec4<f32>'}
+  });
+}
 
 export const transformPositions = (pos: TypedArray, format: string, matrix: mat4 | null) => {
   let step = 0;

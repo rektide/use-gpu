@@ -55,7 +55,7 @@ export const combine: TraitCombinator = (
       parse(input, output, hooks);
     }
   };
-  parse[TRAIT] = ts;
+  (parse as any)[TRAIT] = ts;
   return parse;
 }
 

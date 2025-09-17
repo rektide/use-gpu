@@ -1,0 +1,53 @@
+import type { ViewUniforms } from '@use-gpu/core';
+import type { DistanceLODNode } from './types';
+
+import { mat4, vec3 } from 'gl-matrix';
+
+export type DistanceLODOptions = {
+  minLevel: number,
+  maxLevel: number,
+  tile: number,
+  detail: number,
+};
+
+export const distanceLODStrategy = <T extends DistanceLODNode>(options: DistanceLODOptions) => {
+  const {
+    minLevel = 0,
+    maxLevel = 8,
+    tile = 128,
+    detail = 1,
+  } = options;
+
+  const v1 = vec3.create();
+  const v2 = vec3.create();
+
+  return (
+    uniforms: ViewUniforms,
+    matrix: mat4 | null,
+    node: QuadTreeNode<T>,
+  ) => {
+    const {zoom, data: {bounds}} = node;
+    const {center, radius} = bounds;
+
+    const {viewPosition, viewWorldScale} = uniforms;
+    const {current: vp} = viewPosition;
+    const {current: vws} = viewWorldScale;
+
+    const worldUnit = radius * detail / tile;
+
+    if (matrix) vec3.transformMat4(v1, center, matrix);
+    else vec3.copy(v1, center);
+    vec3.sub(v1, vp, v1);
+
+    let r = radius;
+    if (matrix) {
+      mat4.getScaling(v2, matrix);
+      r /= vec3.length(v2);
+    }
+
+    const viewDistance = Math.max(0, vec3.length(v1) - r);
+    const ratio = viewDistance != 0 ? (worldUnit / viewDistance / vws[0]) : Infinity;
+
+    return zoom < minLevel || (zoom < maxLevel && ratio > 1);
+  };
+};

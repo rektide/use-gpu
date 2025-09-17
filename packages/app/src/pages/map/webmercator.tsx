@@ -1,12 +1,10 @@
 import type { LC, PropsWithChildren } from '@use-gpu/live';
-import type { Tracks } from '@use-gpu/workbench';
 
 import React from '@use-gpu/live';
 
 import {
   Pass,
   OrbitCamera,
-  Animate,
   LinearRGB,
 } from '@use-gpu/workbench';
 import {
@@ -14,10 +12,11 @@ import {
   OrbitControls,
 } from '@use-gpu/interact';
 import {
-  Plot, Axis, Grid, Scale, Tick,
+  Transform,
 } from '@use-gpu/plot';
 import {
-  WebMercator, MVTiles, MVTStyles, MapboxProvider, MapTileProvider,
+  MVTiles, MVTStyles, MapboxProvider, MapTileProvider,
+  distanceLODStrategy,
 } from '@use-gpu/map';
 import { parseColor } from '@use-gpu/parse';
 
@@ -27,13 +26,20 @@ import { vec3 } from 'gl-matrix';
 
 const USE_MAPBOX = false;
 
+const lodStrategy = distanceLODStrategy({
+  minLevel: 0,
+  maxLevel: 4,
+  tile: 512,
+  detail: 1,
+});
+
 export const styleSheet = {
   water: {
     face: {
       stroke: parseColor('#a0a7ff'),
       fill: parseColor('#30407f'),
       width: 3,
-      depth: 0.5,
+      depth: 0,
       zBias: 3,
     }
   },
@@ -41,7 +47,7 @@ export const styleSheet = {
     line: {
       color: parseColor('#8087ff'),
       width: 2,
-      depth: 0.5,
+      depth: 0,
       zBias: 2,
     },
   },
@@ -49,7 +55,7 @@ export const styleSheet = {
     line: {
       color: parseColor('#50579f'),
       width: 2,
-      depth: 0.5,
+      depth: 0,
       zBias: 2,
     },
   },
@@ -72,163 +78,27 @@ export const MapWebMercatorPage: LC = () => {
   const base = isDevelopment ? '/' : '/demo/';
   const url = base + "tiles/{zoom}-{x}-{y}.mvt";
 
-  const tracks = {
-    zoom: [
-      [ 0, 1],
-      [10, 2],
-      [20, 3],
-      [30, 3],
-      [40, 5],
-      [50, 5],
-      [60, 2],
-      [70, 1],
-    ],
-    long: [
-      [ 0, 0],
-      [10, 0],
-      [20, 0],
-      [30, 50],
-      [40, 70],
-      [50, 120],
-      [60, 360],
-      [60, 0],
-      [70, 0],
-    ],
-    lat: [
-      [ 0, 0],
-      [10, 30],
-      [20, 30],
-      [30, 30],
-      [40, 20],
-      [50, -30],
-      [60, 30],
-      [70, 0],
-    ],
-    bend: [
-      [ 0, 0],
-      [10, 0],
-      [20, 1],
-      [30, 1],
-      [40, 1],
-      [50, 1],
-      [60, 1],
-      [70, 0],
-    ],
-  } as Tracks<{
-    zoom: number,
-    long: number,
-    lat: number,
-    bend: number,
-  }>;
-
   return (<>
     <InfoBox>Render MVT vector tiles in a Web Mercator projection using the map package.</InfoBox>
     <Cursor cursor='move' />
     <LinearRGB>
       <Camera>
         <Pass>
-          <Plot>
-            <Animate
-              loop
-              delay={1}
-              speed={2}
-              tracks={tracks}
-              duration={75}
-            >
-              <WebMercator
-                bend={1}
-                range={[[-1.5, 1.5], [-.5 - 2/3, .5 + 2/3]]}
-                long={90}
-                lat={20}
-                zoom={1}
-                scale={[3, 3, 3]}
-                centered
-                scissor
-                native
-              >
+
+              <Transform rotation={[-90, 0, 0]}>
                 <MVTStyles styles={styleSheet}>
                   {USE_MAPBOX ? (
                     <MapboxProvider accessToken={accessToken}>
-                      <MVTiles detail={1} />
+                      <MVTiles strategy={lodStrategy} flipY debug />
                     </MapboxProvider>
                   ) : (
                     <MapTileProvider url={url}>
-                      <MVTiles detail={1} maxLevel={3} />
+                      <MVTiles strategy={lodStrategy} flipY debug />
                     </MapTileProvider>
                   )}
                 </MVTStyles>
-              </WebMercator>
-              <WebMercator
-                bend={0}
-                range={[[-1, 1], [-2/3, 2/3]]}
-                long={90}
-                lat={20}
-                zoom={1}
-                scale={[3, 3, 3]}
-                centered
-              >
-                <Grid
-                  axes='xy'
-                  origin={[0, 0, 0]}
-                  width={2}
-                  first={{ unit: 360, base: 2, detail: 48, divide: 8, end: true }}
-                  second={{ unit: 360, base: 2, detail: 48, divide: 8, end: true }}
-                  color={[0.75, 0.75, 0.75, 0.125]}
-                  depth={0.5}
-                  zBias={10}
-                />
+              </Transform>
 
-                <Axis
-                  axis='x'
-                  width={5}
-                  color={[0.75, 0.75, 0.75, 1]}
-                  depth={0.5}
-                  detail={64}
-                  zBias={20}
-                />
-                <Scale
-                  unit={360}
-                  base={2}
-                  divide={8}
-                  axis='x'
-                >
-                  <Tick
-                    size={20}
-                    width={5}
-                    offset={[0, 1, 0]}
-                    color={[0.75, 0.75, 0.75, 1]}
-                    depth={0.5}
-                  />
-                </Scale>
-
-                <Axis
-                  axis='y'
-                  width={5}
-                  origin={[45, 0, 0]}
-                  color={[0.75, 0.75, 0.75, 1]}
-                  detail={32}
-                  depth={0.5}
-                  zBias={20}
-                />
-                <Scale
-                  origin={[45, 0, 0]}
-                  unit={360}
-                  base={2}
-                  divide={8}
-                  axis='y'
-                >
-                  <Tick
-                    size={20}
-                    width={5}
-                    offset={[1, 0, 0]}
-                    color={[0.75, 0.75, 0.75, 1]}
-                    depth={0.5}
-                  />
-                </Scale>
-
-              </WebMercator>
-            </Animate>
-          </Plot>
         </Pass>
       </Camera>
     </LinearRGB>
@@ -237,16 +107,15 @@ export const MapWebMercatorPage: LC = () => {
 
 const Camera = ({children}: PropsWithChildren<object>) => (
   <OrbitControls
-    radius={5}
+    radius={2}
     bearing={0.5}
-    pitch={0.3}
+    pitch={0.6}
     render={(radius: number, phi: number, theta: number, target: vec3) =>
       <OrbitCamera
         radius={radius}
         phi={phi}
         theta={theta}
         target={target}
-        scale={1440}
       >
         {children}
       </OrbitCamera>

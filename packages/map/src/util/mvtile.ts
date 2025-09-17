@@ -1,7 +1,7 @@
 import type { ArchetypeSchema, AggregateItem, ColorLike, FieldArray, TypedArray, VectorEmitter, VectorLike, XY, XYZW } from '@use-gpu/core';
 import type { SegmentDecorator } from '@use-gpu/workbench';
 import type { MVTStyleSheet, MVTStyleProperties } from '../types';
-import type { VectorTile } from 'mapbox-vector-tile';
+import type { VectorTile } from '@mapbox/vector-tile';
 
 import {
   adjustSchema,
@@ -15,7 +15,7 @@ import {
 
 import { toChunkCounts } from '@use-gpu/parse';
 
-import { cutPolygons, clipTileEdges } from './tesselate';
+import { cutPolygons, clipTileEdges, classifyRings } from './tesselate';
 
 import { getLineSegments, getFaceSegmentsConcave, POINT_SCHEMA, LINE_SCHEMA, FACE_SCHEMA } from '@use-gpu/workbench';
 
@@ -69,8 +69,8 @@ export const getMVTShapes = (
   x: number, y: number, zoom: number,
   mvt: VectorTile,
   styles: MVTStyleSheet,
-  flipY: boolean,
   tesselate: number = 0,
+  flipY: boolean = false,
 ): MVTShapes => {
   const z = Math.pow(2, zoom);
   const iz = 1 / z
@@ -252,22 +252,24 @@ export const getMVTShapes = (
       ];
 
       if (t === 1) {
-        const geometry = feature.asPoints();
+        const geometry = feature.loadGeometry().map(([{x, y}]) => [x, y]);
         if (geometry) addPoint(geometry, properties, style, transformTile);
       }
       else if (t === 2) {
-        const geometry = feature.asLines();
+        const geometry = feature.loadGeometry().map(rs => rs.map(({x, y}) => [x, y]));
         if (geometry) addLine(geometry, properties, style, transformTile);
       }
       else if (t === 3) {
-        const poly = feature.asPolygons();
-        if (!poly) continue;
-
-        let geometry = poly.map((polygon: Vec2[][]) => polygon.map((ring: Vec2[]) => {
+        const loaded = feature.loadGeometry();
+        if (!loaded) continue;
+        
+        const rings = loaded.map((ring: Vec2[]) => {
           const r = ring.map((({x, y}): XY => [x, y]));
           r.pop();
           return r;
-        }));
+        });
+
+        let geometry = classifyRings(rings);
 
         geometry = cutPolygons(geometry, 1, 0, 0);
         geometry = cutPolygons(geometry, 0, 1, 0);

@@ -244,6 +244,26 @@ export const clipTileEdges = (polygons: XY[][][], minX: number, minY: number, ma
   return {lines, rings};
 };
 
+export const classifyRings = (rings: XY[][]): XY[][][] => {
+  const polys: XY[][][] = [];
+  let poly: XY[][] | null = null;
+  
+  for (const ring of rings) {
+    const area = getRingArea(ring);
+    if (area === 0) continue;
+    if (area > 0) {
+      polys.push(poly = []);
+      if (poly) poly.push(ring);
+    }
+    else {
+      if (poly) poly.push(ring);
+      else console.warn("Invalid interior ring without outer ring");
+    }
+  }
+
+  return polys;
+};
+
 export const getRingArea = (ring: XY[]): number => {
   let area = 0;
 

@@ -137,7 +137,10 @@ export const allocateSchema = (
     attributes[k] = array;
   }
 
-  if (hasSingle && hasPlural && !hasSegments) throw new Error(`Cannot mix array and non-array data without 'segment' handler`);
+  if (hasSingle && hasPlural && !hasSegments) {
+    // TODO: investigate if `slices` is needed
+    // throw new Error(`Cannot mix array and non-array data without 'segment' handler`);
+  }
 
   const archetype = schemaToArchetype(schema, attributes);
   if (attributes.instances) throw new Error(`Reserved attribute name 'instances'.`);
@@ -198,6 +201,9 @@ export const schemaToEmitters = (
       else {
         // Single per slice
         if (spread && (values as any).length > dims) {
+          // TODO: investigate slices without segments
+          // eslint-disable-next-line
+          if (!slices) debugger;
           if (js) attributes[spread] = makeSpreadJSEmitter(values as any[], slices as VectorLike);
           else attributes[spread] = makeSpreadEmitter(values as TypedArray, slices as VectorLike, toCPUDims(dims), toGPUDims(dims));
         }

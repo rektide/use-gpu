@@ -1,4 +1,4 @@
-import type { ColorLike } from '@use-gpu/core';
+import type { ColorLike, DataBounds } from '@use-gpu/core';
 
 export type MVTStyleSheet = Record<string, MVTStyleProperties>;
 
@@ -31,5 +31,17 @@ export type MVTStyleProperties = {
     lineHeight: number,
     size: number,
   },
+};
+
+export type QuadTreeLODStrategy<T> = (uniforms: ViewUniforms, node: QuadTreeNode<T>) => boolean;
+
+export type QuadTreeKey = {
+  x: number,
+  y: number,
+  zoom: number,
+};
+
+export type DistanceLODNode = {
+  bounds: DataBounds,
 };
 

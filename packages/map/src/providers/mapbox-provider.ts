@@ -16,7 +16,10 @@ const makeMVTSource = (
   x: number,
   y: number,
   zoom: number,
-) => `https://api.mapbox.com/v4/${username}.${style}/${zoom}/${x}/${y}.mvt?access_token=${accessToken}`;
+) => {
+  const url = `https://api.mapbox.com/v4/${username}.${style}/${zoom}/${x}/${y}.mvt?access_token=${accessToken}`;
+  return {url};
+};
 
 export const MapboxProvider: LC<MapboxProviderProps> = (props: MapboxProviderProps) => {
   const {

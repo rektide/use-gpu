@@ -1,6 +1,9 @@
 import { makeContext, useContext, useNoContext } from '@use-gpu/live';
 
-type TileSource = (x: number, y: number, zoom: number) => string;
+type TileSource = (x: number, y: number, zoom: number) => {
+  url: string,
+  options?: FetchAPIOptions,
+};
 
 type TileContextProps = Record<string, TileSource>;
 

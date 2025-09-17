@@ -1,4 +1,4 @@
-import { Update, $apply, $set } from '@use-gpu/state';
+import { Update, patch, $apply, $set } from '@use-gpu/state';
 
 export type QuadTreeNode<T> = {
   key: number,
@@ -14,15 +14,58 @@ export type QuadTreeNode<T> = {
 
 export type QuadTreeNodes<T> = [QuadTreeNode<T> | null] | null;
 
+export const gatherQuadTree = <T>(
+  node: QuadTreeNode<T> | null,
+  shouldSplit: (node: QuadTreeNode<T>) => boolean,
+): [
+  QuadTreeNode<T>[],
+  number[],
+] => {
+  const visibles: QuadTreeNode<T>[] = [];
+  const missing: number[] = [];
+  
+  const queue = [];
+  if (node) queue.push(node);
+  else missing.push(0);
+
+  while (queue.length) {
+    const next = queue.shift();
+    const {nodes} = next;
+
+    if (shouldSplit(next)) {
+      if (next.nodes && next.nodes.indexOf(null) === -1) {
+        queue.push(...next.nodes);
+      }
+      else {
+        const x = next.x * 2;
+        const y = next.y * 2;
+        const zoom = next.zoom + 1;
+
+        nodes?.[0] || missing.push(getQuadTreeKey(x, y, zoom));
+        nodes?.[1] || missing.push(getQuadTreeKey(x + 1, y, zoom));
+        nodes?.[2] || missing.push(getQuadTreeKey(x, y + 1, zoom));
+        nodes?.[3] || missing.push(getQuadTreeKey(x + 1, y + 1, zoom));
+
+        visibles.push(next);
+      }
+    }
+    else {
+      visibles.push(next);
+    }
+  }
+
+  return [visibles, missing];
+};
+
 export const makeQuadTreeNode = <T>(key: number, data: T): QuadTreeNode<T> => {
   const [x, y, zoom] = parseQuadTreeKey(key);
   
   return {
     key,
 
-    x: 0,
-    y: 0,
-    zoom: 0,
+    x,
+    y,
+    zoom,
 
     data,
     nodes: null,
@@ -32,15 +75,14 @@ export const makeQuadTreeNode = <T>(key: number, data: T): QuadTreeNode<T> => {
 export const getQuadTreeKey = (x: number, y: number, zoom: number) => (zoom << 20) + (y << 10) + (x << 0);
 export const parseQuadTreeKey = (v: number) => [v & 0x3FF, (v >> 10) & 0x3FF, (v >> 20) & 0x3FF];
 
-export const getQuadTreeUpKey = (x: number, y: number, zoom: number) => getKey(x >> 1, y >> 1, zoom - 1);
-export const getQuadTreeNodeIndex = (x: number, y: number) => (x & 1) + (y & 1) << 1;
+export const getQuadTreeNodeIndex = (x: number, y: number) => (x & 1) + ((y & 1) << 1);
 
-export const $addNode = <T>(key: number, data: T) => {
-  const node = makeQuadTreeNode(key, data);
+export const $addNode = <T>(node: QuadTreeNode<T>) => {
+  // eslint-disable-next-line prefer-const
+  let {x, y, zoom} = node;
 
   let op = $set(node);
-  let [x, y, zoom] = node;
-  for (let z = zoom - 1; z > 0; --z) {
+  for (let z = zoom - 1; z >= 0; --z, x = x >>> 1, y = y >>> 1) {
     const index = getQuadTreeNodeIndex(x, y);
     op = {nodes: $upsert(index, op)};
   }
@@ -50,21 +92,11 @@ export const $addNode = <T>(key: number, data: T) => {
 
 export const $upsert = <T>(index: number, op: Update<QuadTreeNode<T>>): Update<QuadTreeNode<T>> => {
   return $apply((nodes: QuadTreeNodes<T>) => {
-    const index = getQuadTreeNodeIndex(x, y);
-    if (nodes) return {nodes: {[index]: op}};
+    if (nodes === undefined) throw new Error("Insert at undefined node");
+    if (Array.isArray(nodes)) return patch(nodes, {[index]: op});
     
     const list = [null, null, null, null];
     list[index] = patch(null, op);
-    return {nodes: list};
+    return list;
   });
 };
-
-
-const DATA = {data: true};
-let tree = null;
-
-console.log({tree});
-
-tree = patch(tree, $addNode(0, DATA));
-
-console.log({tree});
