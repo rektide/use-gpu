@@ -68,7 +68,7 @@ export const styleSheet = {
 
   country: {
     font: {
-      color: parseColor('#008fff'),
+      fill: parseColor('#008fff'),
     },
     point: {
       color: parseColor('#008fff'),
@@ -78,7 +78,7 @@ export const styleSheet = {
   },
   disputed_country: {
     font: {
-      color: parseColor('#ff0000'),
+      fill: parseColor('#ff0000'),
     },
     point: {
       color: parseColor('#ff0000'),
@@ -88,7 +88,7 @@ export const styleSheet = {
   },
   state: {
     font: {
-      color: parseColor('#008fff'),
+      fill: parseColor('#008fff'),
     },
     point: {
       color: parseColor('#008fff'),
@@ -98,7 +98,7 @@ export const styleSheet = {
   },
   continent: {
     font: {
-      color: parseColor('#ff8fff'),
+      fill: parseColor('#ff8fff'),
     },
     point: {
       color: parseColor('#ff8fff'),
@@ -108,7 +108,7 @@ export const styleSheet = {
   },
   settlement: {
     font: {
-      color: parseColor('#ff008f'),
+      fill: parseColor('#ff008f'),
     },
     point: {
       color: parseColor('#ff008f'),
@@ -118,7 +118,7 @@ export const styleSheet = {
   },
   ocean: {
     font: {
-      color: parseColor('#ff8fff'),
+      fill: parseColor('#ff8fff'),
     },
     point: {
       color: parseColor('#ff8fff'),
@@ -128,7 +128,7 @@ export const styleSheet = {
   },
   sea: {
     font: {
-      color: parseColor('#ff8f00'),
+      fill: parseColor('#ff8f00'),
     },
     point: {
       color: parseColor('#ff8f00'),

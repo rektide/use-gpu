@@ -13,6 +13,7 @@ export type QuadTreeProps<T> = {
   strategy: QuadTreeLODStrategy<T>,
   fetch: (node: QuadTreeKey) => Promise<T>,
 
+  inclusive?: boolean,
   maxFetches?: number,
   maxCached?: number,
 
@@ -39,6 +40,7 @@ export const QuadTree = <T>(props: QuadTreeProps<T>): any => {
   const {
     strategy,
     fetch,
+    inclusive = false,
     maxFetches = 16,
     maxCached = Infinity,
   } = props;
@@ -74,7 +76,7 @@ export const QuadTree = <T>(props: QuadTreeProps<T>): any => {
     usePerFrame();
 
     const [tree, setTree] = useState<QuadTreeRoot<T>>(EMPTY_QUAD_TREE);
-    const [visibles, missing, collapsable] = gatherQuadTree(tree, gatherTreeNode);
+    const [visibles, missing, collapsable] = gatherQuadTree(tree, inclusive, gatherTreeNode);
 
     const missingHash = toMurmur53(missing) + maxFetches;
     const fetches = useOne(() => missing.slice(0, maxFetches).map(loadJSX), missingHash);
@@ -87,6 +89,8 @@ export const QuadTree = <T>(props: QuadTreeProps<T>): any => {
       gather(fetches, (nodes: QuadTreeNode<any>[]) => {
         DEBUG && console.log('[QuadTree]', {total: tree?.count ?? 0, visibles: visibles.length, missing: missing.length, fetched: nodes.length, collapsable: collapsable.length});
 
+        // We mutate `tree` state here during render, which is allowed in Live.
+        // Each fetched result will only be used once, as the render will rewind and remove the fetch.
         const toCollapse = Math.min(collapsable.length, tree.count + nodes.length - maxCached);
         if (toCollapse > 0) {
           setTree(tree => {

@@ -17,7 +17,7 @@ import { toChunkCounts } from '@use-gpu/parse';
 
 import { cutPolygons, clipTileEdges, classifyRings } from './tesselate';
 
-import { getLineSegments, getFaceSegmentsConcave, POINT_SCHEMA, LINE_SCHEMA, FACE_SCHEMA } from '@use-gpu/workbench';
+import { getLineSegments, getFaceSegmentsConcave, POINT_SCHEMA, LINE_SCHEMA, FACE_SCHEMA, LABEL_SCHEMA } from '@use-gpu/workbench';
 
 const DEBUG_LAYERS = false;
 const DEBUG_UNSTYLED = true;
@@ -27,6 +27,7 @@ const SCHEMAS = {
   point: adjustSchema(POINT_SCHEMA, POS),
   line:  adjustSchema(LINE_SCHEMA, POS),
   face:  adjustSchema(FACE_SCHEMA, POS),
+  label: adjustSchema(LABEL_SCHEMA, POS),
 };
 
 type Vec2 = {x: number, y: number};
@@ -57,7 +58,7 @@ export type MVTShape = {
 
 export type MVTLabel = MVTShape & {
   positions: XY[][],
-  text: string[],
+  label: string[],
   size: number[],
 };
 
@@ -124,7 +125,7 @@ export const getMVTShapes = (
       size: [],
       depth: [],
       zBias: [],
-      text: [],
+      label: [],
     },
   };
 
@@ -141,16 +142,15 @@ export const getMVTShapes = (
         shapes.label.color.push(style.font.fill);
         shapes.label.size.push(style.font.size);
         shapes.label.depth.push(style.font.depth);
-        shapes.label.zBias.push(style.font.zBias);
-        shapes.label.text.push(properties.name);
+        shapes.label.label.push(properties.name);
       }
-      if (true) {
+      //if (true) {
         shapes.point.positions.push(...positions);
         shapes.point.color.push(style.point.color);
         shapes.point.size.push(style.point.size);
         shapes.point.depth.push(style.point.depth);
         shapes.point.zBias.push(style.point.zBias);
-      }
+      //}
     }
   }
 
@@ -167,10 +167,9 @@ export const getMVTShapes = (
       shapes.label.color.push(style.font.fill);
       shapes.label.size.push(style.font.size);
       shapes.label.depth.push(style.font.depth);
-      shapes.label.zBias.push(style.font.zBias);
-      shapes.label.text.push(properties.name);
+      shapes.label.label.push(properties.name);
     }
-    if (true) {
+    //if (true) {
       shapes.line.positions.push(...positions);
 
       const n = geometry.length;
@@ -180,7 +179,7 @@ export const getMVTShapes = (
         shapes.line.depth.push(style.line.depth);
         shapes.line.zBias.push(style.line.zBias);
       }
-    }
+    //}
   }
 
   const addPolygon = (
@@ -193,14 +192,13 @@ export const getMVTShapes = (
     const originalGeometry = geometry;
 
     if (properties.name) {
-      shapes.label.positions.push(...positions);
+      shapes.label.positions.push(...geometry);
       shapes.label.color.push(style.font.fill);
       shapes.label.size.push(style.font.size);
       shapes.label.depth.push(style.font.depth);
-      shapes.label.zBias.push(style.font.zBias);
-      shapes.label.text.push(properties.name);
+      shapes.label.label.push(properties.name);
     }
-    if (true) {
+    //if (true) {
       if (tesselate > 0) geometry = tesselateGeometry(geometry, [0, 0, extent, extent], tesselate);
       if (style.face?.fill) {
         const positions = geometry.map(polygon => polygon.map((ring: XY[]) => ring.map(([x, y]: XY) => transform(x, y))));
@@ -243,7 +241,7 @@ export const getMVTShapes = (
           }
         }
       }
-    }
+    //}
   };
 
   const transformGlobal = (x: number, y: number): XY => [
@@ -331,6 +329,7 @@ export const aggregateMVTShapes = (shapes: MVTShapes): MVTAggregates => {
   if (shapes.line) out.line = aggregateMVTShape(shapes.line, SCHEMAS.line, getLineSegments);
   if (shapes.ring) out.ring = aggregateMVTShape(shapes.ring, SCHEMAS.line, getLineSegments, true);
   if (shapes.face) out.face = aggregateMVTShape(shapes.face, SCHEMAS.face, getFaceSegmentsConcave);
+  //if (shapes.label) out.label = aggregateMVTShape(shapes.label, SCHEMAS.label);
 
   return out;
 };

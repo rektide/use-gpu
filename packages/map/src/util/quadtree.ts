@@ -2,15 +2,17 @@ import type { QuadTreeRoot, QuadTreeNode } from '../types';
 
 export const gatherQuadTree = <T>(
   tree: QuadTreeRoot<T>,
+  inclusive: boolean,
   shouldSplit: (node: QuadTreeNode<T>) => boolean,
 ): [
   QuadTreeNode<T>[],
   number[],
   number[],
-] => gatherQuadTreeNode(tree.root, shouldSplit);
+] => gatherQuadTreeNode(tree.root, inclusive, shouldSplit);
 
 export const gatherQuadTreeNode = <T>(
   node: QuadTreeNode<T> | null,
+  inclusive: boolean,
   shouldSplit: (node: QuadTreeNode<T>) => boolean,
 ): [
   QuadTreeNode<T>[],
@@ -33,6 +35,7 @@ export const gatherQuadTreeNode = <T>(
     if (shouldSplit(next)) {
       if (next.nodes && next.nodes.indexOf(null) === -1) {
         queue.push(...next.nodes as QuadTreeNode<T>[]);
+        if (inclusive) visibles.push(next);
       }
       else {
         const x = next.x * 2;

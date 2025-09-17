@@ -34,11 +34,12 @@ const DEFAULT_STYLE: MVTStyleProperties = {
     stroke: [0, 0, 0, 1],
     fill: [1, 1, 1, 1],
     outline: 4,
+    size: 16,
+    depth: 0.5,
 
     family: 'sans-serif',
     style: 'normal',
     weight: 'normal',
-    size: 16,
     lineHeight: 20,
   },
 };
