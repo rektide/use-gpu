@@ -164,27 +164,45 @@ export const Data: LiveComponent<DataProps<DataSchema>> = <S extends DataSchema>
   const allocVertices = useBufferedSize(vertexCount);
   const allocIndices = useBufferedSize(indexCount);
 
+  // Check for fast path of single item TypedArrays
+  const isSingleTypedData = itemCount === 1 && !virtual && data && keys.every(k => isTypedArray(data[0][schema[k].prop ?? k]));
+
   // Make arrays for merged attributes
-  const hasSegments = !!segments || !!tensor || keys.includes('segments');
   const {fields, attributes, archetype} = useMemo(
     () => allocateSchema(
       schema,
       allocItems,
       allocVertices,
       allocIndices,
-      hasSegments,
+      isSingleTypedData ? data[0] : undefined,
       (key: string) => keys.includes(key),
     ),
-    [schema, keys, allocItems, allocVertices, allocIndices, hasSegments]
+    // Skip `data` as it's assigned in-place below
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [schema, keys, allocItems, allocVertices, allocIndices, isSingleTypedData],
   );
 
   // Blit all data into merged arrays if stale
   const slices = useMemo(() => {
-    const offsets: number[] = [0];
     const slices = [];
     const sliceKey = indexedKey ?? countKey;
 
+    // Fast path for single item TypedArrays
+    if (isSingleTypedData) {
+      for (const k in fields) {
+        const {dims, prop = k} = fields[k];
+        const array = attributes[k] = fields[k].array = data[0][prop];
+
+        if (k === sliceKey) {
+          slices.push(array.length / dims);
+        }
+      }
+
+      return slices;
+    }
+
     // Get index offsets for chunks
+    const offsets: number[] = [0];
     if (isIndexed) {
       const {dims, prop = countKey} = fields[countKey];
       const dimsIn = toCPUDims(dims);
@@ -214,22 +232,16 @@ export const Data: LiveComponent<DataProps<DataSchema>> = <S extends DataSchema>
       // Keep CPU-only layout, as useAggregator will widen for us
       const dimsIn = toCPUDims(dims);
 
-      if (itemCount === 1 && !accessor && isTypedArray(data[0][prop])) {
-        const array = attributes[k] = fields[k].array = data[0][prop];
-        if (slice) slices.push(array.length / dimsIn);
-      }
-      else {
-        let base = 0;
-        let offset = 0;
+      let base = 0;
+      let offset = 0;
 
-        for (let i = 0; i < itemCount; ++i) {
-          const from = accessor ? accessor(i + skip) : data ? data[i + skip][prop] : 0;
-          offset += copyRecursiveNumberArray(from, array, dimsIn, dimsIn, depth, offset, 1);
+      for (let i = 0; i < itemCount; ++i) {
+        const from = accessor ? accessor(i + skip) : data ? data[i + skip][prop] : 0;
+        offset += copyRecursiveNumberArray(from, array, dimsIn, dimsIn, depth, offset, 1);
 
-          if (indexed) offsetNumberArray(array, array, offsets[i] || 0, dimsIn, dimsIn, base, base, offset - base);
-          if (slice) slices.push((offset - base) / dimsIn + ((loops === true || (loops as boolean[])?.[i]) ? 3 : 0));
-          base = offset;
-        }
+        if (indexed) offsetNumberArray(array, array, offsets[i] || 0, dimsIn, dimsIn, base, base, offset - base);
+        if (slice) slices.push((offset - base) / dimsIn + ((loops === true || (loops as boolean[])?.[i]) ? 3 : 0));
+        base = offset;
       }
     }
 
@@ -242,6 +254,7 @@ export const Data: LiveComponent<DataProps<DataSchema>> = <S extends DataSchema>
     live ? NaN : virtual ? (version ?? NaN) : null, propData,
     itemCount, skip,
     countKey, indexedKey,
+    isSingleTypedData,
   ]);
 
   // Get emitters for data + segment data

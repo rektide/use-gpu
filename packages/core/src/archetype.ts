@@ -106,7 +106,7 @@ export const allocateSchema = (
   allocInstances: number = 0,
   allocVertices: number = 0,
   allocIndices: number = 0,
-  hasSegments?: boolean,
+  adopt?: Record<string, TypedArray>,
   predicate?: (prop: string) => boolean,
 ): {
   fields: Record<string, FieldArray>,
@@ -115,9 +115,6 @@ export const allocateSchema = (
 } => {
   const fields: Record<string, FieldArray> = {};
   const attributes: Record<string, TypedArray> = {};
-
-  let hasSingle = false;
-  let hasPlural = false;
 
   for (const k in schema) if (!predicate || predicate(k)) {
     const {format, prop = k, index, unwelded, spread, js} = schema[k] as DataField;
@@ -128,18 +125,11 @@ export const allocateSchema = (
     const isArray = isUniformArrayType(f);
     const alloc = isArray ? (index || unwelded) ? allocIndices : allocVertices : allocInstances;
 
-    const {array, dims, depth} = js ? (makeJSArray(f) as any) : makeCPUArray(f, alloc);
-
-    if (isArray) hasPlural = true;
-    else hasSingle = true;
+    const adopted = adopt?.[prop];
+    const {array, dims, depth} = adopted || js ? (makeJSArray(f, adopted) as any) : makeCPUArray(f, alloc);
 
     fields[k] = {array, dims, depth, format: f, length: alloc, prop};
     attributes[k] = array;
-  }
-
-  if (hasSingle && hasPlural && !hasSegments) {
-    // TODO: investigate if `slices` is needed
-    // throw new Error(`Cannot mix array and non-array data without 'segment' handler`);
   }
 
   const archetype = schemaToArchetype(schema, attributes);
@@ -201,9 +191,6 @@ export const schemaToEmitters = (
       else {
         // Single per slice
         if (spread && (values as any).length > dims) {
-          // TODO: investigate slices without segments
-          // eslint-disable-next-line
-          if (!slices) debugger;
           if (js) attributes[spread] = makeSpreadJSEmitter(values as any[], slices as VectorLike);
           else attributes[spread] = makeSpreadEmitter(values as TypedArray, slices as VectorLike, toCPUDims(dims), toGPUDims(dims));
         }

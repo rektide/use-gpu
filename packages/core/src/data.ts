@@ -14,9 +14,9 @@ export const alignSizeTo = (n: number, align: number) => Math.ceil(n / align) * 
 
 export const makeRawArray = (byteSize: number) => new ArrayBuffer(byteSize);
 
-export const makeJSArray = (type: UniformType): JSArray => {
+export const makeJSArray = (type: UniformType, adopt: VectorLike = []): JSArray => {
   const depth = getUniformArrayDepth(type);
-  return {array: [], dims: 1, length: 0, depth, format: type};
+  return {array: adopt as any[], dims: 1, length: 0, depth, format: type};
 };
 
 export const makeCPUArray = (type: UniformType, length: number): FieldArray => {

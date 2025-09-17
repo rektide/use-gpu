@@ -323,7 +323,7 @@ const aggregateMVTShape = (
     itemCount,
     dataCount,
     0,
-    true,
+    undefined,
     (key: string) => !!(shape as any)[key],
   );
 
