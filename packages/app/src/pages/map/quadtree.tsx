@@ -55,7 +55,6 @@ const fetchTile = async ({x, y, zoom}: QuadTreeKey) => {
 
   const color = [Math.random(), Math.random(), Math.random(), 1];
   const geometry = transformMesh(planeGeometry, matrix);
-  const bounds = toDataBounds(getBoundingBox(geometry.attributes.positions, 4));
 
   const {attributes: {positions}} = geometry;
   const n = positions.length / 4;
@@ -63,6 +62,8 @@ const fetchTile = async ({x, y, zoom}: QuadTreeKey) => {
     const i4 = i * 4;
     positions[i4 + 2] = Math.random() * .1;
   }
+
+  const bounds = toDataBounds(getBoundingBox(geometry.attributes.positions, 4));
 
   return {
     geometry,
