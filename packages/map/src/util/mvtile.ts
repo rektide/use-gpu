@@ -19,6 +19,9 @@ import { cutPolygons, clipTileEdges, classifyRings } from './tesselate';
 
 import { getLineSegments, getFaceSegmentsConcave, POINT_SCHEMA, LINE_SCHEMA, FACE_SCHEMA } from '@use-gpu/workbench';
 
+const DEBUG_LAYERS = false;
+const DEBUG_UNSTYLED = true;
+
 const POS = {positions: 'vec2<f32>'};
 const SCHEMAS = {
   point: adjustSchema(POINT_SCHEMA, POS),
@@ -33,6 +36,7 @@ export type MVTShapes = {
   line?: MVTLine,
   ring?: MVTLine,
   face?: MVTFace,
+  label?: MVTLabel,
 };
 
 export type MVTAggregates = {
@@ -49,6 +53,12 @@ export type MVTShape = {
   color: ColorLike[],
   depth: number[],
   zBias: number[],
+};
+
+export type MVTLabel = MVTShape & {
+  positions: XY[][],
+  text: string[],
+  size: number[],
 };
 
 export type MVTPoint = MVTShape & {
@@ -108,6 +118,14 @@ export const getMVTShapes = (
       depth: [],
       zBias: [],
     },
+    label: {
+      positions: [],
+      color: [],
+      size: [],
+      depth: [],
+      zBias: [],
+      text: [],
+    },
   };
 
   const addPoint = (
@@ -119,16 +137,15 @@ export const getMVTShapes = (
     const positions = geometry.map(({x, y}: Vec2) => transform(x, y));
     if (style.point) {
       if (properties.name) {
-        /*
-        shapes.label.push({
-          position: positions,
-          text: properties.name,
-          color: style.point.color,
-        });
-        */
+        shapes.label.positions.push(...positions);
+        shapes.label.color.push(style.font.fill);
+        shapes.label.size.push(style.font.size);
+        shapes.label.depth.push(style.font.depth);
+        shapes.label.zBias.push(style.font.zBias);
+        shapes.label.text.push(properties.name);
       }
-      else {
-        shapes.point.positions.push(positions);
+      if (true) {
+        shapes.point.positions.push(...positions);
         shapes.point.color.push(style.point.color);
         shapes.point.size.push(style.point.size);
         shapes.point.depth.push(style.point.depth);
@@ -146,15 +163,14 @@ export const getMVTShapes = (
     const positions = geometry.map((path) => path.map(({x, y}: Vec2) => transform(x, y)));
 
     if (properties.name) {
-      /*
-      shapes.label.push({
-        positions,
-        text: properties.name,
-        color: style.line.color,
-      });
-      */
+      shapes.label.positions.push(...positions);
+      shapes.label.color.push(style.font.fill);
+      shapes.label.size.push(style.font.size);
+      shapes.label.depth.push(style.font.depth);
+      shapes.label.zBias.push(style.font.zBias);
+      shapes.label.text.push(properties.name);
     }
-    else {
+    if (true) {
       shapes.line.positions.push(...positions);
 
       const n = geometry.length;
@@ -175,44 +191,56 @@ export const getMVTShapes = (
     transform: (x: number, y: number) => XY,
   ) => {
     const originalGeometry = geometry;
-    if (tesselate > 0) geometry = tesselateGeometry(geometry, [0, 0, extent, extent], tesselate);
 
-    if (style.face?.fill) {
-      const positions = geometry.map(polygon => polygon.map((ring: XY[]) => ring.map(([x, y]: XY) => transform(x, y))));
-
-      shapes.face.positions.push(...positions);
-      const n = geometry.length;
-      for (let i = 0; i < n; ++i) {
-        shapes.face.color.push(style.face.fill);
-        shapes.face.depth.push(style.face.depth);
-        shapes.face.zBias.push(style.face.zBias);
-      }
+    if (properties.name) {
+      shapes.label.positions.push(...positions);
+      shapes.label.color.push(style.font.fill);
+      shapes.label.size.push(style.font.size);
+      shapes.label.depth.push(style.font.depth);
+      shapes.label.zBias.push(style.font.zBias);
+      shapes.label.text.push(properties.name);
     }
+    if (true) {
+      if (tesselate > 0) geometry = tesselateGeometry(geometry, [0, 0, extent, extent], tesselate);
+      if (style.face?.fill) {
+        const positions = geometry.map(polygon => polygon.map((ring: XY[]) => ring.map(([x, y]: XY) => transform(x, y))));
 
-    if (style.face?.stroke) {
-      const {rings, lines} = clipTileEdges(originalGeometry, 0, 0, extent, extent);
-      if (rings.length) {
-        const positions = rings.map((path: XY[]) => path.map(([x, y]: XY) => transform(x, y)));
-        shapes.ring.positions.push(...positions);
-
-        const n = positions.length;
+        shapes.face.positions.push(...positions);
+        const n = geometry.length;
         for (let i = 0; i < n; ++i) {
-          shapes.ring.color.push(style.face.stroke);
-          shapes.ring.width.push(style.face.width);
-          shapes.ring.depth.push(style.face.depth);
-          shapes.ring.zBias.push(style.face.zBias + 1);
+          shapes.face.color.push(style.face.fill);
+          shapes.face.depth.push(style.face.depth);
+          shapes.face.zBias.push(style.face.zBias);
         }
       }
-      if (lines.length) {
-        const positions = lines.map((path: XY[]) => path.map(([x, y]: XY) => transform(x, y)));
-        shapes.line.positions.push(...positions);
 
-        const n = positions.length;
-        for (let i = 0; i < n; ++i) {
-          shapes.line.color.push(style.face.stroke);
-          shapes.line.width.push(style.face.width);
-          shapes.line.depth.push(style.face.depth);
-          shapes.line.zBias.push(style.face.zBias + 1);
+      if (style.face?.stroke) {
+        const {rings, lines} = clipTileEdges(originalGeometry, 0, 0, extent, extent);
+
+        if (rings.length) {
+          const positions = rings.map((path: XY[]) => path.map(([x, y]: XY) => transform(x, y)));
+          shapes.ring.positions.push(...positions);
+
+          const n = positions.length;
+          for (let i = 0; i < n; ++i) {
+            shapes.ring.color.push(style.face.stroke);
+            shapes.ring.width.push(style.face.width);
+            shapes.ring.depth.push(style.face.depth);
+            shapes.ring.zBias.push(style.face.zBias + 1);
+          }
+        }
+
+        if (lines.length) {
+          const positions = lines.map((path: XY[]) => path.map(([x, y]: XY) => transform(x, y)));
+          shapes.line.positions.push(...positions);
+
+          const n = positions.length;
+          for (let i = 0; i < n; ++i) {
+            shapes.line.color.push(style.face.stroke);
+            shapes.line.width.push(style.face.width);
+            shapes.line.depth.push(style.face.depth);
+            shapes.line.zBias.push(style.face.zBias + 1);
+          }
         }
       }
     }
@@ -227,13 +255,13 @@ export const getMVTShapes = (
     addPolygon([[[[0, 0], [256, 0], [256, 256], [0, 256]]]], {}, style, 256, transformGlobal);
   }
 
-  //const unstyled: string[] = [];
+  const unstyled: string[] = [];
 
   for (const k in layers) {
     const layer = layers[k];
     const {length, name} = layer;
 
-    //console.log("layer", name, layer, length)
+    DEBUG_LAYERS && console.log("layer", name, layer, length)
 
     for (let i = 0; i < length; ++i) {
       const feature = layer.feature(i);
@@ -244,7 +272,9 @@ export const getMVTShapes = (
       const ownStyles = styles[name + '/'+ klass] ?? styles[name] ?? styles[klass];
       const style = ownStyles ?? styles.default;
 
-      //if (!ownStyles) unstyled.push(`${klass}/${name} ${t}`);
+      if (DEBUG_UNSTYLED && !ownStyles) unstyled.push(`${klass}/${name} ${t}`);
+      
+      //if (klass === 'country') debugger;
 
       const transformTile = (x: number, y: number): XY => [
         (( ox + iz * (x / extent)) * 2 - 1),
@@ -288,6 +318,8 @@ export const getMVTShapes = (
   if (!shapes.line.positions.length)  delete s.line;
   if (!shapes.ring.positions.length)  delete s.ring;
   if (!shapes.face.positions.length)  delete s.face;
+
+  DEBUG_UNSTYLED && unstyled.length && console.warn('Unstyled', unstyled);
 
   return s;
 };

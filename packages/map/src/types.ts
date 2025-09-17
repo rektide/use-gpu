@@ -26,11 +26,16 @@ export type MVTStyleProperties = {
     zBias: any,
   },
   font: {
+    stroke: ColorLike,
+    fill: ColorLike,
+    outline: number,
+    size: number,
+    depth: number,
+
     family: string,
     style: string,
     weight: string | number,
     lineHeight: number,
-    size: number,
   },
 };
 

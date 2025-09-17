@@ -25,12 +25,16 @@ const DEFAULT_STYLE: MVTStyleProperties = {
   point: {
     color: [1, 1, 1, 1],
     shape: 'circle',
-    size: 5,
+    size: 3,
     depth: 0.5,
     zBias: 5,
     hollow: false,
   },
   font: {
+    stroke: [0, 0, 0, 1],
+    fill: [1, 1, 1, 1],
+    outline: 4,
+
     family: 'sans-serif',
     style: 'normal',
     weight: 'normal',

@@ -65,6 +65,77 @@ export const styleSheet = {
       zBias: -300,
     }
   },
+
+  country: {
+    font: {
+      color: parseColor('#008fff'),
+    },
+    point: {
+      color: parseColor('#008fff'),
+      size: 3,
+      depth: 0,
+    },
+  },
+  disputed_country: {
+    font: {
+      color: parseColor('#ff0000'),
+    },
+    point: {
+      color: parseColor('#ff0000'),
+      size: 3,
+      depth: 0,
+    },
+  },
+  state: {
+    font: {
+      color: parseColor('#008fff'),
+    },
+    point: {
+      color: parseColor('#008fff'),
+      size: 3,
+      depth: 0,
+    },
+  },
+  continent: {
+    font: {
+      color: parseColor('#ff8fff'),
+    },
+    point: {
+      color: parseColor('#ff8fff'),
+      size: 3,
+      depth: 0,
+    },
+  },
+  settlement: {
+    font: {
+      color: parseColor('#ff008f'),
+    },
+    point: {
+      color: parseColor('#ff008f'),
+      size: 3,
+      depth: 0,
+    },
+  },
+  ocean: {
+    font: {
+      color: parseColor('#ff8fff'),
+    },
+    point: {
+      color: parseColor('#ff8fff'),
+      size: 3,
+      depth: 0,
+    },
+  },
+  sea: {
+    font: {
+      color: parseColor('#ff8f00'),
+    },
+    point: {
+      color: parseColor('#ff8f00'),
+      size: 3,
+      depth: 0,
+    },
+  },
 };
 
 // @ts-ignore
