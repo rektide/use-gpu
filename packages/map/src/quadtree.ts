@@ -11,7 +11,7 @@ const DEBUG = false;
 
 export type QuadTreeProps<T> = {
   strategy: QuadTreeLODStrategy<T>,
-  fetch: (node: QuadTreeKey) => T,
+  fetch: (node: QuadTreeKey) => Promise<T>,
 
   maxFetches?: number,
 
@@ -31,7 +31,8 @@ type QuadTreeTileLoaderProps<T> = {
 
 type JSXRender<T> = (node: QuadTreeNode<T>) => LiveElement;
 
-export const QuadTree = <T>(props: QuadTreeProps<T>) => {
+// Return type `any` needed to avoid JSX type confusion between Live and React on generic LC<T>
+export const QuadTree = <T>(props: QuadTreeProps<T>): any => {
   const {
     strategy,
     fetch,

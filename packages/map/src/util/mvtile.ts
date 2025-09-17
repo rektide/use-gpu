@@ -252,11 +252,13 @@ export const getMVTShapes = (
       ];
 
       if (t === 1) {
-        const geometry = feature.loadGeometry().map(([{x, y}]: Vec2[]) => [x, y]);
+        // Defer conversion from Vec2 to XY until addPoint
+        const geometry = feature.loadGeometry().map(([p]: Vec2[]) => p);
         if (geometry) addPoint(geometry, properties, style, transformTile);
       }
       else if (t === 2) {
-        const geometry = feature.loadGeometry().map((rs: Vec2[]) => rs.map(({x, y}: Vec2) => [x, y]));
+        // Defer conversion from Vec2 to XY until addLine
+        const geometry = feature.loadGeometry();
         if (geometry) addLine(geometry, properties, style, transformTile);
       }
       else if (t === 3) {

@@ -10,7 +10,7 @@ export type DistanceLODOptions = {
   detail: number,
 };
 
-export const distanceLODStrategy = <T extends DistanceLODNode>(options: DistanceLODOptions) => {
+export const distanceLODStrategy = <T extends DistanceLODNode>(options: Partial<DistanceLODOptions>) => {
   const {
     minLevel = 0,
     maxLevel = 8,

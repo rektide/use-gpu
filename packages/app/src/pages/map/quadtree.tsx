@@ -52,7 +52,7 @@ const fetchTile = async ({x, y, zoom}: QuadTreeKey) => {
   );
 
   const color = [Math.random(), Math.random(), Math.random(), 1];
-  const geometry = transformMesh(makePlaneGeometry({width: 2, height: 2, axes: 'xy', detail: [32, 32]}), matrix);
+  const geometry = transformMesh(makePlaneGeometry({width: 2, height: 2, axes: 'xy', detail: [16, 16]}), matrix);
   const bounds = toDataBounds(getBoundingBox(geometry.attributes.positions, 4));
 
   const {attributes: {positions}} = geometry;
