@@ -1,5 +1,5 @@
 import type { LiveComponent } from '@use-gpu/live';
-import type { TypedArray, TextureSource, Atlas, Lazy } from '@use-gpu/core';
+import type { TypedArray, Lazy } from '@use-gpu/core';
 import type { ShaderSource } from '@use-gpu/shader';
 import type { SDFGlyphData } from '../text/types';
 
@@ -7,7 +7,7 @@ import { gather, use, memo, useOne } from '@use-gpu/live';
 import { useRawSource } from '../hooks/useRawSource';
 
 import { TransformContextProps } from '../providers/transform-provider';
-import { SDFFontProvider, useSDFFontContext } from '../text/providers/sdf-font-provider';
+import { useSDFFontContext } from '../text/providers/sdf-font-provider';
 import { GlyphSource } from '../text/glyph-source';
 import { RawLabels, RawLabelsFlags } from '../primitives/raw-labels';
 

@@ -12,8 +12,6 @@ import { useFrustumCuller } from '../hooks/useFrustumCuller';
 import { useFrustumPicker } from '../hooks/useFrustumPicker';
 import { QueueReconciler } from '../reconcilers/index';
 
-import { vec3 } from 'gl-matrix';
-
 import viewBindingWGSL, { ViewUniforms as ViewUniformsWGSL } from '@use-gpu/wgsl/use/view.wgsl';
 import { useInspectable } from '../hooks/useInspectable'
 

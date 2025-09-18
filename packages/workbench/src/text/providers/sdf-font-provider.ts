@@ -1,10 +1,10 @@
-import type { LiveComponent, LiveElement, PropsWithChildren } from '@use-gpu/live';
+import type { LiveComponent, PropsWithChildren } from '@use-gpu/live';
 import type { Atlas, Tuples, Rectangle } from '@use-gpu/core';
 import type { ShaderSource } from '@use-gpu/shader';
 import type { FontMetrics, GlyphMetrics } from '@use-gpu/glyph';
 import type { Alignment } from '../types';
 
-import { fence, provide, memo, yeet, useContext, useNoContext, useFiberId, useMemo, useOne, makeContext, incrementVersion } from '@use-gpu/live';
+import { provide, memo, yeet, useContext, useNoContext, useFiberId, useMemo, useOne, makeContext, incrementVersion } from '@use-gpu/live';
 import { glyphToSDF, rgbaToSDF, padRectangle } from '@use-gpu/glyph';
 import { makeAtlas, makeAtlasSource, resizeTextureSource, uploadAtlasMapping, updateMipTextureChain } from '@use-gpu/core';
 import { scrambleBits53, mixBits53 } from '@use-gpu/state';
@@ -70,9 +70,7 @@ export const SDFFontProvider: LiveComponent<SDFFontProviderProps> = memo(({
   height = 256,
   radius = 16,
   pad = 0,
-  fence: op = fence,
   children,
-  then,
 }: SDFFontProviderProps) => {
   pad += Math.ceil(radius * 0.75);
 

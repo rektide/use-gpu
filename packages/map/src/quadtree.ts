@@ -51,7 +51,7 @@ export const QuadTree = <T>(props: QuadTreeProps<T>): any => {
   const render = getRenderFunc(props);
   if (!render) return null;
   
-  const gatherTreeNode = useMemo(() => strategy(uniforms, parent), [uniforms, parent]);
+  const gatherTreeNode = useMemo(() => strategy(uniforms, parent), [strategy, uniforms, parent]);
   const loadJSX = (key: number) => keyed(QuadTreeTileLoader, key, {k: key, fetch});
 
   // Cache user-supplied JSX to avoid any redundant re-rendering
