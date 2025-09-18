@@ -17,14 +17,14 @@ import { toChunkCounts } from '@use-gpu/parse';
 
 import { cutPolygons, clipTileEdges, classifyRings } from './tesselate';
 
-import { getLineSegments, getFaceSegmentsConcave, POINT_SCHEMA, LINE_SCHEMA, FACE_SCHEMA, LABEL_SCHEMA } from '@use-gpu/workbench';
+import { getLineSegments, getFaceSegmentsConcave, POINT_CLOUD_SCHEMA, LINE_SCHEMA, FACE_SCHEMA, LABEL_SCHEMA } from '@use-gpu/workbench';
 
 const DEBUG_LAYERS = false;
 const DEBUG_UNSTYLED = true;
 
 const POS = {positions: 'vec2<f32>'};
 const SCHEMAS = {
-  point: adjustSchema(POINT_SCHEMA, POS),
+  point: adjustSchema(POINT_CLOUD_SCHEMA, POS),
   line:  adjustSchema(LINE_SCHEMA, POS),
   face:  adjustSchema(FACE_SCHEMA, POS),
   label: adjustSchema(LABEL_SCHEMA, POS),
@@ -58,7 +58,8 @@ export type MVTShape = {
 
 export type MVTLabel = MVTShape & {
   positions: XY[][],
-  label: string[],
+  labels: string[],
+  expand: number[],
   size: number[],
 };
 
@@ -125,7 +126,8 @@ export const getMVTShapes = (
       size: [],
       depth: [],
       zBias: [],
-      label: [],
+      expand: [],
+      labels: [],
     },
   };
 
@@ -136,21 +138,16 @@ export const getMVTShapes = (
     transform: (x: number, y: number) => XY,
   ) => {
     const positions = geometry.map(({x, y}: Vec2) => transform(x, y));
+    if (properties.name) {
+      addPointLabel(positions, style, properties.name);
+    }
+
     if (style.point) {
-      if (properties.name) {
-        shapes.label.positions.push(...positions);
-        shapes.label.color.push(style.font.fill);
-        shapes.label.size.push(style.font.size);
-        shapes.label.depth.push(style.font.depth);
-        shapes.label.label.push(properties.name);
-      }
-      //if (true) {
-        shapes.point.positions.push(...positions);
-        shapes.point.color.push(style.point.color);
-        shapes.point.size.push(style.point.size);
-        shapes.point.depth.push(style.point.depth);
-        shapes.point.zBias.push(style.point.zBias);
-      //}
+      shapes.point.positions.push(...positions);
+      shapes.point.color.push(style.point.color);
+      shapes.point.size.push(style.point.size);
+      shapes.point.depth.push(style.point.depth);
+      shapes.point.zBias.push(style.point.zBias);
     }
   }
 
@@ -162,12 +159,13 @@ export const getMVTShapes = (
   ) => {
     const positions = geometry.map((path) => path.map(({x, y}: Vec2) => transform(x, y)));
 
-    if (properties.name) {
+    if (false && properties.name) {
       shapes.label.positions.push(...positions);
       shapes.label.color.push(style.font.fill);
       shapes.label.size.push(style.font.size);
       shapes.label.depth.push(style.font.depth);
-      shapes.label.label.push(properties.name);
+      shapes.label.zBias.push(style.font.zBias);
+      shapes.label.labels.push(properties.name);
     }
     //if (true) {
       shapes.line.positions.push(...positions);
@@ -182,6 +180,33 @@ export const getMVTShapes = (
     //}
   }
 
+  const addPointLabel = (
+    positions: XY[][],
+    style: MVTStyleProperties,
+    text: string,
+  ) => {
+    if (style.font) {
+      if (style.font.outline) {
+        shapes.label.positions.push(...positions);
+        shapes.label.color.push(style.font.stroke);
+        shapes.label.size.push(style.font.size);
+        shapes.label.expand.push(style.font.outline);
+        shapes.label.depth.push(style.font.depth);
+        shapes.label.zBias.push(style.font.zBias);
+        shapes.label.labels.push(text);
+      }
+
+      shapes.label.positions.push(...positions);
+      shapes.label.color.push(style.font.fill);
+      shapes.label.size.push(style.font.size);
+      shapes.label.expand.push(0);
+      shapes.label.depth.push(style.font.depth);
+      shapes.label.zBias.push(style.font.zBias);
+      shapes.label.labels.push(text);
+    }    
+  };
+
+
   const addPolygon = (
     geometry: XY[][][],
     properties: Record<string, any>,
@@ -191,12 +216,13 @@ export const getMVTShapes = (
   ) => {
     const originalGeometry = geometry;
 
-    if (properties.name) {
+    if (false && properties.name) {
       shapes.label.positions.push(...geometry);
       shapes.label.color.push(style.font.fill);
       shapes.label.size.push(style.font.size);
       shapes.label.depth.push(style.font.depth);
-      shapes.label.label.push(properties.name);
+      shapes.label.zBias.push(style.font.zBias);
+      shapes.label.labels.push(properties.name);
     }
     //if (true) {
       if (tesselate > 0) geometry = tesselateGeometry(geometry, [0, 0, extent, extent], tesselate);
@@ -316,6 +342,7 @@ export const getMVTShapes = (
   if (!shapes.line.positions.length)  delete s.line;
   if (!shapes.ring.positions.length)  delete s.ring;
   if (!shapes.face.positions.length)  delete s.face;
+  if (!shapes.label.positions.length) delete s.label;
 
   DEBUG_UNSTYLED && unstyled.length && console.warn('Unstyled', unstyled);
 
@@ -329,7 +356,7 @@ export const aggregateMVTShapes = (shapes: MVTShapes): MVTAggregates => {
   if (shapes.line) out.line = aggregateMVTShape(shapes.line, SCHEMAS.line, getLineSegments);
   if (shapes.ring) out.ring = aggregateMVTShape(shapes.ring, SCHEMAS.line, getLineSegments, true);
   if (shapes.face) out.face = aggregateMVTShape(shapes.face, SCHEMAS.face, getFaceSegmentsConcave);
-  //if (shapes.label) out.label = aggregateMVTShape(shapes.label, SCHEMAS.label);
+  if (shapes.label) out.label = aggregateMVTShape(shapes.label, SCHEMAS.label);
 
   return out;
 };
@@ -362,8 +389,15 @@ const aggregateMVTShape = (
 
   // Blit all data into merged arrays
   for (const k in fields) {
+    const {js} = schema[k];
     const {array, dims, depth = 0, prop = k} = fields[k];
     const slice = k === 'positions';
+
+    if (js) {
+      array.length = 0;
+      array.push(...(shape as any)[prop]);
+      continue;
+    }
 
     const dimsIn = toCPUDims(dims);
 
@@ -452,7 +486,7 @@ const decorateMVTSegments = (
   const mergedSchema = {...schema, ...segmentSchema};
   const emitters = schemaToEmitters(mergedSchema, {...attributes, ...rest});
   const emitted = emitAttributes(schema, emitters, 1, total, indexed);
-
+  
   return [mergedSchema, emitted, total, indexed, sparse];
 };
 

@@ -180,12 +180,12 @@ export const schemaToEmitters = (
         // Unweld welded attribute
         if (needsUnweld) {
           if (js) attributes[key] = makeUnweldJSEmitter(values as any[], unwelds as VectorLike);
-          attributes[key] = makeUnweldEmitter(values as TypedArray, unwelds as VectorLike, toCPUDims(dims), toGPUDims(dims));
+          else attributes[key] = makeUnweldEmitter(values as TypedArray, unwelds as VectorLike, toCPUDims(dims), toGPUDims(dims));
         }
         // Direct attribute
         else {
           if (js) attributes[key] = makeCopyJSEmitter(values as any[]);
-          attributes[key] = values as TypedArray | number;
+          else attributes[key] = values as TypedArray | number;
         }
       }
       else {
@@ -197,7 +197,7 @@ export const schemaToEmitters = (
         // Single per item
         else {
           if (js) attributes[key] = makeCopyJSEmitter([values] as any[]);
-          attributes[key] = values as TypedArray | number;
+          else attributes[key] = values as TypedArray | number;
         }
       }
     }
@@ -217,7 +217,7 @@ export const emitAttributes = (
   const attributes: Record<string, any> = {};
 
   for (const key in schema) if (props[key] != null) {
-    const {format, ref, unwelded, index} = schema[key];
+    const {format, ref, unwelded, index, js} = schema[key];
     if (ref) continue;
 
     const values = props[key];
@@ -231,7 +231,7 @@ export const emitAttributes = (
         unwelded || index ? allocIndices :
         allocVertices
       );
-      const {array} = makeCPUArray(format as any, count);
+      const {array} = js ? makeJSArray(format as any) : makeCPUArray(format as any, count);
       values(array, 0, count);
 
       attributes[key] = array;

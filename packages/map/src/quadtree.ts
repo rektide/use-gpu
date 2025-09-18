@@ -1,7 +1,7 @@
 import type { LiveElement } from '@use-gpu/live';
 import type { QuadTreeKey, QuadTreeNode, QuadTreeLODStrategy, QuadTreeRoot } from './types';
 
-import { fence, gather, keyed, memo, yeet, useAwait, useOne, useState } from '@use-gpu/live';
+import { fence, gather, keyed, memo, yeet, useAwait, useMemo, useOne, useState } from '@use-gpu/live';
 import { toMurmur53, mixBits53 } from '@use-gpu/state';
 import { useMatrixContext, useViewContext, usePerFrame, getRenderFunc } from '@use-gpu/workbench';
 
@@ -51,7 +51,7 @@ export const QuadTree = <T>(props: QuadTreeProps<T>): any => {
   const render = getRenderFunc(props);
   if (!render) return null;
   
-  const gatherTreeNode = (node: QuadTreeNode<any>) => strategy(uniforms, parent, node);
+  const gatherTreeNode = useMemo(() => strategy(uniforms, parent), [uniforms, parent]);
   const loadJSX = (key: number) => keyed(QuadTreeTileLoader, key, {k: key, fetch});
 
   // Cache user-supplied JSX to avoid any redundant re-rendering

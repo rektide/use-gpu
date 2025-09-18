@@ -1,5 +1,5 @@
 import type { LiveComponent, PropsWithChildren, Ref } from '@use-gpu/live';
-import type { XYZ, ViewUniforms } from '@use-gpu/core';
+import type { XYZ, ViewCuller, ViewUniforms } from '@use-gpu/core';
 import type { ShaderModule } from '@use-gpu/shader';
 import type { PointerEvent } from '../interact/event';
 import type { PassBinding } from '../pass/types';
@@ -31,7 +31,7 @@ export const ViewContext = makeContext<ViewContextProps>(DEFAULT_VIEW_CONTEXT, '
 export type ViewContextProps = {
   uniforms: ViewUniforms,
   binding: PassBinding,
-  cull: (center: vec3 | number[], radius: number) => number | boolean,
+  cull: ViewCuller,
   pick: (event: PointerEvent) => [XYZ, XYZ],
 };
 

@@ -400,11 +400,12 @@ export const makeTextureAccessor = (
     return `@group(${set}) @binding(${binding}) var ${ns}${name}: ${type};\n`;
   }
 
-  const m = layout.match(/[0-9]/) ?? [2];
-  const dims = +m[0];
-  const dimsCast = dims === 1 ? 'f32' : `vec${dims}<f32>`;
-
   const t = layout.match(/<([^>]+)>/)?.[1] ?? 'f32';
+  const m = layout.match(/[0-9]/) ?? [2];
+
+  const dims = +m[0];
+  const dimsCast = dims === 1 ? t : `vec${dims}<${t}>`;
+
   const shaderType = (
     layout.match(/depth/) ? 'f32' :
     `vec4<${t}>`

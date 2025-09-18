@@ -10,9 +10,13 @@ import { makeAtlas, makeAtlasSource, resizeTextureSource, uploadAtlasMapping, up
 import { scrambleBits53, mixBits53 } from '@use-gpu/state';
 
 import { getShader } from '../../hooks/useShader';
+import { useInspectable } from '../../hooks/useInspectable'
+
 import { makeInlineCursor } from '../cursor';
 import { DebugContext } from '../../providers/debug-provider';
 import { DeviceContext } from '../../providers/device-provider';
+import { QueueReconciler } from '../../reconcilers/index';
+
 import { FontContext } from './font-provider';
 
 import { getLODBiasedTexture } from '@use-gpu/wgsl/fragment/lod-bias.wgsl';
@@ -37,8 +41,6 @@ export type SDFFontProviderProps = PropsWithChildren<{
   height?: number,
   radius?: number,
   pad?: number,
-  fence?: (c: LiveElement, then: (t: any) => LiveElement) => LiveElement,
-  then?: (atlas: Atlas, source: ShaderSource, gathered: any) => LiveElement
 }>;
 
 const NO_MAPPING = [0, 0, 0, 0] as Rectangle;
@@ -76,6 +78,7 @@ export const SDFFontProvider: LiveComponent<SDFFontProviderProps> = memo(({
 
   const device = useContext(DeviceContext);
   const rustText = useContext(FontContext);
+  const inspect = useInspectable();
 
   const {sdf2d: {subpixel, solidify, preprocess, postprocess}} = useContext(DebugContext);
 
@@ -190,17 +193,21 @@ export const SDFFontProvider: LiveComponent<SDFFontProviderProps> = memo(({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rustText, atlas, source]);
 
-  return rustText ? (
-    op(
-      provide(SDFFontContext, context, children),
-      (gathered: any) => {
-        const rects = bounds.flush();
-        if (rects.length) updateMipTextureChain(device, source, rects);
+  inspect({
+    output: {
+      sources: [source],
+    },
+  });
 
-        return then ? then(atlas, biasedSource, gathered) : yeet(gathered);
-      },
-    )
-  ) : null;
+  const {quote} = QueueReconciler;
+
+  return rustText ? [
+    quote(yeet(() => {
+      const rects = bounds.flush();
+      if (rects.length) updateMipTextureChain(device, source, rects);
+    })),
+    provide(SDFFontContext, context, children),
+  ] : null;
 }, 'SDFFontProvider');
 
 // Lay out glyphs from one or more spans into the given layout box.

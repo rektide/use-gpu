@@ -60,6 +60,16 @@ export const POINT_SCHEMA = {
   }),
 };
 
+export const POINT_CLOUD_SCHEMA = {
+  ...SHAPE_SCHEMA,
+  ...MATRIX_SCHEMA,
+  ...expandArrays({
+    positions: {format: 'array<vec4<f32>>'},
+    sizes:     {format: 'f32', single: 'size'},
+    depths:    {format: 'f32', single: 'depth'},
+  }),
+};
+
 export const LINE_SEGMENTS_SCHEMA = expandArrays({
   segments:  {format: 'i8', unwelded: true},
 });
@@ -116,6 +126,7 @@ export const LABEL_SCHEMA = {
     positions: {format: 'vec4<f32>', single: 'position'},
     sizes:     {format: 'f32', single: 'size'},
     depths:    {format: 'f32', single: 'depth'},
+    expands:   {format: 'f32', single: 'expand'},
     labels:    {format: 'string<u16>', single: 'label', js: true},
   }),
 };

@@ -66,75 +66,85 @@ export const styleSheet = {
     }
   },
 
+  disputed_country: {
+    font: null,
+    point: null,
+  },
+  disputed_state: {
+    font: null,
+    point: null,
+  },
+  disputed_settlement: {
+    font: null,
+    point: null,
+  },
+  disputed_sea: {
+    font: null,
+    point: null,
+  },
+  settlement: {
+    font: null,
+    point: null,
+  },
+  landform: {
+    font: null,
+    point: null,
+  },
+  glacier: {
+    font: null,
+    point: null,
+  },
+  
   country: {
     font: {
+      stroke: parseColor('#000000'),
       fill: parseColor('#008fff'),
+      size: 4,
+      outline: 1,
+      zBias: 100,
     },
-    point: {
-      color: parseColor('#008fff'),
-      size: 3,
-      depth: 0,
-    },
-  },
-  disputed_country: {
-    font: {
-      fill: parseColor('#ff0000'),
-    },
-    point: {
-      color: parseColor('#ff0000'),
-      size: 3,
-      depth: 0,
-    },
+    point: null,
   },
   state: {
     font: {
+      stroke: parseColor('#000000'),
       fill: parseColor('#008fff'),
+      size: 4,
+      outline: 1,
+      zBias: 100,
     },
-    point: {
-      color: parseColor('#008fff'),
-      size: 3,
-      depth: 0,
-    },
+    point: null,
   },
   continent: {
     font: {
-      fill: parseColor('#ff8fff'),
+      stroke: parseColor('#000000'),
+      fill: parseColor('#ffffff'),
+      size: 6,
+      outline: 1,
+      zBias: 100,
     },
-    point: {
-      color: parseColor('#ff8fff'),
-      size: 3,
-      depth: 0,
-    },
+    point: null,
   },
-  settlement: {
-    font: {
-      fill: parseColor('#ff008f'),
-    },
-    point: {
-      color: parseColor('#ff008f'),
-      size: 3,
-      depth: 0,
-    },
-  },
+
   ocean: {
     font: {
+      stroke: parseColor('#000000'),
       fill: parseColor('#ff8fff'),
+      size: 6,
+      outline: 3,
+      zBias: 100,
     },
-    point: {
-      color: parseColor('#ff8fff'),
-      size: 3,
-      depth: 0,
-    },
+    point: null,
   },
   sea: {
     font: {
+      stroke: parseColor('#000000'),
       fill: parseColor('#ff8f00'),
+      size: 4,
+      outline: 1,
+      zBias: 100,
     },
-    point: {
-      color: parseColor('#ff8f00'),
-      size: 3,
-      depth: 0,
-    },
+    point: null,
   },
 };
 

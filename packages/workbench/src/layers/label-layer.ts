@@ -7,7 +7,7 @@ import { gather, use, memo, useOne } from '@use-gpu/live';
 import { useRawSource } from '../hooks/useRawSource';
 
 import { TransformContextProps } from '../providers/transform-provider';
-import { SDFFontProvider } from '../text/providers/sdf-font-provider';
+import { SDFFontProvider, useSDFFontContext } from '../text/providers/sdf-font-provider';
 import { GlyphSource } from '../text/glyph-source';
 import { RawLabels, RawLabelsFlags } from '../primitives/raw-labels';
 
@@ -41,7 +41,6 @@ export type LabelLayerProps = RawLabelsFlags & {
   instances?: ShaderSource,
   transform?: TransformContextProps,
 
-  sdfRadius?: number,
   flip?: boolean,
   monochrome?: boolean,
 
@@ -78,7 +77,6 @@ export const LabelLayer: LiveComponent<LabelLayerProps> = memo((props: LabelLaye
     instances,
     transform,
 
-    sdfRadius,
     monochrome,
     detail,
 
@@ -92,63 +90,61 @@ export const LabelLayer: LiveComponent<LabelLayerProps> = memo((props: LabelLaye
   const strings = useOne(() => labels ?? (label != null ? [label] : []), labels ?? label);
 
   return (
-    use(SDFFontProvider, {
-      fence: gather,
-      radius: sdfRadius,
-      children:
-        use(GlyphSource, {
-          family,
-          weight,
-          style,
-          strings,
-          size: detail,
-          monochrome,
-        }),
-      then:
-        (
-          atlas: Atlas,
-          source: TextureSource,
-          [data] : [SDFGlyphData],
-        ) => {
-          const {sdf} = data;
-          const indices = useRawSource(data.indices, 'u32');
-          const rectangles = useRawSource(data.rectangles, 'vec4<f32>');
-          const layouts = useRawSource(data.layouts, 'vec2<f32>');
-          const uvs = useRawSource(data.uvs, 'vec4<f32>');
+    gather(
+      use(GlyphSource, {
+        family,
+        weight,
+        style,
+        strings,
+        size: detail,
+        monochrome,
+      }),
+      ([data] : [SDFGlyphData]) => {
+        const {sdf} = data;
 
-          return use(RawLabels, {
-            indices,
-            rectangles,
-            layouts,
-            uvs,
-            sdf,
-            texture: source,
+        if (data.indices.length === 0) return null;
 
-            instance,
-            instances,
-            transform,
+        const {getTexture} = useSDFFontContext();
+        const texture = getTexture();
 
-            position,
-            positions,
-            placement,
-            placements,
-            offset,
-            offsets,
-            size,
-            sizes,
-            depth,
-            depths,
-            color,
-            colors,
-            expand,
-            expands,
+        const indices = useRawSource(data.indices, 'u32');
+        const rectangles = useRawSource(data.rectangles, 'vec4<f32>');
+        const layouts = useRawSource(data.layouts, 'vec2<f32>');
+        const uvs = useRawSource(data.uvs, 'vec4<f32>');
 
-            mode,
+        return use(RawLabels, {
+          indices,
+          rectangles,
+          layouts,
+          uvs,
+          sdf,
+          texture,
 
-            ...rest,
-          });
-        },
-    })
-  );
+          instance,
+          instances,
+          transform,
+
+          position,
+          positions,
+          placement,
+          placements,
+          offset,
+          offsets,
+          size,
+          sizes,
+          depth,
+          depths,
+          color,
+          colors,
+          expand,
+          expands,
+
+          mode,
+
+          ...rest,
+        });
+      },
+    )
+  )
 }, 'LabelLayer');
 

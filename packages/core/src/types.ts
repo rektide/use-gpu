@@ -387,6 +387,8 @@ export type PickingUniforms = {
   pickingId: { value: number },
 };
 
+export type ViewCuller = (center: vec3 | number[], radius: number) => number | boolean;
+
 // Data ingestion
 
 export type Tuples<N extends number, T = number> = {

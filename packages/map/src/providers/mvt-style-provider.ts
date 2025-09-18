@@ -36,6 +36,7 @@ const DEFAULT_STYLE: MVTStyleProperties = {
     outline: 4,
     size: 16,
     depth: 0.5,
+    zBias: 1,
 
     family: 'sans-serif',
     style: 'normal',
@@ -65,6 +66,8 @@ export const MVTStyles: LiveComponent<MVTStylesProps> = (props: MVTStylesProps) 
       if (style.face?.stroke) out.face.stroke = parseColor(style.face.stroke);
       if (style.point?.color) out.point.color = parseColor(style.point.color);
       if (style.line?.color) out.line.color = parseColor(style.line.color);
+      if (style.font?.fill) out.font.fill = parseColor(style.font.fill);
+      if (style.font?.stroke) out.font.stroke = parseColor(style.font.stroke);
       return out;
     };
 

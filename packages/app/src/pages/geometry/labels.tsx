@@ -9,6 +9,7 @@ import {
   LinearRGB,
   Data, OrbitCamera,
   PointLayer, LabelLayer,
+  SDFFontProvider,
 } from '@use-gpu/workbench';
 import {
   Cursor, OrbitControls,
@@ -37,32 +38,36 @@ export const GeometryLabelsPage: LC = () => {
     <Camera>
       <Cursor cursor='move' />
       <LinearRGB tonemap="aces">
-        <Pass>
 
-          <Data
-            schema={pointSchema}
-            data={pointData}
-          >{
-            ({positions, colors, sizes}: GPUAttributes) => (<>
-              <PointLayer
-                positions={positions}
-                colors={colors}
-                sizes={sizes}
-                depth={0.5}
-              />
-              <LabelLayer
-                positions={positions}
-                colors={colors}
-                labels={labelData}
-                size={24}
-                depth={1}
-                placement={[0, -1]}
-                offset={20}
-              />
-            </>)
-          }</Data>
+          <Pass>
+            <SDFFontProvider>
 
-        </Pass>
+              <Data
+                schema={pointSchema}
+                data={pointData}
+              >{
+                ({positions, colors, sizes}: GPUAttributes) => (<>
+                  <PointLayer
+                    positions={positions}
+                    colors={colors}
+                    sizes={sizes}
+                    depth={0.5}
+                  />
+                  <LabelLayer
+                    positions={positions}
+                    colors={colors}
+                    labels={labelData}
+                    size={24}
+                    depth={1}
+                    placement={[0, -1]}
+                    offset={20}
+                  />
+                </>)
+              }</Data>
+
+            </SDFFontProvider>
+          </Pass>
+
       </LinearRGB>
     </Camera>
   </>);

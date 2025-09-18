@@ -225,7 +225,18 @@ export const Data: LiveComponent<DataProps<DataSchema>> = <S extends DataSchema>
       const accessor = virtual?.[k];
       if (!accessor && !data) continue;
 
+      const {js} = schema[k];
       const {array, dims, depth, prop = k} = fields[k];
+
+      if (js) {
+        array.length = 0;
+        for (let i = 0; i < itemCount; ++i) {
+          const from = accessor ? accessor(i + skip) : data ? data[i + skip][prop] : 0;
+          array.push(...from);
+        }
+        continue;
+      }
+
       const slice = k === sliceKey;
       const indexed = schema[k].index;
 

@@ -32,7 +32,9 @@ export const gatherQuadTreeNode = <T>(
     const next = queue.shift()!;
     const {nodes} = next;
 
-    if (shouldSplit(next)) {
+    const split = shouldSplit(next);
+
+    if (split) {
       if (next.nodes && next.nodes.indexOf(null) === -1) {
         queue.push(...next.nodes as QuadTreeNode<T>[]);
         if (inclusive) visibles.push(next);
@@ -51,11 +53,11 @@ export const gatherQuadTreeNode = <T>(
       }
     }
     else {
-      visibles.push(next);
+      if (split == false) visibles.push(next);
       if (next.nodes) collapsable.push(next.key);
     }
   }
-  
+
   collapsable.sort(() => Math.random() * 2 - 1);
 
   return [visibles, missing, collapsable];

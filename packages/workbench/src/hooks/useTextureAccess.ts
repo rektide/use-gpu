@@ -27,7 +27,7 @@ export const getTextureAccess = (
 ): LambdaSource => {
   const l = typeof level === 'string' ? null : level ? getSource({ name: 'level', format: 'u32', args: [] }, level) : null;
   const i = typeof index === 'string' ? null : index ? getSource({ name: 'index', format: 'u32', args: [] }, index) : null;
-  const t = proxy(texture, { variant: 'textureLoad', sampler: null });
+  const t = proxy(texture, { variant: 'textureLoad', sampler: null, absolute: false });
 
   const {layout, format, aspect} = texture;
   const type = getTextureSampleType(format, aspect);

@@ -134,7 +134,7 @@ export const InspectObject: FC<InspectObjectProps> = (props: InspectObjectProps)
       }</TreeIndent>
     ) : null;
 
-    let proto = formatPrototype(object[k]);
+    let proto = truncate(formatPrototype(object[k]), 80);
     if (object[k]?.length) proto += ' (' + object[k]?.length + ')';
 
     const showFull = (typeof object[k] === 'object' && depth < 20) || code;
