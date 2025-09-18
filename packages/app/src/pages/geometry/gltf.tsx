@@ -36,7 +36,7 @@ export const GeometryGLTFPage: LC = () => {
 
   return (<>
     <InfoBox>Load a .glb model using the GLTF package. Supports PBR materials.</InfoBox>
-    <EnvMapControls hasModel container={root} render={({preset, map, model, position, scale}) => (
+    <EnvMapControls hasModel hasTonemap container={root} render={({tonemap, preset, map, model, position, scale}) => (
       <Gather
         children={[
           <Gather
@@ -49,7 +49,7 @@ export const GeometryGLTFPage: LC = () => {
           />
         ]}
         then={([cubeMap]: TextureSource[]) => (
-          <LinearRGB tonemap="aces" gain={4}>
+          <LinearRGB tonemap={tonemap} gain={3}>
             <Cursor cursor='move' />
             <Camera>
               <Pass lights shadows ssao={1}>

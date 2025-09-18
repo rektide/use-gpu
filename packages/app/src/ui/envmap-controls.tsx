@@ -32,6 +32,7 @@ type EnvMapRenderProps = {
 type EnvMapControlsProps = {
   hasDebug?: boolean,
   hasModel?: boolean,
+  hasTonemap?: boolean,
   container?: Element | null,
   render?: (props: EnvMapRenderProps) => LiveElement,
 };
@@ -39,6 +40,12 @@ type EnvMapControlsProps = {
 // @ts-ignore
 const isDevelopment = process.env.NODE_ENV === 'development';
 const base = isDevelopment ? '/' : '/demo/';
+
+const TONEMAPS = [
+  {label: "ACES", value: 'aces'},
+  {label: "Hable/Uncharted2", value: 'hable'},
+  {label: "Unreal3", value: 'unreal'},
+];
 
 const MODELS = [
   {label: "Damaged Helmet", value: base + "gltf/DamagedHelmet/DamagedHelmet.gltf", position: [0, 0, 0], scale: 1},
@@ -93,12 +100,13 @@ export const ENVIRONMENTS = {
 } as Record<string, any>;
 
 export const EnvMapControls: LC<EnvMapControlsProps> = (props: EnvMapControlsProps) => {
-  const {hasDebug, hasModel, container, render} = props;
+  const {hasDebug, hasModel, hasTonemap, container, render} = props;
 
   const [position, setPosition] = useState(DEFAULT_MODEL.position);
   const [scale, setScale] = useState(DEFAULT_MODEL.scale);
   const [model, setModel] = useState(DEFAULT_MODEL.value);
 
+  const [tonemap, setTonemap] = useState('aces');
   const [preset, setPreset] = useState('park');
   const [approximate, setApproximate] = useState(false);
   const [seamFix, setSeamFix] = useState(true);
@@ -106,6 +114,7 @@ export const EnvMapControls: LC<EnvMapControlsProps> = (props: EnvMapControlsPro
 
   return fragment([
     render ? render({
+      tonemap,
       preset,
       map: approximate ? null : ENVIRONMENTS[preset],
       seamFix,
@@ -130,6 +139,15 @@ export const EnvMapControls: LC<EnvMapControlsProps> = (props: EnvMapControlsPro
             setScale(model.scale);
           }}>
             {MODELS.map(({label, value}) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </div>) : null}
+        {hasTonemap ? (<div>
+          Tonemap
+          <select value={tonemap} onChange={(e) => {
+            const m = e.target.value;
+            setTonemap(m);
+          }}>
+            {TONEMAPS.map(({label, value}) => <option key={value} value={value}>{label}</option>)}
           </select>
         </div>) : null}
         <div>

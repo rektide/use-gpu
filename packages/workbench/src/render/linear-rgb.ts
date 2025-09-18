@@ -1,6 +1,7 @@
 import type { LiveComponent, LiveElement, PropsWithChildren } from '@use-gpu/live';
 import type { UseGPURenderContext, TextureSource, ColorSpace } from '@use-gpu/core';
 
+import { proxy } from '@use-gpu/core';
 import { gather, use, useMemo, useOne } from '@use-gpu/live';
 import { chainTo } from '@use-gpu/shader/wgsl';
 
@@ -13,7 +14,9 @@ import { getShader } from '../hooks/useShader';
 import { useShaderRef } from '../hooks/useShaderRef';
 
 import { gainColor } from '@use-gpu/wgsl/fragment/gain.wgsl';
-import { tonemapACES } from '@use-gpu/wgsl/fragment/aces.wgsl';
+import { tonemapACES } from '@use-gpu/wgsl/tonemap/aces.wgsl';
+import { tonemapHable } from '@use-gpu/wgsl/tonemap/hable.wgsl';
+import { tonemapUnreal } from '@use-gpu/wgsl/tonemap/unreal.wgsl';
 
 export type LinearRGBProps = PropsWithChildren<{
   width?: number,
@@ -27,7 +30,7 @@ export type LinearRGBProps = PropsWithChildren<{
 
   colorInput?: ColorSpace,
   samples?: number,
-  tonemap?: 'aces' | 'linear',
+  tonemap?: 'aces' | 'hable' | 'unreal' | 'linear',
   gain?: number,
 
   label?: string,
@@ -58,10 +61,16 @@ export const LinearRGB: LiveComponent<LinearRGBProps> = (props: LinearRGBProps) 
       const g = useShaderRef(gain);
       const defs = useOne(() => ({IS_OPAQUE: !overlay}), overlay);
 
-      const filter = useMemo(() => {
+      const [filter, colorSpace] = useMemo(() => {
         let filter = getShader(gainColor, [g], defs);
+        let colorSpace = 'linear';
         if (tonemap === 'aces') filter = chainTo(filter, tonemapACES);
-        return filter;
+        if (tonemap === 'hable') filter = chainTo(filter, tonemapHable);
+        if (tonemap === 'unreal') {
+          filter = chainTo(filter, tonemapUnreal);
+          colorSpace = 'srgb';
+        }
+        return [filter, colorSpace];
         // eslint-disable-next-line react-hooks/exhaustive-deps
       }, [defs, tonemap, g]);
 
@@ -75,7 +84,7 @@ export const LinearRGB: LiveComponent<LinearRGBProps> = (props: LinearRGBProps) 
           overlay,
           children:
             use(RawFullScreen, {
-              texture: target.source,
+              texture: proxy(target.source, {colorSpace}),
               filter,
             }),
         }),
