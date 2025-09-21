@@ -49,7 +49,7 @@ export const PagePicker = (container: Element) => {
     use(HTML, {
       container,
       style: STYLE,
-      children: (<div style={{display: 'flex', alignItems: 'center'}}>
+      children: (<div style={{display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '16px 8px'}}>
         <button className="round" onClick={handlePrev} title="Go back">◀︎ Previous</button>
         <button className="round" onClick={handleNext} title="Go forward">Next ▶︎</button>
         <button className="round" onClick={handleCode} title="Show Source Code">{icon} Code</button>
