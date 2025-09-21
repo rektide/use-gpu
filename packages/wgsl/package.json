@@ -19,7 +19,8 @@
     "build:exports-ts": "ts-node --project ../../tsconfig.json scripts/exports-ts.ts",
     "build:exports-js": "ts-node --project ../../tsconfig.json scripts/exports-js.ts",
     "build:ts-out": "rm -rf ../../build/ts/wgsl 2>/dev/null; mkdir -p ../../build/ts/wgsl; cp -r ../../build/packages/wgsl/cjs ../../build/ts/wgsl/src",
-    "watch": "npm-watch"
+    "watch": "npm-watch",
+    "dev": "yarn run build; yarn run watch"
   },
   "watch": {
     "build:ts": {

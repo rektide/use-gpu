@@ -3,10 +3,10 @@ import Protobuf from 'pbf';
 import { VectorTile } from '@mapbox/vector-tile';
 import { getMVTShapes, aggregateMVTShapes } from '../util/mvtile';
 
-const loadMVT = async (x, y, zoom, url, options, styles, tesselate, flipY) => {
+const loadMVT = async (x, y, zoom, url, options, styles, locale, tesselate, flipY) => {
   const res = await fetch(url, options);
   if (res.status !== 200) return {};
-  
+
   let ab = await res.arrayBuffer();
 
   // MVT may be gzipped
@@ -20,7 +20,7 @@ const loadMVT = async (x, y, zoom, url, options, styles, tesselate, flipY) => {
   // Load raw MVT
   try {
     const mvt = new VectorTile(new Protobuf(ab));
-    const shapes = getMVTShapes(x, y, zoom, mvt, styles, tesselate, flipY);
+    const shapes = getMVTShapes(x, y, zoom, mvt, styles, locale, tesselate, flipY);
     const aggregate = aggregateMVTShapes(shapes);
     return aggregate;
   } catch (e) {

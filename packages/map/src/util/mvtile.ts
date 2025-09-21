@@ -81,6 +81,7 @@ export const getMVTShapes = (
   x: number, y: number, zoom: number,
   mvt: VectorTile,
   styles: MVTStyleSheet,
+  locale: string | null = null,
   tesselate: number = 0,
   flipY: boolean = false,
 ): MVTShapes => {
@@ -91,6 +92,8 @@ export const getMVTShapes = (
   const oy = y * iz;
 
   const {layers} = mvt;
+  
+  const nameProp = locale ? `name_${locale}` : 'name';
 
   const shapes: Required<MVTShapes> = {
     point: {
@@ -138,8 +141,8 @@ export const getMVTShapes = (
     transform: (x: number, y: number) => XY,
   ) => {
     const positions = geometry.map(({x, y}: Vec2) => transform(x, y));
-    if (properties.name) {
-      addPointLabel(positions, style, properties.name);
+    if (properties[nameProp]) {
+      addPointLabel(positions, style, properties[nameProp]);
     }
 
     if (style.point) {

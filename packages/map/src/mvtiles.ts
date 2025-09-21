@@ -26,6 +26,7 @@ const SCHEMAS = {
 //const URLS = new Set();
 
 export type MVTilesProps = {
+  locale?: string | null,
   strategy?: QuadTreeLODStrategy<MVTileData>,
   minTesselate?: number,
   maxFetches?: number,
@@ -56,6 +57,7 @@ type TileWorker = {
 
 export const MVTiles: LC<MVTilesProps> = (props: MVTilesProps) => {
   const {
+    locale,
     strategy,
     minTesselate = 0,
     maxFetches = 16,
@@ -92,7 +94,7 @@ export const MVTiles: LC<MVTilesProps> = (props: MVTilesProps) => {
     const bounds = toDataBounds(box);
 
     const data = await worker.loadMVT(
-      x, y, zoom, url, options, styles, tesselate, flipY,
+      x, y, zoom, url, options, styles, locale, tesselate, flipY,
     );
 
     return {...data, bounds};

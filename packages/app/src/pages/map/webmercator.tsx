@@ -98,9 +98,9 @@ export const styleSheet = {
   country: {
     font: {
       stroke: parseColor('#000000'),
-      fill: parseColor('#008fff'),
-      size: 4,
-      outline: 1,
+      fill: parseColor('#ff8fff'),
+      size: 2,
+      outline: 2/8,
       zBias: 100,
     },
     point: null,
@@ -108,9 +108,9 @@ export const styleSheet = {
   state: {
     font: {
       stroke: parseColor('#000000'),
-      fill: parseColor('#008fff'),
-      size: 4,
-      outline: 1,
+      fill: parseColor('#8fffff'),
+      size: 1,
+      outline: 1/8,
       zBias: 100,
     },
     point: null,
@@ -119,8 +119,8 @@ export const styleSheet = {
     font: {
       stroke: parseColor('#000000'),
       fill: parseColor('#ffffff'),
-      size: 6,
-      outline: 1,
+      size: 4,
+      outline: 4/8,
       zBias: 100,
     },
     point: null,
@@ -130,8 +130,8 @@ export const styleSheet = {
     font: {
       stroke: parseColor('#000000'),
       fill: parseColor('#ff8fff'),
-      size: 6,
-      outline: 3,
+      size: 4,
+      outline: 4/8,
       zBias: 100,
     },
     point: null,
@@ -140,8 +140,8 @@ export const styleSheet = {
     font: {
       stroke: parseColor('#000000'),
       fill: parseColor('#ff8f00'),
-      size: 4,
-      outline: 1,
+      size: 2,
+      outline: 2/8,
       zBias: 100,
     },
     point: null,
@@ -170,11 +170,11 @@ export const MapWebMercatorPage: LC = () => {
                 <MVTStyles styles={styleSheet}>
                   {USE_MAPBOX ? (
                     <MapboxProvider accessToken={accessToken}>
-                      <MVTiles strategy={lodStrategy} flipY debug />
+                      <MVTiles strategy={lodStrategy} flipY debug locale="en" />
                     </MapboxProvider>
                   ) : (
                     <MapTileProvider url={url}>
-                      <MVTiles strategy={lodStrategy} flipY debug />
+                      <MVTiles strategy={lodStrategy} flipY debug locale="en" />
                     </MapTileProvider>
                   )}
                 </MVTStyles>

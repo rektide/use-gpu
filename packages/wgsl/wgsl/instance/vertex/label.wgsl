@@ -97,7 +97,7 @@ use '@use-gpu/wgsl/use/view'::{ getViewResolution, worldToClip, getScreenScale, 
   return UIVertex(
     center,
     uv1,
-    sdfConfig,
+    vec4<f32>(sdfConfig.x, sdfConfig.y * glyphScale, 0.0, 0.0),
     sdfUV,
     clipUV,
     textureUV,
