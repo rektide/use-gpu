@@ -127,7 +127,7 @@ export const styleSheet = {
   ocean: {
     font: {
       stroke: parseColor('#000000'),
-      fill: parseColor('#3fcfff'),
+      fill: parseColor('#4fbfff'),
       size: 4,
       outline: 4/8,
       zBias: 100,
@@ -137,7 +137,7 @@ export const styleSheet = {
   sea: {
     font: {
       stroke: parseColor('#000000'),
-      fill: parseColor('#3f8fff'),
+      fill: parseColor('#3fafff'),
       size: 2,
       outline: 2/8,
       zBias: 100,
