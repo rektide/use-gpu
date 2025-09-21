@@ -82,11 +82,19 @@ export const styleSheet = {
     font: null,
     point: null,
   },
+  continent: {
+    font: null,
+    point: null,
+  },
   settlement: {
     font: null,
     point: null,
   },
   landform: {
+    font: null,
+    point: null,
+  },
+  wetland: {
     font: null,
     point: null,
   },
@@ -98,7 +106,7 @@ export const styleSheet = {
   country: {
     font: {
       stroke: parseColor('#000000'),
-      fill: parseColor('#ff8fff'),
+      fill: parseColor('#ffcf8f'),
       size: 2,
       outline: 2/8,
       zBias: 100,
@@ -108,19 +116,9 @@ export const styleSheet = {
   state: {
     font: {
       stroke: parseColor('#000000'),
-      fill: parseColor('#8fffff'),
+      fill: parseColor('#ffff8f'),
       size: 1,
       outline: 1/8,
-      zBias: 100,
-    },
-    point: null,
-  },
-  continent: {
-    font: {
-      stroke: parseColor('#000000'),
-      fill: parseColor('#ffffff'),
-      size: 4,
-      outline: 4/8,
       zBias: 100,
     },
     point: null,
@@ -129,7 +127,7 @@ export const styleSheet = {
   ocean: {
     font: {
       stroke: parseColor('#000000'),
-      fill: parseColor('#ff8fff'),
+      fill: parseColor('#3fcfff'),
       size: 4,
       outline: 4/8,
       zBias: 100,
@@ -139,7 +137,7 @@ export const styleSheet = {
   sea: {
     font: {
       stroke: parseColor('#000000'),
-      fill: parseColor('#ff8f00'),
+      fill: parseColor('#3f8fff'),
       size: 2,
       outline: 2/8,
       zBias: 100,

@@ -141,6 +141,7 @@ export const getMVTShapes = (
     transform: (x: number, y: number) => XY,
   ) => {
     const positions = geometry.map(({x, y}: Vec2) => transform(x, y));
+
     if (properties[nameProp]) {
       addPointLabel(positions, style, properties[nameProp]);
     }
