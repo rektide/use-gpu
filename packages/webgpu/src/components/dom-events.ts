@@ -96,6 +96,9 @@ export const DOMEvents: LiveComponent<DOMEventsProps> = memo((props: DOMEventsPr
       lastPosRef.current = [e.clientX, e.clientY];
     }
   });
+  useHandler(subscribeEvent, 'touchMove', (e: any) => {
+    e.preventDefault();
+  });
   useHandler(subscribeEvent, 'pointerOut', () => {
     lastPosRef.current = null;
   });
