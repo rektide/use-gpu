@@ -58,7 +58,7 @@ export const AnchorTrait = trait(
   },
   {
     placement: 'center',
-    offset: 5,
+    offset: [0, 0],
   },
 );
 

@@ -3,7 +3,7 @@ import type { QuadTreeRoot, QuadTreeNode } from '../types';
 export const gatherQuadTree = <T>(
   tree: QuadTreeRoot<T>,
   inclusive: boolean,
-  shouldSplit: (node: QuadTreeNode<T>) => boolean,
+  shouldSplit: (node: QuadTreeNode<T>) => boolean | null,
 ): [
   QuadTreeNode<T>[],
   number[],
@@ -13,7 +13,7 @@ export const gatherQuadTree = <T>(
 export const gatherQuadTreeNode = <T>(
   node: QuadTreeNode<T> | null,
   inclusive: boolean,
-  shouldSplit: (node: QuadTreeNode<T>) => boolean,
+  shouldSplit: (node: QuadTreeNode<T>) => boolean | null,
 ): [
   QuadTreeNode<T>[],
   number[],

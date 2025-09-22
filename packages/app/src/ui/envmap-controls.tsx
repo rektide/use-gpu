@@ -19,7 +19,10 @@ const STYLE = {
   background: 'rgba(0, 0, 0, .75)',
 };
 
+type Tonemap = 'aces' | 'hable' | 'unreal' | 'linear';
+
 type EnvMapRenderProps = {
+  tonemap: Tonemap,
   preset: string,
   map: any,
   seamFix: boolean,
@@ -45,7 +48,8 @@ const TONEMAPS = [
   {label: "ACES", value: 'aces'},
   {label: "Hable/Uncharted2", value: 'hable'},
   {label: "Unreal3", value: 'unreal'},
-];
+  {label: "Linear (none)", value: 'linear'},
+] as {label: string, value: Tonemap}[];
 
 const MODELS = [
   {label: "Damaged Helmet", value: base + "gltf/DamagedHelmet/DamagedHelmet.gltf", position: [0, 0, 0], scale: 1},
@@ -106,7 +110,7 @@ export const EnvMapControls: LC<EnvMapControlsProps> = (props: EnvMapControlsPro
   const [scale, setScale] = useState(DEFAULT_MODEL.scale);
   const [model, setModel] = useState(DEFAULT_MODEL.value);
 
-  const [tonemap, setTonemap] = useState('aces');
+  const [tonemap, setTonemap] = useState<Tonemap>('aces');
   const [preset, setPreset] = useState('park');
   const [approximate, setApproximate] = useState(false);
   const [seamFix, setSeamFix] = useState(true);
@@ -145,7 +149,7 @@ export const EnvMapControls: LC<EnvMapControlsProps> = (props: EnvMapControlsPro
           Tonemap
           <select value={tonemap} onChange={(e) => {
             const m = e.target.value;
-            setTonemap(m);
+            setTonemap(m as Tonemap);
           }}>
             {TONEMAPS.map(({label, value}) => <option key={value} value={value}>{label}</option>)}
           </select>

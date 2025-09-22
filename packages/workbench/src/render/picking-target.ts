@@ -173,7 +173,7 @@ export const PickingTarget: LiveComponent<PickingProps> = (props: PickingProps) 
       variant: 'textureLoad',
       format: pickingFormat,
       size: [width, height],
-      colorSpace: 'picking',
+      colorSpace: 'native',
       version: 0,
       id: Math.floor(Math.random() * 1000),
       hint: 'picking',

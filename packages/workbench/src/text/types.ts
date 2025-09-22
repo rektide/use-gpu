@@ -4,6 +4,7 @@ export type Alignment = 'start' | 'center' | 'end' | 'justify' | 'justify-start'
 
 export type SDFGlyphData = {
   id: number,
+  count: number,
   indices: TypedArray,
   layouts: TypedArray,
   rectangles: TypedArray,

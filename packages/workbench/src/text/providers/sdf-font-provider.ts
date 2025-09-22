@@ -291,6 +291,7 @@ export const useSDFGlyphData = (
 
     return {
       id,
+      count: i,
       indices,
       layouts,
       rectangles,

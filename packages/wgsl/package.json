@@ -109,6 +109,7 @@
     "./instance/surface/solid-surface.wgsl": "./src/instance/surface/solid-surface.wgsl.ts",
     "./instance/surface/solid-to-shaded.wgsl": "./src/instance/surface/solid-to-shaded.wgsl.ts",
     "./instance/surface/ssao-surface.wgsl": "./src/instance/surface/ssao-surface.wgsl.ts",
+    "./instance/vertex/arc-label.wgsl": "./src/instance/vertex/arc-label.wgsl.ts",
     "./instance/vertex/arrow.wgsl": "./src/instance/vertex/arrow.wgsl.ts",
     "./instance/vertex/deferred-light.wgsl": "./src/instance/vertex/deferred-light.wgsl.ts",
     "./instance/vertex/dual-contour.wgsl": "./src/instance/vertex/dual-contour.wgsl.ts",

@@ -51,50 +51,59 @@ export type MVTAggregates = {
   face?: MVTAggregate,
   label?: MVTAggregate,
   arcLabel?: MVTAggregate,
+  arcGeometry?: MVTAggregate,
 };
 
-export type MVTAggregate = AggregateItem;
+export type MVTAggregate = AggregateItem & {
+  sparse?: number,
+};
 
 export type MVTShape = {
   positions: any,
+};
+
+export type MVTShapeSingle = {
   color: ColorLike[],
   depth: number[],
   zBias: number[],
 };
 
-export type MVTLabel = MVTShape & {
-  positions: XY[][],
-  labels: string[],
-  expand: number[],
-  size: number[],
-};
-
-export type MVTArcLabel = MVTShape & {
-  positions: XY[][],
-  labels: string[],
-  expand: number[],
-  size: number[],
-};
-
-export type MVTPoint = MVTShape & {
+export type MVTPoint = MVTShapeSingle & {
   positions: XY[][],
   size: number[],
 };
 
-export type MVTLine = MVTShape & {
+export type MVTLine = MVTShapeSingle & {
   positions: XY[][],
   width: number[],
 };
 
-export type MVTFace = MVTShape & {
+export type MVTFace = MVTShapeSingle & {
   positions: XY[][][],
+};
+
+export type MVTLabel = MVTShapeSingle & {
+  positions: XY[],
+  labels: string[],
+  expand: number[],
+  size: number[],
+};
+
+export type MVTArcLabel = {
+  positions: XY[][],
+  labels: string[],
+  expands: number[],
+  sizes: number[],
+  colors: ColorLike[],
+  depths: number[],
+  zBiases: number[],
 };
 
 export const getMVTShapes = (
   x: number, y: number, zoom: number,
   mvt: VectorTile,
   styles: MVTStyleSheet,
-  locale: string | null = null,
+  locale: string | null | undefined = null,
   tesselate: number = 0,
   flipY: boolean = false,
 ): MVTShapes => {
@@ -169,7 +178,7 @@ export const getMVTShapes = (
     }
 
     if (style.point) {
-      shapes.point.positions.push(...positions);
+      shapes.point.positions.push(positions);
       shapes.point.color.push(style.point.color);
       shapes.point.size.push(style.point.size);
       shapes.point.depth.push(style.point.depth);
@@ -203,7 +212,7 @@ export const getMVTShapes = (
   }
 
   const addPointLabel = (
-    positions: XY[][],
+    positions: XY[],
     style: MVTStyleProperties,
     text: string,
   ) => {
@@ -214,7 +223,7 @@ export const getMVTShapes = (
         shapes.label.size.push(style.font.size);
         shapes.label.expand.push(style.font.outline);
         shapes.label.depth.push(style.font.depth);
-        shapes.label.zBias.push(style.font.zBias);
+        shapes.label.zBias.push(style.font.zBias - 1);
 
         shapes.label.labels.push(text);
       }
@@ -244,7 +253,7 @@ export const getMVTShapes = (
         shapes.arcLabel.sizes.push(style.font.size);
         shapes.arcLabel.expands.push(style.font.outline);
         shapes.arcLabel.depths.push(style.font.depth);
-        shapes.arcLabel.zBiases.push(style.font.zBias);
+        shapes.arcLabel.zBiases.push(style.font.zBias - 1);
       }
 
       shapes.arcLabel.positions.push(...positions);
@@ -267,15 +276,18 @@ export const getMVTShapes = (
   ) => {
     const originalGeometry = geometry;
 
-    if (false && properties.name) {
+    if (properties[nameProp]) {
+      /*
       shapes.label.positions.push(...geometry);
       shapes.label.color.push(style.font.fill);
       shapes.label.size.push(style.font.size);
       shapes.label.depth.push(style.font.depth);
       shapes.label.zBias.push(style.font.zBias);
       shapes.label.labels.push(properties.name);
+      */
     }
-    //if (true) {
+    
+    if (style.face) {
       if (tesselate > 0) geometry = tesselateGeometry(geometry, [0, 0, extent, extent], tesselate);
       if (style.face?.fill) {
         const positions = geometry.map(polygon => polygon.map((ring: XY[]) => ring.map(([x, y]: XY) => transform(x, y))));
@@ -318,7 +330,7 @@ export const getMVTShapes = (
           }
         }
       }
-    //}
+    }
   };
 
   const transformGlobal = (x: number, y: number): XY => [
@@ -414,7 +426,6 @@ export const aggregateMVTShapes = (shapes: MVTShapes): MVTAggregates => {
     out.arcLabel = aggregateMVTShape(shapes.arcLabel, SCHEMAS.arcLabel, undefined, false, false, false, 'labels', 1);
     out.arcGeometry = aggregateMVTShape(shapes.arcLabel, SCHEMAS.arcGeometry, getArcSegments);
 
-    out.arcLabel.maxArc = out.arcGeometry.sparse;
     out.arcLabel.attributes.anchors = out.arcGeometry.attributes.anchors;
     delete out.arcGeometry.attributes.anchors;
   }
@@ -429,10 +440,10 @@ const aggregateMVTShape = (
   loop?: boolean,
   start?: boolean,
   end?: boolean,
-  countKey?: string = 'positions',
-  countDims?: number = 2,
+  countKey: string = 'positions',
+  countDims: number = 2,
 ) => {
-  const countAttribute = shape[countKey];
+  const countAttribute = (shape as Record<string, any[]>)[countKey];
   const [chunks, groups] = toChunkCounts(countAttribute, countDims);
 
   const itemCount = countAttribute.length;
@@ -457,8 +468,8 @@ const aggregateMVTShape = (
     const slice = k === countKey;
 
     if (js) {
-      array.length = 0;
-      array.push(...(shape as any)[prop]);
+      (array as any).length = 0;
+      (array as any).push(...(shape as any)[prop]);
       
       if (slice) slices.push(...seq(array.length).map(() => 1));
       continue;

@@ -7,6 +7,7 @@ import { resolve, seq } from '@use-gpu/core';
 import { gather, use, memo, useOne } from '@use-gpu/live';
 import { useApplyTransform } from '../hooks/useApplyTransform';
 import { useDataLength } from '../hooks/useDataBinding';
+import { useDerivedSource } from '../hooks/useDerivedSource';
 import { useRawSource } from '../hooks/useRawSource';
 import { useSource } from '../hooks/useSource';
 import { useScratchSource } from '../hooks/useScratchSource';
@@ -16,7 +17,7 @@ import { useShader } from '../hooks/useShader';
 import { TransformContextProps } from '../providers/transform-provider';
 
 import { Dispatch } from '../queue/dispatch';
-//import { Readback } from '../primitives/readback';
+// import { Readback } from '../primitives/readback';
 import { PassReconciler } from '../reconcilers/index';
 import { useSDFFontContext } from '../text/providers/sdf-font-provider';
 import { GlyphSource } from '../text/glyph-source';
@@ -25,11 +26,15 @@ import { RawLabels, RawLabelsFlags } from '../primitives/raw-labels';
 
 import { main as computeArcLength } from '@use-gpu/wgsl/instance/compute/arc-length.wgsl';
 import { main as computeArcPrefixSum } from '@use-gpu/wgsl/instance/compute/arc-prefix-sum.wgsl';
+import { attachArcLabelTo } from '@use-gpu/wgsl/instance/vertex/arc-label.wgsl';
 
 const {quote} = PassReconciler;
 
 const POSITIONS: UniformAttribute = { format: 'vec4<f32>', name: 'getPosition' };
 const TRIMS: UniformAttribute = { format: 'vec2<u32>', name: 'getTrim' };
+const ANCHORS: UniformAttribute = { format: 'vec2<u32>', name: 'getAnchor' };
+
+const READ_ONLY_SOURCE = { readWrite: false };
 const READ_WRITE_SOURCE_VOLATILE = { readWrite: true, flags: GPUBufferUsage?.STORAGE | GPUBufferUsage?.COPY_SRC, volatile: true };
 
 export type ArcLabelLayerProps = RawLabelsFlags & {
@@ -42,6 +47,7 @@ export type ArcLabelLayerProps = RawLabelsFlags & {
   color?: number[] | TypedArray,
   expand?: number,
   trim?: TypedArray,
+  anchor?: TypedArray,
 
   positions?: ShaderSource,
   placements?: ShaderSource,
@@ -52,6 +58,7 @@ export type ArcLabelLayerProps = RawLabelsFlags & {
   colors?: ShaderSource,
   expands?: ShaderSource,
   trims?: ShaderSource,
+  anchors?: ShaderSource,
 
   label?: string,
   labels?: string[] | Uint16Array,
@@ -67,6 +74,7 @@ export type ArcLabelLayerProps = RawLabelsFlags & {
   flip?: boolean,
   monochrome?: boolean,
 
+  maxArc?: number,
   detail?: number,
   count?: Lazy<number>,
 };
@@ -87,6 +95,19 @@ export const ArcLabelLayer: LiveComponent<ArcLabelLayerProps> = memo((props: Arc
     expand,
     expands,
 
+    // eslint-disable-next-line  @typescript-eslint/no-unused-vars
+    position,
+    // eslint-disable-next-line  @typescript-eslint/no-unused-vars
+    positions,
+    // eslint-disable-next-line  @typescript-eslint/no-unused-vars
+    trim,
+    // eslint-disable-next-line  @typescript-eslint/no-unused-vars
+    trims,
+    // eslint-disable-next-line  @typescript-eslint/no-unused-vars
+    anchor,
+    // eslint-disable-next-line  @typescript-eslint/no-unused-vars
+    anchors,
+
     label,
     labels,
 
@@ -102,8 +123,7 @@ export const ArcLabelLayer: LiveComponent<ArcLabelLayerProps> = memo((props: Arc
     detail,
     maxArc = 64,
 
-    // eslint-disable-next-line  @typescript-eslint/no-unused-vars
-    count,
+    count: propCount,
     mode = 'opaque',
 
     ...rest
@@ -113,8 +133,9 @@ export const ArcLabelLayer: LiveComponent<ArcLabelLayerProps> = memo((props: Arc
 
   const ps = useSource(POSITIONS, useShaderRef(props.position, props.positions));
   const ts = useSource(TRIMS, useShaderRef(props.trim, props.trims));
+  const as = useSource(ANCHORS, useShaderRef(props.anchor, props.anchors));
 
-  const {positions} = useApplyTransform(ps, transform);
+  const {positions: getPosition} = useApplyTransform(ps, transform);
 
   const logMaxArc = Math.ceil(Math.log2(maxArc));
 
@@ -128,10 +149,11 @@ export const ArcLabelLayer: LiveComponent<ArcLabelLayerProps> = memo((props: Arc
         size: detail,
         monochrome,
       }),
-      ([data] : [SDFGlyphData]) => {
-        const {sdf} = data;
+      ([data] : SDFGlyphData[]) => {
+        if (!data) return null;
 
-        if (data.indices.length === 0) return null;
+        const {count, sdf} = data;
+        if (count === 0) return null;
 
         const {getTexture} = useSDFFontContext();
         const texture = getTexture();
@@ -141,11 +163,14 @@ export const ArcLabelLayer: LiveComponent<ArcLabelLayerProps> = memo((props: Arc
         const layouts = useRawSource(data.layouts, 'vec2<f32>');
         const uvs = useRawSource(data.uvs, 'vec4<f32>');
 
-        const vertexCount = useDataLength(count, props.positions);
-        const [arcLengths, allocateArcLengths] = useScratchSource('vec4<f32>', READ_WRITE_SOURCE_VOLATILE);        
+        const vertexCount = useDataLength(propCount, props.positions);
+        const [arcLengths, allocateArcLengths] = useScratchSource('f32', READ_WRITE_SOURCE_VOLATILE);        
+
         const onDispatch = () => {
           allocateArcLengths(resolve(vertexCount));
         };
+
+        const arcLengthsReadout = useDerivedSource(arcLengths, READ_ONLY_SOURCE);
 
         const makeOnPassDispatch = (count: number) => () => {
           stepCount.current = count;
@@ -157,7 +182,7 @@ export const ArcLabelLayer: LiveComponent<ArcLabelLayerProps> = memo((props: Arc
         const arcLengthShader = useShader(
           computeArcLength, [
             dispatchSize,
-            positions,
+            getPosition,
             ts,
             arcLengths,
           ],
@@ -169,6 +194,14 @@ export const ArcLabelLayer: LiveComponent<ArcLabelLayerProps> = memo((props: Arc
             stepCount,
             ts,
             arcLengths,
+          ],
+        );
+        
+        const attachLabelShader = useShader(
+          attachArcLabelTo, [
+            getPosition,
+            as,
+            arcLengthsReadout,
           ],
         );
 
@@ -207,6 +240,8 @@ export const ArcLabelLayer: LiveComponent<ArcLabelLayerProps> = memo((props: Arc
 
         const render = (
           use(RawLabels, {
+            count,
+
             indices,
             rectangles,
             layouts,
@@ -230,6 +265,8 @@ export const ArcLabelLayer: LiveComponent<ArcLabelLayerProps> = memo((props: Arc
             colors,
             expand,
             expands,
+
+            attachTo: attachLabelShader,
 
             mode,
 

@@ -1,36 +1,37 @@
-import type { ColorLike, DataBounds, ViewCuller, ViewUniforms } from '@use-gpu/core';
+import type { ColorLike, DataBounds, ViewUniforms } from '@use-gpu/core';
 import { mat4 } from 'gl-matrix';
 
 export type MVTStyleSheet = Record<string, MVTStyleProperties>;
 
 export type MVTStyleProperties = {
-  face: {
+  face: null | {
     stroke: ColorLike,
     fill: ColorLike,
     width: number,
     depth: number,
-    zBias: any,
+    zBias: number,
   },
-  line: {
+  line: null | {
     color: ColorLike,
     width: number,
     depth: number,
-    zBias: any,
+    zBias: number,
   },
-  point: {
+  point: null | {
     color: ColorLike,
     shape: any,
     hollow: boolean,
     size: number,
     depth: number,
-    zBias: any,
+    zBias: number,
   },
-  font: {
+  font: null | {
     stroke: ColorLike,
     fill: ColorLike,
     outline: number,
     size: number,
     depth: number,
+    zBias: number,
 
     family: string,
     style: string,
@@ -59,9 +60,7 @@ export type QuadTreeNode<T> = {
 export type QuadTreeNodes<T> = (QuadTreeNode<T> | null)[] | null;
 
 export type QuadTreeLODStrategy<T> = (
-  cull: ViewCuller,
   uniforms: ViewUniforms,
-) => (
   matrix: mat4 | null,
 ) => (
   node: QuadTreeNode<T>,

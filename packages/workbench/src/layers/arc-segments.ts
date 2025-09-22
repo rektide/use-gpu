@@ -2,7 +2,7 @@ import type { TypedArray, VectorLike } from '@use-gpu/core';
 
 import { useMemo } from '@use-gpu/live';
 import { accumulateChunks, generateChunkSegments, generateChunkArcs, alignSizeTo } from '@use-gpu/core';
-import { useRawSource, useNoRawSource } from '../hooks/useRawSource';
+import { useRawSource } from '../hooks/useRawSource';
 import { ARC_SEGMENTS_SCHEMA, ARC_ANCHORS_SCHEMA } from './schemas';
 
 export type ArcSegmentsData = {

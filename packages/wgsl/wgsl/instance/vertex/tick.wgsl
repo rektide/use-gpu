@@ -26,7 +26,7 @@ use '@use-gpu/wgsl/use/view'::{ worldToClip, getWorldScale };
 
   let center = transformPosition(anchor);
   let c = worldToClip(center);
-  let s = getWorldScale(c.w, depth) / 2.0;
+  let s = getWorldScale(c.w, depth);
 
   if (length(tangent) > 0.0) {
     let diff = transformDifferential(tangent, anchor, false).xyz;

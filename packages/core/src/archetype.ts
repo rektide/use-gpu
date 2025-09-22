@@ -232,7 +232,7 @@ export const emitAttributes = (
         allocVertices
       );
       const {array} = js ? makeJSArray(format as any) : makeCPUArray(format as any, count);
-      values(array, 0, count);
+      values(array as any, 0, count);
 
       attributes[key] = array;
     }

@@ -3,9 +3,9 @@ import type { CPUGeometry, StorageSource, LambdaSource } from '@use-gpu/core';
 import type { FetchAPIOptions } from '@use-gpu/workbench';
 import type { DistanceLODNode, MVTStyleSheet, QuadTreeKey, QuadTreeNode, QuadTreeLODStrategy } from './types';
 
-import { adjustSchema, toDataBounds } from '@use-gpu/core';
+import { toDataBounds } from '@use-gpu/core';
 import { use, fragment, useResource } from '@use-gpu/live';
-import { AABBHelper, Data, PointLayer, LineLayer, FaceLayer, LabelLayer, ArcLabelLayer, SDFFontProvider, POINT_SCHEMA, LINE_SCHEMA, FACE_SCHEMA, LABEL_SCHEMA, ARC_LABEL_SCHEMA } from '@use-gpu/workbench';
+import { AABBHelper, Data, PointLayer, LineLayer, FaceLayer, LabelLayer, ArcLabelLayer, SDFFontProvider } from '@use-gpu/workbench';
 
 import { useTileContext } from './providers/tile-provider';
 import { useMVTStyleContext } from './providers/mvt-style-provider';
@@ -33,7 +33,8 @@ export type MVTileData = DistanceLODNode & {
   ring?: CPUGeometry,
   face?: CPUGeometry,
   label?: CPUGeometry,
-  arcLabel?: CPUGeometry & { maxArc: number },
+  arcLabel?: CPUGeometry,
+  arcGeometry?: CPUGeometry & { sparse: number },
 };
 
 type TileWorker = {
@@ -44,6 +45,7 @@ type TileWorker = {
     url: string,
     options: FetchAPIOptions,
     styles: MVTStyleSheet,
+    locale?: string | null,
     tesselate?: number,
     flipY?: boolean,
   ) => Promise<MVTAggregates>,
@@ -101,7 +103,7 @@ export const MVTiles: LC<MVTilesProps> = (props: MVTilesProps) => {
       out.push(use(AABBHelper, {
         min: data.bounds.min,
         max: data.bounds.max,
-        color: [1, 0.8, 0.2, 0.5],
+        color: [0.5, 0.5, 0.8, 0.02],
         mode: 'transparent',
         width: 2,
       }));
@@ -147,7 +149,7 @@ export const MVTiles: LC<MVTilesProps> = (props: MVTilesProps) => {
         render: (props: Record<string, StorageSource | LambdaSource>) => use(LabelLayer, {
           ...props,
           detail: 32,
-          labels: data.label.attributes.labels,
+          labels: data.label?.attributes.labels,
         }),
       }));
     }
@@ -159,14 +161,15 @@ export const MVTiles: LC<MVTilesProps> = (props: MVTilesProps) => {
         render: (labelProps: Record<string, StorageSource | LambdaSource>) => 
           use(Data, {
             immutable: true,
-            data: data.arcGeometry.attributes,
+            data: data.arcGeometry?.attributes,
             schema: SCHEMAS.arcGeometry,
             render: (geometryProps: Record<string, StorageSource | LambdaSource>) =>
               use(ArcLabelLayer, {
                 ...labelProps,
                 ...geometryProps,
                 detail: 32,
-                labels: data.arcLabel.attributes.labels,
+                maxArc: data.arcGeometry?.sparse,
+                labels: data.arcLabel?.attributes.labels,
               }),
           }),
       }));

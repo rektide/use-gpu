@@ -1,6 +1,98 @@
-@export fn attachArcLabelTo(i: u32, xy: vec2<f32>, depth: f32) -> vec4<f32> {
+use '@use-gpu/wgsl/use/view'::{ getViewResolution, worldToClip, getWorldScale };
+
+const SMOOTH_TANGENTS = true;
+
+@optional @link fn getPosition(i: u32) -> vec4<f32> { return vec4<f32>(0.0, 0.0, 0.0, 1.0); };
+@optional @link fn getAnchor(i: u32) -> vec2<u32> { return vec2<u32>(0); };
+@optional @link fn getArcLength(i: u32) -> f32 { return 0.0; };
+
+@optional @link fn getNormal() -> vec3<f32> { return vec3<f32>(0.0, 1.0, 0.0); };
+
+@export fn attachArcLabelTo(
+  i: u32,
+  shape: vec2<f32>,
+  origin: vec2<f32>,
+  xy: vec2<f32>,
+  depth: f32,
+  scale: f32,
+  offset: vec2<f32>,
+  flip: vec2<f32>,
+) -> vec4<f32> {
+
+  // Get arc geometry
+  let anchor = getAnchor(i);
+  let totalLength = getArcLength(anchor.y);
+
+  // Sample midpoint
+  let position = getPosition((anchor.x + anchor.y) / 2);
+  let center = worldToClip(position);
+
+  // Lerp between fixed size and full perspective.
+  let worldScale = getWorldScale(center.w, depth) * scale;
+  let lengthScale = worldScale / max(worldScale * shape.x / totalLength, 1.0);
+
+  let finalXY = ((xy + origin) * lengthScale) * flip;
+  let finalU = finalXY.x + totalLength / 2.0;
+
+  let pt = sampleArc(anchor, finalU, totalLength);
+
+  let normal = getNormal();
+  let bitangent = cross(pt.t, normal);
+  let worldPos = pt.p - bitangent * finalXY.y;
+
+  return worldToClip(vec4<f32>(worldPos, 1.0));
+};
+
+struct PositionTangent {
+  p: vec3<f32>,
+  t: vec3<f32>,
+};
+
+fn sampleArc(anchor: vec2<u32>, at: f32, total: f32) -> PositionTangent {
+  var s = anchor.x;
+  var e = anchor.y;
   
+  var atc = clamp(at, 0.0, total);
   
+  for (var i = 0; i < 8; i++) {
+    let m = s + (e - s + 1) / 2;
+    let v = getArcLength(m);
+
+    if (v > atc) { e = m - 1; }
+    else { s = m; }
+
+    if (s == e) {
+      break;
+    }
+  }
   
-  return vec4<f32>(0.0);
+  let a = min(s, anchor.y - 1);
+  let b = a + 1;
+  
+  let la = getArcLength(a);
+  let lb = getArcLength(b);
+  let f = (at - la) / (lb - la);
+  
+  let pa = getPosition(a).xyz;
+  let pb = getPosition(b).xyz;
+
+  let pos = mix(pa, pb, f);
+
+  if (SMOOTH_TANGENTS) {
+    let p = max(anchor.x, a - 1);
+    let n = min(anchor.y, b + 1);
+
+    let pp = getPosition(p).xyz;
+    let pn = getPosition(n).xyz;
+
+    let tgt1 = normalize(pb - pp);
+    let tgt2 = normalize(pn - pa);
+
+    let tgt = normalize(mix(tgt1, tgt2, f));
+    return PositionTangent(pos, tgt);
+  }
+  else {
+    let tgt = normalize(pb - pa);
+    return PositionTangent(pos, tgt);
+  }
 };

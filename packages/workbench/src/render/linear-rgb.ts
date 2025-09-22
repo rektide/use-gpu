@@ -84,7 +84,8 @@ export const LinearRGB: LiveComponent<LinearRGBProps> = (props: LinearRGBProps) 
           overlay,
           children:
             use(RawFullScreen, {
-              texture: proxy(target.source, {colorSpace}),
+              // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+              texture: proxy(target.source!, {colorSpace}),
               filter,
             }),
         }),

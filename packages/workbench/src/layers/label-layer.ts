@@ -99,10 +99,11 @@ export const LabelLayer: LiveComponent<LabelLayerProps> = memo((props: LabelLaye
         size: detail,
         monochrome,
       }),
-      ([data] : [SDFGlyphData]) => {
-        const {sdf} = data;
+      ([data] : SDFGlyphData[]) => {
+        if (!data) return null;
 
-        if (data.indices.length === 0) return null;
+        const {count, sdf} = data;
+        if (count === 0) return null;
 
         const {getTexture} = useSDFFontContext();
         const texture = getTexture();
