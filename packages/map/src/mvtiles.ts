@@ -75,7 +75,7 @@ export const MVTiles: LC<MVTilesProps> = (props: MVTilesProps) => {
   
   const fetchTile = async ({x, y, zoom}: QuadTreeKey) => {
     const {url, options} = getMVT(x, y, zoom);
-    const tesselate = minTesselate - zoom;
+    const tesselate = Math.max(1, minTesselate - zoom);
 
     //URLS.add(url);
 

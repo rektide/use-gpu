@@ -158,6 +158,8 @@ export const updateAggregateArray = (
 
   let i = 0;
   let b = base || 0;
+
+  let l = 0;
   for (const item of items) {
     const {
       count,
@@ -176,11 +178,12 @@ export const updateAggregateArray = (
     }
     else copyNumberArray(values, array, dimsIn, dimsOut, 0, b, c, stride);
 
+    l += c;
     b += c * step;
     i++;
   }
 
-  aggregate.length = b / dimsOut;
+  aggregate.length = l;
 }
 
 /** Update the instance index map of an aggregate */

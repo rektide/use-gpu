@@ -252,7 +252,7 @@ export const generateConcaveIndices = (
     const p3 = vec3.create();
     const normal = vec3.create();
 
-    const n = (positions.length / d) - 2;
+    const n = positions.length / d - 2;
     for (let i = 0; i < n; ++i) {
       const b = i * dims;
 

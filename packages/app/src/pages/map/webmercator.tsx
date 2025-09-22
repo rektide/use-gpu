@@ -68,38 +68,47 @@ export const styleSheet = {
 
   disputed_country: {
     font: null,
+    line: null,
     point: null,
   },
   disputed_state: {
     font: null,
+    line: null,
     point: null,
   },
   disputed_settlement: {
     font: null,
+    line: null,
     point: null,
   },
   disputed_sea: {
     font: null,
+    line: null,
     point: null,
   },
   continent: {
     font: null,
+    line: null,
     point: null,
   },
   settlement: {
     font: null,
+    line: null,
     point: null,
   },
   landform: {
     font: null,
+    line: null,
     point: null,
   },
   wetland: {
     font: null,
+    line: null,
     point: null,
   },
   glacier: {
     font: null,
+    line: null,
     point: null,
   },
   
@@ -174,11 +183,11 @@ export const MapWebMercatorPage: LC = () => {
                 <MVTStyles styles={styleSheet}>
                   {USE_MAPBOX ? (
                     <MapboxProvider accessToken={accessToken}>
-                      <MVTiles strategy={lodStrategy} flipY debug locale="en" />
+                      <MVTiles strategy={lodStrategy} flipY locale="en" />
                     </MapboxProvider>
                   ) : (
                     <MapTileProvider url={url}>
-                      <MVTiles strategy={lodStrategy} flipY debug locale="en" />
+                      <MVTiles strategy={lodStrategy} flipY locale="en" />
                     </MapTileProvider>
                   )}
                 </MVTStyles>
@@ -192,9 +201,10 @@ export const MapWebMercatorPage: LC = () => {
 
 const Camera = ({children}: PropsWithChildren<object>) => (
   <OrbitControls
-    radius={2}
+    radius={0.5}
     bearing={0.5}
     pitch={0.6}
+    target={[-0.85, 0, 0]}
     render={(radius: number, phi: number, theta: number, target: vec3) =>
       <OrbitCamera
         radius={radius}

@@ -245,10 +245,10 @@ export const clipPolygons = (polygons: XY[][][], minX: number, minY: number, max
 };
 
 export const clipLines = (lines: XY[][], minX: number, minY: number, maxX: number, maxY: number) => {
-  const clipped = [];
+  const clipped: XY[][] = [];
 
   for (const points of lines) {
-    const clip = [];
+    const clip: XY[] = [];
     for (const p of points) {
       const [x, y] = p;
       if (!(x <= minX || y <= minY || x >= maxX || y >= maxY)) clip.push(p);
@@ -260,7 +260,7 @@ export const clipLines = (lines: XY[][], minX: number, minY: number, maxX: numbe
 };
 
 export const clipPoints = (points: XY[], minX: number, minY: number, maxX: number, maxY: number) => {
-  const clipped = [];
+  const clipped: XY[] = [];
 
   for (const p of points) {
     const [x, y] = p;

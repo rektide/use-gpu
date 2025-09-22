@@ -1,4 +1,4 @@
-import type { ArchetypeSchema, AggregateItem, ColorLike, FieldArray, TypedArray, VectorEmitter, VectorLike, XY, XYZW } from '@use-gpu/core';
+import type { ArchetypeSchema, AggregateItem, ColorLike, FieldArray, TypedArray, VectorEmitter, VectorLike, XY } from '@use-gpu/core';
 import type { SegmentDecorator } from '@use-gpu/workbench';
 import type { MVTStyleSheet, MVTStyleProperties } from '../types';
 import type { VectorTile } from '@mapbox/vector-tile';
@@ -286,7 +286,7 @@ export const getMVTShapes = (
       shapes.label.labels.push(properties.name);
       */
     }
-    
+
     if (style.face) {
       if (tesselate > 0) geometry = tesselatePolygons(geometry, 0, 0, extent, extent, tesselate);
       if (style.face?.fill) {
@@ -376,7 +376,7 @@ export const getMVTShapes = (
         if (geometry.length) addPoint(geometry, properties, style, transformTile);
       }
       else if (t === 2) {
-        const loaded = feature.loadGeometry().map((path: Vec2[]) => path.map(({x, y}) => [x, y]));
+        const loaded = feature.loadGeometry().map((path: Vec2[]) => path.map(({x, y}): XY => [x, y]));
         if (!loaded) continue;
 
         const geometry = clipLines(loaded, 0, 0, extent, extent);
@@ -429,7 +429,7 @@ export const aggregateMVTShapes = (shapes: MVTShapes): MVTAggregates => {
   if (shapes.arcLabel) {
     out.arcLabel = aggregateMVTShape(shapes.arcLabel, SCHEMAS.arcLabel, undefined, false, false, false, 'labels', 1);
     out.arcGeometry = aggregateMVTShape(shapes.arcLabel, SCHEMAS.arcGeometry, getArcSegments);
-
+  
     out.arcLabel.attributes.anchors = out.arcGeometry.attributes.anchors;
     delete out.arcGeometry.attributes.anchors;
   }
@@ -551,6 +551,8 @@ const decorateMVTSegments = (
   }
 
   const {array, dims} = positions;
+
+  //if (segments === getFaceSegmentsConcave) debugger;
 
   const segmentData = segments({
       chunks,
