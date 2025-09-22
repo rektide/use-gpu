@@ -14,7 +14,7 @@ import { RawLabels, RawLabelsFlags } from '../primitives/raw-labels';
 export type LabelLayerProps = RawLabelsFlags & {
   position?: number[] | TypedArray,
   placement?: number[] | TypedArray,
-  offset?: number,
+  offset?: number[] | TypedArray,
   size?: number,
   depth?: number,
   zBias?: number,

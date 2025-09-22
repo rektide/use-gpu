@@ -43,7 +43,7 @@ export type RawLabelsProps = {
 
   position?: VectorLike,
   placement?: VectorLike,
-  offset?: number,
+  offset?: VectorLike,
   size?: number,
   depth?: number,
   zBias?: number,
@@ -69,6 +69,8 @@ export type RawLabelsProps = {
   instances?: ShaderSource,
   transform?: TransformContextProps,
 
+  attachTo?: ShaderSource,
+
   texture?: TextureSource | LambdaSource | ShaderModule,
 
   count?: Lazy<number>,
@@ -83,6 +85,8 @@ export const RawLabels: LiveComponent<RawLabelsProps> = memo((props: RawLabelsPr
     depthWrite,
     blend,
     count = null,
+
+    attachTo,
 
     instance,
     instances,
@@ -124,7 +128,7 @@ export const RawLabels: LiveComponent<RawLabelsProps> = memo((props: RawLabelsPr
   }
 
   const ind = i ? useShader(getInstanceLookupIndex, [i]) : (useNoShader(), undefined);
-  const boundVertex = useShader(getLabelVertex, [i, r, u, s, l, a, positions, c, o, w, d, z, f, e, q]);
+  const boundVertex = useShader(getLabelVertex, [i, r, u, s, l, a, positions, c, o, w, d, z, f, e, q, attachTo]);
   const [getVertex, totalCount, instanceDefs] = useInstancedVertex(boundVertex, instance, instances, instanceCount, ind);
 
   const getPicking = usePickingShader(props);
@@ -155,10 +159,10 @@ export const RawLabels: LiveComponent<RawLabelsProps> = memo((props: RawLabelsPr
   const defines: Record<string, any> = useMemo(() => ({
     ...defs,
     ...instanceDefs,
-    HAS_EDGE_BLEED: true,
+    HAS_ATTACH_LABEL: !!attachTo,
     HAS_MASK: false,
     DEBUG_SDF: false,
-  }), [defs, instanceDefs]);
+  }), [defs, instanceDefs, attachTo]);
 
   return useDraw({
     vertexCount,

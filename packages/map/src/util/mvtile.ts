@@ -414,6 +414,7 @@ export const aggregateMVTShapes = (shapes: MVTShapes): MVTAggregates => {
     out.arcLabel = aggregateMVTShape(shapes.arcLabel, SCHEMAS.arcLabel, undefined, false, false, false, 'labels', 1);
     out.arcGeometry = aggregateMVTShape(shapes.arcLabel, SCHEMAS.arcGeometry, getArcSegments);
 
+    out.arcLabel.maxArc = out.arcGeometry.sparse;
     out.arcLabel.attributes.anchors = out.arcGeometry.attributes.anchors;
     delete out.arcGeometry.attributes.anchors;
   }

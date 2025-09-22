@@ -213,7 +213,7 @@ export const generateChunkArcs = (
     const end = pos + c - 1 + (l ? 2 : 0);
     pos += c + (l ? 3 : 0);
     
-    maxArc = Math.max(maxArc, end - start);
+    maxArc = Math.max(maxArc, end - start + 1);
 
     // Store chunk start and end per vertex for trimming
     for (let j = start; j <= end; ++j) {

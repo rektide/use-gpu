@@ -14,6 +14,9 @@ import {
 import {
   Cursor, OrbitControls,
 } from '@use-gpu/interact';
+import {
+  parsePlacement
+} from '@use-gpu/parse';
 
 import { pointData, labelData } from './point-data';
 
@@ -59,8 +62,8 @@ export const GeometryLabelsPage: LC = () => {
                     labels={labelData}
                     size={24}
                     depth={1}
-                    placement={[0, -1]}
-                    offset={20}
+                    placement={parsePlacement('bottom')}
+                    offset={[0, 20]}
                   />
                 </>)
               }</Data>

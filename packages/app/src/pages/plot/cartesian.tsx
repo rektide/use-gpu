@@ -95,7 +95,7 @@ export const PlotCartesianPage: LC = () => {
                       placement='bottom'
                       color='#40406080'
                       size={24}
-                      offset={16}
+                      offset={[0, 16]}
                       expand={5}
                       depth={0.5}
                     />
@@ -103,7 +103,7 @@ export const PlotCartesianPage: LC = () => {
                       placement='bottom'
                       color='#ffffff'
                       size={24}
-                      offset={16}
+                      offset={[0, 16]}
                       expand={0}
                       depth={0.5}
                     />

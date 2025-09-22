@@ -33,7 +33,7 @@ export type MVTileData = DistanceLODNode & {
   ring?: CPUGeometry,
   face?: CPUGeometry,
   label?: CPUGeometry,
-  arcLabel?: CPUGeometry,
+  arcLabel?: CPUGeometry & { maxArc: number },
 };
 
 type TileWorker = {

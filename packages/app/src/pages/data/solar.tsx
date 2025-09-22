@@ -134,8 +134,8 @@ const SolarModel: LC<SolarModelProps> = (props: SolarModelProps) => {
       }}
     >
       <Point size={20} depth={0.5} zBias={2} />
-      <Label labels={labels} placement={'bottom'} offset={36} size={24} depth={.1} zBias={10} expand={5} color={'#000000'} colors={undefined} />
-      <Label labels={labels} placement={'bottom'} offset={36} size={24} depth={.1} zBias={10} />
+      <Label labels={labels} placement='bottom' offset={[0, 12]} size={24} depth={.1} zBias={10} expand={3} detail={24} color={'#000000'} colors={undefined} />
+      <Label labels={labels} placement='bottom' offset={[0, 12]} size={24} depth={.1} zBias={10} />
     </Tensor>
   </>);
 };

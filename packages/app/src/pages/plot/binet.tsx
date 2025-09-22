@@ -159,10 +159,10 @@ export const PlotBinetPage: LC = () => {
                   <Axis axis="z" color={GREY} width={3} origin={[0, 0, 0, 0]} end />
                   <Axis axis="w" color={GREY} width={3} origin={[0, 0, 0, 0]} end />
 
-                  <Label color={GREY} size={16} weight="bold" position={[5, 0, 0, 0]} label="X" placement="bottomLeft" offset={20} />
-                  <Label color={GREY} size={16} weight="bold" position={[0, 5, 0, 0]} label="Y" placement="bottomLeft" offset={20} />
-                  <Label color={GREY} size={16} weight="bold" position={[0, 0, 5, 0]} label="Z" placement="bottomLeft" offset={20} />
-                  <Label color={GREY} size={16} weight="bold" position={[0, 0, 0, 5]} label="W" placement="bottomLeft" offset={20} />
+                  <Label color={GREY} size={16} weight="bold" position={[5, 0, 0, 0]} label="X" placement="bottom" offset={[0, 20]} />
+                  <Label color={GREY} size={16} weight="bold" position={[0, 5, 0, 0]} label="Y" placement="bottom" offset={[0, 20]} />
+                  <Label color={GREY} size={16} weight="bold" position={[0, 0, 5, 0]} label="Z" placement="left" offset={[0, 20]} />
+                  <Label color={GREY} size={16} weight="bold" position={[0, 0, 0, 5]} label="W" placement="bottomLeft" offset={[0, 20]} />
 
                   <Scissor range={[[-5 + options.posX, 5 + options.posX], [-1 + options.posY, 3 + options.posY], [-1e8, 1e8], [-1e8, 1e8]]}>
                     <Binet surface={options.surface} />

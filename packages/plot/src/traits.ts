@@ -17,6 +17,7 @@ import {
   parseColorArray,
   parseColorArrayLike,
   parseColorMultiArray,
+  parseVec2,
   parseVec4,
   parseVec4Array,
   parseScalarArray,
@@ -53,7 +54,7 @@ const bindable = <A, B>(parse: (t: A) => B) => (t: A | ShaderSource) => isShader
 export const AnchorTrait = trait(
   {
     placement:  parsePlacement,
-    offset:     parseNumber,
+    offset:     parseVec2,
   },
   {
     placement: 'center',
@@ -126,6 +127,7 @@ export const LabelTrait = trait(
     size:   optional(parseNumber),
     depth:  optional(parseNumber),
     expand: parseNumber,
+    detail: optional(parseNumber),
 
     family: optional(parseString),
     weight: optional(parseWeight),
@@ -133,6 +135,7 @@ export const LabelTrait = trait(
   },
   {
     size: 16,
+    expand: 0,
   },
 );
 

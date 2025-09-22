@@ -3,7 +3,7 @@ import type { TypedArray, Lazy, UniformAttribute } from '@use-gpu/core';
 import type { ShaderSource } from '@use-gpu/shader';
 import type { SDFGlyphData } from '../text/types';
 
-import { resolve } from '@use-gpu/core';
+import { resolve, seq } from '@use-gpu/core';
 import { gather, use, memo, useOne } from '@use-gpu/live';
 import { useApplyTransform } from '../hooks/useApplyTransform';
 import { useDataLength } from '../hooks/useDataBinding';
@@ -14,10 +14,9 @@ import { useShaderRef } from '../hooks/useShaderRef';
 import { useShader } from '../hooks/useShader';
 
 import { TransformContextProps } from '../providers/transform-provider';
-import { useViewContext } from '../providers/view-provider';
 
 import { Dispatch } from '../queue/dispatch';
-import { Readback } from '../primitives/readback';
+//import { Readback } from '../primitives/readback';
 import { PassReconciler } from '../reconcilers/index';
 import { useSDFFontContext } from '../text/providers/sdf-font-provider';
 import { GlyphSource } from '../text/glyph-source';
@@ -25,12 +24,13 @@ import { GlyphSource } from '../text/glyph-source';
 import { RawLabels, RawLabelsFlags } from '../primitives/raw-labels';
 
 import { main as computeArcLength } from '@use-gpu/wgsl/instance/compute/arc-length.wgsl';
+import { main as computeArcPrefixSum } from '@use-gpu/wgsl/instance/compute/arc-prefix-sum.wgsl';
 
 const {quote} = PassReconciler;
 
 const POSITIONS: UniformAttribute = { format: 'vec4<f32>', name: 'getPosition' };
 const TRIMS: UniformAttribute = { format: 'vec2<u32>', name: 'getTrim' };
-const READ_WRITE_SOURCE = { readWrite: true, flags: GPUBufferUsage?.STORAGE | GPUBufferUsage?.COPY_SRC };
+const READ_WRITE_SOURCE_VOLATILE = { readWrite: true, flags: GPUBufferUsage?.STORAGE | GPUBufferUsage?.COPY_SRC, volatile: true };
 
 export type ArcLabelLayerProps = RawLabelsFlags & {
   position?: number[] | TypedArray,
@@ -100,6 +100,7 @@ export const ArcLabelLayer: LiveComponent<ArcLabelLayerProps> = memo((props: Arc
 
     monochrome,
     detail,
+    maxArc = 64,
 
     // eslint-disable-next-line  @typescript-eslint/no-unused-vars
     count,
@@ -115,8 +116,7 @@ export const ArcLabelLayer: LiveComponent<ArcLabelLayerProps> = memo((props: Arc
 
   const {positions} = useApplyTransform(ps, transform);
 
-  const {uniforms} = useViewContext();
-  const {projectionViewMatrix, viewSize} = uniforms;
+  const logMaxArc = Math.ceil(Math.log2(maxArc));
 
   return (
     gather(
@@ -141,22 +141,32 @@ export const ArcLabelLayer: LiveComponent<ArcLabelLayerProps> = memo((props: Arc
         const layouts = useRawSource(data.layouts, 'vec2<f32>');
         const uvs = useRawSource(data.uvs, 'vec4<f32>');
 
-        const [arcLengths, allocateArcLengths] = useScratchSource('vec4<f32>', READ_WRITE_SOURCE);
-        
         const vertexCount = useDataLength(count, props.positions);
-        
+        const [arcLengths, allocateArcLengths] = useScratchSource('vec4<f32>', READ_WRITE_SOURCE_VOLATILE);        
         const onDispatch = () => {
-//          allocateArcLengths(resolve(vertexCount));
+          allocateArcLengths(resolve(vertexCount));
         };
-        allocateArcLengths(resolve(vertexCount));
+
+        const makeOnPassDispatch = (count: number) => () => {
+          stepCount.current = count;
+        };
 
         const dispatchSize = useShaderRef(vertexCount);
+        const stepCount = useShaderRef(0);
+
         const arcLengthShader = useShader(
           computeArcLength, [
             dispatchSize,
-            projectionViewMatrix,
-            viewSize,
             positions,
+            ts,
+            arcLengths,
+          ],
+        );
+
+        const arcPrefixSumShader = useShader(
+          computeArcPrefixSum, [
+            dispatchSize,
+            stepCount,
             ts,
             arcLengths,
           ],
@@ -170,6 +180,16 @@ export const ArcLabelLayer: LiveComponent<ArcLabelLayerProps> = memo((props: Arc
             label: 'arcLength',
             onDispatch,
           }),
+          ...seq(logMaxArc).map(step => 
+            use(Dispatch, {
+              shader: arcPrefixSumShader,
+              size: vertexCount,
+              group: [64],
+              label: 'arcPrefixSum',
+              onDispatch: makeOnPassDispatch(step),
+            })
+          ),
+          /*
           use(Readback, {
             source: arcLengths,
             then: (data: any) => {
@@ -179,9 +199,10 @@ export const ArcLabelLayer: LiveComponent<ArcLabelLayerProps> = memo((props: Arc
               for (let i = 0; i < n; i++) {
                 out.push(fmt(data[i]));
               }
-              console.log(n, out);
+              console.log('+>', n, out);
             },
           }),
+          */
         ]);
 
         const render = (
