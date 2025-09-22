@@ -79,7 +79,7 @@ fn sampleArc(anchor: vec2<u32>, at: f32, total: f32) -> PositionTangent {
   let pos = mix(pa, pb, f);
 
   if (SMOOTH_TANGENTS) {
-    let p = max(anchor.x, a - 1);
+    let p = max(anchor.x + 1, a) - 1;
     let n = min(anchor.y, b + 1);
 
     let pp = getPosition(p).xyz;

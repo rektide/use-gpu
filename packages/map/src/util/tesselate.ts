@@ -215,7 +215,7 @@ export const assembleCutRingWith = (
   return paths.map(({path}) => path);
 };
 
-export const clipTileEdges = (polygons: XY[][][], minX: number, minY: number, maxX: number, maxY: number) => {
+export const clipPolygons = (polygons: XY[][][], minX: number, minY: number, maxX: number, maxY: number) => {
   const lines = [];
   const rings = [];
 
@@ -242,6 +242,32 @@ export const clipTileEdges = (polygons: XY[][][], minX: number, minY: number, ma
   }
 
   return {lines, rings};
+};
+
+export const clipLines = (lines: XY[][], minX: number, minY: number, maxX: number, maxY: number) => {
+  const clipped = [];
+
+  for (const points of lines) {
+    const clip = [];
+    for (const p of points) {
+      const [x, y] = p;
+      if (!(x <= minX || y <= minY || x >= maxX || y >= maxY)) clip.push(p);
+    }
+    if (clip.length) clipped.push(clip);
+  }
+
+  return clipped;
+};
+
+export const clipPoints = (points: XY[], minX: number, minY: number, maxX: number, maxY: number) => {
+  const clipped = [];
+
+  for (const p of points) {
+    const [x, y] = p;
+    if (!(x <= minX || y <= minY || x >= maxX || y >= maxY)) clipped.push(p);
+  }
+
+  return clipped;
 };
 
 export const classifyRings = (rings: XY[][]): XY[][][] => {

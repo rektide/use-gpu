@@ -16,7 +16,7 @@ import {
 
 import { toChunkCounts } from '@use-gpu/parse';
 
-import { cutPolygons, clipTileEdges, classifyRings } from './tesselate';
+import { cutPolygons, clipLines, clipPoints, clipPolygons, classifyRings } from './tesselate';
 
 import { getLineSegments, getArcSegments, getFaceSegmentsConcave, POINT_CLOUD_SCHEMA, LINE_SCHEMA, FACE_SCHEMA, LABEL_SCHEMA, ARC_GEOMETRY_SCHEMA, ARC_LABEL_SCHEMA } from '@use-gpu/workbench';
 
@@ -166,12 +166,12 @@ export const getMVTShapes = (
   };
 
   const addPoint = (
-    geometry: Vec2[],
+    geometry: XY[],
     properties: Record<string, any>,
     style: MVTStyleProperties,
     transform: (x: number, y: number) => XY,
   ) => {
-    const positions = geometry.map(({x, y}: Vec2) => transform(x, y));
+    const positions = geometry.map(([x, y]: XY) => transform(x, y));
 
     if (properties[nameProp]) {
       addPointLabel(positions, style, properties[nameProp]);
@@ -187,12 +187,12 @@ export const getMVTShapes = (
   }
 
   const addLine = (
-    geometry: Vec2[][],
+    geometry: XY[][],
     properties: Record<string, any>,
     style: MVTStyleProperties,
     transform: (x: number, y: number) => XY,
   ) => {
-    const positions = geometry.map((path) => path.map(({x, y}: Vec2) => transform(x, y)));
+    const positions = geometry.map((path) => path.map(([x, y]: XY) => transform(x, y)));
 
     if (properties[nameProp]) {
       addArcLabel(positions, style, properties[nameProp]);
@@ -288,7 +288,7 @@ export const getMVTShapes = (
     }
     
     if (style.face) {
-      if (tesselate > 0) geometry = tesselateGeometry(geometry, [0, 0, extent, extent], tesselate);
+      if (tesselate > 0) geometry = tesselatePolygons(geometry, 0, 0, extent, extent, tesselate);
       if (style.face?.fill) {
         const positions = geometry.map(polygon => polygon.map((ring: XY[]) => ring.map(([x, y]: XY) => transform(x, y))));
 
@@ -302,7 +302,7 @@ export const getMVTShapes = (
       }
 
       if (style.face?.stroke) {
-        const {rings, lines} = clipTileEdges(originalGeometry, 0, 0, extent, extent);
+        const {rings, lines} = clipPolygons(originalGeometry, 0, 0, extent, extent);
 
         if (rings.length) {
           const positions = rings.map((path: XY[]) => path.map(([x, y]: XY) => transform(x, y)));
@@ -369,14 +369,18 @@ export const getMVTShapes = (
       ];
 
       if (t === 1) {
-        // Defer conversion from Vec2 to XY until addPoint
-        const geometry = feature.loadGeometry().map(([p]: Vec2[]) => p);
-        if (geometry) addPoint(geometry, properties, style, transformTile);
+        const loaded = feature.loadGeometry().map(([{x, y}]: Vec2[]): XY => [x, y]);
+        if (!loaded) continue;
+        
+        const geometry = clipPoints(loaded, 0, 0, extent, extent);
+        if (geometry.length) addPoint(geometry, properties, style, transformTile);
       }
       else if (t === 2) {
-        // Defer conversion from Vec2 to XY until addLine
-        const geometry = feature.loadGeometry();
-        if (geometry) addLine(geometry, properties, style, transformTile);
+        const loaded = feature.loadGeometry().map((path: Vec2[]) => path.map(({x, y}) => [x, y]));
+        if (!loaded) continue;
+
+        const geometry = clipLines(loaded, 0, 0, extent, extent);
+        if (geometry.length) addLine(geometry, properties, style, transformTile);
       }
       else if (t === 3) {
         const loaded = feature.loadGeometry();
@@ -567,7 +571,7 @@ const decorateMVTSegments = (
   return [mergedSchema, emitted, total, indexed, sparse];
 };
 
-const tesselateGeometry = (polygons: XY[][][], [l, t, r, b]: XYZW, limit: number = 1, depth: number = 0): XY[][][] => {
+const tesselatePolygons = (polygons: XY[][][], l: number, t: number, r: number, b: number, limit: number = 1, depth: number = 0): XY[][][] => {
   const x = (l + r) / 2;
   const y = (t + b) / 2;
 
@@ -582,10 +586,10 @@ const tesselateGeometry = (polygons: XY[][][], [l, t, r, b]: XYZW, limit: number
   depth++;
   if (depth < limit) {
     return [
-      ...tesselateGeometry(tl, [l, t, x, y], limit, depth),
-      ...tesselateGeometry(tr, [x, t, r, y], limit, depth),
-      ...tesselateGeometry(bl, [l, y, x, b], limit, depth),
-      ...tesselateGeometry(br, [x, y, r, b], limit, depth),
+      ...tesselatePolygons(tl, l, t, x, y, limit, depth),
+      ...tesselatePolygons(tr, x, t, r, y, limit, depth),
+      ...tesselatePolygons(bl, l, y, x, b, limit, depth),
+      ...tesselatePolygons(br, x, y, r, b, limit, depth),
     ];
   }
 

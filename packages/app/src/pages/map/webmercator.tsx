@@ -130,8 +130,8 @@ export const styleSheet = {
     font: {
       stroke: parseColor('#000000'),
       fill: parseColor('#4fbfff'),
-      size: 8,
-      outline: 8/8,
+      size: 12,
+      outline: 12/8,
       zBias: 10,
       depth: 0.05,
     },
@@ -142,8 +142,8 @@ export const styleSheet = {
     font: {
       stroke: parseColor('#000000'),
       fill: parseColor('#3fafff'),
-      size: 8,
-      outline: 8/8,
+      size: 12,
+      outline: 12/8,
       zBias: 10,
       depth: 0.05,
     },
