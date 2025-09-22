@@ -1,4 +1,4 @@
-use '@use-gpu/wgsl/use/view'::{ getViewResolution, worldToClip, getWorldScale };
+use '@use-gpu/wgsl/use/view'::{ getViewResolution, worldToClip, getWorldScale, getViewPosition };
 
 const SMOOTH_TANGENTS = true;
 
@@ -22,21 +22,28 @@ const SMOOTH_TANGENTS = true;
   // Get arc geometry
   let anchor = getAnchor(i);
   let totalLength = getArcLength(anchor.y);
+  let normal = getNormal();
 
-  // Sample midpoint
-  let position = getPosition((anchor.x + anchor.y) / 2);
-  let center = worldToClip(position);
+  // Sample midpoint + next point
+  let mid1 = getPosition((anchor.x + anchor.y) / 2);
+  let mid2 = getPosition((anchor.x + anchor.y) / 2 + 1);
+
+  let center1 = worldToClip(mid1);
+  let center2 = worldToClip(mid2);
+
+  // Flip if layout is right-to-left
+  var fl = flip;
+  if (center1.x > center2.x) { fl = -fl; }
 
   // Lerp between fixed size and full perspective.
-  let worldScale = getWorldScale(center.w, depth) * scale;
+  let worldScale = getWorldScale(center1.w, depth) * scale;
   let lengthScale = worldScale / max(worldScale * shape.x / totalLength, 1.0);
 
-  let finalXY = ((xy + origin) * lengthScale) * flip;
+  let finalXY = ((xy + origin) * lengthScale) * fl;
   let finalU = finalXY.x + totalLength / 2.0;
 
   let pt = sampleArc(anchor, finalU, totalLength);
 
-  let normal = getNormal();
   let bitangent = cross(pt.t, normal);
   let worldPos = pt.p - bitangent * finalXY.y;
 
@@ -51,9 +58,9 @@ struct PositionTangent {
 fn sampleArc(anchor: vec2<u32>, at: f32, total: f32) -> PositionTangent {
   var s = anchor.x;
   var e = anchor.y;
-  
+
   var atc = clamp(at, 0.0, total);
-  
+
   for (var i = 0; i < 8; i++) {
     let m = s + (e - s + 1) / 2;
     let v = getArcLength(m);
@@ -65,14 +72,14 @@ fn sampleArc(anchor: vec2<u32>, at: f32, total: f32) -> PositionTangent {
       break;
     }
   }
-  
+
   let a = min(s, anchor.y - 1);
   let b = a + 1;
-  
+
   let la = getArcLength(a);
   let lb = getArcLength(b);
   let f = (at - la) / (lb - la);
-  
+
   let pa = getPosition(a).xyz;
   let pb = getPosition(b).xyz;
 
