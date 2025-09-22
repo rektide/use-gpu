@@ -11,23 +11,26 @@ import {
 
   copyRecursiveNumberArray,
   toCPUDims,
+  seq,
 } from '@use-gpu/core';
 
 import { toChunkCounts } from '@use-gpu/parse';
 
 import { cutPolygons, clipTileEdges, classifyRings } from './tesselate';
 
-import { getLineSegments, getFaceSegmentsConcave, POINT_CLOUD_SCHEMA, LINE_SCHEMA, FACE_SCHEMA, LABEL_SCHEMA } from '@use-gpu/workbench';
+import { getLineSegments, getArcSegments, getFaceSegmentsConcave, POINT_CLOUD_SCHEMA, LINE_SCHEMA, FACE_SCHEMA, LABEL_SCHEMA, ARC_GEOMETRY_SCHEMA, ARC_LABEL_SCHEMA } from '@use-gpu/workbench';
 
 const DEBUG_LAYERS = false;
 const DEBUG_UNSTYLED = true;
 
 const POS = {positions: 'vec2<f32>'};
-const SCHEMAS = {
+export const SCHEMAS = {
   point: adjustSchema(POINT_CLOUD_SCHEMA, POS),
   line:  adjustSchema(LINE_SCHEMA, POS),
   face:  adjustSchema(FACE_SCHEMA, POS),
   label: adjustSchema(LABEL_SCHEMA, POS),
+  arcGeometry: adjustSchema(ARC_GEOMETRY_SCHEMA, POS),
+  arcLabel: ARC_LABEL_SCHEMA,
 };
 
 type Vec2 = {x: number, y: number};
@@ -38,6 +41,7 @@ export type MVTShapes = {
   ring?: MVTLine,
   face?: MVTFace,
   label?: MVTLabel,
+  arcLabel?: MVTArcLabel,
 };
 
 export type MVTAggregates = {
@@ -45,6 +49,8 @@ export type MVTAggregates = {
   line?: MVTAggregate,
   ring?: MVTAggregate,
   face?: MVTAggregate,
+  label?: MVTAggregate,
+  arcLabel?: MVTAggregate,
 };
 
 export type MVTAggregate = AggregateItem;
@@ -57,6 +63,13 @@ export type MVTShape = {
 };
 
 export type MVTLabel = MVTShape & {
+  positions: XY[][],
+  labels: string[],
+  expand: number[],
+  size: number[],
+};
+
+export type MVTArcLabel = MVTShape & {
   positions: XY[][],
   labels: string[],
   expand: number[],
@@ -132,6 +145,15 @@ export const getMVTShapes = (
       expand: [],
       labels: [],
     },
+    arcLabel: {
+      positions: [],
+      colors: [],
+      sizes: [],
+      depths: [],
+      zBiases: [],
+      expands: [],
+      labels: [],
+    },
   };
 
   const addPoint = (
@@ -163,15 +185,11 @@ export const getMVTShapes = (
   ) => {
     const positions = geometry.map((path) => path.map(({x, y}: Vec2) => transform(x, y)));
 
-    if (false && properties.name) {
-      shapes.label.positions.push(...positions);
-      shapes.label.color.push(style.font.fill);
-      shapes.label.size.push(style.font.size);
-      shapes.label.depth.push(style.font.depth);
-      shapes.label.zBias.push(style.font.zBias);
-      shapes.label.labels.push(properties.name);
+    if (properties[nameProp]) {
+      addArcLabel(positions, style, properties[nameProp]);
     }
-    //if (true) {
+
+    if (style.line) {
       shapes.line.positions.push(...positions);
 
       const n = geometry.length;
@@ -181,7 +199,7 @@ export const getMVTShapes = (
         shapes.line.depth.push(style.line.depth);
         shapes.line.zBias.push(style.line.zBias);
       }
-    //}
+    }
   }
 
   const addPointLabel = (
@@ -197,6 +215,7 @@ export const getMVTShapes = (
         shapes.label.expand.push(style.font.outline);
         shapes.label.depth.push(style.font.depth);
         shapes.label.zBias.push(style.font.zBias);
+
         shapes.label.labels.push(text);
       }
 
@@ -206,10 +225,38 @@ export const getMVTShapes = (
       shapes.label.expand.push(0);
       shapes.label.depth.push(style.font.depth);
       shapes.label.zBias.push(style.font.zBias);
+
       shapes.label.labels.push(text);
     }    
   };
 
+  const addArcLabel = (
+    positions: XY[][],
+    style: MVTStyleProperties,
+    text: string,
+  ) => {
+    if (style.font) {
+      if (style.font.outline) {
+        shapes.arcLabel.positions.push(...positions);
+
+        shapes.arcLabel.labels.push(text);
+        shapes.arcLabel.colors.push(style.font.stroke);
+        shapes.arcLabel.sizes.push(style.font.size);
+        shapes.arcLabel.expands.push(style.font.outline);
+        shapes.arcLabel.depths.push(style.font.depth);
+        shapes.arcLabel.zBiases.push(style.font.zBias);
+      }
+
+      shapes.arcLabel.positions.push(...positions);
+
+      shapes.arcLabel.labels.push(text);
+      shapes.arcLabel.colors.push(style.font.fill);
+      shapes.arcLabel.sizes.push(style.font.size);
+      shapes.arcLabel.expands.push(0);
+      shapes.arcLabel.depths.push(style.font.depth);
+      shapes.arcLabel.zBiases.push(style.font.zBias);
+    }    
+  };
 
   const addPolygon = (
     geometry: XY[][][],
@@ -347,6 +394,7 @@ export const getMVTShapes = (
   if (!shapes.ring.positions.length)  delete s.ring;
   if (!shapes.face.positions.length)  delete s.face;
   if (!shapes.label.positions.length) delete s.label;
+  if (!shapes.arcLabel.positions.length) delete s.arcLabel;
 
   DEBUG_UNSTYLED && unstyled.length && console.warn('Unstyled', unstyled);
 
@@ -361,6 +409,14 @@ export const aggregateMVTShapes = (shapes: MVTShapes): MVTAggregates => {
   if (shapes.ring) out.ring = aggregateMVTShape(shapes.ring, SCHEMAS.line, getLineSegments, true);
   if (shapes.face) out.face = aggregateMVTShape(shapes.face, SCHEMAS.face, getFaceSegmentsConcave);
   if (shapes.label) out.label = aggregateMVTShape(shapes.label, SCHEMAS.label);
+  
+  if (shapes.arcLabel) {
+    out.arcLabel = aggregateMVTShape(shapes.arcLabel, SCHEMAS.arcLabel, undefined, false, false, false, 'labels', 1);
+    out.arcGeometry = aggregateMVTShape(shapes.arcLabel, SCHEMAS.arcGeometry, getArcSegments);
+
+    out.arcLabel.attributes.anchors = out.arcGeometry.attributes.anchors;
+    delete out.arcGeometry.attributes.anchors;
+  }
 
   return out;
 };
@@ -372,11 +428,13 @@ const aggregateMVTShape = (
   loop?: boolean,
   start?: boolean,
   end?: boolean,
+  countKey?: string = 'positions',
+  countDims?: number = 2,
 ) => {
-  const {positions} = shape;
-  const [chunks, groups] = toChunkCounts(positions, 2);
+  const countAttribute = shape[countKey];
+  const [chunks, groups] = toChunkCounts(countAttribute, countDims);
 
-  const itemCount = positions.length;
+  const itemCount = countAttribute.length;
   const dataCount = (chunks as number[]).reduce((a, b) => a + b, 0);
 
   // Make arrays for merged attributes
@@ -395,11 +453,13 @@ const aggregateMVTShape = (
   for (const k in fields) {
     const {js} = schema[k];
     const {array, dims, depth = 0, prop = k} = fields[k];
-    const slice = k === 'positions';
+    const slice = k === countKey;
 
     if (js) {
       array.length = 0;
       array.push(...(shape as any)[prop]);
+      
+      if (slice) slices.push(...seq(array.length).map(() => 1));
       continue;
     }
 
@@ -417,13 +477,13 @@ const aggregateMVTShape = (
       }
     }
     else {
-      copyRecursiveNumberArray((shape as any)[prop], array, dimsIn, dimsIn, 1, 0, 1);
+      copyRecursiveNumberArray((shape as any)[prop], array, dimsIn, dimsIn, depth || 1, 0, 1);
     }
   }
 
   // Get emitters for data + segment data
-  const [, emitted, count, indexed] = decorateMVTSegments(
-    fields.positions,
+  const [, emitted, count, indexed, sparse] = decorateMVTSegments(
+    fields[countKey],
     {...attributes, slices: slices as any},
     schema,
     dataCount,
@@ -441,6 +501,7 @@ const aggregateMVTShape = (
     count,
     indexed,
     instanced,
+    sparse,
     slices,
     archetype,
     attributes: emitted,
@@ -489,7 +550,7 @@ const decorateMVTSegments = (
 
   const mergedSchema = {...schema, ...segmentSchema};
   const emitters = schemaToEmitters(mergedSchema, {...attributes, ...rest});
-  const emitted = emitAttributes(schema, emitters, 1, total, indexed);
+  const emitted = emitAttributes(mergedSchema, emitters, 1, total, indexed);
   
   return [mergedSchema, emitted, total, indexed, sparse];
 };

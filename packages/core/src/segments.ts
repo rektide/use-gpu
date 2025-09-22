@@ -188,6 +188,46 @@ export const generateChunkAnchors = (
   return o / 4;
 }
 
+/** Generate anchor data for arcs */
+export const generateChunkArcs = (
+  anchors: VectorLike,
+  trims: VectorLike,
+  chunks: VectorLike,
+  loops: boolean[] | boolean | null = false,
+) => {
+
+  const n = chunks.length;
+  for (let i = 0; i < trims.length; ++i) trims[i] = 0;
+
+  const hasLoop = !!loops;
+
+  let maxArc = 0;
+
+  let o = 0;
+  let pos = 0;
+  for (let i = 0; i < n; ++i) {
+    const c = chunks[i];
+    const l = hasLoop && (loops === true || loops[i]);
+
+    const start = pos + (l ? 1 : 0);
+    const end = pos + c - 1 + (l ? 2 : 0);
+    pos += c + (l ? 3 : 0);
+    
+    maxArc = Math.max(maxArc, end - start);
+
+    // Store chunk start and end per vertex for trimming
+    for (let j = start; j <= end; ++j) {
+      trims[j * 2] = start;
+      trims[j * 2 + 1] = end;
+    }
+
+    anchors[o++] = start;
+    anchors[o++] = end;
+  }
+
+  return maxArc;
+}
+
 /** Triangulate concave polygons with holes */
 export const generateConcaveIndices = (
   to: TypedArray,

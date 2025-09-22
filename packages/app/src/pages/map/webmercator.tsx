@@ -53,7 +53,7 @@ export const styleSheet = {
   },
   road: {
     line: {
-      color: parseColor('#50579f'),
+      color: parseColor('#303f7f'),
       width: 2,
       depth: 0,
       zBias: 2,
@@ -107,9 +107,10 @@ export const styleSheet = {
     font: {
       stroke: parseColor('#000000'),
       fill: parseColor('#ffcf8f'),
-      size: 2,
-      outline: 2/8,
-      zBias: 100,
+      size: 6,
+      outline: 6/8,
+      zBias: 10,
+      depth: 0.05,
     },
     point: null,
   },
@@ -117,9 +118,10 @@ export const styleSheet = {
     font: {
       stroke: parseColor('#000000'),
       fill: parseColor('#ffff8f'),
-      size: 1,
-      outline: 1/8,
-      zBias: 100,
+      size: 4,
+      outline: 4/8,
+      zBias: 10,
+      depth: 0.05,
     },
     point: null,
   },
@@ -128,20 +130,24 @@ export const styleSheet = {
     font: {
       stroke: parseColor('#000000'),
       fill: parseColor('#4fbfff'),
-      size: 4,
-      outline: 4/8,
-      zBias: 100,
+      size: 6,
+      outline: 6/8,
+      zBias: 10,
+      depth: 0.05,
     },
+    //line: null,
     point: null,
   },
   sea: {
     font: {
       stroke: parseColor('#000000'),
       fill: parseColor('#3fafff'),
-      size: 2,
-      outline: 2/8,
-      zBias: 100,
+      size: 4,
+      outline: 4/8,
+      zBias: 10,
+      depth: 0.05,
     },
+    //line: null,
     point: null,
   },
 };
@@ -194,7 +200,7 @@ const Camera = ({children}: PropsWithChildren<object>) => (
         radius={radius}
         phi={phi}
         theta={theta}
-        target={target}
+        target={[target[0], 0, target[2]]}
       >
         {children}
       </OrbitCamera>

@@ -196,7 +196,7 @@ export const schemaToEmitters = (
         }
         // Single per item
         else {
-          if (js) attributes[key] = makeCopyJSEmitter([values] as any[]);
+          if (js) attributes[key] = makeCopyJSEmitter((Array.isArray(values) ? values : [values]) as any[]);
           else attributes[key] = values as TypedArray | number;
         }
       }

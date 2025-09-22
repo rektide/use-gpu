@@ -229,6 +229,9 @@ export const toVertexCount = (
   if (typeof x?.[0] === 'number') {
     return n;
   }
+  if (x?.[0] != null) {
+    return n;
+  }
   return 0;
 };
 

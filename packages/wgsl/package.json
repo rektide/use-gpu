@@ -87,6 +87,7 @@
     "./geometry/strip.wgsl": "./src/geometry/strip.wgsl.ts",
     "./geometry/trim.wgsl": "./src/geometry/trim.wgsl.ts",
     "./geometry/tube.wgsl": "./src/geometry/tube.wgsl.ts",
+    "./instance/compute/arc-length.wgsl": "./src/instance/compute/arc-length.wgsl.ts",
     "./instance/fragment/deferred-emissive.wgsl": "./src/instance/fragment/deferred-emissive.wgsl.ts",
     "./instance/fragment/deferred-environment.wgsl": "./src/instance/fragment/deferred-environment.wgsl.ts",
     "./instance/fragment/deferred-light.wgsl": "./src/instance/fragment/deferred-light.wgsl.ts",

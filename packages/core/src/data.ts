@@ -16,7 +16,8 @@ export const makeRawArray = (byteSize: number) => new ArrayBuffer(byteSize);
 
 export const makeJSArray = (type: UniformType, adopt: VectorLike = []): JSArray => {
   const depth = getUniformArrayDepth(type);
-  return {array: adopt as any[], dims: 1, length: 0, depth, format: type};
+  const dims  = getUniformDims(type) ?? 1;
+  return {array: adopt as any[], dims, length: 0, depth, format: type};
 };
 
 export const makeCPUArray = (type: UniformType, length: number): FieldArray => {

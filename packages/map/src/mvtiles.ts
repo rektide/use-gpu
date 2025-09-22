@@ -5,23 +5,15 @@ import type { DistanceLODNode, MVTStyleSheet, QuadTreeKey, QuadTreeNode, QuadTre
 
 import { adjustSchema, toDataBounds } from '@use-gpu/core';
 import { use, fragment, useResource } from '@use-gpu/live';
-import { AABBHelper, Data, PointLayer, LineLayer, FaceLayer, LabelLayer, SDFFontProvider, POINT_SCHEMA, LINE_SCHEMA, FACE_SCHEMA, LABEL_SCHEMA } from '@use-gpu/workbench';
+import { AABBHelper, Data, PointLayer, LineLayer, FaceLayer, LabelLayer, ArcLabelLayer, SDFFontProvider, POINT_SCHEMA, LINE_SCHEMA, FACE_SCHEMA, LABEL_SCHEMA, ARC_LABEL_SCHEMA } from '@use-gpu/workbench';
 
 import { useTileContext } from './providers/tile-provider';
 import { useMVTStyleContext } from './providers/mvt-style-provider';
 
 import { QuadTree } from './quadtree';
-import { MVTAggregates } from './util/mvtile';
+import { SCHEMAS, MVTAggregates } from './util/mvtile';
 
 import { makeDispatch } from './worker/dispatch';
-
-const POS = {positions: 'vec2<f32>'};
-const SCHEMAS = {
-  point: adjustSchema(POINT_SCHEMA, POS),
-  line:  adjustSchema(LINE_SCHEMA, POS),
-  face:  adjustSchema(FACE_SCHEMA, POS),
-  label:  adjustSchema(LABEL_SCHEMA, POS),
-};
 
 //const URLS = new Set();
 
@@ -40,6 +32,8 @@ export type MVTileData = DistanceLODNode & {
   line?: CPUGeometry,
   ring?: CPUGeometry,
   face?: CPUGeometry,
+  label?: CPUGeometry,
+  arcLabel?: CPUGeometry,
 };
 
 type TileWorker = {
@@ -155,6 +149,26 @@ export const MVTiles: LC<MVTilesProps> = (props: MVTilesProps) => {
           detail: 32,
           labels: data.label.attributes.labels,
         }),
+      }));
+    }
+    if (data.arcLabel && data.arcGeometry) {
+      out.push(use(Data, {
+        immutable: true,
+        data: data.arcLabel.attributes,
+        schema: SCHEMAS.arcLabel,
+        render: (labelProps: Record<string, StorageSource | LambdaSource>) => 
+          use(Data, {
+            immutable: true,
+            data: data.arcGeometry.attributes,
+            schema: SCHEMAS.arcGeometry,
+            render: (geometryProps: Record<string, StorageSource | LambdaSource>) =>
+              use(ArcLabelLayer, {
+                ...labelProps,
+                ...geometryProps,
+                detail: 32,
+                labels: data.arcLabel.attributes.labels,
+              }),
+          }),
       }));
     }
     return fragment(out, key);

@@ -227,17 +227,18 @@ export const Data: LiveComponent<DataProps<DataSchema>> = <S extends DataSchema>
 
       const {js} = schema[k];
       const {array, dims, depth, prop = k} = fields[k];
+      const slice = k === sliceKey;
 
       if (js) {
         array.length = 0;
         for (let i = 0; i < itemCount; ++i) {
           const from = accessor ? accessor(i + skip) : data ? data[i + skip][prop] : 0;
           array.push(...from);
+          if (slice) slices.push(from.length);
         }
         continue;
       }
 
-      const slice = k === sliceKey;
       const indexed = schema[k].index;
 
       // Keep CPU-only layout, as useAggregator will widen for us
