@@ -5,7 +5,7 @@ import {
   LinearRGB, Pass, FlatCamera, DebugAtlas, DebugProvider,
 } from '@use-gpu/workbench';
 import {
-  UI, Layout, Absolute, Inline, Text, Embed,
+  UI, Layout, Absolute, Flex, Block, Inline, Text, Embed,
 } from '@use-gpu/layout';
 import { PanControls } from '@use-gpu/interact';
 
@@ -21,26 +21,63 @@ export const DebugAtlasPage: LC = () => {
           <Layout>
             <Absolute
               left={10}
+              right={-300}
               top='70%'
-              right={10}
               bottom={10}
+              direction="x"
             >
-              <Inline align='justify-start'>
-                <Text
-                  size={60}
-                  text="A simple and efficient method"
-                  weight="bold"
-                  color={[0.5, 0.5, 0.5, 1]}
-                />
-                <Text
-                  size={60}
-                  family="Lato, Noto Emoji"
-                  text={" is ⭐️✨✌️🌿🌳🐲🐬🍅🍲🫕🏀🏈🏴‍☠️👨‍🚀❤️‍🔥 presented which allows improved rendering of glyphs composed of curved and linear elements. A distance field is generated from a glyph image, and then stored into a channel of an RGBA texture.\n\nIn the simplest case, this texture can then be rendered simply by using the alpha-testing and alpha-thresholding feature of modern GPUs, without a custom shader. This allows the technique to be used on even the lowest-end 3D graphics hardware."}
-                  color={[0.5, 0.5, 0.5, 1]}
-                />
-              </Inline>
+              <Flex width="100%" gap={50}>
+                <Block>
+                  <Inline>
+                    <Text
+                      size={40}
+                      text="Balanced Text Wrap"
+                      weight="bold"
+                      color={[0.35, 0.35, 0.35, 1]}
+                    />
+                  </Inline>
+                  <Inline align='justify-start' balanced={true}>
+                    <Text
+                      size={60}
+                      text="A simple and efficient"
+                      weight="bold"
+                      color={[0.5, 0.5, 0.5, 1]}
+                    />
+                    <Text
+                      size={60}
+                      family="Lato, Noto Emoji"
+                      text={" method is ⭐️✨✌️🌿🐲🐬🍅🍲🫕🏴‍☠️👨‍🚀❤️‍🔥 presented which allows improved rendering of glyphs composed of curved and linear elements. A distance field is generated from a glyph image, and then stored into a channel of an RGBA texture.\n\nIn the simplest case, this texture can then be rendered simply by using the alpha-testing and alpha-thresholding feature of modern GPUs, without a custom shader. This allows the technique to be used on even the lowest-end 3D graphics hardware."}
+                      color={[0.5, 0.5, 0.5, 1]}
+                    />
+                  </Inline>
+                </Block>
+                <Block>
+                  <Inline>
+                    <Text
+                      size={40}
+                      text="Greedy Text Wrap"
+                      weight="bold"
+                      color={[0.35, 0.35, 0.35, 1]}
+                    />
+                  </Inline>
+                  <Inline align='justify-start' balanced={false}>
+                    <Text
+                      size={60}
+                      text="A simple and efficient"
+                      weight="bold"
+                      color={[0.5, 0.5, 0.5, 1]}
+                    />
+                    <Text
+                      size={60}
+                      family="Lato, Noto Emoji"
+                      text={" method is ⭐️✨✌️🌿🐲🐬🍅🍲🫕🏴‍☠️👨‍🚀❤️‍🔥 presented which allows improved rendering of glyphs composed of curved and linear elements. A distance field is generated from a glyph image, and then stored into a channel of an RGBA texture.\n\nIn the simplest case, this texture can then be rendered simply by using the alpha-testing and alpha-thresholding feature of modern GPUs, without a custom shader. This allows the technique to be used on even the lowest-end 3D graphics hardware."}
+                      color={[0.5, 0.5, 0.5, 1]}
+                    />
+                  </Inline>
+                </Block>
+              </Flex>
             </Absolute>
-            <Embed width={500} height={500}><DebugAtlas /></Embed>
+            <Embed width={400} height={400}><DebugAtlas size={400} /></Embed>
           </Layout>
         </UI>
       </Pass>

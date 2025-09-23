@@ -2,7 +2,7 @@ import type { XY, XYZW } from '@use-gpu/core';
 import type { InlineElement, LayoutElement, InlineRenderer, LayoutPicker, Direction, FitInto, Alignment, Anchor, Baseline } from '../types';
 
 import { makeTuples } from '@use-gpu/core';
-import { makeInlineCursor } from './cursor';
+import { makeInlineCursor, makeInlineBalancedCursor } from './cursor';
 import { getAlignmentSpacing, isHorizontal, makeMiniHash } from './util';
 
 const NO_RENDER = () => null;
@@ -106,6 +106,7 @@ export const fitInline = (
   anchor: Baseline,
   wrap: boolean,
   snap: boolean,
+  balanced: boolean,
 ) => {
   const isX = direction === 'x' || direction === 'lr' || direction === 'rl';
 
@@ -127,7 +128,8 @@ export const fitInline = (
   const miniHash = makeMiniHash();
 
   // Push all text spans into layout
-  const cursor = makeInlineCursor(wrap ? spaceMain || 0 : 0, align, isSnap);
+  //const cursor = makeInlineCursor(wrap ? spaceMain || 0 : 0, align, isSnap);
+  const cursor = wrap && spaceMain ? (balanced ? makeInlineBalancedCursor : makeInlineCursor)(spaceMain, align, isSnap) : makeInlineCursor(0, align, isSnap);
 
   for (const el of els) {
     const {spans, margin, height: {lineHeight, ascent, descent, xHeight}} = el;

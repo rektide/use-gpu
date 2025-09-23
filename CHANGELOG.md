@@ -1,4 +1,5 @@
 0.18.0-dev
+- `@use-gpu/layout`: Add balanced text wrapping to `<Inline>`
 - `@use-gpu/map`: Add `<QuadTree>` helper for LOD-based map tiles
 - `@use-gpu/map`: Rewrite `<MVTiles>` to use QuadTree
 - `@use-gpu/map`: Replace to `mapbox-vector-tile` with `@mapbox/vector-tile`

@@ -3,6 +3,15 @@ import type { Alignment } from '../types';
 import { makeTuples } from '@use-gpu/core';
 import { getAlignmentSpacing } from './util';
 
+const sqr = (x: number) => x * x;
+const reducer = <T>(xs: T[], s: number, e: number, fn: (a: T, b: T, i: number) => T, initial: T) => {
+  let accum = initial;
+  for (let i = s; i < e; ++i) {
+    accum = fn(accum, xs[i], i);
+  }
+  return accum;
+}; 
+
 /*
  Alignment
 
@@ -65,6 +74,8 @@ export const makeInlineCursor = (
   align: Alignment,
   even?: boolean,
 ): InlineCursor => {
+
+  //console.log('-=-')
 
   let spanCount = 0;
   let spanAdvance = 0;
@@ -131,6 +142,8 @@ export const makeInlineCursor = (
       const spanSize = spanAdvance - spanTrim;
       chunkAdvance = Math.max(chunkAdvance, spanSize);
 
+      //console.log({start, end, hard, spanSize, spanCount})
+
       rows.push(start, end, hard, spanSize, spanCount, spanCross, spanAscent, spanDescent, spanXHeight, chunkIndex);
       chunkCross += spanCross;
     }
@@ -155,6 +168,248 @@ export const makeInlineCursor = (
     spanCount++;
     flush(2);
 
+    const s = makeTuples(sizes, 2);
+    const r = makeTuples(rows, 10);
+    r.iterate((
+      start: number,
+      end: number,
+      hard: number,
+      advance: number,
+      count: number,
+      cross: number,
+      ascent: number,
+      descent: number,
+      xHeight: number,
+      index: number,
+    ) => {
+      let slack;
+      if (even) {
+        slack = (Math.floor((max || s.get(index, 0)) / 2) - Math.floor(advance / 2)) * 2;
+      } else {
+        slack = (max || s.get(index, 0)) - advance;
+      }
+      const [gap, lead] = getAlignmentSpacing(slack, count, !!hard, align);
+      reduce(start, end, gap, lead, count, cross, ascent, descent, xHeight, index);
+    });
+
+    return new Float32Array(sizes);
+  };
+
+  return { push, flush, gather };
+}
+
+const makeInlineSpan = (start: number = 0, end: number = start): InlineSpan => ({
+  start,
+  end,
+  advance: 0,
+});
+
+type InlineOption = {
+  space: number,
+  span: InlineSpan,
+  spans: InlineSpan[],
+};
+
+type InlineSpan = {
+  start: number,
+  end: number,
+  advance: number,
+};
+
+// Layout cursor for putting inline items on lines, with line wrapping, alignment and justification.
+export const makeInlineBalancedCursor = (
+  max: number,
+  align: Alignment,
+  even?: boolean,
+): InlineCursor => {
+  
+  //console.log('---')
+
+  let chunkAdvance = 0;
+  let chunkIndex = 0;
+  let chunkCross = 0;
+  
+  const candidates: InlineOption[] = [];
+  candidates.push({ space: 0, spans: [], span: makeInlineSpan() });
+
+  const open: InlineOption[] = [];
+  const options: InlineOption[] = [];
+  
+  const advances: number[] = [];
+  const trims: number[] = [];
+
+  const crosses: number[] = [];
+  const ascents: number[] = [];
+  const descents: number[] = [];
+  const xHeights: number[] = [];
+
+  const rows: number[] = [];
+  const sizes: number[] = [];
+  let index = 0;
+
+  const push = (
+    advance: number,
+    trim: number,
+    hard: number,
+    cross: number,
+    ascent: number,
+    descent: number,
+    xHeight: number,
+  ) => {
+    advances.push(advance);
+    trims.push(trim);
+
+    crosses.push(cross);
+    ascents.push(ascent);
+    descents.push(descent);
+    xHeights.push(xHeight);
+
+    open.length = 0;
+    options.length = 0;
+
+    const addOption = (ref: InlineOption, space: number, s: InlineSpan = ref.span, open?: boolean) => {
+      const index = options.findIndex(o => (open ? s.start : s.end) === o.span.end);
+      if (index !== -1) {
+        const o = options[index];
+        if (space < o.space) {
+          o.spans = ref.spans;
+          o.space = space;
+          o.span = s;
+        }
+      }
+      else options.push({...ref, span: s, space});
+    };
+
+    for (const o of candidates) {
+      if (canPushTo(o.span, advance, trim)) {
+        pushTo(o.span, advance);
+        open.push(o);
+      }
+      else {
+        const t = trimOne(o.span);
+        //console.log('opt', o.span.start, '->', o.span.end, ':', o.space, getSpace(o.span), '=', o.space + getSpace(o.span));
+        addOption(o, o.space + getSpace(o.span));
+        if (t) {
+          //console.log('opt', t.start, '->', t.end, ':', o.space, getSpace(t), '=', o.space + getSpace(t));
+          addOption(o, o.space + getSpace(t), t);
+        }
+      }
+    }
+
+    candidates.length = 0;
+    if (options.length) {
+      //console.log('>>', options.length);
+      for (const o of open) {
+        addOption(o, o.space, o.span, true);
+      }
+      for (const o of options) {
+        const {space, span, spans} = o;
+
+        if (span.end !== index + 1) {
+          const s = makeInlineSpan(span.end, index + 1);
+          s.advance = getAdvance(s);
+
+          candidates.push({space, spans: [...spans, span], span: s});
+        }
+        else {
+          candidates.push(o);
+        }
+      }
+    }
+    else {
+      for (const o of open) candidates.push(o);
+    }
+
+    if (hard) {
+      flush(hard);
+    }
+
+    index++;
+  };
+
+  const canPushTo = (
+    span: InlineSpan,
+    advance: number,
+    trim: number,
+  ) => {
+    return !(max > 0 && (span.advance + advance - trim > max));
+  };
+
+  const pushTo = (
+    span: InlineSpan,
+    advance: number,
+  ) => {
+    span.end = index + 1;
+    span.advance += advance;
+  };
+  
+  const trimOne = (s: InlineSpan) => s.end - s.start > 1 && advances[s.end - 1] > trims[s.end - 1] ? ({
+    start: s.start,
+    end: s.end - 1,
+    advance: s.advance - advances[s.end - 1],
+  }) : null;
+
+  const getAdvance = (span: InlineSpan) => advances.slice(span.start, span.end).reduce((a, b) => a + b, 0);
+
+  const getSpace = (span: InlineSpan) => (max > 0)
+    ? sqr(max - (span.advance - (span.end > span.start ? trims[span.end - 1] : 0)))
+    : 0;
+
+  const flush = (hard: number) => {
+    
+    // Prefer least open space for longer last lines
+    candidates.sort((a, b) => {
+      if (a.span.end - a.span.start < 2) return 1;
+      if (b.span.end - b.span.start < 2) return -1;
+      return (a.space - b.space);
+    });
+    const [option] = candidates;
+    
+    const {spans, span} = option;
+    for (const s of spans) flushSpan(s, 0);
+    flushSpan(span, hard);
+
+    candidates.length = 0;
+    candidates.push({ space: 0, spans: [], span: makeInlineSpan(span.end) });
+
+    if (hard === 2) {
+      chunkIndex++;
+      sizes.push(chunkAdvance, chunkCross);
+
+      chunkAdvance = 0;
+      chunkCross = 0;
+    }
+  };
+
+  const flushSpan = (s: InlineSpan, hard: number) => {
+    const {start, end, advance} = s;
+    if (end == start) return;
+    if (end < start) throw new Error("! <<<");
+
+    const trim = trims[end - 1]; 
+    const spanSize = advance - trim;
+    chunkAdvance = Math.max(chunkAdvance, spanSize);
+
+    const max = (a: number, b: number) => Math.max(a, b);
+    const isCountable = (t: number) => t != 0;
+
+    const spanCount = reducer(trims, start, end, (a, trim) => a + +isCountable(trim), 0) + +!isCountable(trims[end - 1]);
+    const spanCross = reducer(crosses, start, end, max, 0);
+    const spanAscent = reducer(ascents, start, end, max, 0);
+    const spanDescent = reducer(descents, start, end, max, 0);
+    const spanXHeight = reducer(xHeights, start, end, max, 0);
+
+    //console.log({start, end, hard, spanSize, spanCount})
+
+    rows.push(start, end, hard, spanSize, spanCount, spanCross, spanAscent, spanDescent, spanXHeight, chunkIndex);
+    chunkCross += spanCross;
+  };
+
+  const gather = (reduce: InlineReduce) => {
+    flush(2);
+    
+    //console.log({advances, trims})
+    
     const s = makeTuples(sizes, 2);
     const r = makeTuples(rows, 10);
     r.iterate((

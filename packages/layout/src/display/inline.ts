@@ -23,6 +23,7 @@ PropsWithChildren<{
   align?: Alignment,
   anchor?: Baseline,
 
+  balanced?: boolean,
   wrap?: boolean,
   snap?: boolean,
 }>;
@@ -31,6 +32,7 @@ export const Inline: LiveComponent<InlineProps> = memo((props: InlineProps) => {
   const {
     wrap = true,
     snap = true,
+    balanced = true,
     children,
   } = props;
 
@@ -53,7 +55,7 @@ export const Inline: LiveComponent<InlineProps> = memo((props: InlineProps) => {
 
       const fit = (into: FitInto) => {
           const {size, sizes, ranges, offsets, anchors, renders, pickers, key} =
-            fitInline(inlineEls, into, direction, align, anchor, wrap, snap);
+            fitInline(inlineEls, into, direction, align, anchor, wrap, snap, balanced);
 
           const blockSizes: XY[] = [];
           const blockOffsets: XY[] = [];
