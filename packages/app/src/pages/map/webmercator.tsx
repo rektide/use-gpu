@@ -118,7 +118,7 @@ export const styleSheet = {
       fill: parseColor('#ffcf8f'),
       size: 8,
       outline: 8/8,
-      zBias: 10,
+      zBias: 30,
       depth: 0.05,
     },
     point: null,
@@ -129,7 +129,7 @@ export const styleSheet = {
       fill: parseColor('#ffff8f'),
       size: 4,
       outline: 4/8,
-      zBias: 10,
+      zBias: 30,
       depth: 0.05,
     },
     point: null,
@@ -141,7 +141,7 @@ export const styleSheet = {
       fill: parseColor('#4fbfff'),
       size: 12,
       outline: 12/8,
-      zBias: 10,
+      zBias: 30,
       depth: 0.05,
     },
     line: null,
@@ -153,7 +153,7 @@ export const styleSheet = {
       fill: parseColor('#3fafff'),
       size: 12,
       outline: 12/8,
-      zBias: 10,
+      zBias: 30,
       depth: 0.05,
     },
     line: null,
@@ -204,7 +204,7 @@ const Camera = ({children}: PropsWithChildren<object>) => (
     radius={0.5}
     bearing={0.5}
     pitch={0.6}
-    target={[-0.85, 0, 0]}
+    minPitch={0.1}
     render={(radius: number, phi: number, theta: number, target: vec3) =>
       <OrbitCamera
         radius={radius}

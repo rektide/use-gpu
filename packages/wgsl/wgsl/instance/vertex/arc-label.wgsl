@@ -42,7 +42,8 @@ const SMOOTH_TANGENTS = true;
   let finalXY = ((xy + origin) * lengthScale) * fl;
   let finalU = finalXY.x + totalLength / 2.0;
 
-  let pt = sampleArc(anchor, finalU, totalLength);
+  let sample = sampleArc(anchor, finalU, totalLength);
+  let pt = sampleArcPositionTangent(anchor, sample.i, sample.f);
 
   let bitangent = cross(pt.t, normal);
   let worldPos = pt.p - bitangent * finalXY.y;
@@ -50,12 +51,17 @@ const SMOOTH_TANGENTS = true;
   return worldToClip(vec4<f32>(worldPos, 1.0));
 };
 
-struct PositionTangent {
+struct ArcSample {
+  i: u32,
+  f: f32,
+};
+
+struct ArcPT {
   p: vec3<f32>,
   t: vec3<f32>,
 };
 
-fn sampleArc(anchor: vec2<u32>, at: f32, total: f32) -> PositionTangent {
+fn sampleArc(anchor: vec2<u32>, at: f32, total: f32) -> ArcSample {
   var s = anchor.x;
   var e = anchor.y;
 
@@ -80,26 +86,34 @@ fn sampleArc(anchor: vec2<u32>, at: f32, total: f32) -> PositionTangent {
   let lb = getArcLength(b);
   let f = (at - la) / (lb - la);
 
-  let pa = getPosition(a).xyz;
-  let pb = getPosition(b).xyz;
+  return ArcSample(a, f);
+}
+
+fn sampleArcPositionTangent(anchor: vec2<u32>, index: u32, f: f32) -> ArcPT {
+  let s = anchor.x;
+  let e = anchor.y;
+
+  let pa = getPosition(index).xyz;
+  let pb = getPosition(index + 1).xyz;
 
   let pos = mix(pa, pb, f);
+  var tgt: vec3<f32>;
 
   if (SMOOTH_TANGENTS) {
-    let p = max(anchor.x + 1, a) - 1;
-    let n = min(anchor.y, b + 1);
+    let left = max(s + 1, index) - 1;
+    let right = min(e, index + 1);
 
-    let pp = getPosition(p).xyz;
-    let pn = getPosition(n).xyz;
+    let pl = getPosition(left).xyz;
+    let pr = getPosition(right).xyz;
 
-    let tgt1 = normalize(pb - pp);
-    let tgt2 = normalize(pn - pa);
+    let tgt1 = normalize(pb - pl);
+    let tgt2 = normalize(pr - pa);
 
-    let tgt = normalize(mix(tgt1, tgt2, f));
-    return PositionTangent(pos, tgt);
+    tgt = normalize(mix(tgt1, tgt2, f));
   }
   else {
-    let tgt = normalize(pb - pa);
-    return PositionTangent(pos, tgt);
+    tgt = normalize(pb - pa);
   }
+
+  return ArcPT(pos, tgt);
 };
