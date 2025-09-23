@@ -20,7 +20,17 @@ use '@use-gpu/wgsl/use/view'::{ getViewResolution, worldToClip, getScreenScale, 
 @optional @link fn getExpand(i: u32) -> f32 { return 0.0; };
 @optional @link fn getFlip(i: u32) -> vec2<f32> { return vec2<f32>(1.0, 1.0); };
 
-@optional @link fn attachLabelTo(i: u32, shape: vec2<f32>, origin: vec2<f32>, xy: vec2<f32>, depth: f32, scale: f32, offset: vec2<f32>, flip: vec2<f32>) -> vec4<f32> { return vec4<f32>(0.0); };
+@optional @link fn attachLabelTo(
+  i: u32,
+  shape: vec2<f32>,
+  origin: vec2<f32>,
+  rectangle: vec4<f32>,
+  xy: vec2<f32>,
+  depth: f32,
+  scale: f32,
+  offset: vec2<f32>,
+  flip: vec2<f32>,
+) -> vec4<f32> { return vec4<f32>(0.0); };
 
 @export fn getLabelVertex(vertexIndex: u32, instanceIndex: u32) -> UIVertex {
 
@@ -59,7 +69,7 @@ use '@use-gpu/wgsl/use/view'::{ getViewResolution, worldToClip, getScreenScale, 
 
   var clipPosition: vec4<f32>;
   if (HAS_ATTACH_LABEL) {
-    clipPosition = attachLabelTo(index, shape, origin, xy, depth, glyphScale, offset, flip);
+    clipPosition = attachLabelTo(index, shape, origin, rectangle, xy, depth, glyphScale, offset, flip);
   }
   else {
     let position = getPosition(index);

@@ -12,6 +12,7 @@ const SMOOTH_TANGENTS = true;
   i: u32,
   shape: vec2<f32>,
   origin: vec2<f32>,
+  rectangle: vec4<f32>,
   xy: vec2<f32>,
   depth: f32,
   scale: f32,
@@ -39,14 +40,21 @@ const SMOOTH_TANGENTS = true;
   let worldScale = getWorldScale(center1.w, depth) * scale;
   let lengthScale = worldScale / max(worldScale * shape.x / totalLength, 1.0);
 
-  let finalXY = ((xy + origin) * lengthScale) * fl;
-  let finalU = finalXY.x + totalLength / 2.0;
+  // Reference frame at center of glyph
+  let centerXY = mix(rectangle.xy, rectangle.zw, .5);
+  let refXY = ((centerXY + origin) * lengthScale + offset) * fl;
+  let refU = refXY.x + totalLength / 2.0;
 
-  let sample = sampleArc(anchor, finalU, totalLength);
+  // Sample arc pos/tangent
+  let sample = sampleArc(anchor, refU, totalLength);
   let pt = sampleArcPositionTangent(anchor, sample.i, sample.f);
 
-  let bitangent = cross(pt.t, normal);
-  let worldPos = pt.p - bitangent * finalXY.y;
+  // Final placement of glyph
+  let finalXY = ((xy + origin) * lengthScale + offset) * fl;
+  let finalUV = finalXY - refXY;
+
+  let bitangent = cross(normal, pt.t);
+  let worldPos = pt.p + pt.t * finalUV.x + bitangent * finalXY.y;
 
   return worldToClip(vec4<f32>(worldPos, 1.0));
 };
