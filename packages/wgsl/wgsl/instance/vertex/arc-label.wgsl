@@ -34,7 +34,7 @@ const SMOOTH_TANGENTS = true;
 
   // Flip if layout is right-to-left
   var fl = flip;
-  if (center1.x > center2.x) { fl = -fl; }
+  if (center1.x / center1.w > center2.x / center2.w) { fl = -fl; }
 
   // Lerp between fixed size and full perspective.
   let worldScale = getWorldScale(center1.w, depth) * scale;
