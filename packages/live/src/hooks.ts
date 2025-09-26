@@ -1,7 +1,7 @@
 import type {
   Initial, Setter, Reducer, DoubleState, Task, ArrowFunction,
-  LiveFunction, LiveFiber, LiveContext, LiveCapture,
-  Ref, RefObject, MutableRefObject,
+  LiveElement, LiveFunction, LiveFiber, LiveContext, LiveCapture,
+  Ref, RefObject, MutableRefObject, RenderProp,
 } from './types';
 import { Hook } from './types';
 
@@ -738,3 +738,15 @@ export const makeResourceTag = () => {
     cleanup = f;
   }
 }
+
+export type MaybeRenderProps<T extends any[]> = {
+  render?: (...t: T) => LiveElement,
+  children?: LiveElement | ((...t: T) => LiveElement),
+};
+
+export const getRenderProp = <T extends any[]>(props: MaybeRenderProps<T>): RenderProp<T> | null | undefined => {
+  const {render, children} = props;
+  if (typeof children === 'function') return children;
+  if (render) return render;
+  return null;
+};

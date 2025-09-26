@@ -20,5 +20,10 @@ use '@use-gpu/wgsl/plot/loop'::{ loopSurface };
   let dy = getPosition(bottom) - getPosition(top);
 
   let normal = vec4<f32>(normalize(cross(dx.xyz, dy.xyz)), 0.0);
-  return normal;
+  if (SURFACE_FLIP) {
+    return -normal;
+  }
+  else {
+    return normal;
+  }
 }

@@ -195,7 +195,7 @@ const Binet = memo((options: Partial<BinetOptions>) => (
       expr={binetSampler(5, 2, N, M)}
     >
       <Line width={LINE_WIDTH} depth={0.1} shaded sides={5} />
-      {options.surface && <Surface shaded />}
+      {options.surface && <Surface shaded flipped />}
     </Tensor>
 ), 'Binet');
 

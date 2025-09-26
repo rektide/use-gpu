@@ -776,6 +776,7 @@ export const SurfaceTraits = combine(
   DataTrait(['positions', 'colors', 'zBiases', 'ids', 'lookups']),
   trait({
     size: optional(parseScalarArray),
+    flipped: optional(parseBoolean),
   }),
 
   ColorTrait,

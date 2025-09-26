@@ -1,10 +1,8 @@
 import type { LiveComponent, LiveElement } from '@use-gpu/live';
 import { useOne, useResource, useState } from '@use-gpu/live';
-import { getRenderFunc } from '@use-gpu/workbench';
 
 export type AutoSizeProps = {
   canvas: HTMLCanvasElement,
-  render?: (width: number, height: number, pixelRatio: number) => LiveElement,
   children?: (width: number, height: number, pixelRatio: number) => LiveElement,
 };
 
@@ -59,6 +57,5 @@ export const AutoSize: LiveComponent<AutoSizeProps> = (props: AutoSizeProps) => 
     });
   }, [canvas]);
 
-  const render = getRenderFunc(props);
-  return render ? render(w, h, pixelRatio) : (children ?? null);
+  return children ? children(w, h, pixelRatio) : null;
 };

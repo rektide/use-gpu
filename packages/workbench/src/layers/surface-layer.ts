@@ -31,6 +31,7 @@ export type SurfaceLayerProps = {
   loopX?: boolean,
   loopY?: boolean,
   shaded?: boolean,
+  flipped?: boolean,
 
   size?: Lazy<[number, number] | [number, number, number] | [number, number, number, number]>,
   side?: 'front' | 'back' | 'both',
@@ -57,6 +58,7 @@ export const SurfaceLayer: LiveComponent<SurfaceLayerProps> = memo((props: Surfa
     loopY = false,
     shaded = true,
     side = 'both',
+    flipped = false,
 
     size,
     mode = 'opaque',
@@ -79,7 +81,8 @@ export const SurfaceLayer: LiveComponent<SurfaceLayerProps> = memo((props: Surfa
   const p = useShaderRef(props.position, props.positions);
   const ps = useSource({format: 'vec4<f32>', name: 'positions'}, p);
 
-  const normals = useShader(getSurfaceNormal, [boundSize, ps]);
+  const defs = useOne(() => ({SURFACE_FLIP: flipped}), flipped);
+  const normals = useShader(getSurfaceNormal, [boundSize, ps], defs);
 
   const uvs = useShader(getSurfaceUV, [boundSize]);
 
