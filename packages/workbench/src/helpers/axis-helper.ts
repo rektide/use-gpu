@@ -4,6 +4,7 @@ import { memo, use, useOne } from '@use-gpu/live';
 import { useArrowSegmentsSource } from '../layers/arrow-segments';
 import { ArrowLayer } from '../layers/arrow-layer';
 
+import { useCombinedMatrixTransform } from '../hooks/useCombinedTransform';
 import { useRawSource } from '../hooks/useRawSource';
 
 export type AxisHelperProps = {
@@ -63,5 +64,7 @@ export const AxisHelper: LiveComponent<AxisHelperProps> = memo((props: AxisHelpe
 
   const {segments, anchors, trims} = useArrowSegmentsSource(CHUNKS, null, null, null, ENDS);
 
-  return use(ArrowLayer, {positions, colors, lookups, width, depth, segments, anchors, trims, ...rest});
+  const [transform] = useCombinedMatrixTransform();
+
+  return use(ArrowLayer, {positions, colors, lookups, width, depth, segments, anchors, trims, transform, ...rest});
 }, 'AxisHelper');

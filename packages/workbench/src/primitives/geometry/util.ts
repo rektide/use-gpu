@@ -118,6 +118,7 @@ export const computeVertexNormals = (() => {
     const faceNormals: vec3[] = [];
     const getSmoothVertexNormal = (selfFace: number, adjacentFaces: number[]) => {
       const faceNormal = faceNormals[selfFace];
+      vec3.copy(v1, faceNormal);
 
       for (const faceIndex of adjacentFaces) {
         const dot = vec3.dot(faceNormal, faceNormals[faceIndex]);

@@ -2,11 +2,10 @@ import type { LC } from '@use-gpu/live';
 import type { TypedArray } from '@use-gpu/core';
 import type { ShaderSource } from '@use-gpu/shader';
 
-import { memo, use, provide, useMemo } from '@use-gpu/live';
+import { memo, use, useMemo } from '@use-gpu/live';
 import { LineLayer } from '../layers/line-layer';
 import { GeometryData } from '../data/geometry-data';
 import { makeAABBGeometry } from '../primitives/geometry/aabb';
-import { TransformContext } from '../providers/transform-provider';
 import { useCombinedMatrixTransform } from '../hooks/useCombinedTransform';
 
 import { mat4 } from 'gl-matrix';
@@ -49,13 +48,11 @@ export const AABBHelper: LC<AABBHelperProps> = memo((props: AABBHelperProps) => 
     return m;
   }, [matrix, into]);
 
-  const [context] = useCombinedMatrixTransform(combined);
+  const [transform] = useCombinedMatrixTransform(combined);
 
   return use(GeometryData, {
     ...geometry,
     render: (geometry: Record<string, ShaderSource>) =>
-      provide(TransformContext, context,
-        use(LineLayer, { ...geometry.attributes, color, width, zBias, mode })
-      ),
+      use(LineLayer, { ...geometry.attributes, color, width, zBias, mode, transform })
   });
 }, 'AABBHelper');
