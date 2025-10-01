@@ -3,15 +3,15 @@ import type { Rectangle } from '@use-gpu/core';
 
 import { use, provide, deprecated, useContext, useOne, useMemo, incrementVersion } from '@use-gpu/live';
 import { makeOrthogonalMatrix, makeViewUniforms, updateViewProjection, updateViewSize } from '@use-gpu/core';
+import { FrameContext } from '../providers/frame-provider';
 import { LayoutContext } from '../providers/layout-provider';
-import { FrameContext, usePerFrame } from '../providers/frame-provider';
 import { RenderContext } from '../providers/render-provider';
 import { ViewProvider } from '../providers/view-provider';
 import { mat4, vec3, vec4 } from 'gl-matrix';
 
 const DEFAULT_FLAT_CAMERA = {
-  near: -100,
-  far: 100,
+  near: 100,
+  far: -100,
   focus: 1,
 };
 
@@ -48,8 +48,6 @@ export const FlatCamera: LiveComponent<FlatCameraProps> = (props) => {
     height,
     pixelRatio,
   } = useContext(RenderContext);
-
-  usePerFrame();
 
   const [layout, matrix, ratio] = useMemo(() => {
     const unit = scale != null ? height / pixelRatio / scale : 1;
