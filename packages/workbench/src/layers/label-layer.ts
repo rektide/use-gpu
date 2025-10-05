@@ -3,13 +3,13 @@ import type { TypedArray, Lazy } from '@use-gpu/core';
 import type { ShaderSource } from '@use-gpu/shader';
 import type { SDFGlyphData } from '../text/types';
 
-import { gather, use, memo, useOne } from '@use-gpu/live';
-import { useRawSource } from '../hooks/useRawSource';
+import { gather, use, memo, useMemo, useOne } from '@use-gpu/live';
+import { useAggregator } from '../hooks/useAggregator';
 
 import { TransformContextProps } from '../providers/transform-provider';
 import { useSDFFontContext } from '../text/providers/sdf-font-provider';
 import { GlyphSource } from '../text/glyph-source';
-import { RawLabels, RawLabelsFlags } from '../primitives/raw-labels';
+import { RawLabels, RawLabelsFlags, RAW_LABEL_SCHEMA } from '../primitives/raw-labels';
 
 export type LabelLayerProps = RawLabelsFlags & {
   position?: number[] | TypedArray,
@@ -107,17 +107,17 @@ export const LabelLayer: LiveComponent<LabelLayerProps> = memo((props: LabelLaye
 
         const {getTexture} = useSDFFontContext();
         const texture = getTexture();
-
-        const indices = useRawSource(data.indices, 'u32');
-        const rectangles = useRawSource(data.rectangles, 'vec4<f32>');
-        const layouts = useRawSource(data.layouts, 'vec2<f32>');
-        const uvs = useRawSource(data.uvs, 'vec4<f32>');
+        
+        const items = useMemo(() => [{
+          count,
+          attributes: data,
+          archetype: 0,
+        }], [data, count]);
+        
+        const aggregate = useAggregator(RAW_LABEL_SCHEMA, items);
 
         return use(RawLabels, {
-          indices,
-          rectangles,
-          layouts,
-          uvs,
+          ...aggregate.sources,
           sdf,
           texture,
 

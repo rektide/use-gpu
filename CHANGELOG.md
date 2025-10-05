@@ -5,6 +5,8 @@
 - `@use-gpu/map`: Replace to `mapbox-vector-tile` with `@mapbox/vector-tile`
 - `@use-gpu/workbench`: Optimize usage of single `TypedArray` fields with `<Data>`
 - `@use-gpu/workbench`: Add Hable/Unreal tonemap to `<LinearRGB>`
+- `@use-gpu/workbench`: Use less storage buffers in `<LabelLayer>`
+- `@use-gpu/workbench`: Add `<ArcLabelLayer>`
 
 0.17.0
 - `@use-gpu/app`: Add black hole demo

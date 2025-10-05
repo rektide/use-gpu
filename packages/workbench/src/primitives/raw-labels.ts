@@ -27,6 +27,13 @@ const DEFINES = {DEBUG_SDF: false};
 const POSITIONS: UniformAttribute = { format: 'vec4<f32>', name: 'getPosition' };
 const INDICES: UniformAttribute = { format: 'u32', name: 'getIndex' };
 
+export const RAW_LABEL_SCHEMA = {
+  indices: {format: 'array<u32>'},
+  rectangles: {format: 'array<vec4<f32>>'},
+  layouts: {format: 'array<vec2<f32>>'},
+  uvs: {format: 'array<vec4<f32>>'},
+};
+
 export type RawLabelsFlags = {
   flip?: [number, number],
 } & Pick<Partial<PipelineOptions>, 'mode' | 'alphaToCoverage' | 'alphaToDiscard' | 'depthTest' | 'depthWrite' | 'blend'>;

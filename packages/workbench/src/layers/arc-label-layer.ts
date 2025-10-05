@@ -4,11 +4,11 @@ import type { ShaderSource } from '@use-gpu/shader';
 import type { SDFGlyphData } from '../text/types';
 
 import { resolve, seq } from '@use-gpu/core';
-import { gather, use, memo, useOne } from '@use-gpu/live';
+import { gather, use, memo, useMemo, useOne } from '@use-gpu/live';
+import { useAggregator } from '../hooks/useAggregator';
 import { useApplyTransform } from '../hooks/useApplyTransform';
 import { useDataLength } from '../hooks/useDataBinding';
 import { useDerivedSource } from '../hooks/useDerivedSource';
-import { useRawSource } from '../hooks/useRawSource';
 import { useSource } from '../hooks/useSource';
 import { useScratchSource } from '../hooks/useScratchSource';
 import { useShaderRef } from '../hooks/useShaderRef';
@@ -22,7 +22,7 @@ import { PassReconciler } from '../reconcilers/index';
 import { useSDFFontContext } from '../text/providers/sdf-font-provider';
 import { GlyphSource } from '../text/glyph-source';
 
-import { RawLabels, RawLabelsFlags } from '../primitives/raw-labels';
+import { RawLabels, RawLabelsFlags, RAW_LABEL_SCHEMA } from '../primitives/raw-labels';
 
 import { main as computeArcLength } from '@use-gpu/wgsl/instance/compute/arc-length.wgsl';
 import { main as computeArcPrefixSum } from '@use-gpu/wgsl/instance/compute/arc-prefix-sum.wgsl';
@@ -158,10 +158,13 @@ export const ArcLabelLayer: LiveComponent<ArcLabelLayerProps> = memo((props: Arc
         const {getTexture} = useSDFFontContext();
         const texture = getTexture();
 
-        const indices = useRawSource(data.indices, 'u32');
-        const rectangles = useRawSource(data.rectangles, 'vec4<f32>');
-        const layouts = useRawSource(data.layouts, 'vec2<f32>');
-        const uvs = useRawSource(data.uvs, 'vec4<f32>');
+        const items = useMemo(() => [{
+          count,
+          attributes: data,
+          archetype: 0,
+        }], [data, count]);
+        
+        const aggregate = useAggregator(RAW_LABEL_SCHEMA, items);
 
         const vertexCount = useDataLength(propCount, props.positions);
         const [arcLengths, allocateArcLengths] = useScratchSource('f32', READ_WRITE_SOURCE_VOLATILE);        
@@ -242,10 +245,7 @@ export const ArcLabelLayer: LiveComponent<ArcLabelLayerProps> = memo((props: Arc
           use(RawLabels, {
             count,
 
-            indices,
-            rectangles,
-            layouts,
-            uvs,
+            ...aggregate.sources,
             sdf,
             texture,
 

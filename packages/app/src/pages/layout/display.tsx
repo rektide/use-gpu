@@ -30,7 +30,7 @@ export const LayoutDisplayPage: LC = () => {
   const view = (<>
     <InfoBox>Create flex, block and inline layouts using the layout package. Fully scalable, rendered using distance fields.</InfoBox>
     <LinearRGB>
-      <Pass>
+      <Pass lights>
         <UI>
           <Layout>
 

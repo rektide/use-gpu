@@ -66,7 +66,7 @@ export const makePages = () => [
   {path: "/interact/look-at",            title: "Interact - Look At",                element: <InteractLookAtPage />},
   {path: "/interact/fps",                title: "Interact - FPS Controls",           element: <InteractFPSControlsPage />},
   {path: "/geometry/lines",              title: "Geometry - 3D Lines and Arrows",    element: <GeometryLinesPage />},
-  {path: "/geometry/labels",             title: "Geometry - 3D Points and Labels",   element: <GeometryLabelsPage />},
+  {path: "/geometry/labels",             title: "Geometry - 3D Labels and Points",   element: <GeometryLabelsPage />},
   {path: "/geometry/gltf",               title: "Geometry - GLTF",                   element: <GeometryGLTFPage />},
   {path: "/geometry/voxel",              title: "Geometry - Voxels",                 element: <GeometryVoxelPage />},
   {path: "/geometry/binary",             title: "Geometry - Byte Histogram",         element: <GeometryBinaryPage />},

@@ -40,7 +40,7 @@ use '@use-gpu/wgsl/use/view'::{ getViewResolution, worldToClip, getScreenScale, 
   let index = getIndex(instanceIndex);
   let rectangle = getRectangle(instanceIndex);
   let uv4 = getUV(instanceIndex);
-  let st4 = getUV(instanceIndex);
+  let st4 = getST(instanceIndex);
 
   // Clip/view space Y is up in WebGPU, so always flip Y by default.
   let flip = getFlip(index) * vec2<f32>(1, -1);

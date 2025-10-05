@@ -26,7 +26,7 @@ export const Plot2DPage: LC = () => {
     <Cursor cursor="move" />
     <LinearRGB backgroundColor={[0, 0, .09, 1]}>
       <Camera>
-        <Pass>
+        <Pass lights>
           <Plot>
             {/* Transforms */}
             <Transform position={[100, 100]}>
