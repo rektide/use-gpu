@@ -9,7 +9,7 @@ import { usePassContext } from '../providers/pass-provider';
 import { useRenderContext } from '../providers/render-provider';
 import { QueueReconciler } from '../reconcilers/index';
 
-import { useInspectable } from '../hooks/useInspectable'
+import { useInspectable } from '../hooks/useInspectable';
 
 import { useApplyPassBindGroup } from './bindings';
 import { getRenderPassDescriptor, drawToPass } from './util';

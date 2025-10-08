@@ -8,8 +8,6 @@ import { use, gather, yeet, memo } from '@use-gpu/live';
 import { RenderTarget } from '../render-target';
 
 export const OUTLINE_EDGE_FORMAT = 'rg8unorm';
-export const OUTLINE_SHIFT_FORMAT = 'rg8unorm';
-export const OUTLINE_EXPAND_FORMAT = 'rgba8unorm';
 
 export const OutlineBuffer: LC = memo(() => {
 
@@ -17,6 +15,7 @@ export const OutlineBuffer: LC = memo(() => {
     use(RenderTarget, {
       label: 'Outline/Edges',
       sampler: null,
+      samples: 1,
       format: OUTLINE_EDGE_FORMAT,
       depthStencil: null,
       colorSpace: 'linear',

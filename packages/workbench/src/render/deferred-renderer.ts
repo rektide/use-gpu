@@ -49,6 +49,7 @@ export type DeferredRendererProps = PropsWithChildren<{
   resources: PassResources,
   options?: DeferredRendererOptions,
   passes?: LiveElement[],
+  subpasses?: LiveElement[],
   components?: RenderComponents,
 }>;
 
@@ -75,6 +76,7 @@ export const DeferredRenderer: LC<DeferredRendererProps> = memo((props: Deferred
     resources = NO_RESOURCES,
     options = NO_OPTIONS,
     passes,
+    subpasses,
 
     children,
   } = props;
@@ -127,6 +129,7 @@ export const DeferredRenderer: LC<DeferredRendererProps> = memo((props: Deferred
     outline ? use(OutlinePass, options) : null,
     picking ? use(PickingPass, options) : null,
     debug ? use(DebugPass, options) : null,
+    subpasses,
   ], props);
 
   // Add resource dispatches to render

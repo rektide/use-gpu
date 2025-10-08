@@ -54,6 +54,7 @@ export type ForwardRendererProps = PropsWithChildren<{
   resources: PassResources,
   options?: ForwardRendererFlags,
   passes?: LiveElement[],
+  subpasses?: LiveElement[],
   components?: RenderComponents,
 }>;
 
@@ -81,6 +82,7 @@ export const ForwardRenderer: LC<ForwardRendererProps> = memo((props: ForwardRen
     resources = NO_RESOURCES,
     options = NO_OPTIONS,
     passes,
+    subpasses,
 
     children,
   } = props;
@@ -136,6 +138,7 @@ export const ForwardRenderer: LC<ForwardRendererProps> = memo((props: ForwardRen
     outline ? use(OutlinePass, options) : null,
     picking ? use(PickingPass, options) : null,
     debug ? use(DebugPass, options) : null,
+    subpasses,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   ], [props, viewType]);
 

@@ -14,6 +14,7 @@ export * from './shadow-omni-pass';
 export * from './shadow-ortho-pass';
 export * from './ssao-pass';
 
+export * from './bindings';
 export * from './types';
 export * from './util';
 export * from './variants';

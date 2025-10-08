@@ -23,6 +23,8 @@ import { PassResources } from '../pass/types';
 
 export type PassProps = PropsWithChildren<{
   mode?: 'forward' | 'deferred' | 'fullscreen',
+  subpasses?: LiveElement[],
+  resources?: LiveElement[],
   components?: RenderComponents,
 
   debug?: string,
@@ -49,6 +51,8 @@ export const Pass: LC<PassProps> = memo((props: PassProps) => {
     debug,
     debugIndex,
 
+    resources: propResources,
+    subpasses,
     components,
     children,
   } = props;
@@ -99,8 +103,10 @@ export const Pass: LC<PassProps> = memo((props: PassProps) => {
       ssao ? use(SSAOBuffer, options) : null,
     ], optionsKey);
 
-    return gatherPassResources(resources, (resources: PassResources) =>
-      use(ForwardRenderer, {resources, components, options, children})
+    const node = propResources ? [...resources, ...propResources] : resources;
+
+    return gatherPassResources(node, (resources: PassResources) =>
+      use(ForwardRenderer, {resources, subpasses, components, options, children})
     );
   }
   if (mode === 'deferred') {
@@ -118,8 +124,10 @@ export const Pass: LC<PassProps> = memo((props: PassProps) => {
       outline ? use(OutlineBuffer, options) : null,
     ], optionsKey);
 
-    return gatherPassResources(resources, (resources: PassResources) =>
-      use(DeferredRenderer, {resources, components, options, children})
+    const node = propResources ? [...resources, ...propResources] : resources;
+
+    return gatherPassResources(node, (resources: PassResources) =>
+      use(DeferredRenderer, {resources, subpasses, components, options, children})
     );
   }
 

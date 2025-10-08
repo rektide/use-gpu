@@ -1,7 +1,7 @@
 import type { LiveComponent } from '@use-gpu/live';
 import type { OffscreenTarget, UseGPURenderContext, VectorLike } from '@use-gpu/core';
 
-import { yeet, useMemo, useRef } from '@use-gpu/live';
+import { yeet, useMemo } from '@use-gpu/live';
 import { chainTo } from '@use-gpu/shader/wgsl';
 
 import { usePassContext } from '../../providers/pass-provider';
@@ -71,8 +71,6 @@ export const OutlineDispatch: LiveComponent<OutlineDispatchProps> = (props: Outl
   // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
   const normalContextSource = normalContext.source!;
 
-  const frame = useRef(0);
-
   const overscanSize = useShaderRef([normalContext.width, normalContext.height]);
   const targetSize = useShaderRef([edgeTarget.width, edgeTarget.height]);
 
@@ -134,8 +132,6 @@ export const OutlineDispatch: LiveComponent<OutlineDispatchProps> = (props: Outl
     bindPass?.(passEncoder);
     draw?.(passEncoder);
     passEncoder.end();
-
-    frame.current = (frame.current + 1) % 0xffff;
   };
 
   return yeet({ outline: command });
