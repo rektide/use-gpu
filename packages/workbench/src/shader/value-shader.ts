@@ -1,5 +1,5 @@
 import type { LiveComponent, LiveElement } from '@use-gpu/live';
-import type { StorageSource, LambdaSource, Lazy, TensorArray } from '@use-gpu/core';
+import type { StorageSource, LambdaSource, Lazy, TensorArray, VectorLike } from '@use-gpu/core';
 import type { ShaderSource, ShaderModule } from '@use-gpu/shader';
 
 import { useMemo } from '@use-gpu/live';
@@ -18,7 +18,7 @@ export type ValueShaderProps = {
   shader: ShaderModule,
 
   sources?: ShaderSource[],
-  args?: Lazy<any>[],
+  args?: Lazy<number | VectorLike>[],
 
   render?: (source: LambdaSource) => LiveElement,
   children?: (source: LambdaSource) => LiveElement,
