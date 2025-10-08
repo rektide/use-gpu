@@ -21,6 +21,11 @@ struct NormalIndex {
   index: u32,
 };
 
+@export fn decodePlusOnly(n16: vec4<u32>) -> u32 {
+  let index = (n16.z << 8) | n16.w;
+  return index;
+}
+
 @export fn decodeNormal16Plus(n16: vec4<u32>) -> NormalIndex {
   let xy = vec2<f32>(n16.xy) / 255.0;
   let index = (n16.z << 8) | n16.w;
