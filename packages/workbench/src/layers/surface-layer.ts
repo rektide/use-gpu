@@ -21,7 +21,7 @@ export type SurfaceLayerProps = {
   color?: VectorLike,
   uv?: VectorLike,
   st?: VectorLike,
-  zBias?: VectorLike,
+  zBias?: number,
 
   positions?: ShaderSource,
   colors?: ShaderSource,
