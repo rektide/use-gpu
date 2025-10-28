@@ -18,7 +18,7 @@ export type DataShaderProps = {
   shader: ShaderModule,
 
   sources?: ShaderSource[],
-  args?: Lazy<number | VectorLike>[],
+  args?: Lazy<boolean | number | VectorLike>[],
 
   render?: (source: LambdaSource) => LiveElement,
   children?: (source: LambdaSource) => LiveElement,
