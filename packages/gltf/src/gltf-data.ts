@@ -207,7 +207,7 @@ export const GLTFData: LC<GLTFDataProps> = (props) => {
             arrayBuffer: arraySlice,
 
             byteOffset: 0,
-            byteLength,
+            byteLength: arraySlice.byteLength,
             version: 0,
 
             format,
