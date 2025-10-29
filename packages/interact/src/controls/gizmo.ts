@@ -4,7 +4,7 @@ import type { VectorLike, XYZ, XYZW } from '@use-gpu/core';
 import { provide, use, useMemo, useState } from '@use-gpu/live';
 import { seq, lerp } from '@use-gpu/core';
 
-import { AxisHelper, TransformContext, useCombinedMatrixTransform } from '@use-gpu/workbench';
+import { AxisHelper, MatrixContext, TransformContext, useCombinedMatrixTransform } from '@use-gpu/workbench';
 import { Plot, Line, Arrow, Polygon, Point } from '@use-gpu/plot';
 
 import { Cursor } from '../handlers/cursor';
@@ -307,7 +307,7 @@ export const GizmoMatrix: LC<GizmoMatrixProps> = (props: GizmoMatrixProps) => {
 
   const [context] = useCombinedMatrixTransform(local);
 
-  return provide(TransformContext, context, view);
+  return provide(MatrixContext, null, provide(TransformContext, context, view));
 };
 
 const useElementStyle = (elementName: string, style: GizmoMatrixStyles) => {
