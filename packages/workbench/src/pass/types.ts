@@ -6,6 +6,7 @@ import type { BoundLight } from '../light/types';
 import { vec3 } from 'gl-matrix';
 
 export type PassOptions = {
+  oit?: boolean | Partial<OITOptions>,
   ssao?: boolean | number | Partial<SSAOOptions>,
   overscan?: number | Partial<OverscanOptions>,
   outline?: boolean | number | Partial<OutlineOptions>,
@@ -16,6 +17,7 @@ export type PassFlags = {
   shadows?: boolean,
   picking?: boolean,
   facets?: boolean,
+  oit?: OITOptions,
   ssao?: SSAOOptions,
   overscan?: OverscanOptions,
   outline?: OutlineOptions,
@@ -28,6 +30,10 @@ export type PassFlags = {
 export type ExtendedPassFlags = PassFlags & {
   normals?: boolean,
   motion?: boolean,
+};
+
+export type OITOptions = {
+  _unused?: boolean,
 };
 
 export type SSAOOptions = {

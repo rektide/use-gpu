@@ -26,7 +26,7 @@ export type DeferredResolvePassProps = PropsWithChildren<{
     light?: Renderable[],
   },
   overlay?: boolean,
-  transparent?: boolean,
+  oit?: boolean,
 }>;
 
 const NO_OPS: any[] = [];
@@ -42,7 +42,7 @@ Draws stencils for lights, then draws lights, then all transparent calls, then a
 export const DeferredResolvePass: LC<DeferredResolvePassProps> = memo((props: DeferredResolvePassProps) => {
   const {
     overlay = true,
-    transparent = true,
+    oit = false,
     calls,
     env,
   } = props;
@@ -113,7 +113,7 @@ export const DeferredResolvePass: LC<DeferredResolvePassProps> = memo((props: De
       bindPass?.(passEncoder);
 
       drawToPass(cull, lights, passEncoder, countGeometry, uniforms);
-      if (transparent) drawToPass(cull, transparents, passEncoder, countGeometry, uniforms, -1);
+      if (!oit) drawToPass(cull, transparents, passEncoder, countGeometry, uniforms, -1);
       drawToPass(cull, debugs, passEncoder, countGeometry, uniforms);
       passEncoder.end();
     }

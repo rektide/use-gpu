@@ -12,6 +12,7 @@ import { GBuffer } from './buffer/g-buffer';
 import { LightBuffer } from './buffer/light-buffer';
 import { MotionBuffer } from './buffer/motion-buffer';
 import { NormalBuffer } from './buffer/normal-buffer';
+import { OITBuffer, parseOITOptions } from './buffer/oit-buffer';
 import { OverscanBuffer, parseOverscanOptions } from './buffer/overscan-buffer';
 import { OutlineBuffer, parseOutlineOptions } from './buffer/outline-buffer';
 import { PickingBuffer } from './buffer/picking-buffer';
@@ -39,6 +40,7 @@ export const Pass: LC<PassProps> = memo((props: PassProps) => {
     lights = false,
     shadows = false,
     picking = false,
+    oit = false,
     ssao = false,
     outline = false,
     facets = false,
@@ -62,6 +64,7 @@ export const Pass: LC<PassProps> = memo((props: PassProps) => {
     lights,
     shadows,
     picking,
+    oit: oit ? parseOITOptions(oit) : undefined,
     ssao: ssao ? parseSSAOOptions(ssao) : undefined,
     overscan: overscan ? parseOverscanOptions(overscan) : undefined,
     outline: outline ? parseOutlineOptions(outline) : undefined,
@@ -96,11 +99,12 @@ export const Pass: LC<PassProps> = memo((props: PassProps) => {
       lights ? use(LightBuffer, options) : null,
       shadows ? use(ShadowBuffer, options) : null,
       picking ? use(PickingBuffer, options) : null,
+      oit ? use(OITBuffer, options) : null,
+      ssao ? use(SSAOBuffer, options) : null,
       overscan ? use(OverscanBuffer, options) : null,
+      outline ? use(OutlineBuffer, options) : null,
       options.normal ? use(NormalBuffer, options) : null,
       options.motion ? use(MotionBuffer, options) : null,
-      outline ? use(OutlineBuffer, options) : null,
-      ssao ? use(SSAOBuffer, options) : null,
     ], optionsKey);
 
     const node = propResources ? [...resources, ...propResources] : resources;
@@ -119,6 +123,7 @@ export const Pass: LC<PassProps> = memo((props: PassProps) => {
       ssao ? use(SSAOBuffer, options) : null,
       shadows ? use(ShadowBuffer, options) : null,
       picking ? use(PickingBuffer, options) : null,
+      oit ? use(OITBuffer, options) : null,
       //overscan ? use(OverscanBuffer, options) : null,
       options.motion ? use(MotionBuffer, options) : null,
       outline ? use(OutlineBuffer, options) : null,
