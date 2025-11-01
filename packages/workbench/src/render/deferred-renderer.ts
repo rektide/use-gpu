@@ -9,6 +9,7 @@ import { DebugPass } from '../pass/debug-pass';
 import { DeferredGPass } from '../pass/deferred-g-pass';
 import { DeferredResolvePass } from '../pass/deferred-resolve-pass';
 import { MotionPass } from '../pass/motion-pass';
+import { OITPass } from '../pass/oit-pass';
 import { OutlinePass } from '../pass/outline-pass';
 import { PickingPass } from '../pass/picking-pass';
 import { ShadowPass } from '../pass/shadow-pass';
@@ -94,6 +95,7 @@ export const DeferredRenderer: LC<DeferredRendererProps> = memo((props: Deferred
     lights = true,
     motion = !!buffers.motion,
     normals = !!buffers.normal,
+    oit = !!buffers.oit, 
     outline = buffers.outline ? {} : undefined,
     picking = !!buffers.picking,
     shadows = !!buffers.shadow,
@@ -110,6 +112,7 @@ export const DeferredRenderer: LC<DeferredRendererProps> = memo((props: Deferred
     lights,
     motion,
     normals,
+    oit,
     outline,
     picking,
     shadows,
@@ -126,6 +129,7 @@ export const DeferredRenderer: LC<DeferredRendererProps> = memo((props: Deferred
     use(DeferredGPass, options),
     ssao ? use(SSAOPass, options) : null,
     color ? use(DeferredResolvePass, options) : null,
+    oit ? use(OITPass, options) : null,
     outline ? use(OutlinePass, options) : null,
     picking ? use(PickingPass, options) : null,
     debug ? use(DebugPass, options) : null,

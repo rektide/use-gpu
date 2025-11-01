@@ -10,6 +10,7 @@ import { useRenderContext } from '../providers/render-provider';
 import { DebugPass } from '../pass/debug-pass';
 import { MotionPass } from '../pass/motion-pass';
 import { NormalPass } from '../pass/normal-pass';
+import { OITPass } from '../pass/oit-pass';
 import { OutlinePass } from '../pass/outline-pass';
 import { PickingPass } from '../pass/picking-pass';
 import { ShadowPass } from '../pass/shadow-pass';
@@ -100,6 +101,7 @@ export const ForwardRenderer: LC<ForwardRendererProps> = memo((props: ForwardRen
     lights = false,
     motion = !!buffers.motion,
     normals = !!buffers.normal,
+    oit = !!buffers.oit, 
     outline = buffers.outline ? {} : undefined,
     picking = !!buffers.picking,
     shadows = !!buffers.shadow,
@@ -116,6 +118,7 @@ export const ForwardRenderer: LC<ForwardRendererProps> = memo((props: ForwardRen
     lights,
     motion,
     normals,
+    oit,
     outline,
     picking,
     shadows,
@@ -135,6 +138,7 @@ export const ForwardRenderer: LC<ForwardRendererProps> = memo((props: ForwardRen
     ssao ? use(SSAOPass, options) : null,
     shadows ? use(ShadowPass, options) : null,
     color ? use(DEFAULT_PASS[viewType], options) : null,
+    oit ? use(OITPass, options) : null,
     outline ? use(OutlinePass, options) : null,
     picking ? use(PickingPass, options) : null,
     debug ? use(DebugPass, options) : null,
