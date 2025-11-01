@@ -167,7 +167,7 @@ export const GLTFData: LC<GLTFDataProps> = (props) => {
           }
 
           const s = (viewByteOffset ?? 0) + (byteOffset ?? 0);
-          const e = byteLength != null ? s + byteLength : undefined;
+          const e = s + Math.min(arrayBuffer.byteLength - s, count * size);
           const arraySlice = arrayBuffer.slice(s, e);
           return new ctor(arraySlice);
         },
