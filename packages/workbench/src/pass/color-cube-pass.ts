@@ -65,7 +65,7 @@ export const ColorCubePass: LC<ColorCubePassProps> = memo((props: ColorCubePassP
 
   // Bind to dynamic view
   const {bindGroup, cull, uniforms, upload: uploadView} = useDynamicViewBinding(viewBindGroup);
-  const {bindPass, dataBindings} = useApplyPassBindGroup(env, bindGroup);
+  const {bindPass, dataBindings} = useApplyPassBindGroup(env, bindGroup, label);
 
   // Per face render passes
   const {width, height} = renderContext;

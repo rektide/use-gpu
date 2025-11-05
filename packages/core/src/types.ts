@@ -342,6 +342,13 @@ export type ExternalTexture = {
   layout?: string,
 };
 
+export type TextureDataLayout = {
+  bytesPerRow: number,
+  itemsPerRow: number,
+  rowsPerImage: number,
+  dimsPerItem: number,
+};
+
 // Shader binding placeholders
 export type RawBinding<T extends ShaderType = any> = {
   attribute: UniformAttribute,

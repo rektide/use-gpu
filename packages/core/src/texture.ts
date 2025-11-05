@@ -1,5 +1,5 @@
-import type { DataTexture, ExternalTexture, VectorLike, XY, XYZ, TextureSource, TextureTarget, UniformAttribute } from './types';
-import { TEXTURE_FORMAT_SIZES, getTextureSampleType } from './constants';
+import type { DataTexture, ExternalTexture, VectorLike, XY, XYZ, TextureDataLayout, TextureSource, TextureTarget, UniformAttribute } from './types';
+import { TEXTURE_FORMAT_SIZES, TEXTURE_FORMAT_DIMS, getTextureSampleType } from './constants';
 import { proxy } from './lazy';
 import { seq } from './tuple';
 import { toTypeString } from './uniform';
@@ -113,7 +113,7 @@ export const makeRawTexture = (
 export const makeTextureDataLayout = (
   size: VectorLike,
   format: GPUTextureFormat,
-) => {
+): GPUImageDataLayout => {
   const [w, h] = size as XYZ;
 
   const s = TEXTURE_FORMAT_SIZES[format] || 1;
@@ -127,6 +127,34 @@ export const makeTextureDataLayout = (
     rowsPerImage,
   };
 };
+
+export const makeTextureReadbackDataLayout = (
+  size: VectorLike,
+  format: GPUTextureFormat,
+): TextureDataLayout => {
+  const [w, h] = size as XYZ;
+
+  const s = TEXTURE_FORMAT_SIZES[format] || 1;
+  const d = TEXTURE_FORMAT_DIMS[format] || 1;
+  const minBytes = w * s;
+
+  const partialBlock = minBytes % 256;
+  const paddingSize = partialBlock ? 256 - partialBlock : 0;
+
+  const bytesPerRow = minBytes + paddingSize;
+  const itemsPerRow = bytesPerRow / s;
+  const dimsPerItem = d;
+  const rowsPerImage = h;
+
+  if (itemsPerRow !== Math.round(itemsPerRow)) throw new Error("Readback size not a multiple of item size");
+
+  return {
+    bytesPerRow,
+    itemsPerRow,
+    rowsPerImage,
+    dimsPerItem,
+  };
+}
 
 export const uploadDataTexture = (
   device: GPUDevice,

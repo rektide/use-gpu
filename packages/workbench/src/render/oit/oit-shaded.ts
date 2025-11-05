@@ -43,6 +43,8 @@ export const OITShadedRender: LiveComponent<OITShadedRenderProps> = (props: OITS
     bindGroups: {color: {layout: globalLayout, key: pipelineKey}},
     options: {ssao: ssaoOptions},
   } = usePassContext();
+  
+  if (!oit) throw new Error("OIT mode used inside a pass without oit={true}")
 
   const [renderContext] = oit;
   const {colorInput, colorSpace} = renderContext;
@@ -76,8 +78,6 @@ export const OITShadedRender: LiveComponent<OITShadedRenderProps> = (props: OITS
     pipelineKey,
     label: getShaderLabel([getVertex, getSurface, getLight], LABEL),
   };
-  
-  console.log({call})
 
   return yeet(drawCall(call));
 };

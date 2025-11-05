@@ -1,5 +1,6 @@
 import type { VectorLike, DataBoundingBox, DataBounds } from './types';
 import { seq } from './tuple';
+import { vec3, mat4 } from 'gl-matrix';
 
 export const makeBoundingBox = (dims: number): DataBoundingBox => {
   return {
@@ -256,5 +257,27 @@ export const toDataBounds = (box: DataBoundingBox): DataBounds => {
     ),
     min,
     max,
+  };
+};
+
+export const transformBounds = (matrix: mat4) => {
+  const scale3 = vec3.create();
+  mat4.getScaling(scale3, matrix);
+
+  const scale = Math.max(Math.abs(scale3[0]), Math.abs(scale3[1]), Math.abs(scale3[2]));
+
+  return (to: DataBounds, from: DataBounds) => {
+    const {min, max, center} = to;
+
+    vec3.transformMat4(center as any, from.center as any, matrix);
+    const r = to.radius = scale * from.radius;
+  
+    vec3.set(min as vec3, -r, -r, -r);
+    vec3.add(min as vec3, min as vec3, center as vec3);
+
+    vec3.set(max as vec3, r, r, r);
+    vec3.add(max as vec3, max as vec3, center as vec3);
+
+    return to;
   };
 };

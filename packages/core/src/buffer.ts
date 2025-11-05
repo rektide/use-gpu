@@ -1,7 +1,8 @@
-import type { StorageSource, TypedArrayConstructor, TypedArray, TensorArray } from './types';
-import { TYPED_ARRAYS, TEXTURE_FORMAT_SIZES, TEXTURE_FORMAT_DIMS } from './constants';
+import type { StorageSource, TextureDataLayout, TypedArrayConstructor, TypedArray, TensorArray, VectorLike } from './types';
+import { TYPED_ARRAYS } from './constants';
 import { incrementVersion } from './id';
 import { LOGGING, decodeUsageFlags } from './debug';
+import { makeTextureReadbackDataLayout } from './texture';
 
 type BufferArray = TypedArray | number[] | ArrayBuffer | number;
 
@@ -63,32 +64,20 @@ export const makeIndirectBuffer = (device: GPUDevice, data: BufferArray, flags?:
 
 export const makeTextureReadbackBuffer = (
   device: GPUDevice,
-  width: number,
-  height: number,
+  size: VectorLike,
   format: GPUTextureFormat,
-): [GPUBuffer, number, number, number] => {
-  const s = TEXTURE_FORMAT_SIZES[format] || 1;
-  const d = TEXTURE_FORMAT_DIMS[format] || 1;
-  const minBytes = width * s;
+): {buffer: GPUBuffer} & TextureDataLayout => {
+  const {bytesPerRow, itemsPerRow, rowsPerImage, dimsPerItem} = makeTextureReadbackDataLayout(size, format);
 
-  const partialBlock = minBytes % 256;
-  const paddingSize = partialBlock ? 256 - partialBlock : 0;
+  LOGGING.buffer && console.warn('Allocate readback buffer', {width: size[0], height: size[1], format});
 
-  const bytesPerRow = minBytes + paddingSize;
-  const itemsPerRow = bytesPerRow / s;
-  const dimsPerItem = d;
-
-  if (itemsPerRow !== Math.round(itemsPerRow)) throw new Error("Readback size not a multiple of item size");
-
-  LOGGING.buffer && console.warn('Allocate readback buffer', {width, height, format});
-
-  const n = bytesPerRow * height;
+  const n = bytesPerRow * rowsPerImage;
   const buffer = device.createBuffer({
     size: n,
     usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
   });
 
-  return [buffer, bytesPerRow, itemsPerRow, dimsPerItem];
+  return {buffer, bytesPerRow, itemsPerRow, rowsPerImage, dimsPerItem};
 }
 
 export const clearBuffer = (

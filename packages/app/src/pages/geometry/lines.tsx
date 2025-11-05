@@ -81,8 +81,6 @@ export const GeometryLinesPage: LC = () => {
   </>);
 };
 
-const keyframes = [[0, 1], [10, 0], [20, 1]];
-
 const Camera = ({children}: PropsWithChildren<object>) => (
   <OrbitControls
     radius={3}

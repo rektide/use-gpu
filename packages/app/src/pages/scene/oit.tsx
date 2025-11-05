@@ -8,6 +8,7 @@ import {
   Pass, LinearRGB, LoadingSpinner, GeometryData,
   AmbientLight, OrbitCamera, Environment,
   EaseToTarget, PBRMaterial, FaceLayer,
+  makePlaneGeometry,
 } from '@use-gpu/workbench';
 import {
   Cursor, OrbitControls,
@@ -21,8 +22,9 @@ import { InfoBox } from '../../ui/info-box';
 const isDevelopment = process.env.NODE_ENV === 'development';
 const base = isDevelopment ? '/' : '/demo/';
 
-const oitOptions = {
-};
+const planeGeometry = makePlaneGeometry({ width: 5, height: 10, axes: 'xz' });
+
+//const oitOptions = {};
 
 export const SceneOITPage: LC = () => {
 
@@ -37,11 +39,21 @@ export const SceneOITPage: LC = () => {
           lights
           oit
         >
-          <AmbientLight intensity={0.05} />
-          <Environment preset="pisa" gain={1}>
+          <AmbientLight intensity={0.1} />
+          <Environment preset="road" gain={2}>
+
+            <Transform position={[0, -1, 0]}>
+              <PBRMaterial metalness={0.0} roughness={0.2} albedo={[.1, .1, .1, 1]}>
+                <GeometryData {...planeGeometry}>{
+                  (mesh: GPUGeometry) => (
+                    <FaceLayer mesh={mesh} side="both" shaded />
+                  )
+                }</GeometryData>
+              </PBRMaterial>
+            </Transform>
 
             <Transform position={[-2.5, -1, -1.5]}>
-              <PBRMaterial metalness={1.0} roughness={0.2} albedo={[1, 1, 1, .25]}>
+              <PBRMaterial metalness={0.5} roughness={0.2} albedo={[1, 1, 1, .5]}>
                 <Gather
                   children={
                     <GLTFData url={model} fallback={<LoadingSpinner />}>{
@@ -67,7 +79,7 @@ export const SceneOITPage: LC = () => {
   );
 
   return (<>
-    <InfoBox>Order-independent Transparency</InfoBox>
+    <InfoBox>Draw transparency without z-fighting via weighted order-independent blending</InfoBox>
     {view}
   </>);
 };

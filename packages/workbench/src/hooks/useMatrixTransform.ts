@@ -115,8 +115,16 @@ export const useMatrixBounds = (
 
   const getBounds = useCallback((b: DataBounds) => {
     const {matrix, bounds, scale} = refs;
-    vec3.transformMat4(bounds.center as any, b.center as any, matrix);
-    bounds.radius = scale * b.radius;
+    const {min, max, center} = bounds;
+
+    vec3.transformMat4(center as any, b.center as any, matrix);
+    const r = bounds.radius = scale * b.radius;
+    
+    vec3.set(min as vec3, -r, -r, -r);
+    vec3.add(min as vec3, min as vec3, center as vec3);
+
+    vec3.set(max as vec3, r, r, r);
+    vec3.add(max as vec3, max as vec3, center as vec3);
 
     // Bounds checking is ephemeral so return same object every time
     return bounds;

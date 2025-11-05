@@ -68,7 +68,13 @@ export const PickingTarget: LiveComponent<PickingProps> = (props: PickingProps) 
     const height = Math.round(h * resolution / dpi);
     const samples = 1;
 
-    const [pickingBuffer, bytesPerRow, itemsPerRow, itemDims] = makeTextureReadbackBuffer(device, width, height, pickingFormat);
+    const {
+      buffer: pickingBuffer,
+      bytesPerRow,
+      itemsPerRow,
+      dimsPerItem,
+    } = makeTextureReadbackBuffer(device, [width, height], pickingFormat);
+
     const pickingTexture = makeReadbackTexture(device, width, height, pickingFormat);
     const depthTexture = makeTargetTexture(device, width, height, 1, depthStencilFormat);
 
@@ -120,14 +126,14 @@ export const PickingTarget: LiveComponent<PickingProps> = (props: PickingProps) 
     };
 
     const samplePoint = (x: number, y: number): number[] => {
-      if (!captured) return seq(itemDims).map(() => 0);
+      if (!captured) return seq(dimsPerItem).map(() => 0);
 
       const xs = Math.round(x * resolution);
       const ys = Math.round(y * resolution);
 
-      const offset = (itemsPerRow * ys + xs) * itemDims;
+      const offset = (itemsPerRow * ys + xs) * dimsPerItem;
 
-      const index = seq(itemDims).map(i => (captured as TypedArray)[offset + i]);
+      const index = seq(dimsPerItem).map(i => (captured as TypedArray)[offset + i]);
       return index;
     };
 
@@ -147,16 +153,16 @@ export const PickingTarget: LiveComponent<PickingProps> = (props: PickingProps) 
 
       for (let ys = ymin; ys <= ymax; ++ys) {
         for (let xs = xmin; xs <= xmax; ++xs) {
-          const offset = (itemsPerRow * ys + xs) * itemDims;
+          const offset = (itemsPerRow * ys + xs) * dimsPerItem;
 
           let m: Set<any> | Map<number, any> = seen;
-          for (let i = 0; i < itemDims; ++i) {
+          for (let i = 0; i < dimsPerItem; ++i) {
             const value = captured[offset + i];
 
-            if (i === itemDims - 1) (m as Set<number>).add(value);
+            if (i === dimsPerItem - 1) (m as Set<number>).add(value);
             else {
               let s = (m as Map<number, any>).get(value);
-              if (!s) (m as Map<number, any>).set(value, s = (i === itemDims - 2 ? new Set() : new Map()));
+              if (!s) (m as Map<number, any>).set(value, s = (i === dimsPerItem - 2 ? new Set() : new Map()));
               m = s;
             }
           }
