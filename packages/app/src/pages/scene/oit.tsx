@@ -38,10 +38,10 @@ export const SceneOITPage: LC = () => {
           oit
         >
           <AmbientLight intensity={0.05} />
-          <Environment preset="pisa" gain={4}>
+          <Environment preset="pisa" gain={1}>
 
             <Transform position={[-2.5, -1, -1.5]}>
-              <PBRMaterial metalness={1.0} roughness={0.2}>
+              <PBRMaterial metalness={1.0} roughness={0.2} albedo={[1, 1, 1, .25]}>
                 <Gather
                   children={
                     <GLTFData url={model} fallback={<LoadingSpinner />}>{
