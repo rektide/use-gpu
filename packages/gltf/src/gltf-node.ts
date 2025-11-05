@@ -38,6 +38,7 @@ export const GLTFNode: LC<GLTFNodeProps> = (props: GLTFNodeProps) => {
     const transform = mat4.create();
     composeTransform(transform, translation, rotation, scale, matrix);
     if (parent) mat4.multiply(transform, parent, transform);
+
     return transform;
   }, [matrix, translation, rotation, scale, parent]);
 
@@ -71,6 +72,7 @@ const makeComposeTransform = () => {
   ) => {
 
     if (quaternion != null) quat.copy(q, quaternion as any);
+    else quat.identity(q);
 
     if (position != null) vec3.copy(p, position as any);
     else vec3.zero(p);
