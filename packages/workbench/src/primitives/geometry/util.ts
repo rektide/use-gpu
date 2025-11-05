@@ -266,7 +266,7 @@ export const transformNormals = (norms: TypedArray, format: string, matrix: mat4
   if (format === 'vec4<f32>') { step = 4; stride = 4; }
   if (!step) throw new Error(`unimplemented CPUGeometry normals format '${format}' for transformNormals`);
 
-  const m = matrix ? mat3.normalFromMat4(mat3.create(), matrix) : mat3.create();
+  const m = matrix ? mat3.normalFromMat4(mat3.create(), matrix) : null;
   const v = vec3.create();
 
   const n = Math.floor(norms.length / step);
@@ -278,7 +278,7 @@ export const transformNormals = (norms: TypedArray, format: string, matrix: mat4
     const w = step === 4 ? norms[j + 3] : 0;
 
     vec3.set(v, x, y, z);
-    if (matrix) vec3.transformMat3(v, v, m);
+    if (m) vec3.transformMat3(v, v, m);
 
     out[k    ] = v[0];
     out[k + 1] = v[1];
