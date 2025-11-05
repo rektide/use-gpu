@@ -28,10 +28,9 @@ export type ColorCubePassProps = PropsWithChildren<{
   },
   overlay?: boolean,
   merge?: boolean,
-  oit?: boolean,
 }>;
 
-const label = '<ColorCubePass>';
+const label = 'ColorCubePass';
 const LABEL = { label };
 const τ = Math.PI * 2;
 
@@ -46,7 +45,6 @@ export const ColorCubePass: LC<ColorCubePassProps> = memo((props: ColorCubePassP
   const {
     overlay = false,
     merge = false,
-    oit = false,
     calls,
     env,
   } = props;
@@ -118,7 +116,7 @@ export const ColorCubePass: LC<ColorCubePassProps> = memo((props: ColorCubePassP
       bindPass?.(passEncoder);
 
       drawToPass(cull, opaques, passEncoder, countGeometry, uniforms, 1, true);
-      if (!oit) drawToPass(cull, transparents, passEncoder, countGeometry, uniforms, -1, true);
+      drawToPass(cull, transparents, passEncoder, countGeometry, uniforms, -1, true);
       drawToPass(cull, debugs, passEncoder, countGeometry, uniforms, 1, true);
 
       passEncoder.end();

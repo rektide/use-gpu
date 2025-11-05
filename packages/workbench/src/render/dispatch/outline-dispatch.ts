@@ -1,6 +1,7 @@
 import type { LiveComponent } from '@use-gpu/live';
-import type { OffscreenTarget, UseGPURenderContext, VectorLike } from '@use-gpu/core';
+import type { Blending, OffscreenTarget, UseGPURenderContext, VectorLike } from '@use-gpu/core';
 
+import { makeBlendState } from '@use-gpu/core';
 import { yeet, useMemo } from '@use-gpu/live';
 import { chainTo } from '@use-gpu/shader/wgsl';
 
@@ -29,6 +30,7 @@ export type OutlineDispatchProps = {
   inner: number,
   outer: number,
   color: VectorLike,
+  blend: Blending,
 
   depthRamp: number,
   normalRamp: number,
@@ -48,6 +50,7 @@ export const OutlineDispatch: LiveComponent<OutlineDispatchProps> = (props: Outl
     inner,
     outer,
     color,
+    blend,
 
     depthRamp,
     normalRamp,
@@ -57,7 +60,7 @@ export const OutlineDispatch: LiveComponent<OutlineDispatchProps> = (props: Outl
   } = props;
 
   const {
-    buffers: {normal, outline},
+    targets: {normal, outline},
     views: { pre: { uniforms: { overscanMatrix }}},
   } = usePassContext();
 
@@ -120,7 +123,8 @@ export const OutlineDispatch: LiveComponent<OutlineDispatchProps> = (props: Outl
       outlineColor,
     ]);
 
-    draw = useCopySample(targetContext, getSample, globalLayout, {});
+    const blendState = makeBlendState(blend);
+    draw = useCopySample(targetContext, getSample, globalLayout, blendState);
   }
 
   if (!draw) return null;

@@ -140,10 +140,10 @@ export const RawFaces: LiveComponent<RawFacesProps> = memo((props: RawFacesProps
   const {transform: xf, differential: xd, bounds: getBounds} = transform ? (useNoCombinedTransform(), transform) : useCombinedTransform();
   const scissor = useScissorContext();
 
+  const positionBounds = mesh?.bounds ?? (attr.positions as any)?.bounds;
   let bounds: Lazy<DataBounds> | null = null;
-  if (getBounds && (attr.positions as any)?.bounds) {
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-    bounds = useCallback(() => getBounds((attr.positions! as any).bounds), [attr.positions, getBounds]);
+  if (getBounds && positionBounds) {
+    bounds = useCallback(() => getBounds(positionBounds), [positionBounds, getBounds]);
   }
   else {
     useNoCallback();

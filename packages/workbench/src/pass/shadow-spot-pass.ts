@@ -49,7 +49,7 @@ export const ShadowSpotPass: LC<ShadowSpotPassProps> = memo((props: ShadowSpotPa
 
   const device = useDeviceContext();
   const {
-    buffers: {shadow: [renderContext]},
+    targets: {shadow: [renderContext]},
     bindGroups: {view: viewBindGroup},
   } = usePassContext();
 

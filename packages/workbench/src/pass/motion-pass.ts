@@ -45,7 +45,7 @@ export const MotionPass: LC<MotionPassProps> = memo((props: PropsWithChildren<Mo
   const device = useDeviceContext();
   const {
     bindGroups: {pre: bindGroup},
-    buffers: {motion: [renderContext]},
+    targets: {motion: [renderContext]},
     views: {pre: {cull, uniforms}},
   } = usePassContext();
 

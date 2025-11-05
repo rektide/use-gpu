@@ -47,7 +47,7 @@ export const NormalBuffer: LC = memo((props: NormalBufferProps) => {
 
   return gather(targets, (targets: OffscreenRenderContext[]) => {
     return yeet({
-      buffers: { normal: targets },
+      targets: { normal: targets },
     });
   });
 

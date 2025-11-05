@@ -24,7 +24,7 @@ export const OutlineBuffer: LC = memo(() => {
 
   return gather(targets, (targets: OffscreenRenderContext[]) => {
     return yeet({
-      buffers: { outline: targets },
+      targets: { outline: targets },
     });
   });
 }, 'OutlineBuffer');
@@ -33,6 +33,7 @@ export const DEFAULT_OUTLINE_OPTIONS = {
   inner: 1,
   outer: 2,
   color: [0, 0, 0, 1],
+  blend: 'premultiply',
 
   depthRamp: 50,
   normalRamp: 20,

@@ -1,4 +1,4 @@
-import type { DataBounds, Lazy, RenderPassMode, StorageSource, TextureSource, UniformAttribute, UseGPURenderContext, VectorLike } from '@use-gpu/core';
+import type { Blending, DataBounds, Lazy, RenderPassMode, StorageSource, TextureSource, UniformAttribute, UseGPURenderContext, VectorLike } from '@use-gpu/core';
 import type { LiveComponent, ArrowFunction, Ref } from '@use-gpu/live';
 import type { ShaderModule, ShaderSource } from '@use-gpu/shader';
 import type { Update } from '@use-gpu/state';
@@ -55,6 +55,7 @@ export type OutlineOptions = {
   inner: number,
   outer: number,
   color: VectorLike,
+  blend: Blending | GPUBlendState,
 
   depthRamp: number,
   normalRamp: number,
@@ -63,7 +64,7 @@ export type OutlineOptions = {
 // Env
 
 export type PassResources = {
-  buffers: Record<string, UseGPURenderContext[]>,
+  targets: Record<string, UseGPURenderContext[]>,
   bindings: Record<string, PassBinding>,
   dispatches: ArrowFunction[],
   views: Record<string, PassView>,

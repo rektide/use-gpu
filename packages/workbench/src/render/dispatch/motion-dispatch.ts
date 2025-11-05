@@ -21,7 +21,7 @@ const selectD = wgsl`@export fn selectD(v: vec4<f32>) -> f32 { return v.w; }`;
 export const MotionDispatch: LiveComponent = () => {
 
   const {
-    buffers: {normal, motion},
+    targets: {normal, motion},
     bindGroups: {view: {layout: globalLayout}},
     views: {pre: {uniforms: viewUniforms}},
   } = usePassContext();

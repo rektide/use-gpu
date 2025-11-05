@@ -41,7 +41,7 @@ export const ShadowRender: LiveComponent<ShadowRenderProps> = (props: ShadowRend
   } = props;
 
   const {
-    buffers: {shadow: [renderContext]},
+    targets: {shadow: [renderContext]},
     bindGroups: {view: {layout: globalLayout, key: pipelineKey}},
   } = usePassContext();
 

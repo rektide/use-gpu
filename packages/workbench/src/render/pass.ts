@@ -159,7 +159,7 @@ export const gatherPassResources = (
 
   return gather(children, (els: PassResources[]) => {
     const out: PassResources = {
-      buffers: {},
+      targets: {},
       bindings: {},
       dispatches: [],
       views: {},

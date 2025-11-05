@@ -26,13 +26,12 @@ export type DeferredResolvePassProps = PropsWithChildren<{
     light?: Renderable[],
   },
   overlay?: boolean,
-  oit?: boolean,
 }>;
 
 const NO_OPS: any[] = [];
 const toArray = <T>(x?: T[]): T[] => Array.isArray(x) ? x : NO_OPS;
 
-const label = '<DeferredResolvePass>';
+const label = 'DeferredResolvePass';
 const LABEL = { label };
 
 /** Deferred resolve render pass.
@@ -42,7 +41,6 @@ Draws stencils for lights, then draws lights, then all transparent calls, then a
 export const DeferredResolvePass: LC<DeferredResolvePassProps> = memo((props: DeferredResolvePassProps) => {
   const {
     overlay = true,
-    oit = false,
     calls,
     env,
   } = props;
@@ -67,14 +65,14 @@ export const DeferredResolvePass: LC<DeferredResolvePassProps> = memo((props: De
 
   const stencilPassDescriptor = useMemo(() =>
     getRenderPassDescriptor(renderContext, {
-      label: '<DeferredResolvePass> Stencil',
+      label: 'DeferredResolvePass/Stencil',
       stencil: true,
     }),
     [renderContext]);
 
   const renderPassDescriptor = useMemo(() =>
     getRenderPassDescriptor(renderContext, {
-      label: '<DeferredResolvePass> Color',
+      label: 'DeferredResolvePass/Color',
       overlay,
       merge: true,
     }),
@@ -113,7 +111,7 @@ export const DeferredResolvePass: LC<DeferredResolvePassProps> = memo((props: De
       bindPass?.(passEncoder);
 
       drawToPass(cull, lights, passEncoder, countGeometry, uniforms);
-      if (!oit) drawToPass(cull, transparents, passEncoder, countGeometry, uniforms, -1);
+      drawToPass(cull, transparents, passEncoder, countGeometry, uniforms, -1);
       drawToPass(cull, debugs, passEncoder, countGeometry, uniforms);
       passEncoder.end();
     }

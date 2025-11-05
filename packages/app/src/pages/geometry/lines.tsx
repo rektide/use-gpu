@@ -9,7 +9,6 @@ import {
   Data, getLineSegments, getArrowSegments,
   OrbitCamera,
   LineLayer, ArrowLayer,
-  Animate,
 } from '@use-gpu/workbench';
 import {
   Cursor, OrbitControls,
@@ -90,17 +89,15 @@ const Camera = ({children}: PropsWithChildren<object>) => (
     bearing={0.5}
     pitch={0.3}
     render={(radius: number, phi: number, theta: number, target: vec3) =>
-      <Animate prop="dolly" keyframes={keyframes} loop>
-        <OrbitCamera
-          radius={radius}
-          phi={phi}
-          theta={theta}
-          target={target}
-          scale={2160}
-        >
-          {children}
-        </OrbitCamera>
-      </Animate>
+      <OrbitCamera
+        radius={radius}
+        phi={phi}
+        theta={theta}
+        target={target}
+        scale={2160}
+      >
+        {children}
+      </OrbitCamera>
     }
   />
 );

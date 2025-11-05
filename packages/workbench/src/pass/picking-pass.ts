@@ -26,7 +26,7 @@ export type PickingPassProps = PropsWithChildren<{
 const NO_OPS: any[] = [];
 const toArray = <T>(x?: T[]): T[] => Array.isArray(x) ? x : NO_OPS;
 
-const label = '<PickingPass>';
+const label = 'PickingPass';
 const LABEL = { label };
 
 /** Picking render pass.
@@ -46,7 +46,7 @@ export const PickingPass: LC<PickingPassProps> = memo((props: PickingPassProps) 
   const device = useDeviceContext();
   const {
     bindGroups: {view: bindGroup},
-    buffers: {picking: [renderContext]},
+    targets: {picking: [renderContext]},
     views: {view: {cull, uniforms}}
   } = usePassContext();
 

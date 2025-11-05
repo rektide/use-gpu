@@ -58,7 +58,7 @@ export const ShadowBuffer: LC<ShadowBufferProps> = memo((props: ShadowBufferProp
   };
 
   return yeet({
-    buffers: { shadow: [shadowContext] },
+    targets: { shadow: [shadowContext] },
     bindings: { shadow: shadowBinding },
   });
 }, 'ShadowBuffer');

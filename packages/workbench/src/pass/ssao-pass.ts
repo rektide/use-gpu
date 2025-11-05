@@ -31,7 +31,7 @@ export type SSAOPassProps = {
 
 const ZERO: XY = [0, 0];
 
-const label = '<SSAOPass>';
+const label = 'SSAOPass';
 
 /** SSAO render pass.
 
@@ -48,7 +48,7 @@ export const SSAOPass: LC<SSAOPassProps> = memo((props: PropsWithChildren<SSAOPa
 
   const device = useDeviceContext();
   const {
-    buffers: {ssao},
+    targets: {ssao},
     bindGroups: {pre: bindGroup},
     views: {pre: {uniforms}},
   } = usePassContext();

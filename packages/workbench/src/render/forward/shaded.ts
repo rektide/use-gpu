@@ -43,7 +43,7 @@ export const ShadedRender: LiveComponent<ShadedRenderProps> = (props: ShadedRend
   const {colorInput, colorSpace} = renderContext;
 
   const {
-    buffers: {ssao},
+    targets: {ssao},
     bindGroups: {color: {layout: globalLayout, key: pipelineKey}},
     options: {ssao: ssaoOptions},
   } = usePassContext();

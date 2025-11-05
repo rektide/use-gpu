@@ -24,6 +24,9 @@ import { ShadowRender } from './forward/shadow';
 import { SolidRender } from './forward/solid';
 import { UIRender } from './forward/ui';
 
+import { OITShadedRender } from './oit/oit-shaded';
+import { OITSolidRender } from './oit/oit-solid';
+
 import { useStandardBindGroups } from '../pass/bindings';
 import { useMakeUseVariants } from '../pass/variants';
 
@@ -41,7 +44,7 @@ const DEFAULT_PASS: Record<RenderViewType, LC<any>> = {
 };
 
 const NO_RESOURCES: PassResources = {
-  buffers: {},
+  targets: {},
   bindings: {},
   dispatches: [],
   views: {},
@@ -69,8 +72,8 @@ const getComponents = ({modes = {}, renders = {}}: Partial<RenderComponents>): R
       ...modes,
     },
     renders: {
-      solid: {opaque: SolidRender, transparent: SolidRender},
-      shaded: {opaque: ShadedRender, transparent: ShadedRender},
+      solid: {opaque: SolidRender, transparent: SolidRender, oit: OITSolidRender},
+      shaded: {opaque: ShadedRender, transparent: ShadedRender, oit: OITShadedRender},
       ui: {opaque: UIRender, transparent: UIRender},
       ...renders,
     }
@@ -88,7 +91,7 @@ export const ForwardRenderer: LC<ForwardRendererProps> = memo((props: ForwardRen
     children,
   } = props;
 
-  const {buffers} = resources;
+  const {targets} = resources;
 
   const {
     color = true,
@@ -99,13 +102,13 @@ export const ForwardRenderer: LC<ForwardRendererProps> = memo((props: ForwardRen
 
     facets = false,
     lights = false,
-    motion = !!buffers.motion,
-    normals = !!buffers.normal,
-    oit = !!buffers.oit, 
-    outline = buffers.outline ? {} : undefined,
-    picking = !!buffers.picking,
-    shadows = !!buffers.shadow,
-    ssao = buffers.ssao ? {} : undefined,
+    motion = !!targets.motion,
+    normals = !!targets.normal,
+    oit = !!targets.oit, 
+    outline = targets.outline ? {} : undefined,
+    picking = !!targets.picking,
+    shadows = !!targets.shadow,
+    ssao = targets.ssao ? {} : undefined,
   } = options as Record<string, any>;
 
   const extendedFlags = useMemo(() => ({
@@ -124,7 +127,7 @@ export const ForwardRenderer: LC<ForwardRendererProps> = memo((props: ForwardRen
     shadows,
     ssao,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [options, buffers]);
+  }), [options, targets]);
 
   const components = useOne(() => getComponents(props.components ?? {}), props.components);
 

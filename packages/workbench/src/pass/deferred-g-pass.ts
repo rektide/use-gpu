@@ -28,7 +28,7 @@ export type DeferredGPassProps = PropsWithChildren<{
 const NO_OPS: any[] = [];
 const toArray = <T>(x?: T[]): T[] => Array.isArray(x) ? x : NO_OPS;
 
-const label = '<DeferredGPass>';
+const label = 'DeferredGPass';
 const LABEL = { label };
 
 /** Deferred render pass.
@@ -50,7 +50,7 @@ export const DeferredGPass: LC<DeferredGPassProps> = memo((props: DeferredGPassP
 
   const {
     bindGroups: {view: bindGroup},
-    buffers: {gBuffer: [gBuffer, depthCopyContext]},
+    targets: {gBuffer: [gBuffer, depthCopyContext]},
     views: {view: {cull, uniforms}},
   } = usePassContext();
 
@@ -108,7 +108,7 @@ export const DeferredGPass: LC<DeferredGPassProps> = memo((props: DeferredGPassP
     }
 
     // Copy depth to side buffer for reading during render pass
-    // (TODO: check if we can avoid writeable scope on depth buffer in resolve pasZ, and avoid copy)
+    // (TODO: check if we can avoid writeable scope on depth buffer in resolve pass, and avoid copy)
     {
       const passEncoder = commandEncoder.beginRenderPass(depthCopyPassDescriptor);
       copyDepthBuffer(passEncoder);

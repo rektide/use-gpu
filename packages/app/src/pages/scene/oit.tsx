@@ -1,9 +1,8 @@
 import type { LC, PropsWithChildren } from '@use-gpu/live';
-import type { GPUGeometry, TextureSource } from '@use-gpu/core';
+import type { CPUGeometry, GPUGeometry } from '@use-gpu/core';
 
-import React, { Gather, useCallback, useMemo } from '@use-gpu/live';
+import React, { Gather } from '@use-gpu/live';
 import { vec3 } from 'gl-matrix';
-import { seq } from '@use-gpu/core';
 
 import {
   Pass, LinearRGB, LoadingSpinner, GeometryData,
@@ -14,7 +13,7 @@ import {
   Cursor, OrbitControls,
 } from '@use-gpu/interact';
 import { Transform } from '@use-gpu/plot';
-import { GLTFData, GLTFGeometry, GLTFModel } from '@use-gpu/gltf';
+import { GLTF, GLTFData, GLTFGeometry } from '@use-gpu/gltf';
 
 import { InfoBox } from '../../ui/info-box';
 
@@ -41,22 +40,24 @@ export const SceneOITPage: LC = () => {
           <AmbientLight intensity={0.05} />
           <Environment preset="pisa" gain={4}>
 
-            <PBRMaterial metalness={1.0} roughness={0.2}>
-              <Gather
-                children={
-                  <GLTFData url={model} fallback={<LoadingSpinner />}>{
-                    (gltf: GLTF) => <GLTFGeometry gltf={gltf} />
-                  }</GLTFData>
-                }
-                then={(geometries: CPUGeometry[]) => geometries.map(geometry => (
-                  <GeometryData {...geometry}>{
-                    (mesh: GPUGeometry) => (
-                      <FaceLayer mesh={mesh} side="both" shaded />
-                    )
-                  }</GeometryData>
-                ))}
-              />
-            </PBRMaterial>
+            <Transform position={[-2.5, -1, -1.5]}>
+              <PBRMaterial metalness={1.0} roughness={0.2}>
+                <Gather
+                  children={
+                    <GLTFData url={model} fallback={<LoadingSpinner />}>{
+                      (gltf: GLTF) => <GLTFGeometry gltf={gltf} />
+                    }</GLTFData>
+                  }
+                  then={(geometries: CPUGeometry[]) => geometries.map(geometry => (
+                    <GeometryData {...geometry}>{
+                      (mesh: GPUGeometry) => (
+                        <FaceLayer mesh={mesh} side="both" shaded mode="oit" />
+                      )
+                    }</GeometryData>
+                  ))}
+                />
+              </PBRMaterial>
+            </Transform>
 
           </Environment>
         </Pass>
@@ -66,7 +67,7 @@ export const SceneOITPage: LC = () => {
   );
 
   return (<>
-    <InfoBox></InfoBox>
+    <InfoBox>Order-independent Transparency</InfoBox>
     {view}
   </>);
 };

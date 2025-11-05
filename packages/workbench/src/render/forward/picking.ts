@@ -29,7 +29,7 @@ export const PickingRender: LiveComponent<PickingRenderProps> = (props: PickingR
   } = props;
 
   const {
-    buffers: {picking},
+    targets: {picking},
     bindGroups: {view: {layout: globalLayout, key: pipelineKey}},
   } = usePassContext();
 

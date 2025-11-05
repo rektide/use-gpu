@@ -72,8 +72,8 @@ export const PickingTarget: LiveComponent<PickingProps> = (props: PickingProps) 
     const pickingTexture = makeReadbackTexture(device, width, height, pickingFormat);
     const depthTexture = makeTargetTexture(device, width, height, 1, depthStencilFormat);
 
-    pickingTexture.label = '<PickingTarget> Readback';
-    depthTexture.label = '<PickingTarget> DepthTexture';
+    pickingTexture.label = 'PickingTarget/Readback';
+    depthTexture.label = 'PickingTarget/Depth';
 
     const colorAttachments = [makeColorAttachment(pickingTexture, null, pickingColor)];
     const depthStencilAttachment = makeDepthStencilAttachment(depthTexture, depthStencilFormat);

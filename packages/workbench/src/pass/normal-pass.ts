@@ -41,7 +41,7 @@ export const NormalPass: LC<NormalPassProps> = memo((props: PropsWithChildren<No
   const device = useDeviceContext();
   const {
     bindGroups: {pre: bindGroup},
-    buffers: {normal: [renderContext]},
+    targets: {normal: [renderContext]},
     views: {pre: {cull, uniforms}},
   } = usePassContext();
 

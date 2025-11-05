@@ -158,7 +158,7 @@ export const GLTFData: LC<GLTFDataProps> = (props) => {
 
           if (bufferView == null) return new ctor(count * Math.floor(dims));
 
-          const {buffer, byteLength, byteOffset: viewByteOffset, byteStride} = bufferViews[bufferView];
+          const {buffer, byteOffset: viewByteOffset, byteStride} = bufferViews[bufferView];
           const arrayBuffer = bufferResources[bufferAssetIndices[buffer]];
           if (!arrayBuffer) return null;
 

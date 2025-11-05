@@ -58,7 +58,7 @@ export const MotionBuffer: LC = memo((props: MotionBufferProps) => {
   return gather(targets, (targets: OffscreenRenderContext[]) => {
     const motionContext = useCombinedRenderTarget(targets);
     return yeet({
-      buffers: { motion: [motionContext] },
+      targets: { motion: [motionContext] },
     });
   });
 }, 'MotionBuffer');

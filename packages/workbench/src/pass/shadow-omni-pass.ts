@@ -42,7 +42,7 @@ export type ShadowOmniPassProps = PropsWithChildren<{
 const NO_OPS: any[] = [];
 const toArray = <T>(x?: T[]): T[] => Array.isArray(x) ? x : NO_OPS;
 
-const label = '<ShadowOmniPass>';
+const label = 'ShadowOmniPass';
 const LABEL = { label };
 const τ = Math.PI * 2;
 
@@ -62,7 +62,7 @@ export const ShadowOmniPass: LC<ShadowOmniPassProps> = memo((props: ShadowOmniPa
 
   const device = useDeviceContext();
   const {
-    buffers: {shadow: [renderContext]},
+    targets: {shadow: [renderContext]},
     bindGroups: {view: viewBindGroup},
   } = usePassContext();
 

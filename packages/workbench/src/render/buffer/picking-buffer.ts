@@ -18,6 +18,6 @@ export const PickingBuffer: LC = memo(() => {
   });
 
   return yeet({
-    buffers: { picking: [renderContext] },
+    targets: { picking: [renderContext] },
   });
 }, 'PickingBuffer');

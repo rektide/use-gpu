@@ -34,7 +34,7 @@ export const DeferredShadedRender: LiveComponent<DeferredShadedRenderProps> = (p
   const {colorInput, colorSpace} = renderContext;
 
   const {
-    buffers: {gBuffer: [gBuffer]},
+    targets: {gBuffer: [gBuffer]},
     bindGroups: {view: {layout: globalLayout, key: pipelineKey}},
   } = usePassContext();
 

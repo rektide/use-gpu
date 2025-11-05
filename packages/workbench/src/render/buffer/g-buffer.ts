@@ -109,7 +109,7 @@ export const GBuffer: LC = memo(() => {
   });
 
   return yeet({
-    buffers: {
+    targets: {
       gBuffer: [gBufferContext, depthCopyContext],
       normal: [normalContext],
     },

@@ -32,7 +32,7 @@ export const NormalRender: LiveComponent<NormalRenderProps> = (props: NormalRend
   } = props;
 
   const {
-    buffers: {normal: [renderContext]},
+    targets: {normal: [renderContext]},
     bindGroups: {view: {layout: globalLayout, key: pipelineKey}},
   } = usePassContext();
 

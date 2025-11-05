@@ -27,10 +27,9 @@ export type ColorPassProps = PropsWithChildren<{
   },
   overlay?: boolean,
   merge?: boolean,
-  oit?: boolean,
 }>;
 
-const label = '<ColorPass>';
+const label = 'ColorPass';
 const LABEL = { label };
 
 const NO_OPS: any[] = [];
@@ -44,7 +43,6 @@ export const ColorPass: LC<ColorPassProps> = memo((props: ColorPassProps) => {
   const {
     overlay = false,
     merge = false,
-    oit = false,
     calls,
     env,
   } = props;
@@ -93,7 +91,7 @@ export const ColorPass: LC<ColorPassProps> = memo((props: ColorPassProps) => {
     bindPass?.(passEncoder);
 
     drawToPass(cull, opaques, passEncoder, countGeometry, uniforms);
-    if (!oit) drawToPass(cull, transparents, passEncoder, countGeometry, uniforms, -1);
+    drawToPass(cull, transparents, passEncoder, countGeometry, uniforms, -1);
     drawToPass(cull, debugs, passEncoder, countGeometry, uniforms);
 
     passEncoder.end();

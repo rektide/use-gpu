@@ -117,7 +117,7 @@ export const SSAOBuffer: LC = memo((props: SSAOBufferProps) => {
     };
 
     return yeet({
-      buffers: { ssao: targets },
+      targets: { ssao: targets },
       bindings: { ssao: ssaoBinding },
     });
   });

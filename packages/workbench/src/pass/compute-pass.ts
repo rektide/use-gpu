@@ -19,7 +19,7 @@ export type ComputePassProps = PropsWithChildren<{
 const NO_OPS: any[] = [];
 const toArray = <T>(x?: T[]): T[] => Array.isArray(x) ? x : NO_OPS;
 
-const label = '<ComputePass>';
+const label = 'ComputePass';
 const LABEL = { label };
 
 const computeToContext = (

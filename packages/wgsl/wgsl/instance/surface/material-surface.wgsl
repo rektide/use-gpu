@@ -27,6 +27,6 @@ use '@use-gpu/wgsl/use/types'::{ SurfaceFragment };
     params.albedo,
     params.emissive,
     params.material,
-    0.0,
+    coord.z,
   );
 }

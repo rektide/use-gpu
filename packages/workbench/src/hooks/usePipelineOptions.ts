@@ -62,11 +62,11 @@ export const usePipelineOptions = (
       alphaToCoverageEnabled: alphaToCoverage && samples > 1,
     };
 
-    const fragment = {
+    const fragment = mode === 'opaque' || mode === 'transparent' ? {
       targets: {
         0: {blend: $set(makeBlendState(blend)) ?? $delete()},
       } as any
-    };
+    } : undefined;
 
     const depthStencil = {
       depthWriteEnabled: depthWrite != null ? depthWrite : undefined,
@@ -75,6 +75,7 @@ export const usePipelineOptions = (
 
     return {primitive, multisample, fragment, depthStencil};
   }, [
+    mode,
     topology,
     stripIndexFormat,
     side,

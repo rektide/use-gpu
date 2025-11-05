@@ -29,7 +29,7 @@ export type OutlinePassProps = {
   outline: OutlineOptions,
 };
 
-const label = '<OutlinePass>';
+const label = 'OutlinePass';
 
 /** Outline render pass.
 
@@ -48,7 +48,7 @@ export const OutlinePass: LC<OutlinePassProps> = memo((props: PropsWithChildren<
   const renderContext = useRenderContext();
 
   const {
-    buffers: {outline},
+    targets: {outline},
     bindGroups: {pre: bindGroup},
     views: {pre: {uniforms}},
   } = usePassContext();
@@ -88,7 +88,7 @@ export const OutlinePass: LC<OutlinePassProps> = memo((props: PropsWithChildren<
       bindPass,
       globalLayout,
     }),
-  ], [outline, outlineOptions, globalLayout]);
+  ], [outline, outlineOptions, globalLayout, renderContext]);
 
   inspect({
     output: {

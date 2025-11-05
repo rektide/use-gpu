@@ -7,6 +7,7 @@
 - `@use-gpu/workbench`: Add Hable/Unreal tonemap to `<LinearRGB>`
 - `@use-gpu/workbench`: Use 1 storage buffer in `<LabelLayer>`
 - `@use-gpu/workbench`: Add `<ArcLabelLayer>`
+- `@use-gpu/workbench`: Add `blend` option for `<OutlinePass>`
 
 0.17.0
 - `@use-gpu/app`: Add black hole demo

@@ -178,7 +178,7 @@ export const LightRender: LiveComponent<LightRenderProps> = memo((props: LightRe
   } = props;
 
   const {
-    buffers: {gBuffer: [gBuffer], shadow, ssao},
+    targets: {gBuffer: [gBuffer], shadow, ssao},
     options: {ssao: ssaoOptions},
   } = usePassContext();
   const {depthStencilState, sources} = gBuffer;

@@ -34,7 +34,7 @@ export const DebugPass: LC<DebugPassProps> = memo((props: PropsWithChildren<Debu
 
   const passContext = usePassContext();
   const {
-    buffers: {[debug]: sourceBuffers},
+    targets: {[debug]: sourceBuffers},
   } = passContext;
 
   if (!sourceBuffers) return null;

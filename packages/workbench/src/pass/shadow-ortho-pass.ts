@@ -48,7 +48,7 @@ export const ShadowOrthoPass: LC<ShadowOrthoPassProps> = memo((props: ShadowOrth
 
   const device = useDeviceContext();
   const {
-    buffers: {shadow: [renderContext]},
+    targets: {shadow: [renderContext]},
     bindGroups: {view: viewBindGroup},
   } = usePassContext();
 

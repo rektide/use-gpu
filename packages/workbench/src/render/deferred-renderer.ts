@@ -29,6 +29,9 @@ import { DeferredShadedRender } from './deferred/deferred-shaded';
 import { DeferredSolidRender } from './deferred/deferred-solid';
 import { DeferredUIRender } from './deferred/deferred-ui';
 
+import { OITShadedRender } from './oit/oit-shaded';
+import { OITSolidRender } from './oit/oit-solid';
+
 import { Renderer } from './renderer';
 import { LightRender } from './light/light-render';
 import { LightMaterial } from './light/light-material';
@@ -36,7 +39,7 @@ import { LightMaterial } from './light/light-material';
 const {quote} = PassReconciler;
 
 const NO_RESOURCES: PassResources = {
-  buffers: {},
+  targets: {},
   bindings: {},
   dispatches: [],
   views: {},
@@ -63,8 +66,8 @@ const getComponents = ({modes = {}, renders = {}}: Partial<RenderComponents>): R
       ...modes,
     },
     renders: {
-      solid: {opaque: DeferredSolidRender, transparent: SolidRender},
-      shaded: {opaque: DeferredShadedRender, transparent: ShadedRender},
+      solid: {opaque: DeferredSolidRender, transparent: SolidRender, oit: OITSolidRender},
+      shaded: {opaque: DeferredShadedRender, transparent: ShadedRender, oit: OITShadedRender},
       ui: {opaque: DeferredUIRender, transparent: UIRender},
       ...renders,
     }
@@ -82,7 +85,7 @@ export const DeferredRenderer: LC<DeferredRendererProps> = memo((props: Deferred
     children,
   } = props;
 
-  const {buffers} = resources;
+  const {targets} = resources;
 
   const {
     color = true,
@@ -93,13 +96,13 @@ export const DeferredRenderer: LC<DeferredRendererProps> = memo((props: Deferred
 
     facets = false,
     lights = true,
-    motion = !!buffers.motion,
-    normals = !!buffers.normal,
-    oit = !!buffers.oit, 
-    outline = buffers.outline ? {} : undefined,
-    picking = !!buffers.picking,
-    shadows = !!buffers.shadow,
-    ssao = buffers.ssao ? {} : undefined,
+    motion = !!targets.motion,
+    normals = !!targets.normal,
+    oit = !!targets.oit, 
+    outline = targets.outline ? {} : undefined,
+    picking = !!targets.picking,
+    shadows = !!targets.shadow,
+    ssao = targets.ssao ? {} : undefined,
   } = options as Record<string, any>;
 
   const extendedFlags = useMemo(() => ({
@@ -118,7 +121,7 @@ export const DeferredRenderer: LC<DeferredRendererProps> = memo((props: Deferred
     shadows,
     ssao,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [options, buffers]);
+  }), [options, targets]);
 
   const components = useOne(() => getComponents(props.components ?? {}), props.components);
 

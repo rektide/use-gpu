@@ -43,7 +43,7 @@ export type ShadowHemiPassProps = PropsWithChildren<{
 const NO_OPS: any[] = [];
 const toArray = <T>(x?: T[]): T[] => Array.isArray(x) ? x : NO_OPS;
 
-const label = '<ShadowHemiPass>';
+const label = 'ShadowHemiPass';
 const LABEL = { label };
 const τ = Math.PI * 2;
 
@@ -71,7 +71,7 @@ export const ShadowHemiPass: LC<ShadowHemiPassProps> = memo((props: ShadowHemiPa
 
   const device = useDeviceContext();
   const {
-    buffers: {shadow: [renderContext]},
+    targets: {shadow: [renderContext]},
     bindGroups: {view: viewBindGroup},
   } = usePassContext();
 

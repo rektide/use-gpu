@@ -61,7 +61,7 @@ export const SSAODispatch: LiveComponent<SSAODispatchProps> = (props: SSAODispat
   } = props;
 
   const {
-    buffers: {normal, motion, ssao},
+    targets: {normal, motion, ssao},
     views: { pre: { uniforms: { overscanMatrix }}},
   } = usePassContext();
 
@@ -281,7 +281,7 @@ export const SSAODebugPicking = (props: SSAODebugPickingProps) => {
   const {ssao: ssaoDebug} = useDebugContext();
 
   const {
-    buffers: {ssao: [normalTarget,,,,, resolveTarget]},
+    targets: {ssao: [normalTarget,,,,, resolveTarget]},
     views: { pre: { uniforms: { overscanMatrix }}},
   } = usePassContext();
 
