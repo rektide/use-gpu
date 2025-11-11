@@ -17,11 +17,16 @@ export type DOMEventsProps = PropsWithChildren<{
   capture?: boolean,
 }>;
 
-const handlePointerCapture = (e: PointerEvent) => {
+const handlePointerCapture = (autofocus?: boolean) => (e: PointerEvent) => {
   try {
+    if (autofocus) (e.target as any)?.focus();
     (e.target as any)?.setPointerCapture?.(e.pointerId);
     // eslint-disable-next-line
   } catch (e) {};
+};
+
+const handlePreventDefault = (e: Event) => {
+  e.preventDefault();
 };
 
 const makeLastPosRef = () => ({current: null as XY | null});
@@ -70,41 +75,46 @@ export const DOMEvents: LiveComponent<DOMEventsProps> = memo((props: DOMEventsPr
     makeDOMSubscriber(element, domCaptureOptions, moveRef)
   ), [element, domCaptureOptions, moveRef]);
 
-  useHandler(subscribeEvent, 'pointerDown', handlePointerCapture);
-  useHandler(subscribeEvent, 'pointerMove', (e: any) => {
-    const {current: last} = lastPosRef;
-    const {current: move} = moveRef;
+  const {pointerDown, pointerMove, pointerOut} = useMemo(() => {
+    const pointerDown = handlePointerCapture(autofocus);
+    const pointerMove = (e: any) => {
+      const {current: last} = lastPosRef;
+      const {current: move} = moveRef;
 
-    if (pointerLock.hasLock()) {
-      // During pointer-lock, use native movement X/Y
-      move[0] = e.nativeEvent.movementX || 0;
-      move[1] = e.nativeEvent.movementY || 0;
-      return;
-    }
+      if (pointerLock.hasLock()) {
+        // During pointer-lock, use native movement X/Y
+        move[0] = e.nativeEvent.movementX || 0;
+        move[1] = e.nativeEvent.movementY || 0;
+        return;
+      }
 
-    if (last) {
-      // Otherwise measure it ourselves to deal with browser inconsistencies
-      const [x, y] = last;
-      move[0] = e.clientX - x;
-      move[1] = e.clientY - y;
-      last[0] = e.clientX;
-      last[1] = e.clientY;
-    }
-    else {
-      move[0] = 0;
-      move[1] = 0;
-      lastPosRef.current = [e.clientX, e.clientY];
-    }
-  });
-  useHandler(subscribeEvent, 'touchMove', (e: any) => {
-    e.preventDefault();
-  });
-  useHandler(subscribeEvent, 'pointerOut', () => {
-    lastPosRef.current = null;
-  });
-  useHandler(subscribeEvent, 'contextMenu', (e: Event) => {
-    e.preventDefault();
-  });
+      if (last) {
+        // Otherwise measure it ourselves to deal with browser inconsistencies
+        const [x, y] = last;
+        move[0] = e.clientX - x;
+        move[1] = e.clientY - y;
+        last[0] = e.clientX;
+        last[1] = e.clientY;
+      }
+      else {
+        move[0] = 0;
+        move[1] = 0;
+        lastPosRef.current = [e.clientX, e.clientY];
+      }
+    };
+    const pointerOut = () => {
+      lastPosRef.current = null;
+    };
+    return {pointerDown, pointerMove, pointerOut};
+    // Refs are not deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autofocus, pointerLock]);
+
+  useHandler(subscribeEvent, 'pointerDown', pointerDown);
+  useHandler(subscribeEvent, 'pointerMove', pointerMove);
+  useHandler(subscribeEvent, 'pointerOut', pointerOut);
+  useHandler(subscribeEvent, 'touchMove', handlePreventDefault);
+  useHandler(subscribeEvent, 'contextMenu', handlePreventDefault);
 
   return use(EventProvider, {subscribeEvent, pointerLock, children});
 }, 'DOMEvents');
