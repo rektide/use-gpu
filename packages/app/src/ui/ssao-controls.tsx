@@ -4,6 +4,9 @@ import type { LC, LiveElement } from '@use-gpu/live';
 import { use, fragment, useState } from '@use-gpu/live';
 import { HTML } from '@use-gpu/react';
 
+import { Slider } from './widgets/slider';
+import { Row } from './widgets/flex';
+
 const STYLE = {
   position: 'absolute',
 
@@ -28,16 +31,25 @@ type SSAOControlsProps = {
 export const SSAOControls: LC<SSAOControlsProps> = (props: SSAOControlsProps) => {
   const {container, render} = props;
 
+  const [dolly, setDolly] = useState(1);
   const [showAO, setShowAO] = useState(false);
   const [applyAO, setApplyAO] = useState(true);
 
   return fragment([
-    render ? render({applyAO, showAO}) : null,
+    render ? render({dolly, applyAO, showAO}) : null,
     use(HTML, {
       container,
       style: STYLE,
       children: (<>
         <div>
+          <label>
+            <div style={{ paddingBottom: 20 }}>
+              <Row>
+                <div style={{ width: 100 }}>Dolly Zoom</div>
+                <Slider min={0} max={1} value={dolly} step={0.01} onChange={setDolly} />
+              </Row>
+            </div>
+          </label>
           <div>
             <label><input type="checkbox" checked={applyAO} onChange={(e) => setApplyAO(e.target.checked)} /> Apply Ambient Occlusion</label>
           </div>

@@ -76,7 +76,7 @@ export const SceneSSAOPage: LC = () => {
 
   const keyboard = useKeyboardState();
 
-  const view = useCallback((applyAO: boolean, showAO: boolean, renderLive: boolean) => (
+  const view = useCallback((dolly: boolean, applyAO: boolean, showAO: boolean, renderLive: boolean) => (
     <Gather
       children={RESOURCES}
       then={([
@@ -95,7 +95,7 @@ export const SceneSSAOPage: LC = () => {
         }}>
           <LinearRGB tonemap="aces">
             <Cursor cursor='move' />
-            <Camera>
+            <Camera dolly={dolly}>
 
               {/* Ensure at least 64 frames for SSAO noise to converge */}
               <Loop live={renderLive} converge={64}>
@@ -166,17 +166,17 @@ export const SceneSSAOPage: LC = () => {
     <InfoBox>Screen-space ambient occlusion with built-in &lt;SSAOPass&gt;, with bent normals, reprojection and overscan at the edges.</InfoBox>
     <SSAOControls
       container={root}
-      render={({applyAO, showAO}) =>
+      render={({dolly, applyAO, showAO}) =>
         // React doesn't like a useMemo in a render prop, but it's fine in Live
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        useMemo(() => view(applyAO, showAO, keyboard.alt), [applyAO, showAO, keyboard.alt])
+        useMemo(() => view(dolly, applyAO, showAO, keyboard.alt), [dolly, applyAO, showAO, keyboard.alt])
       }
     />
   </>);
 };
 
-const Camera = ({children}: PropsWithChildren<object>) => {
-  const view = <OrbitCamera near={0.1} far={1000}>{children}</OrbitCamera>;
+const Camera = ({dolly, children}: PropsWithChildren<{ dolly: number }>) => {
+  const view = <OrbitCamera dolly={dolly} near={0.1} far={1000}>{children}</OrbitCamera>;
 
   return (
     <OrbitControls

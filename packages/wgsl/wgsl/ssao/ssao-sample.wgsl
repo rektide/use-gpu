@@ -1,7 +1,7 @@
 use '@use-gpu/wgsl/codec/normal16'::{ decodeNormal16 };
 use '@use-gpu/wgsl/fragment/bayer'::{ bayer4x4 };
 use '@use-gpu/wgsl/fragment/noise'::{ IGN };
-use '@use-gpu/wgsl/use/view'::{ worldToView, clipToView, viewToClip, viewToWorld, clipXYToUV, clipUVToXY, to3D, getViewPixelRatio };
+use '@use-gpu/wgsl/use/view'::{ worldToView, clipToView, viewToClip, viewToWorld, clipXYToUV, clipUVToXY, to3D, getViewPosition, getViewPixelRatio };
 
 @link fn loadNormal16(xy: vec2<u32>) -> vec4<u32>;
 @link fn loadDepth(xy: vec2<u32>) -> f32;
@@ -82,8 +82,14 @@ fn slerpAngle(a: vec3<f32>, b: vec3<f32>, angle: f32) -> vec3<f32> {
   let position = to3D(clipToView(clip));
 
   // Get view vector + effective sampling radius
-  let view = -normalize(position);
-  let radius = min(MAX_RADIUS * abs(position.z) / getViewPixelRatio(), getRadius());
+  let viewPosition = worldToView(getViewPosition());
+  let toView = normalize(viewPosition.xyz - position * viewPosition.w);
+
+  let radius = select(
+    getRadius(),
+    min(MAX_RADIUS * abs(position.z) / getViewPixelRatio(), getRadius()),
+    viewPosition.w > 0
+  );
 
   let inv = 1.0 / f32(SAMPLES);
   let nramp = SAMPLES / 2;
@@ -109,9 +115,9 @@ fn slerpAngle(a: vec3<f32>, b: vec3<f32>, angle: f32) -> vec3<f32> {
   let clipDR = (to3D(viewToClip(vec4<f32>(position + vec3<f32>(da * radius, 0.0), 1.0))).xy - clip.xy);
 
   // Project normal/view into view/tangent plane
-  let plane = normalize(cross(vec3<f32>(da, 0.0), view));
+  let plane = normalize(cross(vec3<f32>(da, 0.0), toView));
   let nproj = projectOnPlane(plane, normal);
-  let vproj = normalize(projectOnDirection(da, view));
+  let vproj = normalize(projectOnDirection(da, toView));
 
   // Debug logger / point picker
   let pick = getPick();
@@ -175,7 +181,7 @@ fn slerpAngle(a: vec3<f32>, b: vec3<f32>, angle: f32) -> vec3<f32> {
   }
 
   // In-plane normal angle + integral correction
-  let gamma = acos1(dot(normalize(nproj), view)) * sign(dot(plane, cross(nproj, view)));
+  let gamma = acos1(dot(normalize(nproj), toView)) * sign(dot(plane, cross(nproj, toView)));
   let lnproj = length(nproj);
 
   // Get horizon angles
@@ -228,7 +234,7 @@ fn slerpAngle(a: vec3<f32>, b: vec3<f32>, angle: f32) -> vec3<f32> {
     /*
     printLine(
       viewToWorld(vec4<f32>(position, 1.0)),
-      viewToWorld(vec4<f32>(position + view, 1.0)),
+      viewToWorld(vec4<f32>(position + toView, 1.0)),
       vec4<f32>(1.0, 0.8, 0.0, 1.0)
     );
 

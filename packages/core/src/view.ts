@@ -2,6 +2,8 @@ import type { ViewUniforms } from './types';
 
 import { mat4, vec2, vec3, vec4 } from 'gl-matrix';
 
+const DOLLY_CUTOFF = 1e-3;
+
 export const makeViewUniforms = (): ViewUniforms => ({
   projectionViewFrustum: { current: [vec4.create(), vec4.create(), vec4.create(), vec4.create(), vec4.create(), vec4.create()] },
 
@@ -76,11 +78,20 @@ export const updateViewProjection = (uniforms: ViewUniforms, projection?: mat4, 
 
   if (position) viewPosition.current = position;
   else if (view) {
-    viewPosition.current[0] = 0;
-    viewPosition.current[1] = 0;
-    viewPosition.current[2] = 0;
-    viewPosition.current[3] = 1;
-    vec3.transformMat4(viewPosition.current as vec3, viewPosition.current as vec3, inverseViewMatrix.current);
+    if (projectionViewMatrix.current[11] != 0) {
+      viewPosition.current[0] = 0;
+      viewPosition.current[1] = 0;
+      viewPosition.current[2] = 0;
+      viewPosition.current[3] = 1;
+      vec3.transformMat4(viewPosition.current as vec3, viewPosition.current as vec3, inverseViewMatrix.current);
+    }
+    else {
+      viewPosition.current[0] = 0;
+      viewPosition.current[1] = 0;
+      viewPosition.current[2] = 1;
+      viewPosition.current[3] = 0;
+      vec4.transformMat4(viewPosition.current as vec4, viewPosition.current as vec4, inverseViewMatrix.current);
+    }
   }
 
   if (near != null && far != null) {
@@ -141,10 +152,10 @@ export const makeProjectionMatrix = (
     // Move Z from 0..1 to 1..0 in clip space (reversed Z)
     reverseZ(matrix, matrix);
   }
-  else if (dolly > 0) {
+  else if (dolly > DOLLY_CUTOFF) {
     const shift = (1 / dolly - 1) * radius;
     const dFov = Math.atan(Math.tan(fov / 2) * dolly) * 2;
-    const dNear = near + shift;
+    const dNear = near;
     const dFar = far + shift;
 
     // WebGPU perspective matrix with reduced FOV and shifted near/far plane
@@ -157,7 +168,7 @@ export const makeProjectionMatrix = (
   else {
     // Orthogonal matrix
     const s = radius * Math.tan(fov / 2);
-    matrix = makeOrthogonalMatrix(-aspect * s, aspect * s, -s, s, near, far);
+    matrix = makeOrthogonalMatrix(-aspect * s, aspect * s, -s, s, far, -far);
   }
 
   return matrix;
@@ -174,7 +185,9 @@ export const makeOrbitMatrix = (
 ): mat4 => {
 
   const matrix = mat4.create();
-  mat4.translate(matrix, matrix, vec3.fromValues(0, 0, -radius / (dolly || 1)));
+  if (dolly > DOLLY_CUTOFF) {
+    mat4.translate(matrix, matrix, vec3.fromValues(0, 0, -radius / dolly));
+  }
   mat4.rotate(matrix, matrix, theta, vec3.fromValues(1, 0, 0));
   mat4.rotate(matrix, matrix, phi, vec3.fromValues(0, 1, 0));
 
