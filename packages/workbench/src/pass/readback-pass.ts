@@ -37,7 +37,8 @@ export const ReadbackPass: LC<ReadbackPassProps> = memo((props: ReadbackPassProp
     const queue: GPUCommandBuffer[] = []
     for (const f of post) {
       const q = f();
-      if (q) queue.push(q);
+      if (Array.isArray(q)) queue.push(...q);
+      else if (q) queue.push(q);
     }
     device.queue.submit(queue);
 

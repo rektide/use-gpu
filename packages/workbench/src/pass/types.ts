@@ -138,7 +138,7 @@ export type ComputeToPass = (
   countDispatch: ComputeCounter,
 ) => void;
 
-export type CommandToBuffer = () => GPUCommandBuffer;
+export type CommandToBuffer = () => GPUCommandBuffer | GPUCommandBuffer[];
 
 export type AggregatedCalls = {
   env?: any[],

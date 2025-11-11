@@ -16,4 +16,3 @@ export * from './raw-labels';
 export * from './raw-lines';
 export * from './raw-quads';
 export * from './sdf-rectangles';
-export * from './readback';

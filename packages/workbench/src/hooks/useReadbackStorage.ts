@@ -54,7 +54,12 @@ export const useReadbackStorage = (
       mapped[i] = true;
       await buffer.mapAsync(GPUMapMode.READ);
 
-      if (cancelled) return null;
+      if (cancelled) {
+        buffer.unmap();
+        mapped[i] = false;
+
+        return null;
+      }
 
       const ctor = getUniformArrayType(format);
       const array = new ctor(buffer.getMappedRange());

@@ -1,13 +1,15 @@
 import type { LC, LiveElement } from '@use-gpu/live';
-import type { StorageSource, TypedArray } from '@use-gpu/core';
+import type { StorageSource, TextureSource, TypedArray } from '@use-gpu/core';
 
 import { memo, yeet, useRef, useResource } from '@use-gpu/live';
 
 import { useReadbackStorage } from '../hooks/useReadbackStorage';
+import { useReadbackTexture } from '../hooks/useReadbackTexture';
 
 export type ReadbackProps = {
-  source: StorageSource,
-  then?: (data: TypedArray) => LiveElement,
+  source?: StorageSource | TextureSource,
+  sources?: (StorageSource | TextureSource)[],
+  then?: (...data: TypedArray[]) => LiveElement,
 
   shouldDispatch?: () => boolean | number | undefined,
   onDispatch?: () => void,
@@ -16,6 +18,7 @@ export type ReadbackProps = {
 export const Readback: LC<ReadbackProps> = memo((props: ReadbackProps) => {
   const {
     source,
+    sources,
     then,
     shouldDispatch,
     onDispatch,
@@ -28,8 +31,12 @@ export const Readback: LC<ReadbackProps> = memo((props: ReadbackProps) => {
   useResource((dispose) => dispose(() => cancelled = true));
 
   const lastRender = useRef<LiveElement>(null);
-  const {dispatchCopy, asyncRead} = useReadbackStorage(source);
 
+  const resolvedSources = sources ? sources : source ? [source] : [];
+  const readbacks = resolvedSources.map(source =>
+    'texture' in source ? useReadbackTexture(source as TextureSource) : useReadbackStorage(source as StorageSource)
+  );
+  
   return yeet({
     post: () => {
       if (cancelled) return null;
@@ -46,14 +53,14 @@ export const Readback: LC<ReadbackProps> = memo((props: ReadbackProps) => {
       onDispatch?.();
       dispatched = true;
 
-      return dispatchCopy();
+      return readbacks.map(r => r.dispatchCopy());
     },
     readback: async () => {
       if (cancelled) return null;
       if (!dispatched) return lastRender.current;
 
-      const data = await asyncRead();
-      return data ? (then ? (lastRender.current = then(data)) : null) : lastRender.current;
+      const data = await Promise.all(readbacks.map(r => r.asyncRead()));
+      return data?.filter(d => !!d) ? (then ? (lastRender.current = then(...data as TypedArray[])) : null) : lastRender.current;
     },
   });
 }, 'Readback');

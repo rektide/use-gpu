@@ -15,6 +15,7 @@ import { useRawSource } from '../hooks/useRawSource';
 import { useScratchSource } from '../hooks/useScratchSource';
 import { useInspectable } from '../hooks/useInspectable';
 import { getRenderFunc } from '../hooks/useRenderProp';
+import { Suspense } from '../providers/suspense-provider';
 import { PassReconciler } from '../reconcilers/index';
 
 import { pmremInit } from '@use-gpu/wgsl/pmrem/pmrem-init.wgsl';
@@ -173,14 +174,10 @@ export const PrefilteredEnvMap: LC<PrefilteredEnvMapProps> = memo((props: Prefil
       }),
     ], ([target, scratch]: TextureTarget[]) => {
 
-      const [textureDump, allocateT] = useScratchSource('vec4<f32>', READ_WRITE_SOURCE);
-      allocateT(256 * 256 * 4);
-
       const diffuseInput = sizes.findIndex(s => s <= 64);
       const [diffuseSHBuffer, allocate] = useScratchSource('vec4<f32>', READ_WRITE_SOURCE);
       allocate(16);
 
-      //const textureRead = useDerivedSource(textureDump, {readWrite: false});
       const shCoefficients = useDerivedSource(diffuseSHBuffer, {readWrite: false});
 
       const targetIn = useDerivedSource(target, {
@@ -210,7 +207,6 @@ export const PrefilteredEnvMap: LC<PrefilteredEnvMapProps> = memo((props: Prefil
             cubeMap,
             scratchOut,
             target,
-            textureDump,
           ]);
 
         const makeCopyShader = (i: number) =>
@@ -266,19 +262,6 @@ export const PrefilteredEnvMap: LC<PrefilteredEnvMapProps> = memo((props: Prefil
             group: [8, 8],
           }),
           use(Readback, {
-            source: textureRead,
-            then: (data: any) => {
-              const n = 256*256*4;
-              const out = [];
-              const fmt = (x: number) => (x >= 0 ? ' ' : '') + x.toFixed(6);
-              for (let i = 0; i < n; i++) {
-                out.push(data[i]);
-              }
-              const norm = data[3];
-              console.log(n, JSON.stringify(out), {norm});
-            },
-          }),
-          use(Readback, {
             source: shCoefficients,
             then: (data: any) => {
               const n = data.length;
@@ -301,7 +284,7 @@ export const PrefilteredEnvMap: LC<PrefilteredEnvMapProps> = memo((props: Prefil
 
         return out;
         // eslint-disable-next-line react-hooks/exhaustive-deps
-      }, [sigmas, sizes, radii, mappings, texture, target, scratch, diffuseInput, diffuseSHBuffer, scratchIn, scratchOut, targetIn, textureDump]);
+      }, [sigmas, sizes, radii, mappings, texture, target, scratch, diffuseInput, diffuseSHBuffer, scratchIn, scratchOut, targetIn]);
 
       const mappingData = useOne(() => new Uint16Array(mappings.flatMap(m => m)), mappings);
       const varianceData = useOne(() => new Float32Array(sigmas), sigmas);
@@ -328,7 +311,7 @@ export const PrefilteredEnvMap: LC<PrefilteredEnvMapProps> = memo((props: Prefil
         debugAtlas ? use(DebugAtlas, {atlas}) : null,
         live
           ? quote(dispatches)
-          : use(Queue, {nested: true, children: use(Compute, {children: dispatches}) }),
+          : use(Queue, {nested: true, children: use(Compute, {children: use(Suspense, {children: dispatches}) }) }),
         render ? render(boundCubeMap, target) : yeet(boundCubeMap),
         // eslint-disable-next-line react-hooks/exhaustive-deps
       ], [debugAtlas, debugGrid, seamFix, atlas, dispatches, render, target, boundCubeMap]);

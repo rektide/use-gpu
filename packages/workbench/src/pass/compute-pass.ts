@@ -65,7 +65,8 @@ export const ComputePass: LC<ComputePassProps> = memo((props: ComputePassProps) 
     const queue: GPUCommandBuffer[] = []
     for (const f of pres) {
       const q = f();
-      if (q) queue.push(q);
+      if (Array.isArray(q)) queue.push(...q);
+      else if (q) queue.push(q);
     }
 
     if (computes.length) {

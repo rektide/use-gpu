@@ -65,7 +65,7 @@ export const makeTargetTexture = (
   mipLevelCount: number = 1,
   label?: string,
 ): GPUTexture => {
-  const usage = GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC;
+  const usage = GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC | GPUTextureUsage.COPY_DST;
   return makeTexture(device, width, height, depth, format, usage, sampleCount, mipLevelCount, '2d', label);
 }
 
@@ -80,7 +80,7 @@ export const makeStorageTexture = (
   dimension: GPUTextureDimension = '2d',
   label?: string,
 ): GPUTexture => {
-  const usage = GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.STORAGE_BINDING;
+  const usage = GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.COPY_SRC;
   return makeTexture(device, width, height, depth, format, usage, sampleCount, mipLevelCount, dimension, label);
 }
 

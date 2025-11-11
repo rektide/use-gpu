@@ -14,7 +14,7 @@ import { PassReconciler } from '../reconcilers/index';
 
 import { LineLayer } from '../layers/line-layer';
 import { PointLayer } from '../layers/point-layer';
-import { Readback } from '../primitives/readback';
+import { Readback } from '../compute/readback';
 
 import { PrintData as PrintDataWGSL } from '@use-gpu/wgsl/debug/print.wgsl';
 import printWGSL from '@use-gpu/wgsl/debug/print-helper.wgsl';
