@@ -52,6 +52,7 @@ export const CubeCamera: LiveComponent<CubeCameraProps> = (props) => {
 
   const fov = τ / 4;
   const unit = scale != null ? height / pixelRatio / scale : 1;
+  const ratio = pixelRatio * unit;
 
   const m = useOne(mat4.create);
 
@@ -60,15 +61,16 @@ export const CubeCamera: LiveComponent<CubeCameraProps> = (props) => {
   m[13] = -m[13];
   m[14] = -m[14];
 
+  const [projectionMatrix, nearFar] = makeProjectionMatrix(width, height, fov, near, far);
+
   updateViewProjection(
     uniforms,
-    makeProjectionMatrix(width, height, fov, near, far),
+    projectionMatrix,
     viewMatrix,
     undefined,
-    near, far,
+    nearFar,
   );
-
-  updateViewSize(uniforms, width, height, pixelRatio * unit, 1, focus, 1);
+  updateViewSize(uniforms, width, height, ratio, 1 / height, focus, 1);
 
   const frame = useOne(() => ({current: 0}));
   frame.current = incrementVersion(frame.current);

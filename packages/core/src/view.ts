@@ -2,7 +2,7 @@ import type { ViewUniforms } from './types';
 
 import { mat4, vec2, vec3, vec4 } from 'gl-matrix';
 
-const DOLLY_CUTOFF = 1e-3;
+export const DOLLY_CUTOFF = 1e-3;
 
 export const makeViewUniforms = (): ViewUniforms => ({
   projectionViewFrustum: { current: [vec4.create(), vec4.create(), vec4.create(), vec4.create(), vec4.create(), vec4.create()] },
@@ -48,7 +48,7 @@ export const updateViewSize = (
   viewWorldScale.current = vec3.fromValues(viewScale ?? 1, worldScale ?? 1, zbiasScale ?? 1);
 };
 
-export const updateViewProjection = (uniforms: ViewUniforms, projection?: mat4, view?: mat4, position?: vec4, near?: number, far?: number) => {
+export const updateViewProjection = (uniforms: ViewUniforms, projection?: mat4, view?: mat4, position?: vec4, nearFar?: vec2) => {
   const {
     viewMatrix,
     viewNearFar,
@@ -94,8 +94,8 @@ export const updateViewProjection = (uniforms: ViewUniforms, projection?: mat4, 
     }
   }
 
-  if (near != null && far != null) {
-    viewNearFar.current = vec2.fromValues(near, far);
+  if (nearFar != null) {
+    viewNearFar.current = nearFar;
   }
 };
 
@@ -140,8 +140,10 @@ export const makeProjectionMatrix = (
   far: number,
   radius: number = 1,
   dolly: number = 1,
-): mat4 => {
+): [mat4, vec2] => {
   const aspect = width / height;
+  const nearFar = vec2.fromValues(near, far);
+
   let matrix;
 
   if (dolly === 1) {
@@ -155,12 +157,11 @@ export const makeProjectionMatrix = (
   else if (dolly > DOLLY_CUTOFF) {
     const shift = (1 / dolly - 1) * radius;
     const dFov = Math.atan(Math.tan(fov / 2) * dolly) * 2;
-    const dNear = near;
-    const dFar = far + shift;
+    const dFar = nearFar[1] = far + shift;
 
     // WebGPU perspective matrix with reduced FOV and shifted near/far plane
     matrix = mat4.create();
-    mat4.perspectiveZO(matrix, dFov, aspect, dNear, dFar);
+    mat4.perspectiveZO(matrix, dFov, aspect, near, dFar);
 
     // Move Z from 0..1 to 1..0 in clip space (reversed Z)
     reverseZ(matrix, matrix);
@@ -169,9 +170,10 @@ export const makeProjectionMatrix = (
     // Orthogonal matrix
     const s = radius * Math.tan(fov / 2);
     matrix = makeOrthogonalMatrix(-aspect * s, aspect * s, -s, s, far, -far);
+    nearFar[0] = -far;
   }
 
-  return matrix;
+  return [matrix, nearFar];
 }
 
 const NO_TARGET = [0, 0, 0];

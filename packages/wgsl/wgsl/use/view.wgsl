@@ -134,18 +134,23 @@
 
 // Screen-space sizing in world space (or absolute)
 @export fn getWorldScale(w: f32, f: f32) -> f32 {
-  return getScreenScale(w, f) * getClipToWorldScale() * w;
+  let pvm = viewUniforms.projectionViewMatrix;
+  let effectiveW = select(1.0, w, pvm[2][3] != 0.0);
+  return getScreenScale(w, f) * getClipToWorldScale() * effectiveW;
 }
 
 // Screen-space sizing in screen space (or absolute)
 @export fn getScreenScale(w: f32, f: f32) -> f32 {
+  let pvm = viewUniforms.projectionViewMatrix;
+  let effectiveW = select(1.0, w, pvm[2][3] != 0.0);
+
   if (f < 0.0) {
     // Fixed world-space units
-    return getWorldToClipScale() / w;
+    return getWorldToClipScale() / effectiveW;
   }
 
   let worldScale = viewUniforms.viewWorldScale.y;
-  let clipScale = mix(1.0, worldScale / w, f);
+  let clipScale = mix(1.0, worldScale / effectiveW, f);
   let pixelScale = clipScale * viewUniforms.viewPixelRatio;
 
   return pixelScale;

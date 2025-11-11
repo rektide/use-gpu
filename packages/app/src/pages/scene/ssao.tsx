@@ -76,7 +76,7 @@ export const SceneSSAOPage: LC = () => {
 
   const keyboard = useKeyboardState();
 
-  const view = useCallback((dolly: boolean, applyAO: boolean, showAO: boolean, renderLive: boolean) => (
+  const view = useCallback((dolly: number, applyAO: boolean, showAO: boolean, renderLive: boolean) => (
     <Gather
       children={RESOURCES}
       then={([

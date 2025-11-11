@@ -78,14 +78,14 @@ export const ColorCubePass: LC<ColorCubePassProps> = memo((props: ColorCubePassP
 
   // Constant projection matrix
   const nearFar = viewUniforms.viewNearFar.current;
-  const [projectionMatrix, viewMatrix, near, far] = useOne(() => {
+  const [projectionMatrix, viewMatrix] = useOne(() => {
     const [near, far] = nearFar;
     const m = mat4.perspectiveZO(mat4.create(), τ/4, 1, near, far);
     reverseZ(m, m);
-    return [m, mat4.create(), near, far];
+    return [m, mat4.create()];
   }, nearFar);
 
-  updateViewProjection(uniforms, undefined, undefined, undefined, near, far);
+  updateViewProjection(uniforms, undefined, undefined, undefined, nearFar);
   updateViewSize(uniforms, width, height);
 
   const inspected = inspect({

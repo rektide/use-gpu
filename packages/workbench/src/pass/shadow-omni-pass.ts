@@ -80,7 +80,8 @@ export const ShadowOmniPass: LC<ShadowOmniPassProps> = memo((props: ShadowOmniPa
   } = map;
 
   const {
-    depth, depth: [near, far],
+    depth: nearFar,
+    depth: [near, far],
     size: [width, height],
     resolution,
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -131,9 +132,9 @@ export const ShadowOmniPass: LC<ShadowOmniPassProps> = memo((props: ShadowOmniPa
     const m = mat4.perspectiveZO(mat4.create(), τ/4, 1, near, far);
     reverseZ(m, m);
     return [m, mat4.create()];
-  }, depth);
+  }, nearFar);
 
-  updateViewProjection(uniforms, undefined, undefined, undefined, near, far);
+  updateViewProjection(uniforms, undefined, undefined, undefined, nearFar);
   updateViewSize(uniforms, width, height);
 
   const border = Math.max(1, Math.min(4, shadowBlur || 1));

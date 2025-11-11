@@ -66,13 +66,14 @@ export const ShadowSpotPass: LC<ShadowSpotPassProps> = memo((props: ShadowSpotPa
   } = map;
 
   const {
+    depth: nearFar,
     depth: [near, far],
     size: [width, height],
     fov,
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
   } = shadow!;
 
-  updateViewProjection(uniforms, undefined, undefined, undefined, near, far);
+  updateViewProjection(uniforms, undefined, undefined, undefined, nearFar);
   updateViewSize(uniforms, width, height);
 
   const projectionMatrix = useMemo(() => {

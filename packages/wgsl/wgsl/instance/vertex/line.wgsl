@@ -194,7 +194,7 @@ const ARROW_ASPECT: f32 = 2.5;
 
   // Tube around center (in world space)
   let arc = f32(joinIndex) / f32(LINE_JOIN_SIZE);
-  let lineWidth = width * getWorldScale(center4.w, depth) / 2.0;
+  let lineWidth = width / 2.0 * getWorldScale(center4.w, depth);
   let tubeJoin = getTubeJoin(beforePos, centerPos, afterPos, arc, xy.y, lineWidth, segment, LINE_JOIN_STYLE);
 
   let world = vec4<f32>(tubeJoin.position, 1.0);

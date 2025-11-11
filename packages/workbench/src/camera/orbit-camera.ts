@@ -4,7 +4,7 @@ import type { VectorLike } from '@use-gpu/core';
 import { useProp } from '@use-gpu/traits/live';
 import { parsePosition } from '@use-gpu/parse';
 import { provide, use, useContext, useOne, incrementVersion } from '@use-gpu/live';
-import { makeProjectionMatrix, makeOrbitMatrix, makeViewUniforms, updateViewProjection, updateViewSize } from '@use-gpu/core';
+import { makeProjectionMatrix, makeOrbitMatrix, makeViewUniforms, updateViewProjection, updateViewSize, DOLLY_CUTOFF } from '@use-gpu/core';
 import { FrameContext } from '../providers/frame-provider';
 import { RenderContext } from '../providers/render-provider';
 import { ViewProvider } from '../providers/view-provider';
@@ -63,16 +63,23 @@ export const OrbitCamera: LiveComponent<OrbitCameraProps> = (props) => {
 
   const unit = scale != null ? height / pixelRatio / scale : 1;
   const ratio = pixelRatio * unit;
-  const tan = Math.tan(fov / 2);
+  const tfov2 = Math.tan(fov / 2);
+
+  const effectiveR = dolly > DOLLY_CUTOFF ? dolly : radius;
+  const effectiveTan = effectiveR * tfov2 * 2;
+  const effectiveFocus = focus / effectiveR;
+
+  const [projectionMatrix, nearFar] = makeProjectionMatrix(width, height, fov, near, far, radius, dolly);
+  const viewMatrix = makeOrbitMatrix(radius, phi, theta, target, dolly);
 
   updateViewProjection(
     uniforms,
-    makeProjectionMatrix(width, height, fov, near, far, radius, dolly),
-    makeOrbitMatrix(radius, phi, theta, target, dolly),
+    projectionMatrix,
+    viewMatrix,
     undefined,
-    near, far,
+    nearFar,
   );
-  updateViewSize(uniforms, width, height, ratio, tan * 2 / height, focus, 1);
+  updateViewSize(uniforms, width, height, ratio, effectiveTan / height, effectiveFocus, 1);
 
   const frame = useOne(() => ({current: 0}));
   frame.current = incrementVersion(frame.current);

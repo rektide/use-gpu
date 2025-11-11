@@ -22,7 +22,8 @@ const STYLE = {
 
 type SSAOControlsProps = {
   container?: Element | null,
-  render?: ({applyAO, showAO}: {
+  render?: ({dolly, applyAO, showAO}: {
+    dolly: number,
     applyAO: boolean,
     showAO: boolean,
   }) => LiveElement

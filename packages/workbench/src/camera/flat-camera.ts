@@ -7,7 +7,7 @@ import { FrameContext } from '../providers/frame-provider';
 import { LayoutContext } from '../providers/layout-provider';
 import { RenderContext } from '../providers/render-provider';
 import { ViewProvider } from '../providers/view-provider';
-import { mat4, vec3, vec4 } from 'gl-matrix';
+import { mat4, vec2, vec3, vec4 } from 'gl-matrix';
 
 const DEFAULT_FLAT_CAMERA = {
   near: 100,
@@ -91,7 +91,7 @@ export const FlatCamera: LiveComponent<FlatCameraProps> = (props) => {
 
   const viewHeight = Math.abs(layout[3] - layout[1]) / 2.0;
 
-  updateViewProjection(uniforms, panned, undefined, INF_POSITION, near, far);
+  updateViewProjection(uniforms, panned, undefined, INF_POSITION, vec2.fromValues(near, far));
   updateViewSize(uniforms, width, height, ratio, (relative ? 2 / height : 1) / zoom / pixelRatio, focus * zoom, viewHeight / (far - near));
 
   const frame = useOne(() => ({current: 0}));

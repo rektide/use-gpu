@@ -89,7 +89,8 @@ export const ShadowHemiPass: LC<ShadowHemiPassProps> = memo((props: ShadowHemiPa
   } = map;
 
   const {
-    depth, depth: [near, far],
+    depth: nearFar,
+    depth: [near, far],
     size: [width, height],
     resolution,
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -157,9 +158,9 @@ export const ShadowHemiPass: LC<ShadowHemiPassProps> = memo((props: ShadowHemiPa
     ], m);
 
     return [m, h, mat4.create()];
-  }, depth);
+  }, nearFar);
 
-  updateViewProjection(uniforms, undefined, undefined, undefined, near, far);
+  updateViewProjection(uniforms, undefined, undefined, undefined, nearFar);
   updateViewSize(uniforms, width, height);
 
   const border = Math.max(1, Math.min(4, shadowBlur || 1));

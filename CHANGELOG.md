@@ -1,4 +1,5 @@
 0.18.0-dev
+- `@use-gpu/core`: Improve near/far planes of dolly zoom
 - `@use-gpu/layout`: Add balanced text wrapping to `<Inline>`
 - `@use-gpu/map`: Add `<QuadTree>` helper for LOD-based map tiles
 - `@use-gpu/map`: Rewrite `<MVTiles>` to use QuadTree
@@ -9,6 +10,7 @@
 - `@use-gpu/workbench`: Add `<ArcLabelLayer>`
 - `@use-gpu/workbench`: Add `blend` option for `<OutlinePass>`
 - `@use-gpu/workbench`: `<Readback>` can read from multiple sources, including textures
+- `@use-gpu/workbench`: Improve line/arrow sizing when dolly zoom is used
 
 0.17.0
 - `@use-gpu/app`: Add black hole demo

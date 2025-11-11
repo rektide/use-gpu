@@ -65,12 +65,12 @@ export const ShadowOrthoPass: LC<ShadowOrthoPassProps> = memo((props: ShadowOrth
   } = map;
 
   const {
-    depth: [near, far],
+    depth: nearFar,
     size: [width, height],
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
   } = shadow!;
 
-  updateViewProjection(uniforms, undefined, undefined, undefined, near, far);
+  updateViewProjection(uniforms, undefined, undefined, undefined, nearFar);
   updateViewSize(uniforms, width, height);
 
   const projectionMatrix = useOne(() => mat4.fromValues(1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1));
