@@ -11,6 +11,8 @@ export type ReadbackProps = {
   sources?: (StorageSource | TextureSource)[],
   then?: (...data: TypedArray[]) => LiveElement,
 
+  once?: boolean,
+
   shouldDispatch?: () => boolean | number | undefined,
   onDispatch?: () => void,
 };
@@ -20,6 +22,7 @@ export const Readback: LC<ReadbackProps> = memo((props: ReadbackProps) => {
     source,
     sources,
     then,
+    once,
     shouldDispatch,
     onDispatch,
   } = props;
@@ -30,6 +33,7 @@ export const Readback: LC<ReadbackProps> = memo((props: ReadbackProps) => {
   let cancelled = false;
   useResource((dispose) => dispose(() => cancelled = true));
 
+  let read = false;
   const lastRender = useRef<LiveElement>(null);
 
   const resolvedSources = sources ? sources : source ? [source] : [];
@@ -41,6 +45,8 @@ export const Readback: LC<ReadbackProps> = memo((props: ReadbackProps) => {
     post: () => {
       if (cancelled) return null;
       dispatched = false;
+
+      if (once && read) return null;
 
       if (shouldDispatch) {
         const d = shouldDispatch();
@@ -59,8 +65,13 @@ export const Readback: LC<ReadbackProps> = memo((props: ReadbackProps) => {
       if (cancelled) return null;
       if (!dispatched) return lastRender.current;
 
+      read = true;
       const data = await Promise.all(readbacks.map(r => r.asyncRead()));
-      return data?.filter(d => !!d) ? (then ? (lastRender.current = then(...data as TypedArray[])) : null) : lastRender.current;
+
+      const hasNull = !data || data.some(d => d == null);
+      if (hasNull) return lastRender.current;
+
+      return then ? (lastRender.current = then(...data as TypedArray[])) : null;
     },
   });
 }, 'Readback');

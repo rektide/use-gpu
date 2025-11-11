@@ -8,6 +8,7 @@
 - `@use-gpu/workbench`: Use 1 storage buffer in `<LabelLayer>`
 - `@use-gpu/workbench`: Add `<ArcLabelLayer>`
 - `@use-gpu/workbench`: Add `blend` option for `<OutlinePass>`
+- `@use-gpu/workbench`: `<Readback>` can read from multiple sources, including textures
 
 0.17.0
 - `@use-gpu/app`: Add black hole demo
