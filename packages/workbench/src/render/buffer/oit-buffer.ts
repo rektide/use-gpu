@@ -19,7 +19,6 @@ export const OITBuffer: LC = memo((/*props: OITBufferProps*/) => {
 
   const renderContext = useRenderContext();
   const {depthStencilState, viewAttachments: [{depthStencilAttachment}]} = renderContext;
-  console.log(renderContext, depthStencilAttachment)
 
   const targets = [
     use(RenderTarget, {
