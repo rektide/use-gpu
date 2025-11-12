@@ -111,7 +111,8 @@ export const getQuadVertex = getSymbol("getQuadVertex");
 `;
 
 exports[`shader transpiles wgsl to ES with types 1`] = `
-"/* __WGSL_LOADER_GENERATED */
+"// @ts-nocheck
+/* __WGSL_LOADER_GENERATED */
 import {decompressAST, decompressString, symbolDictionary, bindEntryPoint, ParsedModule, ParsedBundle, SymbolTable} from "@use-gpu/shader/wgsl";
 import m0 from "@use-gpu/wgsl/use/types.wgsl";
 import m1 from "@use-gpu/wgsl/use/view.wgsl";
@@ -136,7 +137,8 @@ export const getQuadVertex = getSymbol("getQuadVertex");
 `;
 
 exports[`shader transpiles wgsl to ES with types 2`] = `
-"/* __WGSL_LOADER_GENERATED */
+"// @ts-nocheck
+/* __WGSL_LOADER_GENERATED */
 import {decompressAST, decompressString, symbolDictionary, bindEntryPoint, ParsedModule, ParsedBundle, SymbolTable} from "@use-gpu/shader/wgsl";
 import m0 from "@use-gpu/wgsl/use/types.wgsl";
 import m1 from "@use-gpu/wgsl/use/view.wgsl";
