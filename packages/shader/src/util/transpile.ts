@@ -27,6 +27,7 @@ export const makeTranspile = <T extends SymbolTableT = any>(
   const tableType  = types ? ': SymbolTable' : '';
   const moduleType = types ? ': ParsedModule' : '';
   const bundleType = types ? ': ParsedBundle' : '';
+  const tsNoCheck = types ? ['// @ts-nocheck'] : [];
 
   const langImports = ['decompressAST', 'decompressString', 'symbolDictionary', 'bindEntryPoint'];
   if (types) langImports.push('ParsedModule', 'ParsedBundle', 'SymbolTable');
@@ -102,6 +103,7 @@ exports.default = __default;
 
   // Compose JS body
   const generated = [
+    ...tsNoCheck,
     '/* __' + type.toUpperCase() + '_LOADER_GENERATED */',
     preamble,
     ...imports,
