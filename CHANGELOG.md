@@ -1,5 +1,5 @@
-0.18.0-dev
-- `@use-gpu/core`: Improve near/far planes of dolly zoom
+0.18.0
+- `@use-gpu/core`: Improve near/far planes of `dolly` zoom on `<OrbitCamera>`
 - `@use-gpu/layout`: Add balanced text wrapping to `<Inline>`
 - `@use-gpu/map`: Add `<QuadTree>` helper for LOD-based map tiles
 - `@use-gpu/map`: Rewrite `<MVTiles>` to use QuadTree
