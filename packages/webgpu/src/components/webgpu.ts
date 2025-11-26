@@ -9,11 +9,14 @@ import { mountGPUDevice } from '../web';
 const REQUIRED_EXTENSIONS: GPUFeatureName[] = [];
 const OPTIONAL_EXTENSIONS: GPUFeatureName[] = ["rg11b10ufloat-renderable", "depth32float-stencil8", "shader-f16"];
 
+const REQUIRED_LIMITS: Record<string, number> = {};
+
 export type ErrorRenderer = (e: Error) => LiveElement;
 
 export type WebGPUProps = PropsWithChildren<{
   required?: GPUFeatureName[],
   optional?: GPUFeatureName[],
+  limits?: Record<string, number>,
   fallback: LiveElement | ErrorRenderer,
   debug?: boolean,
 }>;
@@ -22,12 +25,17 @@ export const WebGPU: LC<WebGPUProps> = (props: WebGPUProps) => {
   const {
     required = REQUIRED_EXTENSIONS,
     optional = OPTIONAL_EXTENSIONS,
+    limits = REQUIRED_LIMITS,
     fallback,
     debug,
     children,
   } = props;
 
-  const [result, error] = useAwait(() => mountGPUDevice(required, optional), [...required, null, ...optional, debug]);
+  const [result, error] = useAwait(() =>
+    mountGPUDevice(required, optional, limits),
+    [...required, null, ...optional, null, ...Object.keys(limits), ...Object.values(limits), debug]
+  );
+
   useResource((dispose) => {
     if (!result) return;
 
