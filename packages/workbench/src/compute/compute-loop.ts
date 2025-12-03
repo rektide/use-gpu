@@ -1,6 +1,6 @@
 import type { LC, LiveElement, PropsWithChildren } from '@use-gpu/live';
 
-import { use, memo } from '@use-gpu/live';
+import { use, deprecated, memo } from '@use-gpu/live';
 
 import { Compute } from './compute';
 import { DispatchLoop } from '../queue/dispatch-loop';
