@@ -51,6 +51,7 @@ export const useReadbackTexture = (
     }
     else {
       console.warn(`Ran out of readback buffers`);
+      return null;
     }
   };
 

@@ -1,5 +1,6 @@
 0.19.0-dev
 - `@use-gpu/webgpu`: Expose `requiredLimits` to `<WebGPU>`
+- `@use-gpu/workbench`: Replace `<ComputeLoop>` with `<DispatchLoop>` for offscreen render loops.
 
 0.18.0
 - `@use-gpu/core`: Improve near/far planes of `dolly` zoom on `<OrbitCamera>`

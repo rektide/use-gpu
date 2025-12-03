@@ -42,6 +42,7 @@ export const useReadbackStorage = (
     }
     else {
       console.warn(`Ran out of readback buffers`);
+      return null;
     }
   };
 

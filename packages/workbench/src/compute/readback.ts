@@ -50,16 +50,16 @@ export const Readback: LC<ReadbackProps> = memo((props: ReadbackProps) => {
 
       if (shouldDispatch) {
         const d = shouldDispatch();
-        if (d === false) return;
+        if (d === false) return null;
         if (typeof d === 'number') {
-          if (dispatchVersion === d) return;
+          if (dispatchVersion === d) return null;
           dispatchVersion = d;
         }
       }
       onDispatch?.();
       dispatched = true;
 
-      return readbacks.map(r => r.dispatchCopy());
+      return readbacks.map(r => r.dispatchCopy()).filter(r => !!r);
     },
     readback: async () => {
       if (cancelled) return null;
