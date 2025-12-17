@@ -1,7 +1,7 @@
 import type { LC } from '@use-gpu/live';
 import type { VectorLike, XYZ, XYZW } from '@use-gpu/core';
 
-import { provide, use, useMemo, useState } from '@use-gpu/live';
+import { provide, use, useCallback, useMemo, useOne, useState } from '@use-gpu/live';
 import { seq, lerp } from '@use-gpu/core';
 
 import { AxisHelper, MatrixContext, TransformContext, useCombinedMatrixTransform } from '@use-gpu/workbench';
@@ -82,6 +82,12 @@ export type GizmoScaleProps = GizmoAxisProps & {
 };
 
 const Z: XYZ = [0, 0, 0];
+
+const AXES: XYZ[][] = [
+  [[0, 0, 0], [1, 0, 0]],
+  [[0, 0, 0], [0, 1, 0]],
+  [[0, 0, 0], [0, 0, 1]],
+];  
 
 const GIZMO_ELEMENTS = [
   'moveX',
@@ -240,10 +246,15 @@ export const GizmoMatrix: LC<GizmoMatrixProps> = (props: GizmoMatrixProps) => {
   const [, xformNonUniform] = useGizmoMatrix({matrix: nonUniformFrame, size, flip: true});
 
   const [draggingElement, setDraggingElement] = useState<number | null>(null);
-  const makeOnDrag = (element: number) => (dragging: boolean) => {
-    setDraggingElement(dragging ? element : null);
-    onDrag?.(dragging);
-  };
+  
+  const onDrags = useMemo(() => {
+    const makeOnDrag = (element: number) => (dragging: boolean) => {
+      setDraggingElement(dragging ? element : null);
+      onDrag?.(dragging);
+    };
+
+    return seq(12).map(i => makeOnDrag(i));
+  }, [onDrag]);
 
   const isDragging = draggingElement != null;
 
@@ -273,7 +284,7 @@ export const GizmoMatrix: LC<GizmoMatrixProps> = (props: GizmoMatrixProps) => {
     xformNonUniform,
     value,
     onChange,
-    onDrag: makeOnDrag(element),
+    onDrag: onDrags[element],
     visible: !isDragging,
 
     element: GIZMO_ELEMENTS[element],
@@ -322,20 +333,23 @@ export const GizmoAxis: LC<GizmoAxisProps> = (props: GizmoAxisProps) => {
   const {element, style, axis, absolute, xformNonUniform, value, visible, onChange, onDrag} = props;
   const styled = useElementStyle(element, style);
 
-  const end = Z.slice() as XYZ;
-  end[axis] = 1;
+  const line = AXES[axis];
+  const pickConstraint = useMemo(() => lineConstraint(line), [line]);
 
-  const line = [Z, end];
+  const applyConstraint = useCallback(
+    () => ({apply: applyCartesianDrag([axis], absolute) }),
+    [axis, absolute]
+  );
 
   const handlers = useDrag(
-    lineConstraint(line),
-    () => ({apply: applyCartesianDrag([axis], absolute) }),
+    pickConstraint,
+    applyConstraint,
     xformNonUniform,
     value,
     onChange,
     onDrag,
   );
-
+  
   return (
     use(Pick, {
       ...handlers,
@@ -373,22 +387,33 @@ export const GizmoPlane: LC<GizmoAxisProps> = (props: GizmoAxisProps) => {
   const styled = useElementStyle(element, style);
 
   const axes = ORTHO_AXES_XYZ[axis];
+  const [plane, a, b, c] = useMemo(() => {
 
-  const a = Z.slice() as XYZ;
-  const b = Z.slice() as XYZ;
-  const c = Z.slice() as XYZ;
+    const a = Z.slice() as XYZ;
+    const b = Z.slice() as XYZ;
+    const c = Z.slice() as XYZ;
 
-  for (const [j, i] of axes.entries()) {
-    b[i] = 0.5;
-    (j ? c : a)[i] = 0.5;
-  }
+    for (const [j, i] of axes.entries()) {
+      b[i] = 0.5;
+      (j ? c : a)[i] = 0.5;
+    }
 
-  const plane: XYZW = [0, 0, 0, 0];
-  plane[axis] = 1;
+    const plane: XYZW = [0, 0, 0, 0];
+    plane[axis] = 1;
+    
+    return [plane, a, b, c];
+  }, [axis, axes]);
+
+  const pickConstraint = useOne(() => planeConstraint(plane), plane);
+
+  const applyConstraint = useCallback(
+    () => ({ apply: applyCartesianDrag(axes, absolute) }),
+    [axes, absolute]
+  );
 
   const handlers = useDrag(
-    planeConstraint(plane),
-    () => ({ apply: applyCartesianDrag(axes, absolute) }),
+    pickConstraint,
+    applyConstraint,
     xformNonUniform,
     value,
     onChange,
@@ -432,8 +457,8 @@ export const GizmoRotate: LC<GizmoRotateProps> = (props: GizmoRotateProps) => {
 
   const axes = ORTHO_AXES_XYZ[axis];
 
-  const arc = useMemo(() => {
-    return seq(steps + 1).map(i => {
+  const [plane, arc] = useMemo(() => {
+    const arc = seq(steps + 1).map(i => {
       const th = lerp(i / steps * Math.PI / 2, Math.PI / 4, 0.2);
       const p = Z.slice() as XYZW;
 
@@ -441,18 +466,26 @@ export const GizmoRotate: LC<GizmoRotateProps> = (props: GizmoRotateProps) => {
       p[axes[1]] = Math.sin(th) * 0.85;
       return p;
     });
-  }, [axes, steps]);
 
-  const plane: XYZW = [0, 0, 0, 0];
-  plane[axis] = 1;
+    const plane: XYZW = [0, 0, 0, 0];
+    plane[axis] = 1;
+    
+    return [plane, arc];
+  }, [axis, axes, steps]);
 
-  const handlers = useDrag(
-    planeConstraint(plane),
+  const pickConstraint = useOne(() => planeConstraint(plane), plane);
+
+  const applyConstraint = useCallback(
     (hit: XYZ) => ({
       hit: polarTangentConstraint(axis, hit),
       apply: applyPolarDrag(axis, absolute),
     }),
+    [axis, absolute]
+  );
 
+  const handlers = useDrag(
+    pickConstraint,
+    applyConstraint,
     xformUniform,
     value,
     onChange,
@@ -494,14 +527,17 @@ export const GizmoScale: LC<GizmoScaleProps> = (props: GizmoScaleProps) => {
   const {element, style, axis, absolute, xformUniform, nonUniform, negative, value, visible, onChange, onDrag} = props;
   const styled = useElementStyle(element, style);
 
-  const end = Z.slice() as XYZ;
-  end[axis] = 1;
+  const line = AXES[axis];
+  const pickConstraint = useMemo(() => lineConstraint(line), [line]);
 
-  const line = [Z, end];
+  const applyConstraint = useCallback(
+    () => ({ apply: applyScaleDrag(axis, absolute, negative, nonUniform) }),
+    [axis, absolute, negative, nonUniform]
+  );
 
   const handlers = useDrag(
-    lineConstraint(line),
-    () => ({ apply: applyScaleDrag(axis, absolute, negative, nonUniform) }),
+    pickConstraint,
+    applyConstraint,
     xformUniform,
     value,
     onChange,
@@ -519,7 +555,7 @@ export const GizmoScale: LC<GizmoScaleProps> = (props: GizmoScaleProps) => {
         return [
           hovered ? use(Cursor, {cursor: 'pointer'}) : null,
           use(Point, {
-            position: end,
+            position: line[1],
             ...props,
 
             depthTest: false,
@@ -528,7 +564,7 @@ export const GizmoScale: LC<GizmoScaleProps> = (props: GizmoScaleProps) => {
           }),
           use(Point, {
             id,
-            position: end,
+            position: line[1],
             ...props,
             mode: 'picking',
           }),

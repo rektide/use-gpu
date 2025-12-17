@@ -58,7 +58,7 @@ export const RTTBlackHolePage: LC = () => {
 
             <Camera>
               <Pass>
-                <Loop live decimate={4}>
+                <Loop live>
                   <Transform rotation={[0, 0, 30]}>
                     <Stars />
                     <BHControls>{(options) => (

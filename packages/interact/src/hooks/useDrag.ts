@@ -1,6 +1,6 @@
 import type { XYZ, XYZW } from '@use-gpu/core';
-import { useCallback, useState } from '@use-gpu/live';
-import { PointerEvent, useViewContext } from '@use-gpu/workbench';
+import { useState } from '@use-gpu/live';
+import { PointerEvent, useViewContext, useEventEffect } from '@use-gpu/workbench';
 
 import { transformRay, lineToRay, intersectRays, intersectRayPlane } from '../util/intersect';
 import { mat4, vec3 } from 'gl-matrix';
@@ -179,7 +179,7 @@ export const useDrag = (
   const [dragSnapshot, setDragSnapshot] = useState<mat4 | null>(null);
   const [dragAnchor, setDragAnchor] = useState<XYZ | null>(null);
 
-  const handlePointerDown = useCallback((e: PointerEvent) => {
+  const handlePointerDown = useEventEffect((e: PointerEvent) => {
     const i = mat4.invert(mat4.create(), frame);
 
     const [origin, ray] = pick(e);
@@ -194,9 +194,9 @@ export const useDrag = (
     setDragAnchor(dragHit);
     setDragGesture(dragGesture);
     onDragState?.(true);
-  }, [pick, hit, get, frame, value, onDragState]);
+  });
 
-  const handlePointerMove = useCallback((e: PointerEvent) => {
+  const handlePointerMove = useEventEffect((e: PointerEvent) => {
     if (!dragFrame || !dragSnapshot || !dragAnchor || !dragGesture) return;
 
     const [origin, ray] = pick(e);
@@ -206,15 +206,15 @@ export const useDrag = (
 
     const value = dragGesture.apply(dragSnapshot, dragAnchor, dragHit);
     onDragMove(value);
-  }, [pick, hit, dragFrame, dragSnapshot, dragAnchor, dragGesture, onDragMove]);
+  });
 
-  const handlePointerUp = useCallback(() => {
+  const handlePointerUp = useEventEffect(() => {
     setDragFrame(null);
     setDragSnapshot(null);
     setDragAnchor(null);
     setDragGesture(null);
     onDragState?.(false);
-  }, [onDragState]);
+  });
 
   return {
     onPointerDown: handlePointerDown,

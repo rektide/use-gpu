@@ -4,7 +4,7 @@ import type { Emit, Time } from '@use-gpu/core';
 import React from '@use-gpu/live';
 
 import {
-  LinearRGB, Loop, Pass,
+  LinearRGB, Pass,
   OrbitCamera,
   DirectionalLight, PointLight, AmbientLight,
   PBRMaterial, EaseToTarget,
@@ -89,7 +89,6 @@ export const PlotTubesPage: LC = () => {
     <Cursor cursor="move" />
     <LinearRGB>
       <Camera>
-        <Loop converge={32}>
           <Pass lights shadows ssao overscan={0.05}>
             <Plot>
 
@@ -182,7 +181,6 @@ export const PlotTubesPage: LC = () => {
 
             </Plot>
           </Pass>
-        </Loop>
       </Camera>
     </LinearRGB>
   </>);

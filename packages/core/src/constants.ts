@@ -915,19 +915,19 @@ export const getTypedArraysBitCount = (ctor: TypedArrayConstructor) => TYPED_ARR
 
 export const getTextureArrayType = (format: GPUTextureFormat, aspect: GPUTextureAspect = 'depth-only'): TypedArrayConstructor => {
   if (aspect === 'stencil-only') return Uint8Array;
-  if (!(format in TEXTURE_ARRAY_TYPES)) throw new Error("Unsupported texture format '${format}");
+  if (!(format in TEXTURE_ARRAY_TYPES)) throw new Error(`Unsupported texture format '${format}`);
   return TEXTURE_ARRAY_TYPES[format] ?? Float32Array;
 };
 
 export const getTextureSampleType = (format: GPUTextureFormat, aspect: GPUTextureAspect = 'depth-only'): UniformType => {
   if (aspect === 'stencil-only') return 'u32';
-  if (!(format in TEXTURE_SAMPLE_TYPES)) throw new Error("Unsupported texture format '${format}");
+  if (!(format in TEXTURE_SAMPLE_TYPES)) throw new Error(`Unsupported texture format '${format}`);
   return TEXTURE_SAMPLE_TYPES[format] ?? 'f32' as UniformType;
 };
 
 export const getTextureShaderType = (format: GPUTextureFormat, aspect: GPUTextureAspect = 'depth-only'): UniformType => {
   if (aspect === 'stencil-only') return 'vec4<u32>';
-  if (!(format in TEXTURE_SHADER_TYPES)) throw new Error("Unsupported texture format '${format}");
+  if (!(format in TEXTURE_SHADER_TYPES)) throw new Error(`Unsupported texture format '${format}`);
   return TEXTURE_SHADER_TYPES[format] ?? 'f32' as UniformType;
 };
 

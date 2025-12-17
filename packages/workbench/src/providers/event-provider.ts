@@ -1,6 +1,6 @@
 import type { LiveComponent, LiveElement, ArrowFunction } from '@use-gpu/live';
 
-import { use, yeet, memo, provide, unquote, multiGather, makeContext, useCallback, useContext, useNoContext, useMemo, useOne, useResource, useNoResource, useState } from '@use-gpu/live';
+import { use, yeet, memo, provide, unquote, multiGather, makeContext, useCallback, useContext, useNoContext, useMemo, useOne, useResource, useNoResource, useRef, useState } from '@use-gpu/live';
 import { seq, proxy, makeIdAllocator } from '@use-gpu/core';
 import { EventHandler, EventBinding, MouseState, WheelState, KeyboardState, PickRef, PointerCaptureAPI, PointerLockAPI } from '../interact/event';
 import { PickingContext } from '../providers/picking-provider';
@@ -55,6 +55,8 @@ const INITIAL_WHEEL_STATE = {
   spinY: 0,
 };
 
+const NO_DEPS: any[] = [];
+
 const INITIAL_KEYBOARD_STATE = {};
 
 const makeCaptureRef = () => ({
@@ -76,7 +78,7 @@ export const EventProvider: LiveComponent<EventProviderProps> = memo((props: Eve
 
   // Pointer capturing by ID
   const captureRef = useOne(makeCaptureRef);
-  const pointerCapture = useMemo(() => ({
+  const pointerCapture = useOne(() => ({
     hasCapture: () => captureRef.current,
     beginCapture: (ref: PickRef) => {
       DEBUG_CAPTURE && console.warn('beginCapture', ref.pickId, ref.pickIndex);
@@ -86,8 +88,7 @@ export const EventProvider: LiveComponent<EventProviderProps> = memo((props: Eve
       DEBUG_CAPTURE && console.warn('endCapture');
       captureRef.current = null;
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), []);
+  }));
 
   // Event API for ID allocation
   const allocId = useOne(() => makeIdAllocator());
@@ -265,7 +266,8 @@ export const EventStateProvider = (props: EventStateProviderProps) => {
       button: e.button,
       buttons: e.buttons,
     }));
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, NO_DEPS);
 
   const handleWheelEvent = useCallback((e: any) => {
     setWheelState(s => ({
@@ -277,21 +279,24 @@ export const EventStateProvider = (props: EventStateProviderProps) => {
       spinX: e.spinX,
       spinY: e.spinY,
     }));
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, NO_DEPS);
 
   const handleKeyDown = useCallback((e: any) => {
     setKeyboardState(s => ({
       ...s,
       [e.key]: true,
     }));
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, NO_DEPS);
 
   const handleKeyUp = useCallback((e: any) => {
     setKeyboardState(s => ({
       ...s,
       [e.key]: false,
     }));
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, NO_DEPS);
 
   useHandler(subscribeEvent, 'pointerDown', handlePointerEvent);
   useHandler(subscribeEvent, 'pointerMove', handlePointerEvent);
@@ -313,6 +318,13 @@ export const EventStateProvider = (props: EventStateProviderProps) => {
 
 const useHandler = (subscribe: ArrowFunction, type: string, handler: ArrowFunction) => {
   useResource((dispose) => dispose(subscribe(type, handler)), [type, handler]);
+};
+
+export const useEventEffect = (callback: ArrowFunction) => {
+  const ref = useRef(callback);
+  ref.current = callback;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  return useCallback((...args: any[]) => ref.current(...args), NO_DEPS);
 };
 
 export const useObjectEvents = (callbacks: Record<string, ArrowFunction>) => {
