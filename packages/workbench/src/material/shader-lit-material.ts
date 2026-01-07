@@ -20,16 +20,6 @@ export type ShaderLitMaterialProps = {
   */
   fragment: ShaderModule,
 
-  /** Depth-only shader, for optimized shadow passes (optional)
-  fn getDepth(
-    alpha: f32,
-    uv: vec4<f32>,
-    st: vec4<f32>,
-    position: vec4<f32>,
-  ) -> DepthFragment;
-  */
-  depth?: ShaderModule,
-
   /** Surface shader, for material properties
 
   fn getSurface(
@@ -44,6 +34,16 @@ export type ShaderLitMaterialProps = {
   */
   surface: ShaderModule,
 
+  /** Depth-only shader, for optimized shadow passes (optional)
+  fn getDepth(
+    alpha: f32,
+    uv: vec4<f32>,
+    st: vec4<f32>,
+    position: vec4<f32>,
+  ) -> DepthFragment;
+  */
+  depth?: ShaderModule,
+
   /** Environment shader, for reflections
 
   fn getEnvironment(
@@ -54,9 +54,20 @@ export type ShaderLitMaterialProps = {
   */
   environment?: ShaderModule,
 
-  /** Material lighting shader, for lighting model. e.g. `applyPBRMaterial`.
+  /** Light fragment shader, for combining lights. e.g. `getLitFragment`.
 
   fn getLight(surface: SurfaceFragment) -> vec4<f32>
+  */
+  light?: ShaderModule,
+
+  /** Material lighting shader, for lighting model. e.g. `applyPBRMaterial`.
+
+  fn applyMaterial(
+    N: vec3<f32>,
+    L: vec3<f32>,
+    V: vec3<f32>,
+    surface: SurfaceFragment,
+  ) -> vec4<f32>
   */
   apply?: ShaderModule,
 
@@ -70,6 +81,7 @@ export const ShaderLitMaterial: LC<ShaderLitMaterialProps> = (props: ShaderLitMa
     fragment,
     surface,
     environment,
+    light = getLitFragment,
     apply = applyPBRMaterial,
     children,
   } = props;
@@ -78,7 +90,7 @@ export const ShaderLitMaterial: LC<ShaderLitMaterialProps> = (props: ShaderLitMa
   const applyLights = useApplyMaterial(apply);
   const applyEnvironment = environment;
 
-  const getLight = getLitFragment;
+  const getLight = light;
   const getSurface = surface;
   const getFragment = fragment;
   const getDepth = depth;

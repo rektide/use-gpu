@@ -17,7 +17,7 @@ import { applyPBREnvironment } from '@use-gpu/wgsl/material/pbr-environment.wgsl
 
 import { getMaterialSurface } from '@use-gpu/wgsl/instance/surface/material-surface.wgsl';
 import { getNormalMapSurface } from '@use-gpu/wgsl/instance/surface/normal-map-surface.wgsl';
-import { getBasicMaterial } from '@use-gpu/wgsl/material/basic-material.wgsl';
+import { getColor } from '@use-gpu/wgsl/mask/color.wgsl';
 
 import { ShaderLitMaterial } from './shader-lit-material';
 
@@ -95,7 +95,7 @@ export const PBRMaterial: LC<PBRMaterialProps> = (props: PBRMaterialProps) => {
     ? useShader(applyPBREnvironment, [environmentMap])
     : (useNoShader(), undefined);
 
-  const getFragment = useShader(getBasicMaterial, [albedo, albedoMap], defines);
+  const getFragment = useShader(getColor, [albedo, albedoMap], defines);
 
   return ShaderLitMaterial({
     fragment: getFragment,

@@ -8,8 +8,8 @@ import { vec3 } from 'gl-matrix';
 import {
   Pass, LinearRGB,
   OrbitCamera,
-  PointLight, DirectionalLight,
   GeometryData, FaceLayer,
+  NormalMaterial,
   computeMeshNormals,
 } from '@use-gpu/workbench';
 import {
@@ -42,18 +42,13 @@ export const MeshVertexNormalsPage: LC = () => {
             if (!gltf) return null;
 
             return (
-              <Pass lights ssao={1} debug="normal">
-                <PointLight position={[10, 20, 30]} color={[0.5, 0.0, 0.25]} intensity={40*40} />
-                <PointLight position={[10, 20, 30]} color={[1, 0.5, 0.25]} />
-                <DirectionalLight position={[-30, -10, 10]} color={[0, 0.5, 1.0]} />
-
+              <Pass>
                 <Gather
                   children={<GLTFGeometry gltf={gltf} />}
                   then={([geometry]: [CPUGeometry]) => (
                     <ComputeVertexNormals geometry={geometry} />
                   )}
                 />
-
               </Pass>
             );
           }}
@@ -78,11 +73,13 @@ const ComputeVertexNormals = (props: ComputeVertexNormalsProps) => {
   return (<>
     <GeometryData {...augmented}>
       {(mesh) => (
-        <FaceLayer
-          shaded
-          mesh={mesh}
-          side="front"
-        />
+        <NormalMaterial>
+          <FaceLayer
+            shaded
+            mesh={mesh}
+            side="front"
+          />
+        </NormalMaterial>
       )}
     </GeometryData>
   </>);

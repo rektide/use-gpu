@@ -12,7 +12,7 @@ import { useShaderRef } from '../hooks/useShaderRef';
 
 import { ShaderFlatMaterial } from './shader-flat-material';
 
-import { getBasicMaterial } from '@use-gpu/wgsl/material/basic-material.wgsl';
+import { getColor } from '@use-gpu/wgsl/mask/color.wgsl';
 
 export type BasicMaterialProps = {
   color?: ColorLike,
@@ -44,7 +44,7 @@ export const BasicMaterial: LC<BasicMaterialProps> = (props: BasicMaterialProps)
     HAS_COLOR_MAP: !!colorMap,
   }), colorMap);
 
-  const getFragment = useShader(getBasicMaterial, [c, cm], defines);
+  const getFragment = useShader(getColor, [c, cm], defines);
 
   return ShaderFlatMaterial({
     fragment: getFragment,

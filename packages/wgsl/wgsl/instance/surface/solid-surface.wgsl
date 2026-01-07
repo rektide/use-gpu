@@ -1,10 +1,10 @@
 use '@use-gpu/wgsl/use/types'::{ SurfaceFragment };
 
-@link fn getMaterial(
+@optional @link fn getMaterial(
   color: vec4<f32>,
   mapUV: vec4<f32>,
   mapST: vec4<f32>,
-) -> vec4<f32> {}
+) -> vec4<f32> { return color; }
 
 @export fn getSolidSurface(
   color: vec4<f32>,
