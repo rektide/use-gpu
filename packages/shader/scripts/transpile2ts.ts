@@ -20,7 +20,7 @@ const optionDefinitions = [
 
   { name: 'language', alias: 'l', type: String, defaultValue: 'wgsl', description: 'Language (WGSL or GLSL)' },
   { name: 'basePath', alias: 'b', type: String, defaultValue: '', description: 'Base path (stripped off)' },
-  { name: 'importRoot', alias: 'r', type: String, defaultValue: '.', description: 'Import root (replaced with relative path)' },
+  { name: 'importRoot', alias: 'r', type: String, defaultValue: '', description: 'Import root (replaced with package-relative path)' },
 
   { name: 'input', type: String, multiple: true, defaultOption: true, description: 'Input path/glob' },
   { name: 'output', alias: 'o', type: String, defaultValue: '.', description: 'Output path' },

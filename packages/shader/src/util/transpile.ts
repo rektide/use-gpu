@@ -33,7 +33,7 @@ export const makeTranspile = <T extends SymbolTableT = any>(
   if (types) langImports.push('ParsedModule', 'ParsedBundle', 'SymbolTable');
 
   const rootRelative = (imported: string) => {
-    if (importRoot == null) return imported;
+    if (importRoot == null || importRoot.length === 0) return imported;
     if (imported.indexOf(importRoot) !== 0) return imported;
 
     const depth = resourcePath.split('/').length;
