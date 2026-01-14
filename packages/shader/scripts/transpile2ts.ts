@@ -126,7 +126,7 @@ for (const pattern of globs) {
     const tokens = [...keys.slice(base), id];
     const name = tokens.join('/');
 
-    const code = fs.readFileSync(src).toString();
+    const code = fs.readFileSync(src).toString().replace(/\r\n/, '\n');
     // eslint-disable-next-line prefer-const
     let {output, typeDef, magicString} = TRANSPILE(code, name, {
       esModule: !options.cjs,
