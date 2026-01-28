@@ -1,4 +1,7 @@
-export const incrementVersion = (v: number) => (((v + 1) | 0) >>> 0) || 1;
+export const incrementVersion = (v: number, s: number = 1) => {
+  for (let i = 0; i < s; ++i) v = (((v + 1) | 0) >>> 0) || 1;
+  return v;
+};
 
 export const makeIdAllocator = (first = 1) => {
   const used = new Set<number>();

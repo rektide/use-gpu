@@ -4,7 +4,10 @@ const NO_DEPS = [] as any[];
 const dedupe = <T>(list: T[]): T[] => Array.from(new Set<T>(list));
 
 /** Cyclic 32-bit version number that skips 0 */
-export const incrementVersion = (v: number) => (((v + 1) | 0) >>> 0) || 1;
+export const incrementVersion = (v: number, s: number = 1) => {
+  for (let i = 0; i < s; ++i) v = (((v + 1) | 0) >>> 0) || 1;
+  return v;
+};
 
 type Action = {
   fiber: LiveFiber<any>,
