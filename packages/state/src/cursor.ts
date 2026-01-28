@@ -31,6 +31,8 @@ export const makeCursor = <T>(
         const [cursor, keep] = map.get(prop) ?? NO_ENTRY;
         if (cursor) return cursor;
 
+        if (prop === Symbol.toPrimitive) return () => '[Cursor cursor]';
+
         const child = refinePair(pair, prop as any, d);
         const entry = makeCursor(child, d?.[prop], keep);
 
@@ -77,7 +79,7 @@ export const refinePair = <T, K extends keyof T>(
   const [value, updater] = pair;
 
   const d = defaults != null ? defaults[key]       : undefined;
-  let v = value    != null ? (value as any)[key] : undefined;
+  let v   = value    != null ? (value as any)[key] : undefined;
   let u;
 
   // Fill in default
