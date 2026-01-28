@@ -42,6 +42,8 @@ const INITIAL_MOUSE_STATE = {
   v: 0,
   moveX: 0,
   moveY: 0,
+  gestureX: 0,
+  gestureY: 0,
 };
 
 const INITIAL_WHEEL_STATE = {
@@ -263,6 +265,8 @@ export const EventStateProvider = (props: EventStateProviderProps) => {
       y: e.y,
       moveX: e.moveX,
       moveY: e.moveY,
+      gestureX: e.gestureX,
+      gestureY: e.gestureY,
       button: e.button,
       buttons: e.buttons,
     }));

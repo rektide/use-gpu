@@ -173,8 +173,10 @@ export const OrbitControls: LiveComponent<OrbitControlsProps> = (props) => {
     event.preventDefault();
     event.stopPropagation();
 
+    const {gestureX, gestureY} = event as PointerEvent;
+
     if (event.type === 'pointerDown') setDragging(true);
-    if (event.type === 'pointerMove' && Math.hypot(event.gestureX, event.gestureY) >= dragThreshold) beginCapture(event);
+    if (event.type === 'pointerMove' && Math.hypot(gestureX, gestureY) >= dragThreshold) beginCapture(event);
   }, [actionBindings, handleMove, handleRotate, handleZoom, beginCapture, dragging, dragThreshold]);
 
   const callbacks = useMemo(() => ({

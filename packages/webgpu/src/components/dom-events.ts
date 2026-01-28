@@ -253,12 +253,21 @@ const makeSyntheticEvent = (
       if (move && type === 'pointermove') {
         event.moveX = move[0];
         event.moveY = move[1];
-        event.gestureX = gesture[0];
-        event.gestureY = gesture[1];
       }
       else {
         event.moveX = 0;
         event.moveY = 0;
+      }
+    }
+
+    if (!('gestureX' in event)) {
+      if (gesture) {
+        event.gestureX = gesture[0];
+        event.gestureY = gesture[1];
+      }
+      else {
+        event.gestureX = 0;
+        event.gestureY = 0;
       }
     }
   }

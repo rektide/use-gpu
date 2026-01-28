@@ -10,6 +10,8 @@ export type MouseState = {
   y: number,
   moveX: number,
   moveY: number,
+  gestureX: number,
+  gestureY: number,
 };
 
 export type WheelState = {
