@@ -2,7 +2,7 @@ import type { LC, LiveElement, ArrowFunction } from '@use-gpu/live';
 import type { UseGPURenderContext, Lazy } from '@use-gpu/core';
 import { gather, unquote, use, memo, yeet, useHooks, useMemo, useOne, useRef } from '@use-gpu/live';
 import { useRenderProp } from '../hooks/useRenderProp';
-import { useAnimationFrame } from '../providers/loop-provider';
+import { useAnimationFrame, useNoAnimationFrame } from '../providers/loop-provider';
 import { QueueReconciler } from '../reconcilers/index';
 import { RenderToTexture } from '../render/render-to-texture';
 
@@ -15,7 +15,9 @@ export type AccumulateRenderProps = {
   target: UseGPURenderContext,
 
   continued?: boolean,
+  /** Number of frames before converged = true (default = 1) */
   frames?: number,
+  /** Number of frames to render before stopping */
   limit?: number,
   version?: number,
 
@@ -43,7 +45,9 @@ export const AccumulateRender: LC<AccumulateRenderProps> = memo((props: Accumula
   const children = useRenderProp(props, frameRef);
   const next = useHooks(() => then?.(frameRef, convergedRef), [then]);
 
-  useAnimationFrame();
+  const {current: frame} = frameRef;
+  const shouldRequest = !(limit != null && frame >= limit);
+  shouldRequest ? useAnimationFrame() : useNoAnimationFrame();
 
   return [
     signal(),

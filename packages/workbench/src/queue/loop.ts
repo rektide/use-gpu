@@ -66,8 +66,8 @@ export const Loop: LiveComponent<LoopProps> = (props: LoopProps) => {
       delta: 0,
     },
     version: {
-      frame: 0,
-      rendered: 0,
+      frame: -1,
+      rendered: -1,
       converge: 0,
       pending: false,
       queued: false,
@@ -87,16 +87,10 @@ export const Loop: LiveComponent<LoopProps> = (props: LoopProps) => {
 
   ref.children = children;
   ref.parentTime = parentTime;
-  ref.version.converge = ref.version.frame + converge;
+  ref.version.converge = incrementVersion(ref.version.frame, converge);
 
   // Check for <Loop> nesting
   const isSync = !!parent.buffered;
-
-  // Bump the frame version to tell the dispatcher an animation frame is in progress
-  const requestImmediateRender = useCallback(() => {
-    ref.version.frame = incrementVersion(ref.version.frame);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const renderAnimationFrame = useCallback((timestamp?: number) => ref.dispatch.render?.(timestamp), []);
@@ -121,7 +115,7 @@ export const Loop: LiveComponent<LoopProps> = (props: LoopProps) => {
       );
 
       if (fiber && !fibers.has(fiber)) fibers.add(fiber);
-      ref.version.converge = ref.version.frame + converge;
+      ref.version.converge = incrementVersion(ref.version.frame, converge);
 
       return enqueue();
     };
@@ -137,11 +131,14 @@ export const Loop: LiveComponent<LoopProps> = (props: LoopProps) => {
       if (!ref.version.pending) ref.version.request = requestAnimationFrame(renderAnimationFrame);
       ref.version.pending = true;
 
-      // Ensure parent is also a sync animation frame
-      if (!decimate) parent.request();
+      // Ensure parent is also a sync animation frame if we plan to render
+      const skipNextFrame = shouldSkipFrame(incrementVersion(ref.version.frame));
+      if (!skipNextFrame) parent.request();
 
       return ref.time;
     };
+
+    const shouldSkipFrame = (frame: number) => decimate > 1 && (ref.version.frame % decimate) !== 0;
 
     const resetIfIdle = () => {
       if (!ref.version.pending) {
@@ -150,13 +147,14 @@ export const Loop: LiveComponent<LoopProps> = (props: LoopProps) => {
     };
 
     const render = (timestamp?: number) => {
+      // Reset requestAnimationFrame state
       ref.version.pending = false;
       ref.version.request = null;
 
       DEBUG && console.log('-- Dispatch loop', '#' + fiberId, '@', +new Date() - START);
 
-      const skipFrame = decimate > 1 && (ref.version.frame % decimate) !== 0;
-      requestImmediateRender();
+      // Bump the frame version to tell the dispatcher an animation frame is in progress
+      ref.version.frame = incrementVersion(ref.version.frame);
 
       // Abort on unmount
       if (!mounted) {
@@ -165,7 +163,7 @@ export const Loop: LiveComponent<LoopProps> = (props: LoopProps) => {
       }
 
       // Skip
-      if (skipFrame) {
+      if (shouldSkipFrame(ref.version.frame)) {
         DEBUG && console.log('-- Skip frame', ref.version.frame);
         return request();
       }
@@ -174,7 +172,7 @@ export const Loop: LiveComponent<LoopProps> = (props: LoopProps) => {
       if (live && mounted) request();
 
       // Continue if still converging
-      else if (converge && ref.version.frame < ref.version.converge) enqueue();
+      else if (converge && ref.version.frame !== ref.version.converge) enqueue();
 
       DEBUG && console.log('-- Timed', '#' + fiberId, '@', +new Date() - START, '>>', timestamp, time.delta);
 
