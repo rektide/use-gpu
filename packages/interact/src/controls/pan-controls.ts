@@ -48,12 +48,15 @@ export type PanControlsProps = {
   y?: number,
   zoom?: number,
   zoomSpeed?: number,
+
   anchor?: [number, number],
   active?: boolean,
   centered?: boolean,
   version?: number,
 
   actionBindings?: ActionMap,
+
+  dragThreshold?: number,
 
   soft?: boolean,
   minX?: number,
@@ -84,6 +87,8 @@ export const PanControls: LiveComponent<PanControlsProps> = (props) => {
     centered = true,
 
     actionBindings = PAN_CONTROLS_DEFAULT,
+
+    dragThreshold = 2,
 
     minX = null,
     maxX = null,
@@ -298,9 +303,9 @@ export const PanControls: LiveComponent<PanControlsProps> = (props) => {
     event.preventDefault();
     event.stopPropagation();
 
-    if (event.type.match(/^pointer/) && (event.moveX || event.moveY)) beginCapture(event);
     if (event.type === 'pointerDown') setDragging(true);
-  }, [actionBindings, handleMove, handleZoom, beginCapture, dragging]);
+    if (event.type === 'pointerMove' && Math.hypot(event.gestureX, event.gestureY) >= dragThreshold) beginCapture(event);
+  }, [actionBindings, handleMove, handleZoom, beginCapture, dragging, dragThreshold]);
 
   const panX = centered ? x - originX * (zoom - 1) / zoom + offsetX : x;
   const panY = centered ? y - originY * (zoom - 1) / zoom + offsetY : y;

@@ -138,7 +138,7 @@ export const Loop: LiveComponent<LoopProps> = (props: LoopProps) => {
       return ref.time;
     };
 
-    const shouldSkipFrame = (frame: number) => decimate > 1 && (ref.version.frame % decimate) !== 0;
+    const shouldSkipFrame = (frame: number) => decimate > 1 && (frame % decimate) !== 0;
 
     const resetIfIdle = () => {
       if (!ref.version.pending) {

@@ -51,7 +51,7 @@ export const MeshInterleavedPage: LC = () => {
             <Pass picking lights>
               <PointLight position={[-2.5, 3, 2, 1]} intensity={32} />
 
-              <Pick onPointerDown={() => setPressed(s => !s)}>{
+              <Pick capture onPointerDown={() => setPressed(s => !s)}>{
                 ({id, hovered}: PickState) =>
                   <PBRMaterial albedoMap={texture} albedo={pressed ? COLOR_ON : COLOR_OFF}>
                     <FaceLayer

@@ -16,6 +16,7 @@ export type PickState = {
 export type PickProps = {
   id?: number,
   all?: boolean,
+  capture?: boolean,
 
   onPointerEnter?: (e: PointerEvent) => void,
   onPointerLeave?: (e: PointerEvent) => void,
@@ -36,6 +37,7 @@ const INITIAL_BUTTON_STATE = { left: false, middle: false, right: false };
 export const Pick: LiveComponent<PickProps> = (props: PickProps) => {
   const {
     all,
+    capture,
     children,
     onPointerEnter,
     onPointerLeave,
@@ -54,7 +56,7 @@ export const Pick: LiveComponent<PickProps> = (props: PickProps) => {
 
   const callbacks = useMemo(() => ({
     pointerDown: (e: any) => {
-      if (!all) {
+      if (capture) {
         beginCapture(e);
         e.stopPropagation();
       }
@@ -87,6 +89,7 @@ export const Pick: LiveComponent<PickProps> = (props: PickProps) => {
     },
   }), [
     all,
+    capture,
     onPointerEnter,
     onPointerLeave,
     onPointerOver,

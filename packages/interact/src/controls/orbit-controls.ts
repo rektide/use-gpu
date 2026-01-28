@@ -55,6 +55,8 @@ export type OrbitControlsProps = {
   pitchSpeed?: number,
   moveSpeed?: number,
 
+  dragThreshold?: number,
+
   minRadius?: number,
   maxRadius?: number,
   minBearing?: number,
@@ -80,6 +82,8 @@ export const OrbitControls: LiveComponent<OrbitControlsProps> = (props) => {
     bearingSpeed = 5,
     pitchSpeed   = 5,
     moveSpeed    = 1,
+
+    dragThreshold = 2,
 
     minRadius,
     maxRadius,
@@ -169,9 +173,9 @@ export const OrbitControls: LiveComponent<OrbitControlsProps> = (props) => {
     event.preventDefault();
     event.stopPropagation();
 
-    if (event.type.match(/^pointer/) && (event.moveX || event.moveY)) beginCapture(event);
     if (event.type === 'pointerDown') setDragging(true);
-  }, [actionBindings, handleMove, handleRotate, handleZoom, beginCapture, dragging]);
+    if (event.type === 'pointerMove' && Math.hypot(event.gestureX, event.gestureY) >= dragThreshold) beginCapture(event);
+  }, [actionBindings, handleMove, handleRotate, handleZoom, beginCapture, dragging, dragThreshold]);
 
   const callbacks = useMemo(() => ({
     pointerDown: handleEvent,

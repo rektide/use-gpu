@@ -68,23 +68,36 @@ export const DOMEvents: LiveComponent<DOMEventsProps> = memo((props: DOMEventsPr
   // Track mouse motion to harmonize across browsers
   const lastPosRef = useOne(makeLastPosRef);
   const moveRef = useOne(makeMoveRef);
+  const gestureRef = useOne(makeMoveRef);
 
   // Event capturing mode
   const domCaptureOptions = useOne(() => ({capture: !!capture}), capture);
   const subscribeEvent = useMemo(() => (
-    makeDOMSubscriber(element, domCaptureOptions, moveRef)
-  ), [element, domCaptureOptions, moveRef]);
+    makeDOMSubscriber(element, domCaptureOptions, moveRef, gestureRef)
+  ), [element, domCaptureOptions, moveRef, gestureRef]);
 
   const {pointerDown, pointerMove, pointerOut} = useMemo(() => {
-    const pointerDown = handlePointerCapture(autofocus);
+    const pointerDown = (e: any) => {
+      const {current: gesture} = gestureRef;
+      gesture[0] = 0;
+      gesture[1] = 0;
+
+      handlePointerCapture(autofocus)(e);
+    };
+
     const pointerMove = (e: any) => {
       const {current: last} = lastPosRef;
       const {current: move} = moveRef;
+      const {current: gesture} = gestureRef;
 
       if (pointerLock.hasLock()) {
         // During pointer-lock, use native movement X/Y
         move[0] = e.nativeEvent.movementX || 0;
         move[1] = e.nativeEvent.movementY || 0;
+        if (e.buttons) {
+          gesture[0] += Math.abs(move[0]);
+          gesture[1] += Math.abs(move[1]);
+        }
         return;
       }
 
@@ -95,10 +108,16 @@ export const DOMEvents: LiveComponent<DOMEventsProps> = memo((props: DOMEventsPr
         move[1] = e.clientY - y;
         last[0] = e.clientX;
         last[1] = e.clientY;
+        if (e.buttons) {
+          gesture[0] += Math.abs(move[0]);
+          gesture[1] += Math.abs(move[1]);
+        }
       }
       else {
         move[0] = 0;
         move[1] = 0;
+        gesture[0] = 0;
+        gesture[1] = 0;
         lastPosRef.current = [e.clientX, e.clientY];
       }
     };
@@ -127,6 +146,7 @@ const makeDOMSubscriber = (
   el: HTMLElement,
   domCaptureOptions: any,
   moveRef: Ref<XY>,
+  gestureRef: Ref<XY>,
 ) => (
   type: string,
   handler: ArrowFunction,
@@ -134,11 +154,12 @@ const makeDOMSubscriber = (
   const t = type.toLowerCase();
   const f = (e: Event) => {
     const {current: move} = moveRef;
+    const {current: gesture} = gestureRef;
 
     const decorate = type === 'wheel' ? harmonizeWheelProps : undefined;
     const extra = decorate?.(e);
 
-    const ev = makeSyntheticEvent(el, e, extra, move);
+    const ev = makeSyntheticEvent(el, e, extra, move, gesture);
     handler(ev);
   };
 
@@ -174,6 +195,7 @@ const makeSyntheticEvent = (
   nativeEvent: any,
   extra?: Record<string, any>,
   move?: XY,
+  gesture?: XY,
 ) => {
   const {key, type, clientX, clientY} = nativeEvent;
 
@@ -231,6 +253,8 @@ const makeSyntheticEvent = (
       if (move && type === 'pointermove') {
         event.moveX = move[0];
         event.moveY = move[1];
+        event.gestureX = gesture[0];
+        event.gestureY = gesture[1];
       }
       else {
         event.moveX = 0;

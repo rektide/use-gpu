@@ -42,7 +42,7 @@ const PickableMesh = memo(({mesh, texture}: PickableMeshProps) => {
   const [state, setState] = useState(false);
   return (
     <Pick
-      onPointerDown={() => setState(s => !s)}
+      onPointerUp={() => setState(s => !s)}
       render={({id, hovered}) =>
         <PBRMaterial albedoMap={texture} albedo={state ? COLOR_ON : COLOR_OFF}>
           <Mesh

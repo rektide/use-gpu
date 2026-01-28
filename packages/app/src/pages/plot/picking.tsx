@@ -76,6 +76,7 @@ export const PlotPickingPage: LC = () => {
           <Grid axes="zx" width={3} color="#ffffff40" range={[[-5, 5], [-5, 5]]} origin={[0, -3, 0]} />
 
           <Pick
+            capture
             onPointerEnter={(event) => console.log(event.type, 'Round shapes', event)}
             onPointerOver={(event, index) => console.log(event.type, 'Round shape #' + index, event)}
           >{
@@ -97,6 +98,7 @@ export const PlotPickingPage: LC = () => {
           }</Pick>
 
           <Pick
+            capture
             onPointerEnter={(event) => console.log(event.type, 'Spiky shapes', event)}
             onPointerOver={(event, index) => console.log(event.type, 'Spiky shape #' + index, event)}
           >{
