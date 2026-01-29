@@ -353,6 +353,7 @@ export const GizmoAxis: LC<GizmoAxisProps> = (props: GizmoAxisProps) => {
   return (
     use(Pick, {
       ...handlers,
+      capture: true,
       render: ({id, hovered}: PickState) => {
         if (!visible) return null;
         
@@ -423,6 +424,7 @@ export const GizmoPlane: LC<GizmoAxisProps> = (props: GizmoAxisProps) => {
   return (
     use(Pick, {
       ...handlers,
+      capture: true,
       render: ({id, hovered}: PickState) => {
         if (!visible) return null;
       
@@ -495,6 +497,7 @@ export const GizmoRotate: LC<GizmoRotateProps> = (props: GizmoRotateProps) => {
   return (
     use(Pick, {
       ...handlers,
+      capture: true,
       render: ({id, hovered}: PickState) => {
         if (!visible) return null;
 
@@ -547,6 +550,7 @@ export const GizmoScale: LC<GizmoScaleProps> = (props: GizmoScaleProps) => {
   return (
     use(Pick, {
       ...handlers,
+      capture: true,
       render: ({id, hovered}: PickState) => {
         if (!visible) return null;
 
