@@ -216,7 +216,7 @@ const TextureViews: LiveComponent<TexturesProps> = memo((props: TexturesProps) =
     const out = [];
 
     if (history) return splitHistoryTexture(texture as TextureTarget).flatMap(makeViews);
-    if (size[2] > 0 && !isCube) return splitArrayTexture(texture as TextureTarget).flatMap(makeViews);
+    if (size[2] > 1 && !isCube) return splitArrayTexture(texture as TextureTarget).flatMap(makeViews);
 
     if (isCube) {
       let t = texture as ShaderSource;

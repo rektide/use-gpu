@@ -202,7 +202,9 @@ export const RenderCubeTarget: LiveComponent<RenderCubeTargetProps> = (props: Re
 
   const [source, depth] = useMemo(() => {
 
-    const size = [width, height, 6] as [number, number, number];
+    const size6 = [width, height, 6] as [number, number, number];
+    const size1 = [width, height, 1] as [number, number, number];
+
     let source: TextureTarget | undefined;
     let sources: TextureTarget[] | undefined;
 
@@ -243,7 +245,7 @@ export const RenderCubeTarget: LiveComponent<RenderCubeTargetProps> = (props: Re
         variant,
         absolute,
         colorSpace,
-        size,
+        size: size6,
         volatile,
         version: 0,
         hint,
@@ -264,7 +266,7 @@ export const RenderCubeTarget: LiveComponent<RenderCubeTargetProps> = (props: Re
       format: depthStencil,
       variant,
       absolute,
-      size,
+      size: samples > 1 ? size1 : size6,
       version: 0,
       hint: 'depth',
     } as TextureSource : null;

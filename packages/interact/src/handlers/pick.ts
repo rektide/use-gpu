@@ -88,7 +88,6 @@ export const Pick: LiveComponent<PickProps> = (props: PickProps) => {
       onPointerLeave?.(e);
     },
   }), [
-    all,
     capture,
     onPointerEnter,
     onPointerLeave,
