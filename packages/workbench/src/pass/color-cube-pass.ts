@@ -108,7 +108,7 @@ export const ColorCubePass: LC<ColorCubePassProps> = memo((props: ColorCubePassP
 
     for (let i = 0; i < 6; ++i) {
       mat4.multiply(viewMatrix, getCubeFaceMatrix(i), viewUniforms.viewMatrix.current);
-      updateViewProjection(uniforms, projectionMatrix, viewMatrix);
+      updateViewProjection(uniforms, projectionMatrix, viewMatrix, viewUniforms.viewPosition.current);
       uploadView(uniforms);
 
       const commandEncoder = device.createCommandEncoder(LABEL);

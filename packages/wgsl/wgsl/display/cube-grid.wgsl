@@ -52,6 +52,7 @@
       }
     }
   }
+
   let border = clamp(50.0 * (max(abs(b.x), abs(b.y)) - 0.9), 0.0, 1.0);
 
   return vec4<f32>(tint, border);
