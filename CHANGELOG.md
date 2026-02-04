@@ -1,6 +1,7 @@
 0.19.0-dev
 - `@use-gpu/state`: Fix React 19 dev crash when logging cursor props
 - `@use-gpu/webgpu`: Expose `requiredLimits` to `<WebGPU>`
+- `@use-gpu/workbench`: Default full screen pass to `alphaToDiscard = false`.
 - `@use-gpu/workbench`: Add `gestureX` / `gestureY` props to `pointermove` events to detect micro drags
 - `@use-gpu/workbench`: Make pointer `capture` optional in `<Pick>` to allow for passive camera controls
 - `@use-gpu/workbench`: Replace `<ComputeLoop>` with `<DispatchLoop>` for offscreen render loops.
