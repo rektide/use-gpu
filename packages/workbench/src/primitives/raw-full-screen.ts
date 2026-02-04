@@ -31,7 +31,7 @@ export const RawFullScreen: LiveComponent<RawFullScreenProps> = memo((props: Raw
   const {
     mode = 'opaque',
     alphaToCoverage,
-    alphaToDiscard,
+    alphaToDiscard = false,
     blend,
     id = 0,
 
