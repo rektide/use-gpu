@@ -42,6 +42,10 @@ export const AccumulateRender: LC<AccumulateRenderProps> = memo((props: Accumula
   const frameRef = useRef(0);
   const convergedRef = useRef(false);
 
+  useOne(() => {
+    frameRef.current = 0;
+  }, version);
+
   const children = useRenderProp(props, frameRef);
   const next = useHooks(() => then?.(frameRef, convergedRef), [then]);
 
@@ -61,10 +65,6 @@ export const AccumulateRender: LC<AccumulateRenderProps> = memo((props: Accumula
               if (!continued) frameRef.current = 0;
               // eslint-disable-next-line react-hooks/exhaustive-deps
             }, [continued, ...fs]);
-
-            useOne(() => {
-              frameRef.current = 0;
-            }, version);
 
             return useMemo(() => {
               const run = () => {
