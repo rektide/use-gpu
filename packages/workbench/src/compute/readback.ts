@@ -11,6 +11,7 @@ export type ReadbackProps = {
   sources?: (StorageSource | TextureSource)[],
   then?: (...data: TypedArray[]) => LiveElement,
 
+  buffers?: number,
   once?: boolean,
 
   shouldDispatch?: () => boolean | number | undefined,
@@ -22,6 +23,7 @@ export const Readback: LC<ReadbackProps> = memo((props: ReadbackProps) => {
     source,
     sources,
     then,
+    buffers,
     once,
     shouldDispatch,
     onDispatch,
@@ -38,7 +40,7 @@ export const Readback: LC<ReadbackProps> = memo((props: ReadbackProps) => {
 
   const resolvedSources = sources ? sources : source ? [source] : [];
   const readbacks = resolvedSources.map(source =>
-    'texture' in source ? useReadbackTexture(source as TextureSource) : useReadbackStorage(source as StorageSource)
+    'texture' in source ? useReadbackTexture(source as TextureSource, buffers) : useReadbackStorage(source as StorageSource, buffers)
   );
   
   return yeet({
