@@ -85,7 +85,18 @@ export const Canvas: LiveComponent<CanvasProps> = (props: CanvasProps) => {
   const colorStates      = useOne(() => [makeColorState(format, BLEND_PREMULTIPLY)], format);
   const colorAttachments = useMemo(() =>
     [makeColorAttachment(renderTexture, null, backgroundColor)],
-    [backgroundColor, renderTexture]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      renderTexture,
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      (backgroundColor as any).r ?? (backgroundColor as any)[0],
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      (backgroundColor as any).g ?? (backgroundColor as any)[1],
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      (backgroundColor as any).b ?? (backgroundColor as any)[2],
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      (backgroundColor as any).a ?? (backgroundColor as any)[3],
+    ]
   );
   const depthStencilState = useOne(() => makeDepthStencilState(depthStencil), depthStencil);
 

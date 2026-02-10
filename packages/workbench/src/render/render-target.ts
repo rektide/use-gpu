@@ -207,7 +207,19 @@ export const RenderTarget: LiveComponent<RenderTargetProps> = (props: RenderTarg
     renderTexture || resolveTexture
       ? [makeColorAttachment(renderTexture, resolveTexture, backgroundColor)]
       : [],
-    [renderTexture, resolveTexture, backgroundColor]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      renderTexture,
+      resolveTexture,
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      (backgroundColor as any).r ?? (backgroundColor as any)[0],
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      (backgroundColor as any).g ?? (backgroundColor as any)[1],
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      (backgroundColor as any).b ?? (backgroundColor as any)[2],
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      (backgroundColor as any).a ?? (backgroundColor as any)[3],
+    ]
   );
   const depthStencilState = useOne(() => depthStencil
     ? makeDepthStencilState(depthStencil)
