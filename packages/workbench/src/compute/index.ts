@@ -4,5 +4,6 @@ export * from './compute';
 export * from './iterate';
 export * from './kernel';
 export * from './readback';
+export * from './screenshot';
 export * from './stage';
 export * from './texture-buffer';

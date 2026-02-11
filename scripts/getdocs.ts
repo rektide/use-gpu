@@ -71,14 +71,14 @@ try {
   for (const file of packageJsons) {
     const pkg = basename(dirname(file));
     const target = join(DOCS_PKG, pkg + '.json');
-    writeFileSync(target, readFileSync(file));
+    writeFileSync(target, readFileSync(file) as any);
   }
 
   const readmes = glob.sync('./build/packages/*/README.md');
   for (const file of readmes) {
     const pkg = basename(dirname(file));
     const target = join(DOCS_PKG, pkg + '.readme');
-    writeFileSync(target, readFileSync(file));
+    writeFileSync(target, readFileSync(file) as any);
   }
 
   console.log("📄 ✅")

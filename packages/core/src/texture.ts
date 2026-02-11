@@ -1,5 +1,5 @@
-import type { DataTexture, ExternalTexture, VectorLike, XY, XYZ, TextureDataLayout, TextureSource, TextureTarget, UniformAttribute } from './types';
-import { TEXTURE_FORMAT_SIZES, TEXTURE_FORMAT_DIMS, getTextureSampleType } from './constants';
+import type { DataTexture, ExternalTexture, VectorLike, XY, XYZ, TextureDataLayout, TextureSource, TextureTarget, TypedArray, UniformAttribute } from './types';
+import { TEXTURE_FORMAT_SIZES, getTextureFormatSize, getTextureFormatDims, getTextureSampleType } from './constants';
 import { proxy } from './lazy';
 import { seq } from './tuple';
 import { toTypeString } from './uniform';
@@ -116,7 +116,7 @@ export const makeTextureDataLayout = (
 ): GPUImageDataLayout => {
   const [w, h] = size as XYZ;
 
-  const s = TEXTURE_FORMAT_SIZES[format] || 1;
+  const s = getTextureFormatSize(format) || 1;
 
   const bytesPerRow = s * w;
   const rowsPerImage = h;
@@ -134,8 +134,8 @@ export const makeTextureReadbackDataLayout = (
 ): TextureDataLayout => {
   const [w, h] = size as XYZ;
 
-  const s = TEXTURE_FORMAT_SIZES[format] || 1;
-  const d = TEXTURE_FORMAT_DIMS[format] || 1;
+  const s = getTextureFormatSize(format) || 1;
+  const d = getTextureFormatDims(format) || 1;
   const minBytes = w * s;
 
   const partialBlock = minBytes % 256;
@@ -172,7 +172,7 @@ export const uploadDataTexture = (
 export const uploadTexture = (
   device: GPUDevice,
   texture: GPUTexture,
-  data: ArrayBuffer,
+  data: ArrayBuffer | TypedArray | DataView,
   layout: GPUImageDataLayout,
   size: VectorLike,
   offset: VectorLike = NO_OFFSET,

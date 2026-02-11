@@ -9,10 +9,12 @@ import {
   makeTargetTexture,
   makeDepthStencilState,
   makeDepthStencilAttachment,
+  getTextureSampleType,
   BLEND_PREMULTIPLY,
+  proxy,
 } from '@use-gpu/core';
 
-import { Loop, useInspectable } from '@use-gpu/workbench';
+import { SyncLoop, useInspectable } from '@use-gpu/workbench';
 
 import { DEPTH_STENCIL_FORMAT, COLOR_SPACE, BACKGROUND_COLOR } from '../constants';
 import { makePresentationContext } from '../web';
@@ -143,6 +145,23 @@ export const Canvas: LiveComponent<CanvasProps> = (props: CanvasProps) => {
     else colorAttachments[0].view = v;
   }, [gpuContext, depth, samples, colorAttachments])
 
+  const source = useMemo(() => {
+    const type = getTextureSampleType(format);
+    const layout = `texture_2d<${type}>`;
+
+    const source = proxy({
+      sampler: null,
+      layout,
+      format,
+      colorSpace,
+      size: [width, height],
+    }, {
+      texture: () => gpuContext.getCurrentTexture()
+    });
+
+    return source;
+  }, [format, colorSpace, width, height, gpuContext]);
+
   const renderContext = useOne(() => ({
     width,
     height,
@@ -165,6 +184,7 @@ export const Canvas: LiveComponent<CanvasProps> = (props: CanvasProps) => {
 
     swap,
     depth,
+    source,
   } as UseGPURenderContext), [
     width,
     height,
@@ -200,7 +220,7 @@ export const Canvas: LiveComponent<CanvasProps> = (props: CanvasProps) => {
     provide(RenderContext, renderContext,
       provide(LayoutContext, layout,
         // Wrap everything in a paint-flushing loop so that canvas resize is processed in one pass
-        use(Loop, {
+        use(SyncLoop, {
           children
         })
       )

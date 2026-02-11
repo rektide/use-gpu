@@ -11,7 +11,7 @@ import {
   PrintHelper, PrintLayer, ShaderPrinter, On,
 
   useMouseState, useKeyboardState,
-  usePerFrame, useShader, useShaderRef, useRawSource, useViewContext,
+  useShader, useShaderRef, useRawSource, usePerViewFrame,
 } from '@use-gpu/workbench';
 import {
   Cursor, OrbitControls,
@@ -73,7 +73,7 @@ export const RTTAccumulatePage: LC = () => {
           <Cursor cursor="move" />
           <Camera>
             {/* Use `decimate` to slow down accumulation loop by factor N, e.g. for debugging */}
-            <Loop decimate={1}>
+            <Loop decimate={2}>
 
               <AccumulateView
                 limit={1024}
@@ -112,7 +112,7 @@ const AccumulateView = (props: AccumulateViewProps) => {
   const keyboard = useKeyboardState();
 
   const keysVersion = useVersion(keyboard.alt);
-  const viewVersion = useViewVersion();
+  const viewVersion = usePerViewFrame();
 
   const version = keysVersion + viewVersion;
 
@@ -126,14 +126,6 @@ const AccumulateView = (props: AccumulateViewProps) => {
       then={then}
     />
   );
-};
-
-const useViewVersion = () => {
-  usePerFrame();
-  const {uniforms: {viewMatrix: {current: viewMatrix}}} = useViewContext();
-  const version = useVersion(viewMatrix);
-
-  return version;
 };
 
 type PathTraceProps = {

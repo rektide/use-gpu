@@ -40,7 +40,7 @@ export const Readback: LC<ReadbackProps> = memo((props: ReadbackProps) => {
 
   const resolvedSources = sources ? sources : source ? [source] : [];
   const readbacks = resolvedSources.map(source =>
-    'texture' in source ? useReadbackTexture(source as TextureSource, buffers) : useReadbackStorage(source as StorageSource, buffers)
+    (source as any).texture ? useReadbackTexture(source as TextureSource, buffers) : useReadbackStorage(source as StorageSource, buffers)
   );
   
   return yeet({

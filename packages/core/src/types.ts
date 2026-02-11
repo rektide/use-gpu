@@ -35,6 +35,7 @@ export type TypedArray =
   Int32Array |
   Uint32Array |
   Uint8ClampedArray |
+  //Float16Array |
   Float32Array |
   Float64Array;
 
@@ -46,6 +47,7 @@ export type TypedArrayConstructor =
   Int32ArrayConstructor |
   Uint32ArrayConstructor |
   Uint8ClampedArrayConstructor |
+  //Float16ArrayConstructor |
   Float32ArrayConstructor |
   Float64ArrayConstructor;
 

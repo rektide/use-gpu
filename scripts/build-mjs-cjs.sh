@@ -26,7 +26,7 @@ mkdir -p ../../build/packages/$NPM_PACKAGE/cjs 2>/dev/null
 
 # MJS
 
-swc --config-file ../../swc-mjs.json src --out-dir ../../build/mjs/$NPM_PACKAGE/src --extensions ".ts,.tsx,.js,.jsx" --ignore "src/**/__mocks__/**/*.js" --ignore "src/**/*.test.ts" --ignore "src/**/*.d.ts" 1>/dev/null
+swc --config-file ../../swc-mjs.json src --out-dir ../../build/mjs/$NPM_PACKAGE --extensions ".ts,.tsx,.js,.jsx" --ignore "src/**/__mocks__/**/*.js" --ignore "src/**/*.test.ts" --ignore "src/**/*.d.ts" 1>/dev/null
 exit_on_error $? swc
 
 if test -n "$(find . -maxdepth 1 -name '*.ts' -print -quit 2>/dev/null)"
@@ -37,7 +37,7 @@ fi
 
 # CJS
 
-swc --config-file ../../swc-cjs.json src --out-dir ../../build/cjs/$NPM_PACKAGE/src --extensions ".ts,.tsx,.js,.jsx" --ignore "src/**/__mocks__/**/*.js" --ignore "src/**/*.test.ts" 1>/dev/null
+swc --config-file ../../swc-cjs.json src --out-dir ../../build/cjs/$NPM_PACKAGE --extensions ".ts,.tsx,.js,.jsx" --ignore "src/**/__mocks__/**/*.js" --ignore "src/**/*.test.ts" 1>/dev/null
 exit_on_error $? swc
 
 if test -n "$(find . -maxdepth 1 -name '*.ts' -print -quit 2>/dev/null)"

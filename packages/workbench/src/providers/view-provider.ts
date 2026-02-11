@@ -10,6 +10,7 @@ import { makeViewUniforms } from '@use-gpu/core';
 import { useUniformBinding } from '../hooks/useUniformSource';
 import { useFrustumCuller } from '../hooks/useFrustumCuller';
 import { useFrustumPicker } from '../hooks/useFrustumPicker';
+import { ViewFrameContext } from '../providers/view-frame-provider';
 import { QueueReconciler } from '../reconcilers/index';
 
 import viewBindingWGSL, { ViewUniforms as ViewUniformsWGSL } from '@use-gpu/wgsl/use/view.wgsl';
@@ -34,6 +35,7 @@ export type ViewContextProps = {
 };
 
 export type ViewProviderProps = PropsWithChildren<{
+  frame?: number,
   uniforms?: Record<string, Ref<any>>,
   module?: ShaderModule,
   type?: ShaderModule,
@@ -41,6 +43,7 @@ export type ViewProviderProps = PropsWithChildren<{
 
 export const ViewProvider: LiveComponent<ViewProviderProps> = (props: ViewProviderProps) => {
   const {
+    frame = 0,
     uniforms: maybeUniforms,
     module,
     type,
@@ -67,7 +70,9 @@ export const ViewProvider: LiveComponent<ViewProviderProps> = (props: ViewProvid
 
   return [
     signal(),
-    provide(ViewContext, context, children),
+    provide(ViewFrameContext, frame,
+      provide(ViewContext, context, children),
+    )
   ];
 };
 

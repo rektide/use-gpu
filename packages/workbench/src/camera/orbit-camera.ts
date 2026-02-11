@@ -3,9 +3,8 @@ import type { VectorLike } from '@use-gpu/core';
 
 import { useProp } from '@use-gpu/traits/live';
 import { parsePosition } from '@use-gpu/parse';
-import { provide, use, useContext, useOne, incrementVersion } from '@use-gpu/live';
+import { use, useContext, useMemo, useOne, incrementVersion } from '@use-gpu/live';
 import { makeProjectionMatrix, makeOrbitMatrix, makeViewUniforms, updateViewProjection, updateViewSize, DOLLY_CUTOFF } from '@use-gpu/core';
-import { FrameContext } from '../providers/frame-provider';
 import { RenderContext } from '../providers/render-provider';
 import { ViewProvider } from '../providers/view-provider';
 
@@ -81,13 +80,13 @@ export const OrbitCamera: LiveComponent<OrbitCameraProps> = (props) => {
   );
   updateViewSize(uniforms, width, height, ratio, effectiveTan / height, effectiveFocus, 1);
 
-  const frame = useOne(() => ({current: 0}));
-  frame.current = incrementVersion(frame.current);
+  const frameRef = useOne(() => ({current: 0}));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useMemo(() => frameRef.current = incrementVersion(frameRef.current), [...projectionMatrix, ...viewMatrix]);
 
-  return provide(FrameContext, frame.current,
-    use(ViewProvider, {
-      uniforms,
-      children,
-    })
-  );
+  return use(ViewProvider, {
+    frame: frameRef.current,
+    uniforms,
+    children,
+  });
 };

@@ -3,7 +3,6 @@ import type { Rectangle } from '@use-gpu/core';
 
 import { use, provide, deprecated, useContext, useOne, useMemo, incrementVersion } from '@use-gpu/live';
 import { makeOrthogonalMatrix, makeViewUniforms, updateViewProjection, updateViewSize } from '@use-gpu/core';
-import { FrameContext } from '../providers/frame-provider';
 import { LayoutContext } from '../providers/layout-provider';
 import { RenderContext } from '../providers/render-provider';
 import { ViewProvider } from '../providers/view-provider';
@@ -94,15 +93,15 @@ export const FlatCamera: LiveComponent<FlatCameraProps> = (props) => {
   updateViewProjection(uniforms, panned, undefined, INF_POSITION, vec2.fromValues(near, far));
   updateViewSize(uniforms, width, height, ratio, (relative ? 2 / height : 1) / zoom / pixelRatio, focus * zoom, viewHeight / (far - near));
 
-  const frame = useOne(() => ({current: 0}));
-  frame.current = incrementVersion(frame.current);
+  const frameRef = useOne(() => ({current: 0}));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useMemo(() => frameRef.current = incrementVersion(frameRef.current), [...panned]);
 
-  return provide(FrameContext, frame.current,
-    use(ViewProvider, {
-      uniforms,
-      children: provide(LayoutContext, layout, children),
-    })
-  );
+  return use(ViewProvider, {
+    frame: frameRef.current,
+    uniforms,
+    children: provide(LayoutContext, layout, children),
+  });
 };
 
 export const Flat = deprecated(FlatCamera, 'Flat');

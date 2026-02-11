@@ -6,6 +6,8 @@
 - `@use-gpu/workbench`: Make pointer `capture` optional in `<Pick>` to allow for passive camera controls
 - `@use-gpu/workbench`: Replace `<ComputeLoop>` with `<DispatchLoop>` for offscreen render loops.
 - `@use-gpu/workbench`: Add `useEventEffect` equivalent for use with Event Provider.
+- `@use-gpu/workbench`: Add `source` to global canvas rendering context.
+- `@use-gpu/workbench`: Add `<Screenshot>` component to save the current render context as a screenshot.
 
 0.18.0
 - `@use-gpu/core`: Improve near/far planes of `dolly` zoom on `<OrbitCamera>`

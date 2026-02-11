@@ -2,6 +2,7 @@ import type { LC, LiveElement, ArrowFunction } from '@use-gpu/live';
 import type { UseGPURenderContext, Lazy } from '@use-gpu/core';
 import { gather, unquote, use, memo, yeet, useHooks, useMemo, useOne, useRef } from '@use-gpu/live';
 import { useRenderProp } from '../hooks/useRenderProp';
+import { usePerViewFrame, useNoPerViewFrame } from '../providers/view-frame-provider';
 import { useAnimationFrame, useNoAnimationFrame } from '../providers/loop-provider';
 import { QueueReconciler } from '../reconcilers/index';
 import { RenderToTexture } from '../render/render-to-texture';
@@ -33,7 +34,7 @@ export const AccumulateRender: LC<AccumulateRenderProps> = memo((props: Accumula
     target,
     continued = false,
     frames = 1,
-    version = 0,
+    version,
     limit,
 
     then,
@@ -42,19 +43,20 @@ export const AccumulateRender: LC<AccumulateRenderProps> = memo((props: Accumula
   const frameRef = useRef(0);
   const convergedRef = useRef(false);
 
+  // Reset frame count if view or version changed
   useOne(() => {
     frameRef.current = 0;
-  }, version);
+  }, version === undefined ? usePerViewFrame() : (useNoPerViewFrame(), version));
 
-  const children = useRenderProp(props, frameRef);
-  const next = useHooks(() => then?.(frameRef, convergedRef), [then]);
-
+  // Request new animation frame if frames remain
   const {current: frame} = frameRef;
   const shouldRequest = !(limit != null && frame >= limit);
   shouldRequest ? useAnimationFrame() : useNoAnimationFrame();
 
-  return [
-    signal(),
+  const children = useRenderProp(props, frameRef);
+  const next = useHooks(() => then?.(frameRef, convergedRef), [then]);
+
+  return useMemo(() => [
     reconcile(
       quote(
         gather(
@@ -66,27 +68,26 @@ export const AccumulateRender: LC<AccumulateRenderProps> = memo((props: Accumula
               // eslint-disable-next-line react-hooks/exhaustive-deps
             }, [continued, ...fs]);
 
-            return useMemo(() => {
-              const run = () => {
-                const {current: frame} = frameRef;
+            return [
+              signal(),
+              useMemo(() => {
+                const run = () => {
+                  const {current: frame} = frameRef;
+                  if (limit != null && frame >= limit) return;
 
-                if (limit != null && frame >= limit) return;
+                  for (const f of fs) f();
+                  frameRef.current++;
+                  convergedRef.current = frameRef.current >= frames;
+                };
 
-                for (const f of fs) f();
-                frameRef.current++;
-                convergedRef.current = frameRef.current >= frames;
-              };
-
-              return [
-                signal(), // Extra signal so that yeet(ts) can be memoized and doesn't invalidate the next queue
-                quote(yeet(run)),
-              ];
-              // eslint-disable-next-line react-hooks/exhaustive-deps
-            }, fs);
+                return quote(yeet(run));
+                // eslint-disable-next-line react-hooks/exhaustive-deps
+              }, fs),
+            ];
           }
         )
       )
     ),
     next,
-  ];
+  ], [target, children, next, continued, limit, frames]);
 }, 'AccumulateRender');

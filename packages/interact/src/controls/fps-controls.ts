@@ -3,14 +3,14 @@ import type { VectorLike } from '@use-gpu/core';
 
 import { useProp } from '@use-gpu/traits/live';
 import { parseVec3 } from '@use-gpu/parse';
-import { useCallback, useContext, useHooks, useMemo, useOne, useRef, useState } from '@use-gpu/live';
+import { useCallback, useHooks, useMemo, useOne, useRef, useState } from '@use-gpu/live';
 import { makeOrbitMatrix, clamp } from '@use-gpu/core';
 import {
   PointerEvent,
   useAnimationFrame, useNoAnimationFrame,
   useCanvasEvents, useKeyboardState, usePointerLock,
-  usePerFrame,
-  LayoutContext,
+  useTimeContext,
+  useLayoutContext,
   useDerivedState,
   getRenderFunc,
 } from '@use-gpu/workbench';
@@ -55,8 +55,8 @@ export const FPSControls: LiveComponent<FPSControlsProps> = (props) => {
 
   const [velocity, setVelocity] = useState<vec3>(() => vec3.create());
 
-  const layout = useContext(LayoutContext);
-  const frame = usePerFrame();
+  const layout = useLayoutContext();
+  const {frame} = useTimeContext();
 
   const keyboard = useKeyboardState();
   const { hasLock, beginLock } = usePointerLock();

@@ -8,6 +8,7 @@ export const setInt8   = (view: DataView, offset: number, value: number): void =
 export const setInt16  = (view: DataView, offset: number, value: number): void => view.setInt16(offset, value, true);
 export const setInt32  = (view: DataView, offset: number, value: number): void => view.setInt32(offset, value, true);
 
+//export const setFloat16 = (view: DataView, offset: number, value: number): void => view.setFloat16(offset, value, true);
 export const setFloat32 = (view: DataView, offset: number, value: number): void => view.setFloat32(offset, value, true);
 export const setFloat64 = (view: DataView, offset: number, value: number): void => view.setFloat64(offset, value, true);
 
@@ -34,6 +35,10 @@ export const setUint32N = (n: number) => (view: DataView, offset: number, data: 
 export const setInt32N = (n: number) => (view: DataView, offset: number, data: Int32Array): void => {
   for (let i = 0; i < n; ++i) setInt32(view, offset + i * 4, data[i]);
 };
+
+//export const setFloat16N = (n: number) => (view: DataView, offset: number, data: Float16Array): void => {
+//  for (let i = 0; i < n; ++i) setFloat16(view, offset + i * 2, data[i]);
+//};
 
 export const setFloat32N = (n: number) => (view: DataView, offset: number, data: Float32Array): void => {
   for (let i = 0; i < n; ++i) setFloat32(view, offset + i * 4, data[i]);
@@ -75,6 +80,17 @@ export const setInt32Nx3 = (n: number) => (view: DataView, offset: number, data:
     setInt32(view, offset + i * 16 + 12, 0);
   }
 };
+
+//export const setFloat16Nx3 = (n: number) => (view: DataView, offset: number, data: Float16Array): void => {
+//  const nn = n / 3;
+//  for (let i = 0; i < nn; ++i) {
+//    const j = i * 3;
+//    setFloat16(view, offset + i * 8,      data[j]);
+//    setFloat16(view, offset + i * 8 + 2,  data[j + 1]);
+//    setFloat16(view, offset + i * 8 + 4,  data[j + 2]);
+//    setFloat16(view, offset + i * 8 + 6, 0);
+//  }
+//};
 
 export const setFloat32Nx3 = (n: number) => (view: DataView, offset: number, data: Float32Array): void => {
   const nn = n / 3;
@@ -122,10 +138,10 @@ export const UNIFORM_BYTE_SETTERS = arrayify(arrayify(arrayify(shorthands({
   "vec3<i32>":        setInt32N(3),
   "vec4<i32>":        setInt32N(4),
 
-  "f16":              setUint16,
-  "vec2<f16>":        setUint16N(2),
-  "vec3<f16>":        setUint16N(3),
-  "vec4<f16>":        setUint16N(4),
+  "f16":              setUint16,//setFloat16,
+  "vec2<f16>":        setUint16N(2),//setFloat16N(2),
+  "vec3<f16>":        setUint16N(3),//setFloat16N(3),
+  "vec4<f16>":        setUint16N(4),//setFloat16N(4),
 
   "f32":              setFloat32,
   "vec2<f32>":        setFloat32N(2),
@@ -157,15 +173,15 @@ export const UNIFORM_BYTE_SETTERS = arrayify(arrayify(arrayify(shorthands({
   "mat4x3<i32>":      setInt32Nx3(12),
   "mat4x4<i32>":      setInt32N(16),
 
-  "mat2x2<f16>":      setUint16N(4),
-  "mat3x2<f16>":      setUint16N(6),
-  "mat2x3<f16>":      setUint16Nx3(6),
-  "mat2x4<f16>":      setUint16N(8),
-  "mat4x2<f16>":      setUint16N(8),
-  "mat3x3<f16>":      setUint16Nx3(9),
-  "mat3x4<f16>":      setUint16N(12),
-  "mat4x3<f16>":      setUint16Nx3(12),
-  "mat4x4<f16>":      setUint16N(16),
+  "mat2x2<f16>":      setUint16N(4),//setFloat16N(4),
+  "mat3x2<f16>":      setUint16N(6),//setFloat16N(6),
+  "mat2x3<f16>":      setUint16Nx3(6),//setFloat16Nx3(6),
+  "mat2x4<f16>":      setUint16N(8),//setFloat16N(8),
+  "mat4x2<f16>":      setUint16N(8),//setFloat16N(8),
+  "mat3x3<f16>":      setUint16Nx3(9),//setFloat16Nx3(9),
+  "mat3x4<f16>":      setUint16N(12),//setFloat16N(12),
+  "mat4x3<f16>":      setUint16Nx3(12),//setFloat16Nx3(12),
+  "mat4x4<f16>":      setUint16N(16),//setFloat16N(16),
 
   "mat2x2<f32>":      setFloat32N(4),
   "mat3x2<f32>":      setFloat32N(6),
@@ -215,5 +231,7 @@ export const UNIFORM_BYTE_SETTERS = arrayify(arrayify(arrayify(shorthands({
   "vec3to4<i16>": setInt16N(3),
   "vec3to4<u32>": setUint32N(3),
   "vec3to4<i32>": setInt32N(3),
+  "vec3to4<f16>": setUint16N(3),//setFloat16N(3),
   "vec3to4<f32>": setFloat32N(3),
+  "vec3to4<f64>": setFloat64N(3),
 }))));

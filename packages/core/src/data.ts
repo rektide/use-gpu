@@ -69,7 +69,7 @@ export const castRawArray = (buffer: ArrayBuffer | TypedArray, type: UniformType
   const ctor = getUniformArrayType(type);
   const dims = getUniformDims(type);
 
-  const array = new ctor((buffer as TypedArray).buffer ?? buffer);
+  const array = new ctor(((buffer as TypedArray).buffer ?? buffer) as any);
   return {array, dims};
 };
 

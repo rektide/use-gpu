@@ -1,13 +1,15 @@
 import type { TypedArrayConstructor, UniformType } from './types';
 
+/** Identifies typed arrays and their constructors */
 export const TYPED_ARRAYS: TypedArrayConstructor[] = [
   Int8Array, Uint8Array,
   Int16Array, Uint16Array,
   Int32Array, Uint32Array,
   Uint8ClampedArray,
-  Float32Array, Float64Array,
+  /*Float16Array,*/ Float32Array, Float64Array,
 ];
 
+/** Bit counts for typed arrays */
 const TYPED_ARRAYS_BITCOUNT = new Map<Function, number>([
   [Int8Array, 8],
   [Uint8Array, 8],
@@ -16,10 +18,12 @@ const TYPED_ARRAYS_BITCOUNT = new Map<Function, number>([
   [Int32Array, 32],
   [Uint32Array, 32],
   [Uint8ClampedArray, 8],
+  //[Float16Array, 16],
   [Float32Array, 32],
   [Float64Array, 64],
 ]);
 
+/** Byte sizes of vertex attributes (deprecated/unused) */
 export const VERTEX_SIZES = {
   "uint8x2": 2,
   "uint8x4": 4,
@@ -53,7 +57,7 @@ export const VERTEX_SIZES = {
   "sint32x4": 16,
 };
 
-// For reference, conversion from vertex types to WGSL types (unused)
+/** For reference, conversion from vertex types to WGSL types (unused) */
 export const VERTEX_TO_UNIFORM = {
   "uint8x2": "vec2<u8>",
   "uint8x4": "vec4<u8>",
@@ -103,6 +107,7 @@ export const arrayify = <A extends string, B>(sizes: Record<A, B>): Record<A, B>
   return sizes;
 };
 
+/** Uniform attribute sizes in bytes for WGSL struct packing */
 export const UNIFORM_ATTRIBUTE_SIZES = arrayify(arrayify(arrayify(shorthands({
   "bool":         1,
   "vec2<bool>":   2,
@@ -214,6 +219,7 @@ export const UNIFORM_ATTRIBUTE_SIZES = arrayify(arrayify(arrayify(shorthands({
   "vec3to4<f32>": 12,
 })))) as Record<UniformType, number>;
 
+/** Uniform attribute alignment in bytes for WGSL struct packing */
 export const UNIFORM_ATTRIBUTE_ALIGNS = arrayify(arrayify(arrayify(shorthands({
   ...UNIFORM_ATTRIBUTE_SIZES,
 
@@ -314,6 +320,10 @@ export const UNIFORM_ATTRIBUTE_ALIGNS = arrayify(arrayify(arrayify(shorthands({
   "string<u16>": 0,
 })))) as Record<UniformType, number>;
 
+/**
+  Uniform attribute dimensions/channels count
+  Decimals signify CPU/GPU misalignment. Use toCPUDims / toGPUDims to resolve.
+*/
 export const UNIFORM_ARRAY_DIMS = arrayify(arrayify(arrayify(shorthands({
   "bool":         1,
   "vec2<bool>":   2,
@@ -425,6 +435,7 @@ export const UNIFORM_ARRAY_DIMS = arrayify(arrayify(arrayify(shorthands({
   "vec3to4<f32>": 3,
 })))) as Record<UniformType, number>;
 
+/** Array types for uniform types */
 export const UNIFORM_ARRAY_TYPES = arrayify(arrayify(arrayify(shorthands({
   "bool":         Uint32Array,
   "vec2<bool>":   Uint32Array,
@@ -441,10 +452,10 @@ export const UNIFORM_ARRAY_TYPES = arrayify(arrayify(arrayify(shorthands({
   "vec3<i32>":    Int32Array,
   "vec4<i32>":    Int32Array,
 
-  "f16":          Uint16Array,
-  "vec2<f16>":    Uint16Array,
-  "vec3<f16>":    Uint16Array,
-  "vec4<f16>":    Uint16Array,
+  "f16":          Uint16Array,//Float16Array,
+  "vec2<f16>":    Uint16Array,//Float16Array,
+  "vec3<f16>":    Uint16Array,//Float16Array,
+  "vec4<f16>":    Uint16Array,//Float16Array,
 
   "f32":          Float32Array,
   "vec2<f32>":    Float32Array,
@@ -476,15 +487,15 @@ export const UNIFORM_ARRAY_TYPES = arrayify(arrayify(arrayify(shorthands({
   "mat4x3<i32>":  Int32Array,
   "mat4x4<i32>":  Int32Array,
 
-  "mat2x2<f16>":  Uint16Array,
-  "mat3x2<f16>":  Uint16Array,
-  "mat2x3<f16>":  Uint16Array,
-  "mat2x4<f16>":  Uint16Array,
-  "mat4x2<f16>":  Uint16Array,
-  "mat3x3<f16>":  Uint16Array,
-  "mat3x4<f16>":  Uint16Array,
-  "mat4x3<f16>":  Uint16Array,
-  "mat4x4<f16>":  Uint16Array,
+  "mat2x2<f16>":  Uint16Array,//Float16Array,
+  "mat3x2<f16>":  Uint16Array,//Float16Array,
+  "mat2x3<f16>":  Uint16Array,//Float16Array,
+  "mat2x4<f16>":  Uint16Array,//Float16Array,
+  "mat4x2<f16>":  Uint16Array,//Float16Array,
+  "mat3x3<f16>":  Uint16Array,//Float16Array,
+  "mat3x4<f16>":  Uint16Array,//Float16Array,
+  "mat4x3<f16>":  Uint16Array,//Float16Array,
+  "mat4x4<f16>":  Uint16Array,//Float16Array,
 
   "mat2x2<f32>":  Float32Array,
   "mat3x2<f32>":  Float32Array,
@@ -533,9 +544,12 @@ export const UNIFORM_ARRAY_TYPES = arrayify(arrayify(arrayify(shorthands({
   "vec3to4<i16>": Int16Array,
   "vec3to4<u32>": Uint32Array,
   "vec3to4<i32>": Int32Array,
+  "vec3to4<f16>": Uint16Array, //Float16Array,
   "vec3to4<f32>": Float32Array,
+  "vec3to4<f64>": Float64Array,
 })))) as Record<UniformType, TypedArrayConstructor>;
 
+/** Size in bytes for texture formats */
 export const TEXTURE_FORMAT_SIZES = {
   // 8-bit formats
   "r8unorm": 1,
@@ -595,7 +609,7 @@ export const TEXTURE_FORMAT_SIZES = {
   "depth24unorm-stencil8": 4,
 
   // "depth32float-stencil8" feature
-  "depth32float-stencil8": 0,
+  "depth32float-stencil8": 4,
 
   /*
   // BC compressed formats usable if "texture-compression-bc" is both
@@ -662,6 +676,7 @@ export const TEXTURE_FORMAT_SIZES = {
   */
 } as Partial<Record<GPUTextureFormat, number>>;
 
+/** Number of dimensions for texture formats */
 export const TEXTURE_FORMAT_DIMS = {
   // 8-bit formats
   "r8unorm": 1,
@@ -724,6 +739,7 @@ export const TEXTURE_FORMAT_DIMS = {
   "depth32float-stencil8": 1,
 } as Partial<Record<GPUTextureFormat, number>>;
 
+/** Matching native array types for texture formats */
 export const TEXTURE_ARRAY_TYPES = {
   // 8-bit formats
   "r8unorm": Uint8Array,
@@ -734,7 +750,7 @@ export const TEXTURE_ARRAY_TYPES = {
   // 16-bit formats
   "r16uint": Uint16Array,
   "r16sint": Int16Array,
-  "r16float": Uint16Array,
+  "r16float": Uint16Array, //Float16Array,
   "rg8unorm": Uint8Array,
   "rg8snorm": Int8Array,
   "rg8uint": Uint8Array,
@@ -746,7 +762,7 @@ export const TEXTURE_ARRAY_TYPES = {
   "r32float": Float32Array,
   "rg16uint": Uint16Array,
   "rg16sint": Int16Array,
-  "rg16float": Uint16Array,
+  "rg16float": Uint16Array, //Float16Array,,
   "rgba8unorm": Uint8Array,
   "rgba8unorm-srgb": Uint8Array,
   "rgba8snorm": Uint8Array,
@@ -765,7 +781,7 @@ export const TEXTURE_ARRAY_TYPES = {
   "rg32float": Float32Array,
   "rgba16uint": Uint16Array,
   "rgba16sint": Uint16Array,
-  "rgba16float": Uint16Array,
+  "rgba16float": Uint16Array, //Float16Array,,
 
   // 128-bit formats
   "rgba32uint": Uint32Array,
@@ -786,7 +802,71 @@ export const TEXTURE_ARRAY_TYPES = {
   "depth32float-stencil8": Uint32Array,
 } as Partial<Record<GPUTextureFormat, TypedArrayConstructor>>;
 
-const TEXTURE_SHADER_TYPES = {
+/** Equivalent WGSL types for texture formats */
+export const TEXTURE_STORAGE_TYPES = {
+  // 8-bit formats
+  "r8unorm": 'u8',
+  "r8snorm": 'u8',
+  "r8uint": 'u8',
+  "r8sint": 'i8',
+
+  // 16-bit formats
+  "r16uint": 'u16',
+  "r16sint": 'i16',
+  "r16float": 'f16',
+  "rg8unorm": 'vec2<u8>',
+  "rg8snorm": 'vec2<i8>',
+  "rg8uint": 'vec2<u8>',
+  "rg8sint": 'vec2<i8>',
+
+  // 32-bit formats
+  "r32uint": 'u32',
+  "r32sint": 'i32',
+  "r32float": 'f32',
+  "rg16uint": 'vec2<u16>',
+  "rg16sint": 'vec2<i16>',
+  "rg16float": 'vec2<f16>',
+  "rgba8unorm": 'vec4<u8>',
+  "rgba8unorm-srgb": 'vec4<u8>',
+  "rgba8snorm": 'vec4<i8>',
+  "rgba8uint": 'vec4<u8>',
+  "rgba8sint": 'vec4<i8>',
+  "bgra8unorm": 'vec4<u8>',
+  "bgra8unorm-srgb": 'vec4<u8>',
+  // Packed 32-bit formats
+  "rgb9e5ufloat": 'u32',
+  "rgb10a2unorm": 'u32',
+  "rg11b10ufloat": 'u32',
+
+  // 64-bit formats
+  "rg32uint": 'vec2<u32>',
+  "rg32sint": 'vec2<i32>',
+  "rg32float": 'vec2<f32>',
+  "rgba16uint": 'vec4<u16>',
+  "rgba16sint": 'vec4<i16>',
+  "rgba16float": 'vec4<f16>',
+
+  // 128-bit formats
+  "rgba32uint": 'vec4<u32>',
+  "rgba32sint": 'vec4<i32>',
+  "rgba32float": 'vec4<f32>',
+
+  // Depth and stencil formats
+  "stencil8": 'u8',
+  "depth16unorm": 'u16',
+  "depth24plus": 'u32',
+  "depth24plus-stencil8": 'u32',
+  "depth32float": 'f32',
+
+  // "depth24unorm-stencil8" feature
+  "depth24unorm-stencil8": 'u32',
+
+  // "depth32float-stencil8" feature
+  "depth32float-stencil8": 'f32',
+} as Partial<Record<GPUTextureFormat, UniformType>>;
+
+/** Full data types for texture formats when read or written from WGSL */
+export const TEXTURE_SHADER_TYPES = {
   // 8-bit formats
   "r8unorm": 'f32',
   "r8snorm": 'f32',
@@ -808,7 +888,7 @@ const TEXTURE_SHADER_TYPES = {
   "r32float": 'f32',
   "rg16uint": 'vec2<u32>',        // u16
   "rg16sint": 'vec2<i32>',        // i16
-  "rg16float": 'vec2<f32>',       // f32
+  "rg16float": 'vec2<f32>',       // f16
   "rgba8unorm": 'vec4<f32>',
   "rgba8unorm-srgb": 'vec4<f32>',
   "rgba8snorm": 'vec4<f32>',
@@ -848,7 +928,8 @@ const TEXTURE_SHADER_TYPES = {
   "depth32float-stencil8": 'f32',
 } as Partial<Record<GPUTextureFormat, UniformType>>;
 
-const TEXTURE_SAMPLE_TYPES = {
+/** Per-channel types for texture formats when read or written from WGSL */
+export const TEXTURE_SAMPLE_TYPES = {
   // 8-bit formats
   "r8unorm": 'f32',
   "r8snorm": 'f32',
@@ -898,37 +979,62 @@ const TEXTURE_SAMPLE_TYPES = {
   "rgba32float": 'f32',
 
   // Depth and stencil formats
-  "stencil8": 'u32',              // u8
+  "stencil8": 'u8',
   "depth16unorm": 'f32',
   "depth24plus": 'u32',
   "depth24plus-stencil8": 'u32',
   "depth32float": 'f32',
 
   // "depth24unorm-stencil8" feature
-  "depth24unorm-stencil8": 'f32',
+  "depth24unorm-stencil8": 'u32',
 
   // "depth32float-stencil8" feature
   "depth32float-stencil8": 'f32',
 } as Partial<Record<GPUTextureFormat, UniformType>>;
 
+/** Bit counts for typed arrays */
 export const getTypedArraysBitCount = (ctor: TypedArrayConstructor) => TYPED_ARRAYS_BITCOUNT.get(ctor);
 
+/** Size in bytes for texture formats */
+export const getTextureFormatSize = (format: GPUTextureFormat, aspect: GPUTextureAspect = 'depth-only'): number => {
+  if (aspect === 'stencil-only') return 1;
+  if (!(format in TEXTURE_FORMAT_SIZES)) throw new Error(`Unsupported texture format '${format}`);
+  return TEXTURE_FORMAT_SIZES[format] ?? 1;
+};
+
+/** Number of dimensions for texture formats */
+export const getTextureFormatDims = (format: GPUTextureFormat, aspect: GPUTextureAspect = 'depth-only'): number => {
+  if (aspect === 'stencil-only') return 1;
+  if (!(format in TEXTURE_FORMAT_DIMS)) throw new Error(`Unsupported texture format '${format}`);
+  return TEXTURE_FORMAT_DIMS[format] ?? 1;
+};
+
+/** Matching native array types for texture formats */
 export const getTextureArrayType = (format: GPUTextureFormat, aspect: GPUTextureAspect = 'depth-only'): TypedArrayConstructor => {
   if (aspect === 'stencil-only') return Uint8Array;
   if (!(format in TEXTURE_ARRAY_TYPES)) throw new Error(`Unsupported texture format '${format}`);
   return TEXTURE_ARRAY_TYPES[format] ?? Float32Array;
 };
 
-export const getTextureSampleType = (format: GPUTextureFormat, aspect: GPUTextureAspect = 'depth-only'): UniformType => {
-  if (aspect === 'stencil-only') return 'u32';
-  if (!(format in TEXTURE_SAMPLE_TYPES)) throw new Error(`Unsupported texture format '${format}`);
-  return TEXTURE_SAMPLE_TYPES[format] ?? 'f32' as UniformType;
+/** Equivalent WGSL types for texture formats */
+export const getTextureStorageType = (format: GPUTextureFormat, aspect: GPUTextureAspect = 'depth-only'): UniformType => {
+  if (aspect === 'stencil-only') return 'u8';
+  if (!(format in TEXTURE_STORAGE_TYPES)) throw new Error(`Unsupported texture format '${format}`);
+  return TEXTURE_STORAGE_TYPES[format] ?? 'f32' as UniformType;
 };
 
+/** Full data types for texture formats when read or written from WGSL */
 export const getTextureShaderType = (format: GPUTextureFormat, aspect: GPUTextureAspect = 'depth-only'): UniformType => {
   if (aspect === 'stencil-only') return 'vec4<u32>';
   if (!(format in TEXTURE_SHADER_TYPES)) throw new Error(`Unsupported texture format '${format}`);
   return TEXTURE_SHADER_TYPES[format] ?? 'f32' as UniformType;
+};
+
+/** Per-channel types for texture formats when read or written from WGSL */
+export const getTextureSampleType = (format: GPUTextureFormat, aspect: GPUTextureAspect = 'depth-only'): UniformType => {
+  if (aspect === 'stencil-only') return 'u32';
+  if (!(format in TEXTURE_SAMPLE_TYPES)) throw new Error(`Unsupported texture format '${format}`);
+  return TEXTURE_SAMPLE_TYPES[format] ?? 'f32' as UniformType;
 };
 
 // @ts-ignore

@@ -14,7 +14,7 @@
     "#build": "# Type-only dependency on live, wait for build.",
     "build": "sleep 1; while [ ! -f ../../build/ts/live/src/index.d.ts ]; do sleep 1; done; NPM_PACKAGE=state ../../scripts/build-mjs-cjs.sh",
     "test": "MODULE_ENV=cjs jest --watch",
-    "lint": "eslint src --ext ts",
+    "lint": "eslint src",
     "coverage": "echo 'jest --collect-coverage' disabled",
     "types": "tsc --noEmit",
     "types:watch": "yarn run types -- --watch"

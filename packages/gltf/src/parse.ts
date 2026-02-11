@@ -26,7 +26,7 @@ export const parseBinaryGLTF = (data: ArrayBuffer) => {
     const {type, data} = chunk;
 
     if (type === 0x4E4F534A) {
-      ({json} = parseTextGLTF(data));
+      ({json} = parseTextGLTF(data as ArrayBuffer));
     }
 
     if (type === 0x004E4942) {

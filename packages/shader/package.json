@@ -31,7 +31,7 @@
     "build:grammar:wgsl-highlight": "ts-node build.ts && yarn run lezer-generator src/wgsl/highlight/wgsl.grammar -o src/wgsl/highlight/wgsl.js",
     "build:bin": "mkdir bin 2>/dev/null; (cd scripts && tsup && mv dist/transpile2ts.js ../bin/shader2ts.js && chmod +x ../bin/shader2ts.js)",
     "test": "MODULE_ENV=cjs jest --watch",
-    "lint": "eslint src --ext ts",
+    "lint": "eslint src",
     "coverage": "echo 'jest --collect-coverage' disabled",
     "types": "tsc --noEmit",
     "types:watch": "yarn run types -- --watch"

@@ -2,7 +2,7 @@ import type { TextureDataLayout, TextureSource } from '@use-gpu/core';
 
 import { useMemo, useOne, useResource } from '@use-gpu/live';
 
-import { seq, makeTextureReadbackDataLayout, getTextureShaderType, getUniformArrayType } from '@use-gpu/core';
+import { seq, makeTextureReadbackDataLayout, getTextureStorageType, getUniformArrayType } from '@use-gpu/core';
 
 import { getScratchSource } from '../hooks/useScratchSource';
 import { useDeviceContext } from '../providers/device-provider';
@@ -14,8 +14,8 @@ export const useReadbackTexture = (
   buffers: number = 3,
 ) => {
   const device = useDeviceContext();
-  const format = getTextureShaderType(source.format);
-  
+  const format = getTextureStorageType(source.format);
+
   const storages = useMemo(() =>
     seq(buffers).map(() => getScratchSource(device, format, READBACK_SOURCE)),
     [buffers, device, format]

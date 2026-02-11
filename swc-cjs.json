@@ -6,7 +6,7 @@
       "dynamicImport": true,
       "importMeta": true
     },
-    "target": "es2022"
+    "target": "es2024"
   },
   "module": {
     "type": "commonjs"

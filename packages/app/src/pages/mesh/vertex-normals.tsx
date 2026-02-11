@@ -67,7 +67,7 @@ const ComputeVertexNormals = (props: ComputeVertexNormalsProps) => {
   if (!geometry) return null;
 
   const augmented = useMemo(() => {
-    return computeMeshNormals(geometry);
+    return computeMeshNormals(geometry, 0.3);
   }, [geometry]);
 
   return (<>

@@ -20,14 +20,15 @@
     "@use-gpu/state": "^0.18.0",
     "@use-gpu/webgpu": "^0.18.0",
     "@use-gpu/workbench": "^0.18.0",
-    "@use-gpu/wgsl": "^0.18.0"
+    "@use-gpu/wgsl": "^0.18.0",
+    "file-saver": "^2.0.5"
   },
   "scripts": {
     "build": "yarn run build:wgsl && yarn run build:pkg",
     "build:pkg": "NPM_PACKAGE=app ../../scripts/build-mjs-cjs.sh",
     "build:wgsl": "../shader/bin/shader2ts.js --noEmit --typeDef src",
     "test": "MODULE_ENV=cjs jest --watch",
-    "lint": "eslint src --ext ts",
+    "lint": "eslint src",
     "coverage": "echo 'jest --collect-coverage' disabled",
     "types": "tsc --noEmit",
     "types:watch": "yarn run types -- --watch"
@@ -35,5 +36,8 @@
   "keywords": [
     "use-gpu",
     "use-gpu-dev"
-  ]
+  ],
+  "devDependencies": {
+    "@types/file-saver": "^2.0.5"
+  }
 }

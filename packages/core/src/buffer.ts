@@ -96,7 +96,7 @@ export const clearBuffer = (
 export const uploadBuffer = (
   device: GPUDevice,
   buffer: GPUBuffer,
-  data: ArrayBuffer,
+  data: ArrayBufferLike,
   offset: number = 0,
 ): void => {
   // @ts-ignore
@@ -106,7 +106,7 @@ export const uploadBuffer = (
 export const uploadBufferRange = (
   device: GPUDevice,
   buffer: GPUBuffer,
-  data: ArrayBuffer,
+  data: ArrayBufferLike,
   from: number,
   length: number,
   offset: number = 0,
@@ -118,7 +118,7 @@ export const uploadBufferRange = (
 export const uploadStorage = (
   device: GPUDevice,
   source: StorageSource,
-  arrayBuffer: ArrayBuffer,
+  arrayBuffer: ArrayBufferLike,
   count: number,
   size?: number[],
 ) => {

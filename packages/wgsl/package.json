@@ -7,7 +7,7 @@
   "license": "MIT",
   "scripts": {
     "test": "MODULE_ENV=cjs jest --watch",
-    "lint": "eslint src --ext ts",
+    "lint": "eslint src",
     "coverage": "echo 'jest --collect-coverage' disabled",
     "types": "tsc --noEmit",
     "types:watch": "yarn run types -- --watch",

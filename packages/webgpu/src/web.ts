@@ -37,7 +37,7 @@ export const makePresentationContext = (
   const descriptor = {
     device,
     format,
-    usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_DST,
+    usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC,
     alphaMode: "premultiplied",
   };
 

@@ -43,6 +43,7 @@ import { RTTAccumulatePage } from './pages/rtt/accumulate';
 import { RTTMultiscalePage } from './pages/rtt/multiscale';
 import { RTTCFDComputePage } from './pages/rtt/cfd-compute';
 import { RTTCFDTexturePage } from './pages/rtt/cfd-texture';
+import { RTTScreenshotPage } from './pages/rtt/screenshot';
 import { SceneBasicPage } from './pages/scene/basic';
 import { SceneDeferredPage } from './pages/scene/deferred';
 import { ShaderDrostePage } from './pages/shader/droste';
@@ -93,6 +94,7 @@ export const makePages = () => [
   {path: "/rtt/multiscale",              title: "RTT - Multiscale R-D",              element: <RTTMultiscalePage />},
   {path: "/rtt/cfd-compute",             title: "RTT - Fluid Dynamics (Compute I)",  element: <RTTCFDComputePage />},
   {path: "/rtt/cfd-texture",             title: "RTT - Fluid Dynamics (Compute II)", element: <RTTCFDTexturePage />},
+  {path: "/rtt/screenshot",              title: "RTT - Screenshot",                  element: <RTTScreenshotPage />},
   {path: "/plot/cartesian",              title: "Plot - XYZ",                        element: <PlotCartesianPage />},
   {path: "/plot/polar",                  title: "Plot - Polar",                      element: <PlotPolarPage />},
   {path: "/plot/spherical",              title: "Plot - Spherical",                  element: <PlotSphericalPage />},

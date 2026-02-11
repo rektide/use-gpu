@@ -13,6 +13,7 @@ import {
   useKeyboardState,
   useAnimationFrame, useNoAnimationFrame,
   usePerFrame, useNoPerFrame,
+  useTimeContext, useNoTimeContext,
   LayoutContext,
   PointerEvent, WheelEvent,
 } from '@use-gpu/workbench';
@@ -197,9 +198,13 @@ export const PanControls: LiveComponent<PanControlsProps> = (props) => {
 
   let delta = 0;
   if (soft && needsAnimation) {
-    ({delta} = useAnimationFrame());
+    useAnimationFrame();
+    ({delta} = useTimeContext());
   }
-  else useNoAnimationFrame();
+  else {
+    useNoAnimationFrame();
+    useNoTimeContext();
+  }
 
   const [minXZ, maxXZ] = adjustRange(minX, maxX, zoom, w);
   const [minYZ, maxYZ] = adjustRange(minY, maxY, zoom, h);
