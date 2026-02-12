@@ -85,7 +85,7 @@ export const makeUseTransition = (
   const samplerRef = useRef<Sampler | null>(null);
 
   const valueRef = useRef<number>(initial ?? target);
-  const {request} = useContext(LoopContext);
+  const request = useContext(LoopContext);
 
   return useMemo(() => {
     // Animate in relative time
