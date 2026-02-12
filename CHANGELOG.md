@@ -8,6 +8,7 @@
 - `@use-gpu/workbench`: Add `useEventEffect` equivalent for use with Event Provider.
 - `@use-gpu/workbench`: Add `source` to global canvas rendering context.
 - `@use-gpu/workbench`: Add `<Screenshot>` component to save the current render context as a screenshot.
+- `@use-gpu/workbench`: Split `<Loop>` into `<SyncLoop>` (requestAnimationFrame) and `<Loop>` (decimation and convergence).
 
 0.18.0
 - `@use-gpu/core`: Improve near/far planes of `dolly` zoom on `<OrbitCamera>`
