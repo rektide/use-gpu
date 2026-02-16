@@ -11,7 +11,6 @@ import {
   makeDepthStencilAttachment,
   getTextureSampleType,
   BLEND_PREMULTIPLY,
-  proxy,
 } from '@use-gpu/core';
 
 import { SyncLoop, useInspectable } from '@use-gpu/workbench';
@@ -121,6 +120,24 @@ export const Canvas: LiveComponent<CanvasProps> = (props: CanvasProps) => {
     [device, canvas, format, width, height],
   );
 
+  const source = useMemo(() => {
+    const type = getTextureSampleType(format);
+    const layout = `texture_2d<${type}>`;
+
+    const source = {
+      texture: null as any, // filled in on swap
+      sampler: null,
+      layout,
+      format,
+      colorSpace,
+      size: [width, height],
+      volatile: 1,
+      version: 0,
+    };
+
+    return source;
+  }, [format, colorSpace, width, height]);
+
   const depth = useMemo(() => ({
     texture: depthTexture,
     sampler: {},
@@ -134,34 +151,18 @@ export const Canvas: LiveComponent<CanvasProps> = (props: CanvasProps) => {
   const swap = useCallback(() => {
     const {current: count} = countRef;
     count.swap = incrementVersion(count.swap);
+
+    const texture = gpuContext.getCurrentTexture();
+    const view = texture.createView();
+    view.label = `<Canvas> Swap View ${count.texture} / ${count.swap}`;
+
+    source.texture = texture;
+    source.version = incrementVersion(source.version);
     depth.version = incrementVersion(depth.version);
 
-    const v = gpuContext
-      .getCurrentTexture()
-      .createView();
-    v.label = `<Canvas> Swap View ${count.texture} / ${count.swap}`;
-
-    if (samples > 1) colorAttachments[0].resolveTarget = v;
-    else colorAttachments[0].view = v;
-  }, [gpuContext, depth, samples, colorAttachments])
-
-  const source = useMemo(() => {
-    const type = getTextureSampleType(format);
-    const layout = `texture_2d<${type}>`;
-
-    const source = proxy({
-      sampler: null,
-      layout,
-      format,
-      colorSpace,
-      size: [width, height],
-      volatile: true,
-    }, {
-      texture: () => gpuContext.getCurrentTexture()
-    });
-
-    return source;
-  }, [format, colorSpace, width, height, gpuContext]);
+    if (samples > 1) colorAttachments[0].resolveTarget = view;
+    else colorAttachments[0].view = view;
+  }, [gpuContext, source, depth, samples, colorAttachments])
 
   const renderContext = useOne(() => ({
     width,
@@ -183,9 +184,9 @@ export const Canvas: LiveComponent<CanvasProps> = (props: CanvasProps) => {
       depthStencilAttachment,
     }],
 
-    swap,
-    depth,
     source,
+    depth,
+    swap,
   } as UseGPURenderContext), [
     width,
     height,
