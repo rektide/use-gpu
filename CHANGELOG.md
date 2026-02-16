@@ -1,4 +1,4 @@
-0.19.0-dev
+0.19.0
 - `@use-gpu/state`: Fix React 19 dev crash when logging cursor props
 - `@use-gpu/webgpu`: Expose `requiredLimits` to `<WebGPU>`
 - `@use-gpu/workbench`: Default full screen pass to `alphaToDiscard = false`.

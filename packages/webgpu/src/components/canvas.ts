@@ -155,6 +155,7 @@ export const Canvas: LiveComponent<CanvasProps> = (props: CanvasProps) => {
       format,
       colorSpace,
       size: [width, height],
+      volatile: true,
     }, {
       texture: () => gpuContext.getCurrentTexture()
     });
