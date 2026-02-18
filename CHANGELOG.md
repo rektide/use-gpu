@@ -1,3 +1,6 @@
+0.20.0-dev
+- `@use-gpu/scene`: Add `<Batch>` wrapper which allows scene content to be reused in multiple passes.
+
 0.19.0
 - `@use-gpu/state`: Fix React 19 dev crash when logging cursor props
 - `@use-gpu/webgpu`: Expose `requiredLimits` to `<WebGPU>`

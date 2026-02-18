@@ -8,7 +8,7 @@ export type PassContextProps = PassResources &  {
   options: PassFlags,
 };
 
-export type VariantContextProps = (virtual: VirtualDraw, hovered: boolean) => LC | LC[] | null | undefined;
+export type VariantContextProps = (virtual: VirtualDraw, hovered: boolean) => LC<VirtualDraw> | LC<VirtualDraw>[] | null | undefined;
 
 export const PassContext = makeContext<PassContextProps>(undefined, 'PassContext');
 export const VariantContext = makeContext<VariantContextProps>(undefined, 'VariantContext');

@@ -16,7 +16,6 @@ export const useDraw = (props: VirtualDraw) => {
   memo.push(useVariants);
 
   return useHooks(() => {
-
     const variants = useVariants(props, hovered);
 
     if (Array.isArray(variants)) {

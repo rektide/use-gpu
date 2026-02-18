@@ -1,4 +1,4 @@
-import type { LC, PropsWithChildren } from '@use-gpu/live';
+import type { LC, LiveElement, PropsWithChildren } from '@use-gpu/live';
 import type { GPUGeometry, OffscreenRenderContext } from '@use-gpu/core';
 import type { Keyframe } from '@use-gpu/workbench';
 
@@ -20,7 +20,7 @@ import {
   Cursor, OrbitControls,
 } from '@use-gpu/interact';
 import {
-  Scene, Node, Mesh, Instances, InstanceProps,
+  Scene, Node, Batch, Mesh, Instances, InstanceProps,
 } from '@use-gpu/scene';
 import { vec3 } from 'gl-matrix';
 
@@ -105,10 +105,10 @@ const RTTCubeView: LC<RTTCubeViewProps> = (props: RTTCubeViewProps) => {
   const getRandomOffset = (i: number) => randomOffsets[i % randomOffsets.length];
   const getRandomRotation = (i: number) => randomRotations[i % randomRotations.length];
 
+  const lights = <DirectionalLight position={[1, 3, 2]} color={[1, 1, 1]} intensity={.25} />;
+
   const scene = useMemo(() => (
     <Environment preset='pisa'>
-      <DirectionalLight position={[1, 3, 2]} color={[1, 1, 1]} intensity={.25} />
-
       <Scene>
         <PBRMaterial roughness={0.35}>
 
@@ -152,31 +152,40 @@ const RTTCubeView: LC<RTTCubeViewProps> = (props: RTTCubeViewProps) => {
     <LinearRGB>
       <Cursor cursor='move' />
 
-        <RenderToTexture target={renderCubeTarget}>
-          <CubeCamera position={[0, 0, 0]}>
-            <Pass lights>
-              {scene}
+      <Gather
+        children={<Batch>{scene}</Batch>}
+        then={([batched]: [LiveElement]) => (<>
+
+          <RenderToTexture target={renderCubeTarget}>
+            <CubeCamera position={[0, 0, 0]}>
+              <Pass lights>
+                {lights}
+                {batched}
+              </Pass>
+            </CubeCamera>
+          </RenderToTexture>
+
+          <Camera>
+            <Pass lights ssao={1}>
+              {lights}
+              {batched}
+
+              <PrefilteredEnvMap live texture={renderCubeTarget.source}>{
+                (cubeMap) =>
+                  <Environment map={cubeMap}>
+                    <PBRMaterial roughness={0.25} metalness={1}>
+                      <Node scale={3}>
+                        <Mesh mesh={sphereMesh} shaded />
+                      </Node>
+                    </PBRMaterial>
+                  </Environment>
+              }</PrefilteredEnvMap>
+
             </Pass>
-          </CubeCamera>
-        </RenderToTexture>
+          </Camera>
 
-        <Camera>
-          <Pass lights ssao={1}>
-            {scene}
-
-            <PrefilteredEnvMap live texture={renderCubeTarget.source}>{
-              (cubeMap) =>
-                <Environment map={cubeMap}>
-                  <PBRMaterial roughness={0.25} metalness={1}>
-                    <Node scale={3}>
-                      <Mesh mesh={sphereMesh} shaded />
-                    </Node>
-                  </PBRMaterial>
-                </Environment>
-            }</PrefilteredEnvMap>
-
-          </Pass>
-        </Camera>
+        </>)}
+      />
     </LinearRGB>
   );
 };

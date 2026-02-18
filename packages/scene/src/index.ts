@@ -1,3 +1,4 @@
+export * from './batch';
 export * from './geometry';
 export * from './instances';
 export * from './mesh';
