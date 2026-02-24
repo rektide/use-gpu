@@ -22,7 +22,7 @@ export type RendererProps = PropsWithChildren<{
   passes: LiveElement[],
   variants: VariantContextProps,
 
-  with?: (children: LiveElement) => LiveElement,
+  decorate?: (children: LiveElement) => LiveElement,
 }>;
 
 const NO_DECORATE = (el: LiveElement) => el;
