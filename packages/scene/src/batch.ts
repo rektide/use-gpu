@@ -1,7 +1,7 @@
 import type { LC, LiveElement, PropsWithChildren } from '@use-gpu/live';
 import type { MatrixRefs, VariantContextProps, VirtualDraw } from '@use-gpu/workbench';
 
-import { gather, provide, unquote, use, yeet, useCallback, useMemo, useRef } from '@use-gpu/live'
+import { gather, provide, unquote, use, yeet, useCallback, useHooks, useRef } from '@use-gpu/live'
 import {
   On,
   PassReconciler,
@@ -72,7 +72,14 @@ export const RenderBatch: LC<RenderBatchProps> = (props: RenderBatchProps) => {
   const hovered = useInspectHoverable();
   const useVariants = useVariantContext();
 
-  const els = useMemo(() => {
+  const render = useCallback(() => {
+    const {current: matrix} = matrixRef;
+    refs.matrix.current = matrix;
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    mat3.normalFromMat4(refs.normalMatrix.current!, matrix);
+  }, [matrixRef, refs]);
+
+  const els = useHooks(() => {
     return draws.flatMap(draw => {
       const variants = useVariants(draw, hovered);
 
@@ -89,13 +96,6 @@ export const RenderBatch: LC<RenderBatchProps> = (props: RenderBatchProps) => {
       }
     });
   }, [draws, hovered, useVariants]);
-
-  const render = useCallback(() => {
-    const {current: matrix} = matrixRef;
-    refs.matrix.current = matrix;
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-    mat3.normalFromMat4(refs.normalMatrix.current!, matrix);
-  }, [matrixRef, refs]);
 
   return [
     use(On, {render}),

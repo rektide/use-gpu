@@ -33,8 +33,9 @@ import { useMakeUseVariants } from '../pass/variants';
 import { ColorPass } from '../pass/color-pass';
 import { ColorCubePass } from '../pass/color-cube-pass';
 
+import { LightProvider } from '../providers/light-provider';
+import { LightMaterialProvider } from '../providers/light-material-provider';
 import { Renderer } from './renderer';
-import { LightMaterial } from './light/light-material';
 
 const {quote} = PassReconciler;
 
@@ -156,8 +157,8 @@ export const ForwardRenderer: LC<ForwardRendererProps> = memo((props: ForwardRen
     children,
   ];
 
-  // Provide forward-lit material
-  const view = lights ? use(LightMaterial, {
+  // Gather lights via capture provider
+  const view = lights ? use(LightProvider, {
     shadows,
     children: combined,
     then: (light: LightEnv) =>
@@ -180,6 +181,9 @@ export const ForwardRenderer: LC<ForwardRendererProps> = memo((props: ForwardRen
       passes: resolved,
 
       children: view,
+      decorate: lights
+        ? (children: LiveElement) => use(LightMaterialProvider, {shadows, children})
+        : undefined,
     })
   );
 }, 'ForwardRenderer');

@@ -1,6 +1,6 @@
 import type { LiveComponent, LiveElement } from '@use-gpu/live';
 import type { Atlas, StorageSource, TextureSource, UniformAttribute } from '@use-gpu/core';
-import type { Light, BoundLight } from '../../light/types';
+import type { Light, BoundLight, UseLight } from '../../light/types';
 import type { LightEnv } from '../../pass/types';
 
 import { capture, yeet, makeCapture, useCallback, useCapture, useFiber, useMemo, useOne, useRef, useResource, incrementVersion } from '@use-gpu/live';
@@ -44,13 +44,11 @@ const ATLAS_LABEL = 'ShadowMap Atlas';
 
 export const LightCapture = makeCapture<null>('LightCapture');
 
-export type UseLight = (l: Light) => void;
-
 export type LightDataProps = {
   reserve?: number,
   shadows?: boolean,
   render?: (
-    useLight: (l: Light) => void,
+    useLight: UseLight,
   ) => LiveElement,
   then?: (
     lightEnv: LightEnv,

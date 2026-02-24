@@ -6,6 +6,7 @@ export * from './environment-provider';
 export * from './event-provider';
 export * from './layout-provider';
 export * from './light-provider';
+export * from './light-material-provider';
 export * from './loop-provider';
 export * from './material-provider';
 export * from './matrix-provider';

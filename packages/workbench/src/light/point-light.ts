@@ -81,7 +81,7 @@ export const PointLight: LC<PointLightProps> = memo((props: PointLightProps) => 
     };
   }, [into, position, color, intensity, cutoff, shadow, parent, infinite]);
 
-  const {useLight} = useLightContext();
+  const useLight = useLightContext();
   useLight(light);
 
   if (!props.debug) return null;

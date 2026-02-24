@@ -143,7 +143,7 @@ export const SpotLight: LC<SpotLightProps> = memo((props: SpotLightProps) => {
     };
   }, [into, position, normal, color, intensity, cutoff, fov, feather, shadow, parent, infinite, isHemi]);
 
-  const {useLight} = useLightContext();
+  const useLight = useLightContext();
   useLight(light);
 
   if (!props.debug) return null;

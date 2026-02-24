@@ -120,7 +120,7 @@ export const DirectionalLight: LC<DirectionalLightProps> = memo((props: Directio
     };
   }, [into, position, normal, color, intensity, shadow, parent]);
 
-  const {useLight} = useLightContext();
+  const useLight = useLightContext();
   useLight(light);
 
   if (!props.debug) return null;

@@ -49,7 +49,7 @@ export const DomeLight = memo((props: DomeLightProps) => {
     };
   }, [direction, zenith, horizon, intensity, bleed, parent]);
 
-  const {useLight} = useLightContext();
+  const useLight = useLightContext();
   useLight(light);
 
   return null;

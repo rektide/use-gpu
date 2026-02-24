@@ -3,7 +3,6 @@ import type { ShaderModule, ShaderSource } from '@use-gpu/shader';
 
 import { provide, yeet, useMemo } from '@use-gpu/live';
 
-import { useLightContext } from '../providers/light-provider';
 import { MaterialContext } from '../providers/material-provider';
 import { QueueReconciler } from '../reconcilers/index';
 
@@ -86,8 +85,7 @@ export const ShaderLitMaterial: LC<ShaderLitMaterialProps> = (props: ShaderLitMa
     children,
   } = props;
 
-  const {useApplyMaterial} = useLightContext();
-  const applyLights = useApplyMaterial(apply);
+  const applyMaterial = apply;
   const applyEnvironment = environment;
 
   const getLight = light;
@@ -104,10 +102,10 @@ export const ShaderLitMaterial: LC<ShaderLitMaterialProps> = (props: ShaderLitMa
       getFragment,
       getSurface,
       getLight,
-      applyLights,
+      applyMaterial,
       applyEnvironment,
     },
-  }), [getSurface, getLight, getDepth, getFragment, applyLights, applyEnvironment]);
+  }), [getSurface, getLight, getDepth, getFragment, applyMaterial, applyEnvironment]);
 
   const render = getRenderFunc(props);
   const view = render ? render(context) : children;

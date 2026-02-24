@@ -26,7 +26,7 @@ export const AmbientLight = memo((props: AmbientLightProps) => {
     intensity,
   }), [color, intensity]);
 
-  const {useLight} = useLightContext();
+  const useLight = useLightContext();
   useLight(light);
 
   return null;

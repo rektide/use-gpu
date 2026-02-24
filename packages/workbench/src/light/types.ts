@@ -7,6 +7,8 @@ export const POINT_LIGHT = 3;
 export const HEMI_LIGHT = 4;
 export const SPOT_LIGHT = 5;
 
+export type UseLight = (l: Light) => void;
+
 export type Light = {
   into?: mat4 | null,
   position?: vec4 | null,

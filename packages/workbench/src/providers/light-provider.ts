@@ -1,32 +1,34 @@
-import type { ShaderModule } from '@use-gpu/shader';
-import type { Light } from '../light/types';
+import type { LC, PropsWithChildren } from '@use-gpu/live';
+import type { UseLight } from '../light/types';
 
-import { useContext, useOne, makeContext } from '@use-gpu/live';
-import { bindBundle } from '@use-gpu/shader/wgsl';
+import { LightData } from '../render/light/light-data';
 
-import { applyLight as applyLightWGSL } from '@use-gpu/wgsl/material/light.wgsl';
-import { applyLights as applyLightsWGSL } from '@use-gpu/wgsl/material/lights-default.wgsl';
+import { use, provide, useContext, useNoContext, makeContext } from '@use-gpu/live';
 
-export type LightContextProps = {
-  useLight: (l: Light) => void,
-  bindApplyMaterial: (s: ShaderModule) => ShaderModule,
-  useApplyMaterial: (s: ShaderModule) => ShaderModule,
-};
+export type LightContextProps = UseLight;
 
-export const DEFAULT_LIGHT_CONTEXT = {
-  useLight: () => {
-    console.warn('Light used in a pass without lights enabled.');
-  },
-
-  bindApplyMaterial: (applyMaterial: ShaderModule) => {
-    const applyLight = bindBundle(applyLightWGSL, {applyMaterial});
-    return bindBundle(applyLightsWGSL, {applyLight});
-  },
-
-  useApplyMaterial: (applyMaterial: ShaderModule) =>
-    useOne(() => DEFAULT_LIGHT_CONTEXT.bindApplyMaterial(applyMaterial), applyMaterial),
-};
+export const DEFAULT_LIGHT_CONTEXT = () => { console.warn('Light used in a pass without lights enabled.'); };
 
 export const LightContext = makeContext<LightContextProps>(DEFAULT_LIGHT_CONTEXT, 'LightContext');
 
 export const useLightContext = () => useContext(LightContext);
+export const useNoLightContext = () => useNoContext(LightContext);
+
+export type LightProviderProps = PropsWithChildren<{
+  shadows?: boolean,
+}>;
+
+export const LightProvider: LC<LightProviderProps> = (props: LightProviderProps) => {
+  const {
+    shadows,
+    children,
+    then,
+  } = props;
+
+  // Gather light data into a uniform buffer
+  return use(LightData, {
+    shadows,
+    render: (useLight: UseLight) => provide(LightContext, useLight, children),
+    then,
+  });
+};

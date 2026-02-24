@@ -32,9 +32,10 @@ import { DeferredUIRender } from './deferred/deferred-ui';
 import { OITShadedRender } from './oit/oit-shaded';
 import { OITSolidRender } from './oit/oit-solid';
 
+import { LightProvider } from '../providers/light-provider';
+
 import { Renderer } from './renderer';
 import { LightRender } from './light/light-render';
-import { LightMaterial } from './light/light-material';
 
 const {quote} = PassReconciler;
 
@@ -146,8 +147,9 @@ export const DeferredRenderer: LC<DeferredRendererProps> = memo((props: Deferred
     children,
   ];
 
-  // Provide forward-lit material + emit deferred light draw calls
-  const view = use(LightMaterial, {
+  // Gather lights via capture provider
+  // Emit deferred light draw calls
+  const view = use(LightProvider, {
     shadows,
     children: combined,
     then: (light: LightEnv) =>

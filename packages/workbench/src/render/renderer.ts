@@ -21,7 +21,11 @@ export type RendererProps = PropsWithChildren<{
 
   passes: LiveElement[],
   variants: VariantContextProps,
+
+  with?: (children: LiveElement) => LiveElement,
 }>;
+
+const NO_DECORATE = (el: LiveElement) => el;
 
 /**
   Materializes variants of draw calls for its children. (VariantContext)
@@ -36,6 +40,7 @@ export const Renderer: LC<RendererProps> = memo((props: RendererProps) => {
     passes,
     variants,
 
+    decorate = NO_DECORATE,
     children,
   } = props;
 
@@ -67,10 +72,10 @@ export const Renderer: LC<RendererProps> = memo((props: RendererProps) => {
     reconcile(
       quote(
         provide(PassContext, passContext,
-          multiGather(
+          decorate(multiGather(
             unquote(provide(VariantContext, variants, children)),
-            Resume
-          )
+            Resume,
+          ))
         )
       )
     )

@@ -9,6 +9,7 @@ import { getShader } from '../../hooks/useShader';
 import { drawCall } from '../../queue/draw-call';
 import { getShaderLabel } from '../../pass/util';
 
+import { useLightMaterialContext } from '../../providers/light-material-provider';
 import { useRenderContext } from '../../providers/render-provider';
 import { usePassContext } from '../../providers/pass-provider';
 
@@ -32,7 +33,7 @@ export const ShadedRender: LiveComponent<ShadedRenderProps> = (props: ShadedRend
       getVertex,
       getSurface,
       getLight,
-      applyLights,
+      applyMaterial,
       applyEnvironment,
     },
     defines,
@@ -47,6 +48,9 @@ export const ShadedRender: LiveComponent<ShadedRenderProps> = (props: ShadedRend
     bindGroups: {color: {layout: globalLayout, key: pipelineKey}},
     options: {ssao: ssaoOptions},
   } = usePassContext();
+  
+  const {useApplyMaterial} = useLightMaterialContext();
+  const applyLights = useApplyMaterial(applyMaterial);
 
   const vertexShader = renderVirtualShaded;
   const fragmentShader = defines?.HAS_DEPTH ? renderFragmentShadedDepth : renderFragmentShaded;
