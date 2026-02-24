@@ -1,5 +1,6 @@
-import type { LC, PropsWithChildren } from '@use-gpu/live';
+import type { LC, LiveElement, PropsWithChildren } from '@use-gpu/live';
 import type { UseLight } from '../light/types';
+import type { LightEnv } from '../pass/types';
 
 import { LightData } from '../render/light/light-data';
 
@@ -16,6 +17,9 @@ export const useNoLightContext = () => useNoContext(LightContext);
 
 export type LightProviderProps = PropsWithChildren<{
   shadows?: boolean,
+  then?: (
+    lightEnv: LightEnv,
+  ) => LiveElement,
 }>;
 
 export const LightProvider: LC<LightProviderProps> = (props: LightProviderProps) => {
