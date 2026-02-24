@@ -16,6 +16,7 @@ import {
 import { mat3, mat4 } from 'gl-matrix';
 
 const {reconcile, quote} = PassReconciler;
+const {signal} = QueueReconciler;
 
 const NO_MATRIX = mat4.create();
 const BATCHED_VARIANTS: VariantContextProps = () => DeferBatch;
@@ -80,7 +81,7 @@ export const RenderBatch: LC<RenderBatchProps> = (props: RenderBatchProps) => {
   }, [matrixRef, refs]);
 
   const els = useHooks(() => {
-    return draws.flatMap(draw => {
+    return quote(draws.flatMap(draw => {
       const variants = useVariants(draw, hovered);
 
       if (Array.isArray(variants)) {
@@ -94,11 +95,12 @@ export const RenderBatch: LC<RenderBatchProps> = (props: RenderBatchProps) => {
         const component = variants;
         return use(component, draw);
       }
-    });
+    }));
   }, [draws, hovered, useVariants]);
 
   return [
+    signal(),
     use(On, {render}),
-    quote(els),
+    els,
   ];
 };
