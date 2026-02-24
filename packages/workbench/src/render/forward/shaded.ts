@@ -49,6 +49,8 @@ export const ShadedRender: LiveComponent<ShadedRenderProps> = (props: ShadedRend
     options: {ssao: ssaoOptions},
   } = usePassContext();
   
+  if (!applyMaterial) throw new Error("Cannot apply shaded technique without applyMaterial");
+
   const {useApplyMaterial} = useLightMaterialContext();
   const applyLights = useApplyMaterial(applyMaterial);
 

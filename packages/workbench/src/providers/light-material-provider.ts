@@ -17,20 +17,18 @@ import { applyPointShadow as applyPointShadowWGSL } from '@use-gpu/wgsl/shadow/p
 import { applyHemiShadow as applyHemiShadowWGSL } from '@use-gpu/wgsl/shadow/hemi.wgsl';
 import { applySpotShadow as applySpotShadowWGSL } from '@use-gpu/wgsl/shadow/spot.wgsl';
 
-import { applyPBRMaterial } from '@use-gpu/wgsl/material/pbr-apply.wgsl';
-
 export type LightMaterialContextProps = {
   bindApplyMaterial: (s: ShaderModule) => ShaderModule,
   useApplyMaterial: (s: ShaderModule) => ShaderModule,
 };
 
 export const DEFAULT_LIGHT_MATERIAL_CONTEXT = {
-  bindApplyMaterial: (applyMaterial: ShaderModule = applyPBRMaterial) => {
+  bindApplyMaterial: (applyMaterial: ShaderModule) => {
     const applyLight = bindBundle(applyLightWGSL, {applyMaterial});
     return bindBundle(applyLightsDefaultWGSL, {applyLight});
   },
 
-  useApplyMaterial: (applyMaterial: ShaderModule = applyPBRMaterial) =>
+  useApplyMaterial: (applyMaterial: ShaderModule) =>
     useOne(() => DEFAULT_LIGHT_MATERIAL_CONTEXT.bindApplyMaterial(applyMaterial), applyMaterial),
 };
 
