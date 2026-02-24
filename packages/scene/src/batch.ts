@@ -5,6 +5,7 @@ import { gather, provide, unquote, use, yeet, useCallback, useHooks, useRef } fr
 import {
   On,
   PassReconciler,
+  QueueReconciler,
   TransformContext,
   VariantContext,
   useInspectHoverable,
