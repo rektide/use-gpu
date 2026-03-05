@@ -24,7 +24,7 @@ export const ScissorPlane: LC<ScissorPlaneProps> = (props: ScissorPlaneProps) =>
 
   const plane = useMemo(() => {
     
-    const n = vec3.clone(normal);
+    const n = vec3.clone(normal as vec3);
     const p = vec3.create();
 
     if (xform) {
@@ -40,7 +40,7 @@ export const ScissorPlane: LC<ScissorPlaneProps> = (props: ScissorPlaneProps) =>
     return vec4.fromValues(n[0], n[1], n[2], o);
   }, [xform, normal, offset]);
 
-  const bound = useShader(getScissorPlane, useShaderRefs(plane, bias));
+  const bound = useShader(getScissorPlane, useShaderRefs<number | vec4>(plane, bias));
   const scissor = useCombinedScissor(bound, mode);
 
   return provide(ScissorContext, scissor, children);

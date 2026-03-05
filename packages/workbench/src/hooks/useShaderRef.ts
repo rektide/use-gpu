@@ -36,7 +36,7 @@ export const useShaderRef: UseShaderRef = (<T>(
   return ref;
 }) as any;
 
-export const useShaderRefs = <T>(...values: (Lazy<T>)[]): (Ref<T> | (() => T))[] => {
+export const useShaderRefs = <T>(...values: Lazy<T>[]): (Ref<T> | (() => T))[] => {
   let i = 0;
 
   const refs = useOne(() => values.map((current: any) =>

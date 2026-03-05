@@ -40,7 +40,7 @@ export const ScissorBox: LC<ScissorBoxProps> = (props: ScissorBoxProps) => {
   const min = useOne(() => seq(4).map(i => range[i]?.[0] ?? (i < 3 ? -1 : 0)), range);
   const max = useOne(() => seq(4).map(i => range[i]?.[1] ?? (i < 3 ? 1 : 2)), range);
 
-  const bound = useShader(getScissorBox, useShaderRefs(min, max, bias));
+  const bound = useShader(getScissorBox, useShaderRefs<number | number[]>(min, max, bias));
 
   const transform = xform ? useShader(getCartesianPosition, [xf]) : null;
   const transformed = useMemo(() => transform ? chainTo(transform, bound) : bound, [transform, bound]); 
