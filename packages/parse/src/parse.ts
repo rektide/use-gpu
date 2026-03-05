@@ -19,7 +19,8 @@ const GRAY = vec4.fromValues(0.5, 0.5, 0.5, 1);
 const NO_STRINGS: string[] = [];
 
 const NO_RANGE = vec2.fromValues(-1, 1);
-const NO_RANGES = [NO_RANGE, NO_RANGE, NO_RANGE, NO_RANGE];
+const NO_RANGES_3D = [NO_RANGE, NO_RANGE, NO_RANGE, [0, 2]];
+const NO_RANGES_4D = [NO_RANGE, NO_RANGE, NO_RANGE, NO_RANGE];
 
 const AXIS_NUMBERS = {'x': 0, 'y': 1, 'z': 2, 'w': 3} as Record<string, number>;
 const AXIS_LETTERS = Object.keys(AXIS_NUMBERS);
@@ -394,7 +395,8 @@ export const parseWeight = makeParseMapOrValue({
 
 export const parseAxes   = makeParseBasis('xyzw');
 export const parseRange  = makeParseVec2(NO_RANGE);
-export const parseRanges = makeParseArray(NO_RANGES, parseRange);
+export const parseRanges3 = makeParseArray(NO_RANGES_3D, parseRange);
+export const parseRanges4 = makeParseArray(NO_RANGES_4D, parseRange);
 
 export const parseDomain = makeParseEnum<Domain>(['linear', 'log']);
 export const parsePointShape = makeParseEnum<PointShape>([

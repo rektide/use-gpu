@@ -4,7 +4,6 @@ use '@use-gpu/wgsl/geometry/quad'::{ getQuadUV };
 use '@use-gpu/wgsl/geometry/strip'::{ getStripGridUV };
 
 @optional @link fn getPosition(i: u32) -> vec4<f32> { return vec4<f32>(0.0, 0.0, 0.0, 1.0); };
-@optional @link fn getScissor(i: u32) -> vec4<f32> { return vec4<f32>(1.0); };
 
 @optional @link fn getRectangle(i: u32) -> vec4<f32> { return vec4<f32>(-1.0, -1.0, 1.0, 1.0); };
 @optional @link fn getColor(i: u32) -> vec4<f32> { return vec4<f32>(0.5, 0.5, 0.5, 1.0); };
@@ -15,10 +14,11 @@ use '@use-gpu/wgsl/geometry/strip'::{ getStripGridUV };
 
 @optional @link fn getPointCount() -> f32 { return 1.0; }
 
+@optional @link fn getScissor(world: vec4<f32>, uv: vec4<f32>, st: vec4<f32>) -> vec4<f32> { return vec4<f32>(1.0); };
+
 @export fn getQuadVertex(vertexIndex: u32, elementIndex: u32) -> SolidVertex {
 
   let position = getPosition(elementIndex);
-  let scissor = getScissor(elementIndex);
   let rectangle = getRectangle(elementIndex);
   let color = getColor(elementIndex);
   let depth = getDepth(elementIndex);
@@ -50,6 +50,8 @@ use '@use-gpu/wgsl/geometry/strip'::{ getStripGridUV };
 
   let uv4 = vec4<f32>(uv, f32(elementIndex) / getPointCount(), 0.0);
 
+  let scissor = getScissor(position, uv4, st4);
+
   return SolidVertex(
     center,
     color,
@@ -63,7 +65,6 @@ use '@use-gpu/wgsl/geometry/strip'::{ getStripGridUV };
 @export fn getQuadVertexShaded(vertexIndex: u32, elementIndex: u32) -> ShadedVertex {
 
   let position = getPosition(elementIndex);
-  let scissor = getScissor(elementIndex);
   let rectangle = getRectangle(elementIndex);
   let color = getColor(elementIndex);
   let depth = getDepth(elementIndex);
@@ -113,6 +114,8 @@ use '@use-gpu/wgsl/geometry/strip'::{ getStripGridUV };
   }
 
   let uv4 = vec4<f32>(uv, f32(elementIndex) / getPointCount(), 0.0);
+
+  let scissor = getScissor(position, uv4, st4);
 
   return ShadedVertex(
     center,

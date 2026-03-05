@@ -9,6 +9,7 @@ import { chainTo } from '@use-gpu/shader/wgsl';
 
 import { FacetSource, useFacetShader } from './hooks/facets';
 import { PickingSource, usePickingShader } from './hooks/picking';
+import { useScissorShader } from './hooks/scissor';
 
 import { useMaterialContext } from '../providers/material-provider';
 import { TransformContextProps } from '../providers/transform-provider';
@@ -108,7 +109,8 @@ export const RawArrows: LiveComponent<RawArrowsProps> = memo((props: RawArrowsPr
   const gp = useRawSource(geometry.attributes.positions, 'vec4<f32>');
   const gn = geometry.attributes.normals ? useRawSource(geometry.attributes.normals, 'vec4<f32>') : useNoRawSource();
 
-  const {positions, scissor, bounds: getBounds} = useApplyTransform(p, transform);
+  // Transformed positions and bounds
+  const {positions, bounds: getBounds} = useApplyTransform(p, transform);
 
   let bounds: Lazy<DataBounds> | null = null;
   if (getBounds && (props.positions as any)?.bounds) {
@@ -119,16 +121,20 @@ export const RawArrows: LiveComponent<RawArrowsProps> = memo((props: RawArrowsPr
     useNoCallback();
   }
 
+  // Scissor mask
+  const scissor = useScissorShader();
+
   // Solid or shaded material
   const renderer = shadow || shaded ? 'shaded' : 'solid';
   const material = useMaterialContext()[renderer];
 
   const boundVertex = useShader(shaded ? getArrowVertexShaded : getArrowVertex, [
     gp, shaded ? gn : null,
-    a, positions, scissor,
+    a, positions,
     u, s,
     c, e, w, d, z,
-    positionCount
+    positionCount,
+    scissor,
   ]);
   const anchorIndex = useShader(getAnchorIndex, [a]);
   const [getVertex, totalCount, instanceDefs] = useInstancedVertex(boundVertex, instance, instances, anchorCount, anchorIndex);

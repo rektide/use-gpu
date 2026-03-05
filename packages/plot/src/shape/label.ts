@@ -8,7 +8,7 @@ import { adjustSchema, schemaToArchetype, schemaToEmitters, toCPUDims, getUnifor
 import { yeet, memo, useContext, useOne, useMemo } from '@use-gpu/live';
 import { formatNumber } from '../util/format';
 
-import { useShaderRef, useInspectHoverable, useTransformContext, LABEL_SCHEMA, LayoutContext, LayerReconciler } from '@use-gpu/workbench';
+import { useShaderRef, useInspectHoverable, useTransformContext, useScissorContext, LABEL_SCHEMA, LayoutContext, LayerReconciler } from '@use-gpu/workbench';
 
 import { LabelTraits } from '../traits';
 
@@ -77,6 +77,7 @@ export const Label: LiveComponent<LabelProps> = memo((props) => {
   const hovered = useInspectHoverable();
   if (hovered) flags.mode = "debug";
 
+  const scissor = useScissorContext();
   const context = useTransformContext();
   const {transform, nonlinear, matrix: refs} = context;
 
@@ -102,6 +103,7 @@ export const Label: LiveComponent<LabelProps> = memo((props) => {
       flags,
       refs,
       schema,
+      scissor,
       sources,
       transform: nonlinear ?? (context.key ? context : undefined),
       zIndex,

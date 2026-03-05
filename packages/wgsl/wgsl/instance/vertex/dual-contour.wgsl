@@ -13,13 +13,15 @@ use '@use-gpu/wgsl/geometry/normal'::{ getOrthoVector };
 @optional @link fn transformDifferential(v: vec4<f32>, b: vec4<f32>, c: bool, i: u32) -> vec4<f32> { return v; };
 
 @link fn getVolumeSize(i: u32) -> vec3<u32> { };
-@link fn getPadding(i: u32) -> f32 { return 0u; };
+@link fn getPadding(i: u32) -> f32 { return 0.0; };
 
 @optional @link fn getColor(i: u32) -> vec4<f32> { return vec4<f32>(0.5, 0.5, 0.5, 1.0); };
 @optional @link fn getZBias(i: u32) -> f32 { return 0.0; };
 
 @optional @link fn getRangeMin(i: u32) -> vec3<f32> { return vec3<f32>(-1.0, -1.0, -1.0); };
 @optional @link fn getRangeMax(i: u32) -> vec3<f32> { return vec3<f32>(1.0, 1.0, 1.0); };
+
+@optional @link fn getScissor(world: vec4<f32>, uv: vec4<f32>, st: vec4<f32>) -> vec4<f32> { return vec4<f32>(1.0); };
 
 fn unpackEdgeId(id: u32) -> vec4<u32> {
   return (vec4<u32>(id) >> vec4<u32>(0u, 9u, 18u, 27u)) & vec4<u32>(0x1FFu);
@@ -96,12 +98,15 @@ fn unpackEdgeId(id: u32) -> vec4<u32> {
     center = applyZBias(center, size * zBias);
   }
 
-  let scissor3 = min(uv3, 1.0 - uv3);
-  let scissor = vec4<f32>(scissor3, 1.0);
-
   let tangent4 = vec4<f32>(0.0, 0.0, 0.0, 0.0);
   let uv4 = vec4<f32>(uv3, 0.0);
-  let st4 = vec4<f32>(0.0);
+  let st4 = object4;
+
+  let scissor3 = select(vec3<f32>(1.0), min(uv3, 1.0 - uv3), padding > 0.0);
+  var scissor = vec4<f32>(scissor3, 1.0);
+  if (HAS_SCISSOR) {
+    scissor = min(scissor, getScissor(world, uv4, st4));
+  }
 
   return ShadedVertex(
     center,

@@ -9,6 +9,7 @@ import { chainTo } from '@use-gpu/shader/wgsl';
 
 import { FacetSource, useFacetShader } from './hooks/facets';
 import { PickingSource, usePickingShader } from './hooks/picking';
+import { useScissorShader } from './hooks/scissor';
 
 import { useMaterialContext } from '../providers/material-provider';
 import { TransformContextProps } from '../providers/transform-provider';
@@ -92,7 +93,8 @@ export const RawQuads: LiveComponent<RawQuadsProps> = memo((props: RawQuadsProps
   const m = (mode !== 'debug') ? props.mask : null;
   const rt = (mode !== 'debug') ? props.raytrace : null;
 
-  const {positions, scissor, bounds: getBounds} = useApplyTransform(p, transform);
+  // Transformed positions and bounds
+  const {positions, bounds: getBounds} = useApplyTransform(p, transform);
 
   let bounds: Lazy<DataBounds> | null = null;
   if (getBounds && (props.positions as any)?.bounds) {
@@ -103,15 +105,19 @@ export const RawQuads: LiveComponent<RawQuadsProps> = memo((props: RawQuadsProps
     useNoCallback();
   }
 
+  // Scissor mask
+  const scissor = useScissorShader();
+
   // Solid or shaded material
   const renderer = shadow || shaded ? 'shaded' : 'solid';
   const material = useMaterialContext()[renderer];
 
   const boundVertex = useShader(shaded ? getQuadVertexShaded : getQuadVertex, [
-    positions, scissor,
+    positions,
     r,
     c, d, z, u, s,
     instanceCount,
+    scissor,
   ]);
   const [getVertex, totalCount, instanceDefs] = useInstancedVertex(boundVertex, instance, instances, instanceCount);
   const getPicking = usePickingShader(props);

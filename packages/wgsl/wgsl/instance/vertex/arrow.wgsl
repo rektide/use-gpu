@@ -8,7 +8,6 @@ use '@use-gpu/wgsl/geometry/arrow'::{ getArrowSize };
 @optional @link fn getAnchor(i: u32) -> vec4<u32> { return vec4<u32>(0u, 1u, 0u, 0u); };
 
 @optional @link fn getPosition(i: u32) -> vec4<f32> { return vec4<f32>(0.0, 0.0, 0.0, 0.0); };
-@optional @link fn getScissor(i: u32) -> vec4<f32> { return vec4<f32>(1.0); };
 
 @optional @link fn getUV(i: u32) -> vec4<f32> { return vec4<f32>(0.5, 0.5, 0.0, 0.0); };
 @optional @link fn getST(i: u32) -> vec4<f32> { return vec4<f32>(0.5, 0.5, 0.0, 0.0); };
@@ -20,6 +19,8 @@ use '@use-gpu/wgsl/geometry/arrow'::{ getArrowSize };
 @optional @link fn getZBias(i: u32) -> f32 { return 0.0; };
 
 @optional @link fn getSegmentCount() -> f32 { return 1.0; }
+
+@optional @link fn getScissor(world: vec4<f32>, uv: vec4<f32>, st: vec4<f32>) -> vec4<f32> { return vec4<f32>(1.0); };
 
 const ARROW_ASPECT: f32 = 2.5;
 
@@ -38,8 +39,6 @@ const ARROW_ASPECT: f32 = 2.5;
   let depth = getDepth(anchorIndex);
   let zBias = getZBias(anchorIndex);
 
-  let scissor = getScissor(anchorIndex);
-
   let startPos = getPosition(anchorIndex);
   let nextPos = getPosition(nextIndex);
   let midPos = getPosition((anchorIndex + endIndex) / 2u);
@@ -49,6 +48,8 @@ const ARROW_ASPECT: f32 = 2.5;
 
   let uv4 = getAnchorUV(anchorIndex, nextIndex);
   let st4 = getST(anchorIndex);
+
+  let scissor = getScissor(startPos, uv4, st4);
 
   let orientedPos = anchorFrame.matrix * vec4<f32>(meshPosition.xyz * anchorFrame.size, 1.0);
 
@@ -85,8 +86,6 @@ const ARROW_ASPECT: f32 = 2.5;
   let depth = getDepth(anchorIndex);
   let zBias = getZBias(anchorIndex);
 
-  let scissor = getScissor(anchorIndex);
-
   let startPos = getPosition(anchorIndex);
   let nextPos = getPosition(nextIndex);
   let midPos = getPosition((anchorIndex + endIndex) / 2u);
@@ -96,6 +95,8 @@ const ARROW_ASPECT: f32 = 2.5;
 
   let uv4 = getAnchorUV(anchorIndex, nextIndex);
   let st4 = getST(anchorIndex);
+
+  let scissor = getScissor(startPos, uv4, st4);
 
   let orientedPos = anchorFrame.matrix * vec4<f32>(meshPosition.xyz * anchorFrame.size, 1.0);
   let orientedNormal = anchorFrame.matrix * vec4<f32>(meshNormal.xyz, 1.0);

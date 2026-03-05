@@ -41,7 +41,7 @@ export const useShaderRefs = <T>(...values: (Lazy<T>)[]): (Ref<T> | (() => T))[]
 
   const refs = useOne(() => values.map((current: any) =>
     typeof current === 'function' ? current :
-    current.current != null ? current :
+    current?.current != null ? current :
     {current}
   ), values.length);
 

@@ -1,29 +1,26 @@
 @link fn getScissorMin() -> vec4<f32> {};
 @link fn getScissorMax() -> vec4<f32> {};
-@optional @link fn getScissorLoop() -> vec4<f32> { return vec4<f32>(0.0, 0.0, 0.0, 0.0); };
 
-@export fn getScissorLevel(position: vec4<f32>) -> vec4<f32> {
+@optional @link fn getBounds() -> vec4<f32> { return vec4<f32>(0.0, 0.0, 0.0, 0.0); };
 
-  var smin = getScissorMin();
-  var smax = getScissorMax();
-  let sloop = getScissorLoop();
+@export fn getScissorBoxLevel(position: vec4<f32>, uv: vec4<f32>, st: vec4<f32>) -> vec4<f32> {
 
-  if (HAS_SCISSOR_LOOP) {
-    smin = select(smin, smin + sloop, smin < -sloop);
-    smin = select(smin, smin - sloop, smin > sloop);
-    smax = select(smax, smax + sloop, smax < -sloop);
-    smax = select(smax, smax - sloop, smax > sloop);
+  let smin = getScissorMin();
+  let smax = getScissorMax();
+
+  var value: vec4<f32>;
+  if (SCISSOR_BOX_INPUT == 1) {
+    value = uv;
+  }
+  else if (SCISSOR_BOX_INPUT == 2) {
+    value = st;
+  }
+  else {
+    value = position;
   }
 
-  var pmin = position - smin;
-  var pmax = smax - position;
-
-  if (HAS_SCISSOR_LOOP) {
-    pmin = select(pmin, pmin + sloop, pmin < -sloop);
-    pmin = select(pmin, pmin - sloop, pmin > sloop);
-    pmax = select(pmax, pmax + sloop, pmax < -sloop);
-    pmax = select(pmax, pmax - sloop, pmax > sloop);
-  }
+  let pmin = position - smin;
+  let pmax = smax - position;
 
   return select(pmin, pmax, abs(pmin) > abs(pmax));
 };

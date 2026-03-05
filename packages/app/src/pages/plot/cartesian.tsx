@@ -14,7 +14,7 @@ import {
   Cursor, OrbitControls,
 } from '@use-gpu/interact';
 import {
-  Plot, Cartesian, Axis, Grid, Label, Line, Sampler, Scale, Scissor, Surface, Tick, Transpose,
+  Plot, Cartesian, Axis, Grid, Label, Line, Sampler, Scale, ScissorBox, Surface, Tick, Transpose,
 } from '@use-gpu/plot';
 import { vec3 } from 'gl-matrix';
 
@@ -126,7 +126,7 @@ export const PlotCartesianPage: LC = () => {
                     end
                   />
 
-                  <Scissor>
+                  <ScissorBox bias={0}>
                     <Sampler
                       axes='zx'
                       format='vec4<f32>'
@@ -165,7 +165,7 @@ export const PlotCartesianPage: LC = () => {
                         </Transpose>
                       </>)
                     }</Sampler>
-                  </Scissor>
+                  </ScissorBox>
                 </Cartesian>
               </Animate>
             </Plot>

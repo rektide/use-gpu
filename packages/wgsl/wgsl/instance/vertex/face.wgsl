@@ -3,7 +3,6 @@ use '@use-gpu/wgsl/use/view'::{ worldToClip, getViewResolution, applyZBias };
 
 @optional @link fn transformPosition(p: vec4<f32>) -> vec4<f32> { return p; };
 @optional @link fn transformDifferential(v: vec4<f32>, b: vec4<f32>, c: bool) -> vec4<f32> { return v; };
-@optional @link fn getScissor(pos: vec4<f32>) -> vec4<f32> { return vec4<f32>(1.0); };
 
 @optional @link fn getPosition(i: u32) -> vec4<f32> { return vec4<f32>(0.0, 0.0, 0.0, 1.0); };
 @optional @link fn getNormal(i: u32) -> vec4<f32> { return vec4<f32>(0.0, 0.0, 1.0, 1.0); };
@@ -15,6 +14,8 @@ use '@use-gpu/wgsl/use/view'::{ worldToClip, getViewResolution, applyZBias };
 @optional @link fn getZBias(i: u32) -> f32 { return 0.0; };
 
 @optional @link fn getIndex(i: u32) -> u32 { return i; };
+
+@optional @link fn getScissor(world: vec4<f32>, uv: vec4<f32>, st: vec4<f32>) -> vec4<f32> { return vec4<f32>(1.0); };
 
 @export fn getFaceVertex(vertexIndex: u32, elementIndex: u32) -> ShadedVertex {
   let segment = getSegment(elementIndex);
@@ -123,13 +124,13 @@ use '@use-gpu/wgsl/use/view'::{ worldToClip, getViewResolution, applyZBias };
     normal = getNormal(normalIndex);
   }
 
-  let scissor = getScissor(vertex);
-
   let world = transformPosition(vertex);
   var worldNormal = transformDifferential(normal, vertex, true);
   let worldTangent = transformDifferential(tangent, vertex, false);
 
   worldNormal = vec4<f32>(normalize(worldNormal.xyz), worldNormal.w);
+
+  let scissor = getScissor(world, uv, st);
 
   var position = worldToClip(world);
 

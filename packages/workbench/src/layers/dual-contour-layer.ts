@@ -7,6 +7,10 @@ import { use, memo, useCallback, useMemo, useOne, useRef, useVersion, useNoCallb
 import { resolve, uploadBuffer, toDataBounds } from '@use-gpu/core';
 import { shouldEqual, sameShallow } from '@use-gpu/traits/live';
 
+import { FacetSource, useFacetShader } from '../primitives/hooks/facets';
+import { PickingSource, usePickingShader } from '../primitives/hooks/picking';
+import { useScissorShader } from '../primitives/hooks/scissor';
+
 import { useShader } from '../hooks/useShader';
 import { useCombinedTransform, useNoCombinedTransform } from '../hooks/useCombinedTransform';
 import { useDataSize } from '../hooks/useDataBinding';
@@ -38,7 +42,10 @@ const INDIRECT_SOURCE = { readWrite: true, flags: GPUBufferUsage?.STORAGE | GPUB
 const INDIRECT_OFFSET_1 = { byteOffset: 16 };
 const READ_ONLY_SOURCE = { readWrite: false };
 
-export type DualContourLayerFlags = Pick<Partial<PipelineOptions>, 'mode' | 'side' | 'shadow' | 'alphaToCoverage' | 'alphaToDiscard' | 'blend'>
+export type DualContourLayerFlags =
+  Pick<PickingSource, 'id' | 'lookup'>
+& Pick<FacetSource, 'facet'>
+& Pick<Partial<PipelineOptions>, 'mode' | 'side' | 'shadow' | 'alphaToCoverage' | 'alphaToDiscard' | 'blend'>
 
 export type DualContourLayerProps = {
   values: ShaderSource,
@@ -63,7 +70,6 @@ export type DualContourLayerProps = {
   transform?: TransformContextProps,
 
   size?: Lazy<[number, number] | [number, number, number] | [number, number, number, number]>,
-  id?: number,
 } & DualContourLayerFlags;
 
 export const DualContourLayer: LiveComponent<DualContourLayerProps> = memo((props: DualContourLayerProps) => {
@@ -98,7 +104,7 @@ export const DualContourLayer: LiveComponent<DualContourLayerProps> = memo((prop
   } = props;
 
   const size = useDataSize(props.size, props.values);
-  const scissor = !!padding;
+  const hasPadding = !!padding;
 
   const v = useShaderRef(null, values);
   const n = useShaderRef(null, normals);
@@ -134,6 +140,9 @@ export const DualContourLayer: LiveComponent<DualContourLayerProps> = memo((prop
   else {
     useNoCallback();
   }
+
+  // Scissor mask
+  const scissor = useScissorShader();
 
   const indirectDraw    = useOne(() => new Uint32Array(12));
   const indirectStorage = useRawSource(indirectDraw, 'u32', INDIRECT_SOURCE);
@@ -172,6 +181,7 @@ export const DualContourLayer: LiveComponent<DualContourLayerProps> = memo((prop
     [
       edgeReadout, indexReadout, vertexReadout, normalReadout,
       xf, xd, s, p, c, z, min, max,
+      scissor, hasPadding,
     ]);
 
   const sourceVersion = useVersion(values) + useVersion(normals);
@@ -230,24 +240,30 @@ export const DualContourLayer: LiveComponent<DualContourLayerProps> = memo((prop
     uploadBuffer(device, indirectStorage.buffer, indirectDraw.buffer);
   }, [device, indirectDraw, indirectStorage, generationRef]);
 
+  const getPicking = usePickingShader(props);
+  const getFacet = useFacetShader(props);
+
   const links = useMemo(() => {
     return shaded
       ? {
         getVertex,
+        getPicking,
+        getFacet,
         ...material,
       }
       : {
         getVertex,
+        getPicking,
         getFragment: getPassThruColor,
       }
-  }, [getVertex, material, shaded]);
+  }, [getVertex, getPicking, getFacet, material, shaded]);
 
   const [pipeline, defs] = usePipelineOptions({
     mode,
     topology: 'triangle-strip',
     side,
     shadow,
-    scissor,
+    scissor: scissor || hasPadding,
     alphaToCoverage,
     alphaToDiscard,
     depthTest: true,

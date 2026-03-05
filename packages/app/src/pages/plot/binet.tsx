@@ -14,7 +14,7 @@ import {
   Cursor, OrbitControls,
 } from '@use-gpu/interact';
 import {
-  Plot, Cartesian, Transform4D, Tensor, Line, Surface, Axis, Label, Scissor,
+  Plot, Cartesian, Transform4D, Tensor, Line, Surface, Axis, Label, ScissorBox,
 } from '@use-gpu/plot';
 
 import { BinetControls, BinetOptions } from '../../ui/binet-controls';
@@ -164,9 +164,9 @@ export const PlotBinetPage: LC = () => {
                   <Label color={GREY} size={16} weight="bold" position={[0, 0, 5, 0]} label="Z" placement="left" offset={[0, 20]} />
                   <Label color={GREY} size={16} weight="bold" position={[0, 0, 0, 5]} label="W" placement="bottomLeft" offset={[0, 20]} />
 
-                  <Scissor range={[[-5 + options.posX, 5 + options.posX], [-1 + options.posY, 3 + options.posY], [-1e8, 1e8], [-1e8, 1e8]]}>
+                  <ScissorBox mode="st" range={[[-5 + options.posX, 5 + options.posX], [-1 + options.posY, 3 + options.posY], [-1e8, 1e8], [-1e8, 1e8]]}>
                     <Binet surface={options.surface} />
-                  </Scissor>
+                  </ScissorBox>
                 </Transform4D>
               </Cartesian>
             </Plot>

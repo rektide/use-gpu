@@ -36,7 +36,8 @@ import {
   parsePlacement,
   parseWeight,
   parseRange,
-  parseRanges,
+  parseRanges3,
+  parseRanges4,
   parseAxes,
   parseAxis,
   parseDomain,
@@ -75,7 +76,17 @@ export const ArrowTrait = trait(
 export const AxesTrait = trait(
   {
     axes:  parseAxes,
-    range: parseRanges,
+    range: parseRanges3,
+  },
+  {
+    axes: 'xyzw',
+  },
+);
+
+export const Axes4DTrait = trait(
+  {
+    axes:  parseAxes,
+    range: parseRanges4,
   },
   {
     axes: 'xyzw',
@@ -114,7 +125,7 @@ export const FontTrait = trait(
 export const GridTrait = trait(
   {
     axes:  parseAxes,
-    range: optional(parseRanges),
+    range: optional(parseRanges4),
     zBias: optional(parseNumber),
   },
   {
@@ -796,7 +807,7 @@ export const ImplicitSurfaceTraits = combine(
   ShadedTrait,
   ZIndexTrait,
   trait({
-    range: optional(parseRanges),
+    range: optional(parseRanges3),
     values: optional(parseScalarArray),
     normals: optional(parseVec4Array),
     size: optional(parseScalarArray),

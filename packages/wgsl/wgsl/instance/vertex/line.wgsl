@@ -6,8 +6,6 @@ use '@use-gpu/wgsl/geometry/line'::{ getLineJoin };
 use '@use-gpu/wgsl/geometry/arrow'::{ getArrowSize };
 
 @optional @link fn getPosition(i: u32) -> vec4<f32> { return vec4<f32>(0.0, 0.0, 0.0, 1.0); };
-@optional @link fn getScissor(i: u32) -> vec4<f32> { return vec4<f32>(1.0); };
-
 @optional @link fn getUV(i: u32) -> vec4<f32> { return vec4<f32>(0.5, 0.5, 0.0, 0.0); };
 @optional @link fn getST(i: u32) -> vec4<f32> { return vec4<f32>(0.5, 0.5, 0.0, 0.0); };
 
@@ -21,6 +19,8 @@ use '@use-gpu/wgsl/geometry/arrow'::{ getArrowSize };
 @optional @link fn getSize(i: u32) -> f32 { return 3.0; };
 
 @optional @link fn getSegmentCount() -> f32 { return 1.0; }
+
+@optional @link fn getScissor(world: vec4<f32>, uv: vec4<f32>, st: vec4<f32>) -> vec4<f32> { return vec4<f32>(1.0); };
 
 const ARROW_ASPECT: f32 = 2.5;
 
@@ -70,9 +70,9 @@ const ARROW_ASPECT: f32 = 2.5;
   var beforePos = centerPos;
   var afterPos = centerPos;
 
-  let scissor = getScissor(cornerIndex);
+  let scissor = getScissor(centerPos, uv4, st4);
 
-  // Load prev/next point unless start/emd
+  // Load prev/next point unless start/end
   if (segment != 1) { beforePos = getPosition(cornerIndex - 1u); }
   else { trimMode = trimMode & 1; }
   if (segment != 2) { afterPos = getPosition(cornerIndex + 1u); }
@@ -169,7 +169,7 @@ const ARROW_ASPECT: f32 = 2.5;
   var beforePos = centerPos;
   var afterPos = centerPos;
 
-  let scissor = getScissor(cornerIndex);
+  let scissor = getScissor(centerPos, uv4, st4);
 
   // Load prev/next point unless start/emd
   if (segment != 1) { beforePos = getPosition(cornerIndex - 1u); }

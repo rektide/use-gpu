@@ -67,10 +67,10 @@
   border: vec4<f32>,
   stroke: vec4<f32>,
   fill: vec4<f32>,
+
+  scissor: vec4<f32>,
   index: u32,
 };
-
-
 
 @export struct DepthFragment {
   alpha: f32,

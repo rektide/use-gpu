@@ -52,6 +52,7 @@ import { SceneShadowPage } from './pages/scene/shadow';
 import { SceneSSAOPage } from './pages/scene/ssao';
 import { SceneOutlinePage } from './pages/scene/outline';
 import { SceneOITPage } from './pages/scene/oit';
+import { SceneScissorPage } from './pages/scene/scissor';
 
 import { HomePage } from './pages/home';
 import { EmptyPage } from './pages/empty';
@@ -84,6 +85,7 @@ export const makePages = () => [
   {path: "/scene/deferred",              title: "Scene - Deferred Renderer",         element: <SceneDeferredPage />},
   {path: "/scene/ssao",                  title: "Scene - SSAO",                      element: <SceneSSAOPage />},
   {path: "/scene/outline",               title: "Scene - Outline",                   element: <SceneOutlinePage />},
+  {path: "/scene/scissor",               title: "Scene - Scissor",                   element: <SceneScissorPage />},
   {path: "/scene/oit",                   title: "Scene - OIT",                       element: <SceneOITPage />},
   {path: "/shader/droste",               title: "Shader - Droste grids",             element: <ShaderDrostePage />},
   {path: "/rtt/accumulate",              title: "RTT - Accumulate",                  element: <RTTAccumulatePage />},

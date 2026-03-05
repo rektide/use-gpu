@@ -1,5 +1,8 @@
 0.20.0-dev
+- `@use-gpu/plot`: Replace `<Scissor>` with `<ScissorBox>` and `<ScissorPlane>`.
 - `@use-gpu/scene`: Add `<Batch>` wrapper which allows scene content to be reused in multiple passes.
+- `@use-gpu/workbench`: Refactor how lights and material shaders interact to simplify late binding.
+- `@use-gpu/workbench`: Redesign the scissor mechanism to allow masks to stack and apply in world-, UV- or ST-space.
 
 0.19.0
 - `@use-gpu/state`: Fix React 19 dev crash when logging cursor props

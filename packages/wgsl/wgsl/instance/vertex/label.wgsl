@@ -20,6 +20,8 @@ use '@use-gpu/wgsl/use/view'::{ getViewResolution, worldToClip, getScreenScale, 
 @optional @link fn getExpand(i: u32) -> f32 { return 0.0; };
 @optional @link fn getFlip(i: u32) -> vec2<f32> { return vec2<f32>(1.0, 1.0); };
 
+@optional @link fn getScissor(world: vec4<f32>, uv: vec4<f32>, st: vec4<f32>) -> vec4<f32> { return vec4<f32>(1.0); };
+
 @optional @link fn attachLabelTo(
   i: u32,
   shape: vec2<f32>,
@@ -39,7 +41,7 @@ use '@use-gpu/wgsl/use/view'::{ getViewResolution, worldToClip, getScreenScale, 
 
   let index = getIndex(instanceIndex);
   let rectangle = getRectangle(instanceIndex);
-  let uv4 = getUV(instanceIndex);
+  let rectangleUV = getUV(instanceIndex);
   let st4 = getST(instanceIndex);
 
   // Clip/view space Y is up in WebGPU, so always flip Y by default.
@@ -64,16 +66,18 @@ use '@use-gpu/wgsl/use/view'::{ getViewResolution, worldToClip, getScreenScale, 
   let origin = ((placement - 1.0) * 0.5 * shape);
 
   let xy = mix(rectangle.xy, rectangle.zw, uv1);
-  let uv = mix(uv4.xy, uv4.zw, uv1);
-  let st = mix(st4.xy, st4.zw, uv1);
+  let uv = mix(rectangleUV.xy, rectangleUV.zw, uv1);
+  let uv4 = vec4<f32>(uv, uv1.xy);
 
+  var worldPosition: vec4<f32>;
   var clipPosition: vec4<f32>;
   if (HAS_ATTACH_LABEL) {
-    clipPosition = attachLabelTo(index, shape, origin, rectangle, xy, depth, glyphScale, offset, flip);
+    worldPosition = attachLabelTo(index, shape, origin, rectangle, xy, depth, glyphScale, offset, flip);
+    clipPosition = worldToClip(worldPosition);
   }
   else {
-    let position = getPosition(index);
-    let center = worldToClip(position);
+    let worldPosition = getPosition(index);
+    let center = worldToClip(worldPosition);
 
     // Lerp between fixed size and full perspective.
     let pixelScale = getScreenScale(center.w, depth);
@@ -89,9 +93,11 @@ use '@use-gpu/wgsl/use/view'::{ getViewResolution, worldToClip, getScreenScale, 
     clipPosition = applyZBias(clipPosition, size * zBias);
   }
 
+  let scissor = getScissor(worldPosition, uv4, st4);
+
   let sdfUV = uv;
   let textureUV = uv;
-  let textureST = st;
+  let textureST = st4.xy;
   let clipUV = vec4<f32>(0.0, 0.0, 1.0, 1.0);
 
   return UIVertex(
@@ -109,6 +115,7 @@ use '@use-gpu/wgsl/use/view'::{ getViewResolution, worldToClip, getScreenScale, 
     vec4<f32>(expand, 0.0, 0.0, 0.0),
     vec4<f32>(0.0),
     color,
+    scissor,
     instanceIndex,
   );
 }

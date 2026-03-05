@@ -15,14 +15,14 @@ import { composeTransform } from '../util/compose';
 import { swizzleMatrix, toBasis, rotateBasis, invertBasis } from '../util/swizzle';
 import { mat4 } from 'gl-matrix';
 
-import { AxesTrait, ObjectTrait } from '../traits';
+import { Axes4DTrait, ObjectTrait } from '../traits';
 
 import { getStereographic4DPosition } from '@use-gpu/wgsl/transform/stereographic-4d.wgsl';
 
 const {signal} = QueueReconciler;
 const makeMat4 = () => mat4.create();
 
-const Traits = combine(AxesTrait, ObjectTrait);
+const Traits = combine(Axes4DTrait, ObjectTrait);
 const useTraits = makeUseTrait(Traits);
 
 export type Stereographic4DProps = TraitProps<typeof Traits> & PropsWithChildren<{

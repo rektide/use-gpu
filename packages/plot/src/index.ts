@@ -9,6 +9,9 @@ export * from './layer/surface';
 export * from './layer/implicit-surface';
 export * from './layer/tick';
 
+export * from './scissor/scissor-box';
+export * from './scissor/scissor-plane';
+
 export * from './shape/arrow';
 export * from './shape/face';
 export * from './shape/label';
@@ -24,7 +27,6 @@ export * from './source/transpose';
 export * from './view/cartesian';
 export * from './view/embedded';
 export * from './view/polar';
-export * from './view/scissor';
 export * from './view/spherical';
 export * from './view/stereographic';
 export * from './view/stereographic-4d';

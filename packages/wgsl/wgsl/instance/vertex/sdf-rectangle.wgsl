@@ -41,6 +41,7 @@ use '@use-gpu/wgsl/use/view'::{ worldToClip, worldToClip3D, to3D, getViewResolut
         vec4<f32>(0.0),
         vec4<f32>(0.0),
         vec4<f32>(0.0),
+        vec4<f32>(0.0),
         0u,
       );
     }
@@ -141,6 +142,7 @@ use '@use-gpu/wgsl/use/view'::{ worldToClip, worldToClip3D, to3D, getViewResolut
     border,
     stroke,
     fill,
+    vec4<f32>(1.0),
     elementIndex,
   );
 }

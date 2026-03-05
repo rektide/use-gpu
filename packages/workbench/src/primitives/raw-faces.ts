@@ -9,9 +9,9 @@ import { resolve } from '@use-gpu/core';
 
 import { FacetSource, useFacetShader } from './hooks/facets';
 import { PickingSource, usePickingShader } from './hooks/picking';
+import { useScissorShader } from './hooks/scissor';
 
 import { useMaterialContext } from '../providers/material-provider';
-import { useScissorContext } from '../providers/scissor-provider';
 import { TransformContextProps } from '../providers/transform-provider';
 
 import { useShader } from '../hooks/useShader';
@@ -137,8 +137,8 @@ export const RawFaces: LiveComponent<RawFacesProps> = memo((props: RawFacesProps
 
   const i = useShaderRef(null, attr.indices);
 
+  // Transformed positions and bounds
   const {transform: xf, differential: xd, bounds: getBounds} = transform ? (useNoCombinedTransform(), transform) : useCombinedTransform();
-  const scissor = useScissorContext();
 
   const positionBounds = mesh?.bounds ?? (attr.positions as any)?.bounds;
   let bounds: Lazy<DataBounds> | null = null;
@@ -149,12 +149,17 @@ export const RawFaces: LiveComponent<RawFacesProps> = memo((props: RawFacesProps
     useNoCallback();
   }
 
+  // Scissor mask
+  const scissor = useScissorShader();
+
+  // Solid or shaded material
   const renderer = shaded ? 'shaded' : 'solid';
   const material = useMaterialContext()[renderer];
+
   const boundVertex = useShader(getFaceVertex, [
-    xf, xd, scissor,
+    xf, xd,
     p, n, t, u, s, g, c, z,
-    i,
+    i, scissor,
   ]);
   const [getVertex, totalCount, instanceDefs] = useInstancedVertex(
     boundVertex,

@@ -11,7 +11,7 @@ import {
 } from '@use-gpu/workbench';
 
 import {
-  RangeContext, Scissor,
+  RangeContext, ScissorBox,
   composeTransform, swizzleMatrix, toBasis, toOrder, rotateBasis, invertBasis,
   AxesTrait, ObjectTrait,
 } from '@use-gpu/plot';
@@ -24,7 +24,6 @@ import { getWebMercatorPosition } from '@use-gpu/wgsl/transform/web-mercator.wgs
 
 const {signal} = QueueReconciler;
 
-const MERCATOR_LOOP = [2, 0, 0, 0];
 const π = Math.PI;
 const makeMat4 = () => mat4.create();
 
@@ -133,7 +132,7 @@ export const WebMercator: LiveComponent<WebMercatorProps> = (props: WebMercatorP
 
   const context = useCombinedEpsilonTransform(xform, e);
 
-  const view = scissor ? use(Scissor, {range: scissorRange, loop: MERCATOR_LOOP, children}) : children;
+  const view = scissor ? use(ScissorBox, {range: scissorRange, children}) : children;
 
   return [
     signal(),

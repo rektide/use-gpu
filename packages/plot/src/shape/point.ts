@@ -6,7 +6,7 @@ import { makeUseTrait, shouldEqual, sameShallow } from '@use-gpu/traits/live';
 import { adjustSchema, schemaToArchetype, schemaToAttributes, toCPUDims, getTensorLength, getUniformDims } from '@use-gpu/core';
 import { yeet, memo, useOne } from '@use-gpu/live';
 
-import { useInspectHoverable, useMaterialContext, useNoMaterialContext, useTransformContext, POINT_SCHEMA, LayerReconciler } from '@use-gpu/workbench';
+import { useInspectHoverable, useMaterialContext, useNoMaterialContext, useTransformContext, useScissorContext, POINT_SCHEMA, LayerReconciler } from '@use-gpu/workbench';
 
 import { PointTraits } from '../traits';
 
@@ -48,6 +48,7 @@ export const Point: LiveComponent<PointProps> = memo((props) => {
   const hovered = useInspectHoverable();
   if (hovered) flags.mode = "debug";
 
+  const scissor = useScissorContext();
   const context = useTransformContext();
 
   const material = flags.shaded ? useMaterialContext() : (useNoMaterialContext(), undefined);
@@ -73,6 +74,7 @@ export const Point: LiveComponent<PointProps> = memo((props) => {
       material,
       refs,
       schema,
+      scissor,
       sources,
       transform: nonlinear ?? (context.key ? context : undefined),
       zIndex,

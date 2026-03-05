@@ -11,6 +11,7 @@
   fragBorder: vec4<f32>,
   fragStroke: vec4<f32>,
   fragFill: vec4<f32>,
+  fragScissor: vec4<f32>,
 ) -> vec4<f32> {};
 
 @fragment
@@ -28,9 +29,9 @@ fn main(
   @location(10) @interpolate(flat) fragBorder: vec4<f32>,
   @location(11) @interpolate(flat) fragStroke: vec4<f32>,
   @location(12) @interpolate(flat) fragFill: vec4<f32>,
+  @location(13) @interpolate(flat) fragScissor: vec4<f32>,
 ) -> @location(0) vec4<f32> {
-
-  return getFragment(
+  let outColor = getFragment(
     fragUV,
     fragTextureUV,
     fragTextureST,
@@ -44,5 +45,10 @@ fn main(
     fragBorder,
     fragStroke,
     fragFill,
+    fragScissor,
   );
+
+  if (HAS_ALPHA_TO_DISCARD) { if (outColor.a <= 0.0) { discard; } }
+  
+  return outColor;
 }

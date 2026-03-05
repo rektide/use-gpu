@@ -4,6 +4,8 @@ use '@use-gpu/wgsl/use/color'::{ premultiply };
 @optional @link fn getTexture(uv: vec2<f32>) -> vec4<f32> { return vec4<f32>(0.0, 0.0, 0.0, 0.0); };
 @optional @link fn getMask(color: vec4<f32>, uv: vec4<f32>, st: vec4<f32>) -> vec4<f32> { return color; }
 
+@optional @link fn getScissor(color: vec4<f32>, scissor: vec4<f32>) -> vec4<f32> { return color; }
+
 @export fn getSDFRectangleFragment(
   uv: vec2<f32>,
   textureUV: vec2<f32>,
@@ -18,6 +20,7 @@ use '@use-gpu/wgsl/use/color'::{ premultiply };
   border: vec4<f32>,
   stroke: vec4<f32>,
   fill: vec4<f32>,
+  scissor: vec4<f32>,
 ) -> vec4<f32> {
   var fillColor = fill;
   var strokeColor = stroke;
@@ -79,7 +82,7 @@ use '@use-gpu/wgsl/use/color'::{ premultiply };
   }
 
   // Clipping this late because sooner than this causes issues in edge pixels
-  if (uv.x < clipUV.x || uv.y < clipUV.y || uv.x > clipUV.z || uv.y > clipUV.w) { discard; }
+  if (uv.x < clipUV.x || uv.y < clipUV.y || uv.x > clipUV.z || uv.y > clipUV.w) { return vec4<f32>(0.0); }
 
   var mask = clamp(sdf.outer, 0.0, 1.0);
 
@@ -105,7 +108,7 @@ use '@use-gpu/wgsl/use/color'::{ premultiply };
       if (sdf.inner > -0.5) { mark = mark2 + mark * 0.5; }
     }
   }
-  if (mask == 0.0 && mark == 0.0) { discard; }
+  if (mask == 0.0 && mark == 0.0) { return vec4<f32>(0.0); }
 
   // Blend stroke/fill
   var color = fillColor;
@@ -123,6 +126,10 @@ use '@use-gpu/wgsl/use/color'::{ premultiply };
 
   if (HAS_MASK) {
     color = getMask(color, vec4<f32>(textureUV, 0.0, 0.0), vec4<f32>(textureST, 0.0, 0.0));
+  }
+
+  if (HAS_SCISSOR) {
+    color = getScissor(color, scissor);
   }
 
   if (!HAS_ALPHA_TO_COVERAGE) {

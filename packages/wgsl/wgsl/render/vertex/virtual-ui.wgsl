@@ -18,6 +18,7 @@ struct VertexOutput {
   @location(10) @interpolate(flat) fragBorder: vec4<f32>,
   @location(11) @interpolate(flat) fragStroke: vec4<f32>,
   @location(12) @interpolate(flat) fragFill: vec4<f32>,
+  @location(13) @interpolate(flat) fragScissor: vec4<f32>,
 };
 
 @vertex
@@ -43,5 +44,6 @@ fn main(
     v.border,
     toColorSpace(v.stroke),
     toColorSpace(v.fill),
+    v.scissor,
   );
 }

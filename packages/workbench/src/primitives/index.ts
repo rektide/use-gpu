@@ -8,6 +8,7 @@ export * from './geometry/util';
 
 export * from './hooks/facets';
 export * from './hooks/picking';
+export * from './hooks/scissor';
 
 export * from './raw-arrows';
 export * from './raw-faces';

@@ -56,7 +56,7 @@ const SMOOTH_TANGENTS = true;
   let bitangent = cross(normal, pt.t);
   let worldPos = pt.p + pt.t * finalUV.x + bitangent * finalXY.y;
 
-  return worldToClip(vec4<f32>(worldPos, 1.0));
+  return vec4<f32>(worldPos, 1.0);
 };
 
 struct ArcSample {

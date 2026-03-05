@@ -8,6 +8,7 @@ import { memo, useCallback, useMemo, useNoCallback } from '@use-gpu/live';
 
 import { FacetSource, useFacetShader } from './hooks/facets';
 import { PickingSource, usePickingShader } from './hooks/picking';
+import { useScissorShader } from './hooks/scissor';
 
 import { usePipelineOptions, PipelineOptions } from '../hooks/usePipelineOptions';
 import { useInstancedVertex } from '../hooks/useInstancedVertex';
@@ -121,6 +122,7 @@ export const RawLabels: LiveComponent<RawLabelsProps> = memo((props: RawLabelsPr
 
   const q = useShaderRef(props.flip);
 
+  // Transformed positions and bounds
   const {positions, bounds: getBounds} = useApplyTransform(p, transform);
 
   let bounds: Lazy<DataBounds> | null = null;
@@ -134,8 +136,12 @@ export const RawLabels: LiveComponent<RawLabelsProps> = memo((props: RawLabelsPr
     useNoCallback();
   }
 
+  // Scissor mask
+  const scissor = useScissorShader();
+
   const ind = i ? useShader(getInstanceLookupIndex, [i]) : (useNoShader(), undefined);
-  const boundVertex = useShader(getLabelVertex, [i, r, u, s, l, a, positions, c, o, w, d, z, f, e, q, attachTo]);
+
+  const boundVertex = useShader(getLabelVertex, [i, r, u, s, l, a, positions, c, o, w, d, z, f, e, q, scissor, attachTo]);
   const [getVertex, totalCount, instanceDefs] = useInstancedVertex(boundVertex, instance, instances, instanceCount, ind);
 
   const getPicking = usePickingShader(props);
