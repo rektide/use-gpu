@@ -1,7 +1,7 @@
 import type { LC, PropsWithChildren } from '@use-gpu/live';
 import type { ShaderModule } from '@use-gpu/shader';
 
-import { provide, useContext, useMemo, useOne, makeContext } from '@use-gpu/live';
+import { provide, useContext, useMemo, useOne, useNoMemo, useNoOne, makeContext } from '@use-gpu/live';
 import { bindBundle } from '@use-gpu/shader/wgsl';
 
 import { SHADOW_PAGE } from '../render/light/light-data';
@@ -20,6 +20,7 @@ import { applySpotShadow as applySpotShadowWGSL } from '@use-gpu/wgsl/shadow/spo
 export type LightMaterialContextProps = {
   bindApplyMaterial: (s: ShaderModule) => ShaderModule,
   useApplyMaterial: (s: ShaderModule) => ShaderModule,
+  useNoApplyMaterial: () => void,
 };
 
 export const DEFAULT_LIGHT_MATERIAL_CONTEXT = {
@@ -30,6 +31,8 @@ export const DEFAULT_LIGHT_MATERIAL_CONTEXT = {
 
   useApplyMaterial: (applyMaterial: ShaderModule) =>
     useOne(() => DEFAULT_LIGHT_MATERIAL_CONTEXT.bindApplyMaterial(applyMaterial), applyMaterial),
+
+  useNoApplyMaterial: useNoOne,
 };
 
 export const LightMaterialContext = makeContext<LightMaterialContextProps>(DEFAULT_LIGHT_MATERIAL_CONTEXT, 'LightMaterialContext');
@@ -69,7 +72,7 @@ export const LightMaterialProvider: LC<LightMaterialProviderProps> = (props: Lig
       // eslint-disable-next-line react-hooks/exhaustive-deps
       useMemo(() => bindApplyMaterial(applyMaterial), [bindApplyMaterial, applyMaterial]);
 
-    return {bindApplyMaterial, useApplyMaterial};
+    return {bindApplyMaterial, useApplyMaterial, useNoApplyMaterial: useNoMemo};
   }, shadows);
 
   return (

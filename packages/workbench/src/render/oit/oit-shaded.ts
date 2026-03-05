@@ -9,6 +9,7 @@ import { getShader } from '../../hooks/useShader';
 import { drawCall } from '../../queue/draw-call';
 import { getShaderLabel } from '../../pass/util';
 
+import { useLightMaterialContext } from '../../providers/light-material-provider';
 import { usePassContext } from '../../providers/pass-provider';
 
 import renderVirtualShaded from '@use-gpu/wgsl/render/vertex/virtual-shaded.wgsl';
@@ -31,7 +32,7 @@ export const OITShadedRender: LiveComponent<OITShadedRenderProps> = (props: OITS
       getVertex,
       getSurface,
       getLight,
-      applyLights,
+      applyMaterial,
       applyEnvironment,
     },
     defines,
@@ -44,6 +45,9 @@ export const OITShadedRender: LiveComponent<OITShadedRenderProps> = (props: OITS
     options: {ssao: ssaoOptions},
   } = usePassContext();
   
+  const {useApplyMaterial, useNoApplyMaterial} = useLightMaterialContext();
+  const applyLights = applyMaterial ? useApplyMaterial(applyMaterial) : (useNoApplyMaterial(), null);
+
   if (!oit) throw new Error("OIT mode used inside a pass without oit={true}")
 
   const [renderContext] = oit;
