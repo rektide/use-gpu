@@ -12,13 +12,14 @@ export type ScissorPlaneProps = PropsWithChildren<{
   matrix?: mat4,
   normal?: VectorLike,
   offset?: number,
+  channel?: number,
 
   bias?: number,
   mode?: ScissorMode,
 }>;
 
 export const ScissorPlane: LC<ScissorPlaneProps> = (props: ScissorPlaneProps) => {
-  const {matrix, mode, normal, offset = 0, bias = 0, children} = props;
+  const {matrix, mode, normal, offset = 0, channel = -1, bias = 0, children} = props;
 
   const xform = useCombinedMatrix(matrix);
 
@@ -40,7 +41,7 @@ export const ScissorPlane: LC<ScissorPlaneProps> = (props: ScissorPlaneProps) =>
     return vec4.fromValues(n[0], n[1], n[2], o);
   }, [xform, normal, offset]);
 
-  const bound = useShader(getScissorPlane, useShaderRefs<number | vec4>(plane, bias));
+  const bound = useShader(getScissorPlane, useShaderRefs<number | vec4>(plane, channel, bias));
   const scissor = useCombinedScissor(bound, mode);
 
   return provide(ScissorContext, scissor, children);

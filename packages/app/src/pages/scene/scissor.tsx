@@ -86,8 +86,8 @@ export const SceneScissorPage: LC = () => {
           <AmbientLight intensity={0.1} />
           <Environment preset="road" gain={2}>
 
-            <ScissorPlane matrix={matrices[0]} normal={[1, 0, 0]}>
-              <ScissorPlane matrix={matrices[1]} normal={[1, 0, 0]}>
+            <ScissorPlane matrix={matrices[0]} normal={[1, 0, 0]} channel={0}>
+              <ScissorPlane matrix={matrices[1]} normal={[1, 0, 0]} channel={1}>
                 {mesh}
               </ScissorPlane>
             </ScissorPlane>
