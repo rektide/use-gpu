@@ -58,7 +58,7 @@ export type RawLinesProps = {
   trims?: ShaderSource,
   sizes?: ShaderSource,
 
-  instance?: number,
+  instance?: Lazy<number>,
   instances?: ShaderSource,
   transform?: TransformContextProps | ShaderModule,
 

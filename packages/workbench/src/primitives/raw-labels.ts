@@ -73,7 +73,7 @@ export type RawLabelsProps = {
   colors?: ShaderSource,
   expands?: ShaderSource,
 
-  instance?: number,
+  instance?: Lazy<number>,
   instances?: ShaderSource,
   transform?: TransformContextProps,
 

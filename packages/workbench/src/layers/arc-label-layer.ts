@@ -67,7 +67,7 @@ export type ArcLabelLayerProps = RawLabelsFlags & {
   weight?: string | number,
   style?: string,
 
-  instance?: number,
+  instance?: Lazy<number>,
   instances?: ShaderSource,
   transform?: TransformContextProps,
 

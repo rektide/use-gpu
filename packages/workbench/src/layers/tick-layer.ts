@@ -34,7 +34,7 @@ export type TickLayerProps = RawLinesFlags & {
   offsets?: ShaderSource,
   tangents?: ShaderSource,
 
-  instance?: number,
+  instance?: Lazy<number>,
   instances?: ShaderSource,
   transform?: TransformContextProps,
 

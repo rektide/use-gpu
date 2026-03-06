@@ -59,7 +59,7 @@ export type RawArrowsProps = {
   depths?:    ShaderSource,
   zBiases?:   ShaderSource,
 
-  instance?: number,
+  instance?: Lazy<number>,
   instances?: ShaderSource,
   transform?: TransformContextProps | ShaderModule,
 

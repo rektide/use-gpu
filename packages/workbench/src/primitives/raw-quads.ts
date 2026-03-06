@@ -54,7 +54,7 @@ export type RawQuadsProps = {
   mask?: ShaderSource,
   raytrace?: ShaderSource,
 
-  instance?: number,
+  instance?: Lazy<number>,
   instances?: ShaderSource,
   transform?: TransformContextProps,
 

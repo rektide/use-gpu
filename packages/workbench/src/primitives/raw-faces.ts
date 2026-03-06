@@ -57,7 +57,7 @@ export type RawFacesProps = {
   zBiases?: ShaderSource,
 
   indices?: ShaderSource,
-  instance?: number,
+  instance?: Lazy<number>,
   instances?: ShaderSource,
   transform?: TransformContextProps,
 

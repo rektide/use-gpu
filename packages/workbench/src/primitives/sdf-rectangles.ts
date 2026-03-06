@@ -42,7 +42,7 @@ export type SDFRectanglesProps = {
   repeats?: ShaderSource,
   sdfs?: ShaderSource,
 
-  instance?: number,
+  instance?: Lazy<number>,
   instances?: ShaderSource,
   transform?: TransformContextProps | ShaderModule,
 
