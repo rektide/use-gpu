@@ -62,6 +62,14 @@ const ROTATION_KEYFRAMES = [
   [ 6, [0, 360, 0]],
 ] as Keyframe<[number, number, number]>[];
 
+const SHADOW_MAP_DIRECTIONAL = {
+  size: [2048, 2048],
+  span: [50, 50],
+  depth: [0, 100],
+  bias: [1/4096, 1/512, 0],
+  blur: 4,
+};
+
 export const RTTCubeTargetPage: LC = () => {
 
   return (<>
@@ -105,7 +113,14 @@ const RTTCubeView: LC<RTTCubeViewProps> = (props: RTTCubeViewProps) => {
   const getRandomOffset = (i: number) => randomOffsets[i % randomOffsets.length];
   const getRandomRotation = (i: number) => randomRotations[i % randomRotations.length];
 
-  const lights = <DirectionalLight position={[1, 3, 2]} color={[1, 1, 1]} intensity={.25} />;
+  const lights = (
+    <DirectionalLight
+      position={[10, 30, 20]}
+      color={[1, 1, 1]}
+      intensity={.25}
+      shadowMap={SHADOW_MAP_DIRECTIONAL}
+    />
+  );
 
   const scene = useMemo(() => (
     <Environment preset='pisa'>
@@ -166,7 +181,7 @@ const RTTCubeView: LC<RTTCubeViewProps> = (props: RTTCubeViewProps) => {
           </RenderToTexture>
 
           <Camera>
-            <Pass lights ssao={1}>
+            <Pass lights shadows ssao={1}>
               {lights}
               {batched}
 
