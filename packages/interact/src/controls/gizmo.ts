@@ -234,7 +234,7 @@ export const GizmoMatrix: LC<GizmoMatrixProps> = (props: GizmoMatrixProps) => {
     nonUniform = typeof scale === 'object',
 
     style = DEFAULT_GIZMO_STYLE,
-    size = .1,
+    size = 100,
   } = props;
 
   // Gizmo frame

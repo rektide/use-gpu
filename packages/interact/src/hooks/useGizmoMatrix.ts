@@ -18,6 +18,8 @@ export const useGizmoMatrix = (opts: GizmoMatrixOptions) => {
   const parent = useMatrixContext();
   return useMemo(() => {
     const pvm = uniforms.projectionViewMatrix.current;
+    const vws = uniforms.viewWorldScale.current;
+    const vpr = uniforms.viewPixelRatio.current;
 
     // Distance of gizmo to view (for absolute size)
     const p = vec4.fromValues(0, 0, 0, 1);
@@ -25,16 +27,18 @@ export const useGizmoMatrix = (opts: GizmoMatrixOptions) => {
     if (parent) vec4.transformMat4(p, p, parent);
     vec4.transformMat4(p, p, pvm);
 
-    const vz = p[3];
+    // Match view.wgsl::getWorldScale
+    const vw = pvm[2*4+3] ? p[3] : 1;
+    const vz = vpr * vws[0] * vw;
     const s = size * vz;
 
     // Orientation flipping relative to view
-    const v = vec3.clone(uniforms.viewPosition.current as vec3);
+    const v = vec4.clone(uniforms.viewPosition.current as vec4);
     const i = mat4.create();
 
     const xform = parent ? mat4.multiply(mat4.create(), parent, matrix) : matrix;
     mat4.invert(i, xform);
-    vec3.transformMat4(v, v, i);
+    vec4.transformMat4(v, v, i);
 
     const sign = (x: number) => x ? Math.sign(x) : 1;
 

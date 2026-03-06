@@ -95,6 +95,8 @@ const Camera = ({children}: PropsWithChildren<object>) => (
         phi={phi}
         theta={theta}
         target={target}
+        dolly={0.5}
+        fov={Math.PI * 1/3}
       >
         {children}
       </OrbitCamera>
