@@ -76,7 +76,7 @@ export const makeFiberQueue = (init?: LiveFiber<any>[]): FiberQueue => {
     }
 
     // Scan
-    let q = queue;
+    let q: Q | null = queue;
     let qp = null;
     while (q) {
       if (q.fiber === fiber) {
