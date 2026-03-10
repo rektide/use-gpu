@@ -43,7 +43,9 @@ export const makeFiberQueue = (init?: LiveFiber<any>[]): FiberQueue => {
       return;
     }
 
-    if (!queue.next) return;
+    if (!queue.next) {
+      return;
+    }
 
     // Skip ahead
     let q = queue;
@@ -66,27 +68,22 @@ export const makeFiberQueue = (init?: LiveFiber<any>[]): FiberQueue => {
   const remove = (fiber: LiveFiber<any>) => {
     if (!queue) return;
     if (!set.has(fiber)) return;
-    set.delete(fiber);
 
     // Pop
     if (queue.fiber === fiber) {
-      if (hint === queue) hint = hint.next;
-
-      queue = queue.next;
-      if (!queue) tail = null;
-
+      unlink(queue, null);
       return;
     }
 
+    // Scan
     let q = queue;
-    while (q.next) {
-      const qn = q.next;
-      if (qn.fiber === fiber) {
-        if (hint === qn) hint = hint.next;
-        q.next = qn.next;
-        if (!q.next) tail = q;
+    let qp = null;
+    while (q) {
+      if (q.fiber === fiber) {
+        unlink(q, qp);
         return;
       }
+      qp = q;
       q = q.next;
     }
   }
@@ -106,14 +103,9 @@ export const makeFiberQueue = (init?: LiveFiber<any>[]): FiberQueue => {
       }
       if (isSubNode(fiber, q.fiber)) {
         list.push(q.fiber);
-        if (qp) {
-          qp.next = q.next;
-          q = q.next;
-        }
-        else {
-          pop();
-          q = q.next;
-        }
+        unlink(q, qp);
+        q = q.next;
+        continue;
       }
       break;
     }
@@ -146,14 +138,18 @@ export const makeFiberQueue = (init?: LiveFiber<any>[]): FiberQueue => {
     if (!queue) return null;
 
     const q = queue;
-    queue = q.next;
-
-    if (hint === q) hint = hint.next;
-    if (!queue) tail = null;
-
-    set.delete(q.fiber);
-
+    unlink(q, null);
     return q.fiber;
+  }
+
+  // Unlink node from queue
+  const unlink = (q: Q, from: Q | null) => {
+    if (from) from.next = q.next;
+    else queue = q.next;
+
+    if (hint === q) hint = q.next;
+    if (tail === q) tail = from;
+    set.delete(q.fiber);
   }
 
   if (init) for (const i of init) insert(i);
