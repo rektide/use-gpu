@@ -1,4 +1,5 @@
 0.20.0-dev
+- `@use-gpu/live`: Fix issue with quoted fibers not running if re-ordering mid-run.
 - `@use-gpu/plot`: Replace old `<Scissor>` with oriented `<ScissorBox>` and `<ScissorPlane>`.
 - `@use-gpu/scene`: Add `<Batch>` wrapper which allows scene content to be reused in multiple passes.
 - `@use-gpu/workbench`: Refactor how lights and material shaders are tracked to simplify late binding.
