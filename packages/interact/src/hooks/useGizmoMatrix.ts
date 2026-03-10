@@ -1,5 +1,5 @@
 import { useMemo } from '@use-gpu/live';
-import { useMatrixContext, useViewContext, usePerFrame } from '@use-gpu/workbench';
+import { useMatrixContext, useViewContext, usePerViewFrame } from '@use-gpu/workbench';
 import { mat4, vec4 } from 'gl-matrix';
 
 type GizmoMatrixOptions = {
@@ -13,7 +13,7 @@ export const useGizmoMatrix = (opts: GizmoMatrixOptions) => {
   const {matrix, size, flip = false} = opts;
   
   const {uniforms} = useViewContext();
-  const frameCount = usePerFrame();
+  const frameCount = usePerViewFrame();
 
   const parent = useMatrixContext();
   return useMemo(() => {

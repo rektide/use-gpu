@@ -388,7 +388,7 @@ export const GizmoPlane: LC<GizmoAxisProps> = (props: GizmoAxisProps) => {
   const styled = useElementStyle(element, style);
 
   const axes = ORTHO_AXES_XYZ[axis];
-  const [plane, a, b, c] = useMemo(() => {
+  const [plane, polygon] = useMemo(() => {
 
     const a = Z.slice() as XYZ;
     const b = Z.slice() as XYZ;
@@ -401,8 +401,8 @@ export const GizmoPlane: LC<GizmoAxisProps> = (props: GizmoAxisProps) => {
 
     const plane: XYZW = [0, 0, 0, 0];
     plane[axis] = 1;
-    
-    return [plane, a, b, c];
+
+    return [plane, [Z, a, b, c]];
   }, [axis, axes]);
 
   const pickConstraint = useOne(() => planeConstraint(plane), plane);
@@ -433,7 +433,7 @@ export const GizmoPlane: LC<GizmoAxisProps> = (props: GizmoAxisProps) => {
         return [
           hovered ? use(Cursor, {cursor: 'pointer'}) : null,
           use(Polygon, {
-            positions: [Z, a, b, c],
+            positions: polygon,
             ...props,
 
             depthTest: false,
@@ -442,7 +442,7 @@ export const GizmoPlane: LC<GizmoAxisProps> = (props: GizmoAxisProps) => {
           }),
           use(Polygon, {
             id,
-            positions: [Z, a, b, c],
+            positions: polygon,
             ...props,
             width: props.range,
             mode: 'picking',
