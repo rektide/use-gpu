@@ -1,22 +1,24 @@
 0.20.0-dev
-- `@use-gpu/live`: Fix issue with quoted fibers not running if re-ordering mid-run.
-- `@use-gpu/plot`: Replace old `<Scissor>` with oriented `<ScissorBox>` and `<ScissorPlane>`.
-- `@use-gpu/scene`: Add `<Batch>` wrapper which allows scene content to be reused in multiple passes.
-- `@use-gpu/workbench`: Refactor how lights and material shaders are tracked to simplify late binding.
-- `@use-gpu/workbench`: Redesign the scissor mechanism to allow masks to stack and apply in world-, UV- or ST-space.
-- `@use-gpu/workbench`: Improved UVs for `<LabelLayer>`, now supports scissor masks.
+- `@use-gpu/live`: Fix issue with quoted fibers not running if re-ordering mid-run
+- `@use-gpu/plot`: Replace old `<Scissor>` with oriented `<ScissorBox>` and `<ScissorPlane>`
+- `@use-gpu/scene`: Add `<Batch>` wrapper which allows scene content to be reused in multiple passes
+- `@use-gpu/workbench`: Refactor how lights and material shaders are tracked to simplify late binding
+- `@use-gpu/workbench`: Redesign the scissor mechanism to allow masks to stack and apply in world-, UV- or ST-space
+- `@use-gpu/workbench`: Improved UVs for `<LabelLayer>`, now supports scissor masks
+- `@use-gpu/webgpu`: Allow for dynamic config based on adapter metadata
+- `@use-gpu/webgpu`: Add `onError` callback to `<WebGPU>` device wrapper
 
 0.19.0
 - `@use-gpu/state`: Fix React 19 dev crash when logging cursor props
 - `@use-gpu/webgpu`: Expose `requiredLimits` to `<WebGPU>`
-- `@use-gpu/workbench`: Default full screen pass to `alphaToDiscard = false`.
+- `@use-gpu/workbench`: Default full screen pass to `alphaToDiscard = false`
 - `@use-gpu/workbench`: Add `gestureX` / `gestureY` props to `pointermove` events to detect micro drags
 - `@use-gpu/workbench`: Make pointer `capture` optional in `<Pick>` to allow for passive camera controls
-- `@use-gpu/workbench`: Replace `<ComputeLoop>` with `<DispatchLoop>` for offscreen render loops.
-- `@use-gpu/workbench`: Add `useEventEffect` equivalent for use with Event Provider.
-- `@use-gpu/workbench`: Add `source` to global canvas rendering context.
-- `@use-gpu/workbench`: Add `<Screenshot>` component to save the current render context as a screenshot.
-- `@use-gpu/workbench`: Split `<Loop>` into `<SyncLoop>` (requestAnimationFrame) and `<Loop>` (decimation and convergence).
+- `@use-gpu/workbench`: Replace `<ComputeLoop>` with `<DispatchLoop>` for offscreen render loops
+- `@use-gpu/workbench`: Add `useEventEffect` equivalent for use with Event Provider
+- `@use-gpu/workbench`: Add `source` to global canvas rendering context
+- `@use-gpu/workbench`: Add `<Screenshot>` component to save the current render context as a screenshot
+- `@use-gpu/workbench`: Split `<Loop>` into `<SyncLoop>` (requestAnimationFrame) and `<Loop>` (decimation and convergence)
 
 0.18.0
 - `@use-gpu/core`: Improve near/far planes of `dolly` zoom on `<OrbitCamera>`
