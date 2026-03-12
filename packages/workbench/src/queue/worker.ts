@@ -1,10 +1,31 @@
 import { wrap } from 'comlink';
 import { seq } from '@use-gpu/core';
 
+type CPUConcurrency = {
+  occupancy: number,
+  reserve: number,
+};
+
+const CONCURRENCY_DEFAULTS = {
+  occupancy: 0.8,
+  reserve: 2,
+};
+
 // Estimate available CPU concurrency
-export const getCPUConcurrency = () => (
-  Math.max(1, Math.min(navigator.hardwareConcurrency * 0.8, navigator.hardwareConcurrency - 2))
-);
+export const getCPUConcurrency = (options?: CPUConcurrency) => {
+  const {
+    occupancy,
+    reserve,
+  } = {...CONCURRENCY_DEFAULTS, ...options};
+
+  return Math.max(
+    1,
+    Math.min(
+      navigator.hardwareConcurrency * occupancy,
+      navigator.hardwareConcurrency - reserve,
+    )
+  );
+};
 
 export type Dispatcher = {
   terminate: () => void,
@@ -13,7 +34,7 @@ export type Dispatcher = {
 
 type QueuedCall = { method: string, args: any[], resolve: (t: any) => void};
 
-export const makeDispatch = <T>(
+export const makeWorkerDispatch = <T>(
   make: () => Worker,
   n: number = getCPUConcurrency(),
 ): T & Dispatcher => {

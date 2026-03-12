@@ -5,15 +5,13 @@ import type { DistanceLODNode, MVTStyleSheet, QuadTreeKey, QuadTreeNode, QuadTre
 
 import { toDataBounds } from '@use-gpu/core';
 import { use, fragment, useResource } from '@use-gpu/live';
-import { AABBHelper, Data, PointLayer, LineLayer, FaceLayer, LabelLayer, ArcLabelLayer, SDFFontProvider } from '@use-gpu/workbench';
+import { AABBHelper, Data, PointLayer, LineLayer, FaceLayer, LabelLayer, ArcLabelLayer, SDFFontProvider, makeWorkerDispatch } from '@use-gpu/workbench';
 
 import { useTileContext } from './providers/tile-provider';
 import { useMVTStyleContext } from './providers/mvt-style-provider';
 
 import { QuadTree } from './quadtree';
 import { SCHEMAS, MVTAggregates } from './util/mvtile';
-
-import { makeDispatch } from './worker/dispatch';
 
 //const URLS = new Set();
 
@@ -66,7 +64,7 @@ export const MVTiles: LC<MVTilesProps> = (props: MVTilesProps) => {
   const {getMVT} = useTileContext();
 
   const worker = useResource((dispose) => {
-    const worker = makeDispatch<TileWorker>(
+    const worker = makeWorkerDispatch<TileWorker>(
       () => new Worker(new URL('./worker/worker.js', import.meta.url)),
     );
     dispose(worker.terminate);
