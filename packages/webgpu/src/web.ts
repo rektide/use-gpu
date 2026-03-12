@@ -1,11 +1,13 @@
 import type { GPUDeviceMount } from './types';
 
-// Mount GPU device using navigator context
-export const mountGPUDevice = async (
-  requiredFeatures: GPUFeatureName[] = [],
-  optionalFeatures: GPUFeatureName[] = [],
-  requiredLimits: Record<string, number> = {},
-): Promise<GPUDeviceMount> => {
+export type GPUDeviceOptions = {
+  required: GPUFeatureName[],
+  optional: GPUFeatureName[],
+  limits: Record<string, number>,
+};
+
+// Get GPU adapter from navigator
+export const getGPUAdapter = async () => {
   if (!navigator.gpu) throw new Error("WebGPU not supported in browser");
 
   const adapter = await navigator.gpu.requestAdapter({
@@ -13,12 +15,22 @@ export const mountGPUDevice = async (
   });
   if (!adapter) throw new Error("Cannot get WebGPU adapter");
 
-  const features = requiredFeatures.slice();
-  for (const f of optionalFeatures) if (adapter.features.has(f)) features.push(f);
+  return adapter;
+}
+
+// Mount GPU device using adapter
+export const mountGPUDevice = async (
+  adapter: GPUAdapter,
+  options: GPUDeviceOptions,
+): Promise<GPUDeviceMount> => {
+  const {required, optional, limits} = options;
+
+  const features = required.slice();
+  for (const f of optional) if (adapter.features.has(f)) features.push(f);
 
   const device = await adapter.requestDevice({
     requiredFeatures: features,
-    requiredLimits,
+    requiredLimits: limits,
   });
   if (!device) throw new Error("Cannot get WebGPU device");
 
