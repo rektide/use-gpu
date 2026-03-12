@@ -16,7 +16,7 @@
 
   if (channel == -1) {
     let na = abs(normal);
-    let ma = max(normal.x, max(normal.y, normal.z));
+    let ma = max(na.x, max(na.y, na.z));
     if (ma == na.x) {
       channel = 0;
     }
