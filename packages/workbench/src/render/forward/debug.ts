@@ -38,7 +38,7 @@ export const DebugRender: LiveComponent<DebugRenderProps> = (props: DebugRenderP
 
   if (gV == null) throw new Error("No vertex shader provided");
 
-  const topology = (propPipeline as any)?.primitive?.topology ?? 'triangle-list';
+  const propTopology = (propPipeline as any)?.primitive?.topology ?? 'triangle-list';
 
   const device = useDeviceContext();
   const renderContext = useRenderContext();
@@ -48,13 +48,16 @@ export const DebugRender: LiveComponent<DebugRenderProps> = (props: DebugRenderP
   const vertexShader = renderVirtualSolid;
   const fragmentShader = renderFragmentSolid;
 
-  const pipeline = useOne(() => patch(propPipeline, {primitive: {topology: 'triangle-strip'}}), propPipeline);
-
   // Binds links into shader
-  const [v, f, vertexCount, instanceCount, wireframeCommand, wireframeIndirect] = useMemo(() => {
+  const [
+    v, f,
+    vertexCount, instanceCount, topology,
+    wireframeCommand, wireframeIndirect,
+  ] = useMemo(() => {
     let getVertex = gV;
     let vertexCount = vC;
     let instanceCount = iC;
+    let topology = propTopology;
     let wireframeCommand = null;
     let wireframeIndirect = null;
 
@@ -64,6 +67,7 @@ export const DebugRender: LiveComponent<DebugRenderProps> = (props: DebugRenderP
         getVertex,
         wireframeCommand,
         wireframeIndirect,
+        topology,
         // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
       } = getWireframeIndirect(device, gV!, indirect, topology));
     } else  {
@@ -71,6 +75,7 @@ export const DebugRender: LiveComponent<DebugRenderProps> = (props: DebugRenderP
         getVertex,
         vertexCount,
         instanceCount,
+        topology,
         // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
       } = getWireframe(gV!, vC, iC, topology));
     }
@@ -78,8 +83,10 @@ export const DebugRender: LiveComponent<DebugRenderProps> = (props: DebugRenderP
     const links = {getVertex};
     const v = bindBundle(vertexShader, links);
     const f = fragmentShader;
-    return [v, f, vertexCount, instanceCount, wireframeCommand, wireframeIndirect];
-  }, [device, vertexShader, fragmentShader, gV, vC, iC, indirect, topology]);
+    return [v, f, vertexCount, instanceCount, topology, wireframeCommand, wireframeIndirect];
+  }, [device, vertexShader, fragmentShader, gV, vC, iC, propTopology, indirect]);
+
+  const pipeline = useMemo(() => patch(propPipeline, {primitive: {topology}}), [propPipeline, topology]);
 
   const defs = useOne(() => ({...defines, HAS_SCISSOR: !!defines.HAS_SCISSOR}), defines);
 

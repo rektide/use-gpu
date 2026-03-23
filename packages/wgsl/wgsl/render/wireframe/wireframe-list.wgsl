@@ -59,10 +59,11 @@ use '@use-gpu/wgsl/geometry/line'::{ getLineJoin };
   let lineWidth = getViewPixelRatio() * 2.0;
   var join: vec3<f32>;
   if (ij.x > 0u) {
-    join = getLineJoin(left, right, other, f32(ij.x) - 1.0, xy.y, lineWidth, 3, 0);
+    let arc = (f32(ij.x) - 1.0) / 2.0;
+    join = getLineJoin(left, right, other, arc, xy.y, lineWidth, 3, 1);
   }
   else {
-    join = getLineJoin(other, left, right, 1.0, xy.y, lineWidth, 3, 0);
+    join = getLineJoin(other, left, right, 1.0, xy.y, lineWidth, 3, 1);
   }
 
   return SolidVertex(

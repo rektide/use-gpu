@@ -30,7 +30,7 @@ export const getWireframe = (
     instanceSize = edges;
   }
   else /*if (topology === 'triangle-list')*/ {
-    vertexCount = 12;
+    vertexCount = 6;
     instanceCount = () => resolve(v) * resolve(i);
     instanceSize = () => resolve(v);
   }
@@ -42,7 +42,7 @@ export const getWireframe = (
     getVertex: bound,
     vertexCount,
     instanceCount,
-    topology,
+    topology: 'triangle-strip',
   };
 }
 
@@ -79,5 +79,6 @@ export const getWireframeIndirect = (
     getVertex: boundVertex,
     wireframeCommand: boundDispatch,
     wireframeIndirect: destination,
+    topology: 'triangle-strip',
   };
 }
