@@ -1,18 +1,17 @@
 import type { LC, LiveElement } from '@use-gpu/live';
 import type { TypedArray, VectorLike, VectorLikes } from '@use-gpu/core';
+import type { EaseType } from './types';
 
-import { seq, lerp, clerp } from '@use-gpu/core';
+import { seq } from '@use-gpu/core';
 import { extend, mutate, fence, useCallback, useDouble, useMemo, useOne, useNoOne, useRef } from '@use-gpu/live';
 import { useTimeContext } from '../providers/time-provider';
 import { useAnimationFrame, useNoAnimationFrame } from '../providers/loop-provider';
 import { getRenderFunc } from '../hooks/useRenderProp';
 
-import { makeValueRef, interpolateValue, distanceValue, copyValue } from './interpolate';
+import { EaseTypes, cloneLerpable, copyLerpable } from './interpolate';
 
 import mapValues from 'lodash/mapValues.js';
 import zipObject from 'lodash/zipObject.js';
-
-export type EaseType = 'linear' | 'angle';
 
 export type EaseToTargetProps<T extends Record<string, number | VectorLike | VectorLikes>> = {
   smooth?: number,
@@ -54,16 +53,28 @@ export const EaseToTarget: LC<EaseToTargetProps<Record<string, Numberish>>> = <T
 
   const render = getRenderFunc(props);
 
-  // To avoid garbage collection, make a double-buffered value object with copies of all values
   const keys = Object.keys(target);
-  const [swapValues] = useDouble(() => mapValues(target, v => makeValueRef(v)), keys);
+
+  // Construct interpolators once
+  const easeTypes = useMemo(() =>
+    mapValues(target, (value, k) => {
+      const t = types?.[k] ?? 'number';
+      const et = EaseTypes[t];
+      if (!et) throw new Error(`Unknown ease value type '${t}' for '${k}'`);
+      return et;
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  , [...keys, types]);
+
+  // To avoid garbage collection, make a double-buffered value object with copies of all values
+  const [swapValues] = useDouble(() => mapValues(target, v => cloneLerpable(v)), keys);
 
   // If rendering JSX children, optimize this too
   const [swapElements] = useDouble(() => children && !render ? extend(children, swapValues()) : null, [children, swapValues]);
 
   // Track current values + intermediates
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const trackedValues = useMemo(() => seq(smooth).map(() => mapValues(target, v => makeValueRef(v))), [smooth, swapValues, version]);
+  const trackedValues = useMemo(() => seq(smooth).map(() => mapValues(target, v => cloneLerpable(v))), [smooth, swapValues, version]);
 
   // But scalars can't be passed by reference, so track them
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -82,11 +93,11 @@ export const EaseToTarget: LC<EaseToTargetProps<Record<string, Numberish>>> = <T
     // Track max distance
     let maxDistance = 0;
     for (const k in current) {
-      const d = distanceValue(current[k], target[k]);
+      const d = easeTypes[k].measure(current[k], target[k]);
       maxDistance = Math.max(maxDistance, d);
     }
 
-    const finished = delta && (maxDistance < epsilon);
+    const finished = (delta && (maxDistance < epsilon)) || (duration <= 0);
 
     // Interpolate values
     if (!finished) {
@@ -95,14 +106,17 @@ export const EaseToTarget: LC<EaseToTargetProps<Record<string, Numberish>>> = <T
 
         const fraction = 1 - Math.pow(2, -(delta * speed) / 1000 / duration);
 
-        for (const k in current) {
-          for (let i = 0; i < smooth; ++i) {
-            const a = trackedValues[i - 1] ?? target;
-            const b = trackedValues[i];
-            const fn = types?.[k] === 'angle' ? clerp : lerp;
-            interpolateValue(b, k, b[k], a[k], fraction, fn);
+        for (let i = 0; i < smooth; ++i) {
+          const a = trackedValues[i - 1] ?? target;
+          const b = trackedValues[i];
+
+          for (const k in current) {
+            b[k] = easeTypes[k].lerp(b[k], b[k], a[k], fraction);
           }
-          copyValue(current, k, trackedValues[smooth - 1][k]);
+        }
+
+        for (const k in current) {
+          current[k] = copyLerpable(current[k], trackedValues[smooth - 1][k]);
         }
       }, elapsed);
     }
@@ -110,7 +124,7 @@ export const EaseToTarget: LC<EaseToTargetProps<Record<string, Numberish>>> = <T
     else {
       useNoOne();
       for (const k in current) {
-        copyValue(current, k, target[k]);
+        current[k] = copyLerpable(current[k], target[k]);
       }
     }
 

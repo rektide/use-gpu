@@ -1,7 +1,6 @@
 import type { LC, PropsWithChildren } from '@use-gpu/live';
 import type { Vox } from '@use-gpu/voxel';
 import type { GPUGeometry } from '@use-gpu/core';
-import type { Keyframe } from '@use-gpu/workbench';
 
 import React from '@use-gpu/live';
 import { vec3 } from 'gl-matrix';
@@ -40,14 +39,15 @@ const N = 50;
 const T = 20;
 const τ = Math.PI * 2;
 
-const ANIMATED_LIGHT = Array(N+1).fill(0).map((_, i) => [
-  i / N * T, [
+const ANIMATED_LIGHT = Array(N+1).fill(0).map((_, i) => ({
+  time: i / N * T,
+  value: [
     15 - R * Math.cos(i / N * τ),
     23,
     20 + R * Math.sin(i / N * τ),
     1
   ],
-]) as Keyframe<number[]>[];
+}));
 
 const STATIC_LIGHTS = [
   [[-15, 12, -28, 1], [1, .5, .5, 1], 40*40*.125],

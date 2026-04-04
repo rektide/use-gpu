@@ -502,7 +502,7 @@ export const FacetedTrait = combine(
   }),
   (
     props: {
-      positions?: VectorLikes | VectorLikes[],
+      positions?: VectorLikes | VectorLikes[] | VectorLikes[][],
       segments?: VectorLikes,
       indices?: VectorLikes,
     },

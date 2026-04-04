@@ -45,10 +45,10 @@ export const PlotSphericalPage: LC = () => {
               mirror
               delay={0}
               keyframes={[
-                [0, 0],
-                [1, 0],
-                [10, 1],
-                [11, 1],
+                {time: 0,  value: 0},
+                {time: 1,  value: 0},
+                {time: 10, value: 1},
+                {time: 11, value: 1},
               ]}
               prop='bend'
             >

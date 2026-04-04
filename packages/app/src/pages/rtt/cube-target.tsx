@@ -1,6 +1,5 @@
 import type { LC, LiveElement, PropsWithChildren } from '@use-gpu/live';
 import type { GPUGeometry, OffscreenRenderContext } from '@use-gpu/core';
-import type { Keyframe } from '@use-gpu/workbench';
 
 import React, { Gather, useMemo } from '@use-gpu/live';
 import { seq } from '@use-gpu/core';
@@ -58,9 +57,9 @@ const randomRotations = seq(64).map(() => {
 });
 
 const ROTATION_KEYFRAMES = [
-  [ 0, [0,   0, 0]],
-  [ 6, [0, 360, 0]],
-] as Keyframe<[number, number, number]>[];
+  {time: 0, value: [0,   0, 0]},
+  {time: 6, value: [0, 360, 0]},
+];
 
 const SHADOW_MAP_DIRECTIONAL = {
   size: [2048, 2048],

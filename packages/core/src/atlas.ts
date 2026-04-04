@@ -1,6 +1,6 @@
 import type { Atlas, ColorSpace, TextureSource } from './types';
 
-import { clamp, lerp } from './tuple';
+import { clamp, lerp } from './ease';
 import { makeTextureDataLayout, makeDynamicTexture, uploadTexture } from './texture';
 import uniq from 'lodash/uniq.js';
 

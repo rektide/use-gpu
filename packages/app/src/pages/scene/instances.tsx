@@ -1,6 +1,5 @@
 import type { LC, PropsWithChildren } from '@use-gpu/live';
 import type { GPUGeometry, TextureSource } from '@use-gpu/core';
-import type { Keyframe } from '@use-gpu/workbench';
 
 import React, { Gather, useOne } from '@use-gpu/live';
 import { vec3 } from 'gl-matrix';
@@ -24,21 +23,21 @@ import {
 import { InfoBox } from '../../ui/info-box';
 
 const POSITION_KEYFRAMES = [
-  [ 0, [-3,  0, 0]],
-  [10, [ 0, -3, 0]],
-  [20, [ 3,  0, 0]],
-  [30, [ 0,  3, 0]],
-  [40, [-3,  0, 0]],
-] as Keyframe<[number, number, number]>[];
+  {time:  0, value: [-3,  0, 0]},
+  {time: 10, value: [ 0, -3, 0]},
+  {time: 20, value: [ 3,  0, 0]},
+  {time: 30, value: [ 0,  3, 0]},
+  {time: 40, value: [-3,  0, 0]},
+];
 
 const ROTATION_KEYFRAMES = [
-  [ 0, [0,   0, 0]],
-  [ 6, [0, 360, 0]],
-  [ 8, [0, 360, 0]],
-  [ 8, [0,   0, 0]],
-  [14, [360, 0, 0]],
-  [16, [360, 0, 0]],
-] as Keyframe<[number, number, number]>[];
+  {time:  0, value: [0,   0, 0]},
+  {time:  6, value: [0, 360, 0]},
+  {time:  8, value: [0, 360, 0]},
+  {time:  8, value: [0,   0, 0]},
+  {time: 14, value: [360, 0, 0]},
+  {time: 16, value: [360, 0, 0]},
+];
 
 export const SceneInstancesPage: LC = () => {
   const geometry = useOne(() => makeBoxGeometry({ width: 2 }));

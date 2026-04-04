@@ -1,10 +1,16 @@
-import { clamp } from './tuple';
-
 const { min, max, pow, ceil, log2, sqrt, cbrt, acos, cos, abs } = Math;
 
-const sqr = (x: number) => x * x;
+export const π = Math.PI;
+export const τ = 2*π;
 
-const π = Math.PI;
+export const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
+
+export const sqr = (x: number) => x * x;
+export const lerp = (a: number, b: number, t: number) => a * (1 - t) + b * t;
+export const clerp = (a: number, b: number, t: number) => {
+  const d = (((b - a + π) / τ) % 1) * τ - π;
+  return lerp(a, a + d, t);
+};
 
 // Cubic bezier 1D
 export const cubicBezier = (t: number, a: number, b: number, c: number, d: number) =>
@@ -122,7 +128,7 @@ export const bezierEase = (t: number, x1: number, y1: number, x2: number, y2: nu
 
 // Velocity helper for cubic bezier ease.
 // Ease across arcLength over duration, entering at speed v1 and exiting at speed v2.
-export const velocityEase = (fraction: number, duration: number, arcLength: number, v1: number, v2: number) => {
+export const velocityToBezierEase = (fraction: number, duration: number, arcLength: number, v1: number, v2: number) => {
   const slope1 = arcLength ? v1 * duration / arcLength : 0;
   const slope2 = arcLength ? v2 * duration / arcLength : 0;
 
@@ -131,7 +137,7 @@ export const velocityEase = (fraction: number, duration: number, arcLength: numb
   const y1 = x1 * slope1;
   const y2 = x2 * slope2;
 
-  return bezierEase(fraction, x1, y1, 1 - x2, 1 - y2);
+  return [x1, y1, 1 - x2, 1 - y2];
 };
 
 // Catmull-rom spline with movable knots
@@ -276,7 +282,7 @@ export const sampleToCubicBezier = (
 };
 
 // Arc length map for a spline
-type ArcLengthMap = {
+export type ArcLengthMap = {
   map: Float32Array,
   count: number,
   length: number,

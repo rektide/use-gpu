@@ -1,5 +1,4 @@
 import type { LC, PropsWithChildren } from '@use-gpu/live';
-import type { Keyframe } from '@use-gpu/workbench';
 
 import React from '@use-gpu/live';
 import { vec3 } from 'gl-matrix';
@@ -36,11 +35,11 @@ const thetaFormatter = (θ: number) => {
 export const PlotStereographicPage: LC = () => {
 
   const frames = [
-    [0, 0],
-    [1, 0],
-    [10, 1],
-    [11, 1],
-  ] as Keyframe<number>[];
+    {time: 0,  value: 0},
+    {time: 1,  value: 0},
+    {time: 10, value: 1},
+    {time: 11, value: 1},
+  ];
 
   const view = (normalize: number) => (<>
     <InfoBox>Plot curves and grids in an animated &lt;Stereographic&gt; viewport.</InfoBox>

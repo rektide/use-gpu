@@ -103,9 +103,9 @@ const lightData = [
 export const PlotQuaternionHyperspherePage: LC = () => {
 
   const frames = [
-    [0, 0],
-    [120, τ],
-  ] as Keyframe<number>[];
+    {time: 0,   value: 0},
+    {time: 120, value: τ},
+  ];
 
   const view = (options: HypersphereOptions) => (<>
     <InfoBox>Visualizing a 4D hypersphere under stereographic projection, as 3 mutually perpendicular toruses.</InfoBox>

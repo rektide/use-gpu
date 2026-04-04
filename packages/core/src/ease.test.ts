@@ -1,4 +1,5 @@
 import type { XY } from './types';
+import { sqr } from './tuple';
 import {
   cubicBezier,
   cubicBezierInverse01NR,
@@ -52,7 +53,6 @@ describe('ease', () => {
 
   it('distance maps', () => {
 
-    const sqr = (x: number) => x * x;
     const distance = ([x1, y1]: XY, [x2, y2]: XY) => Math.sqrt(sqr(x1 - x2) + sqr(y1 - y2));
 
     const point = (t: number) => [
@@ -86,7 +86,6 @@ describe('ease', () => {
 
   it('queries distance map around double knot', () => {
 
-    const sqr = (x: number) => x * x;
     const distance = ([x1, y1]: XY, [x2, y2]: XY) => Math.sqrt(sqr(x1 - x2) + sqr(y1 - y2));
 
     const point = (t: number) => [

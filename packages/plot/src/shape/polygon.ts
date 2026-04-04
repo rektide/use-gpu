@@ -11,6 +11,7 @@ import { InnerLine, LineProps } from './line';
 import {
   FaceTrait,
   ROPTrait,
+  ShadedTrait,
   StrokeTrait,
   ZIndexTrait,
 } from '../traits';
@@ -19,6 +20,7 @@ import {
 const Traits = combine(
   FaceTrait,
   ROPTrait,
+  ShadedTrait,
   StrokeTrait,
   ZIndexTrait,
 );

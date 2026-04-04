@@ -212,7 +212,7 @@ export const toMultiMultiVectorArray = <T extends TypedArrayConstructor>(
 
 // Get 1 chunk length
 export const toVertexCount = (
-  xs: number | VectorLike | VectorLikes | VectorLikes[] | TensorArray | null | undefined,
+  xs: number | VectorLike | VectorLikes | VectorLikes[] | VectorLikes[][] | TensorArray | null | undefined,
   dims: number,
 ): number => {
   if (isTypedArray((xs as TensorArray)?.array)) return (xs as TensorArray).length;
@@ -237,7 +237,7 @@ export const toVertexCount = (
 
 // Get list of inner ragged chunk lengths plus outer ragged groupings
 export const toChunkCounts = (
-  xs: VectorLike | VectorLikes | VectorLikes[] | TensorArray | null | undefined,
+  xs: VectorLike | VectorLikes | VectorLikes[] | VectorLikes[][] | TensorArray | null | undefined,
   dims: number,
 ): [VectorLike, VectorLike | null] => {
   if (isTypedArray((xs as TensorArray)?.array)) return sizeToChunkCounts((xs as TensorArray).size);
@@ -252,7 +252,7 @@ export const toChunkCounts = (
     for (let i = 0; i < n; ++i) to[i] = (xs as number[][])[i].length;
     return [to, null];
   }
-  if (typeof x?.[0]?.[0]?.[0] === 'number') {
+  if (typeof x?.[0]?.[0]?.[0] === 'number' || typeof x?.[0]?.[0]?.[0]?.[0] === 'number') {
     const groups = new Uint32Array(n);
 
     let count = 0;

@@ -1,5 +1,4 @@
 import type { LC, PropsWithChildren } from '@use-gpu/live';
-import type { Keyframe } from '@use-gpu/workbench';
 
 import React from '@use-gpu/live';
 
@@ -15,9 +14,9 @@ import {
 import { InfoBox } from '../../ui/info-box';
 
 const KEYFRAMES = [
-  [ 0, 0],
-  [10, 360],
-] as Keyframe<number>[];
+  {time:  0, value: 0},
+  {time: 10, value: 360},
+];
 
 export const Plot2DPage: LC = () => {
 

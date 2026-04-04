@@ -2,6 +2,9 @@
 - `@use-gpu/live`: Fix issue with quoted fibers not running if re-ordering mid-run
 - `@use-gpu/plot`: Replace old `<Scissor>` with oriented `<ScissorBox>` and `<ScissorPlane>`
 - `@use-gpu/scene`: Add `<Batch>` wrapper which allows scene content to be reused in multiple passes
+- `@use-gpu/workbench`: Change `Keyframe` format to a `Record` to avoid type annotations
+- `@use-gpu/workbench`: Support bezier and spline easing in `<Animate>`
+- `@use-gpu/workbench`: Support matrix and quaternion interpolation in `<Animate>` and `<EaseToTarget>`
 - `@use-gpu/workbench`: Refactor how lights and material shaders are tracked to simplify late binding
 - `@use-gpu/workbench`: Redesign the scissor mechanism to allow masks to stack and apply in world-, UV- or ST-space
 - `@use-gpu/workbench`: Improved UVs for `<LabelLayer>`, now supports scissor masks

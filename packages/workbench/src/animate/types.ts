@@ -7,33 +7,31 @@ export type Tracks<T extends LerpableRecord> = {
   [K in keyof T]: Keyframe<T[K]>[];
 };
 
-export type KeyframeType<T> = T extends Keyframe<infer E> ? E : never;
+export type TrackTypes<T extends LerpableRecord> = {
+  [K in keyof T]?: EaseType;
+};
 
-export type Ease = 'cosine' | 'linear' | 'zero' | 'auto' | 'bezier';
+export type KeyframeTypeOf<T> = T extends Keyframe<infer E> ? E : never;
 
-export type Keyframe<T extends Lerpable> =
-| [
-  number,
-  T,
-]
-| [
-  number,
-  T,
-  Ease,
-]
-| [
-  number,
-  T,
-  Ease,
-  [number, number] | null | undefined,
-  [number, number] | null | undefined,
-]
-| [
-  number,
-  T,
-  Ease,
-  [number, number] | null | undefined,
-  [number, number] | null | undefined,
-  T | null | undefined,
-  T | null | undefined,
-];
+export type Ease = 'cosine' | 'linear' | 'hold' | 'bezier';
+
+export type EaseType = 'mat4' | 'quat' | 'angle' | 'number';
+
+export type MakeSpline<T> = (a: T, b: T, knots?: T[]) => Spline<T>;
+export type Spline<T> = (target: T, t: number) => T;
+export type Lerp<T> = (target: T, a: T, b: T, t: number) => T;
+export type Measure<T> = (a: T, b: T) => number;
+
+export type EaseTypeImpl<T> = {
+  spline: MakeSpline<T>,
+  lerp: Lerp<T>,
+  measure: Measure<T>,
+};
+
+export type Keyframe<T extends Lerpable> = {
+  time: number,
+  value: T,
+  ease?: Ease,
+  bezier?: number[],
+  knots?: T[],
+};

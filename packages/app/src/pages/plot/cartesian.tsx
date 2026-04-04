@@ -37,8 +37,8 @@ export const PlotCartesianPage: LC = () => {
                 mirror
                 delay={0}
                 keyframes={[
-                  [0, [[-3, 0], [0, 1], [0, 3]]],
-                  [10, [[0, 3], [0, 1], [0, 3]]],
+                  {time: 0,  value: [[-3, 0], [0, 1], [0, 3]]},
+                  {time: 10, value: [[0, 3], [0, 1], [0, 3]]},
                 ]}
                 prop='range'
               >

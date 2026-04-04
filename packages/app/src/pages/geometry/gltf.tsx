@@ -30,6 +30,20 @@ const SHADOW_MAP_POINT = {
   blur: 4,
 };
 
+const animationLight1 = [
+  {time: 0, value: [6, 4, 2]},
+  {time: 4, value: [4, 2, 10]},
+  {time: 8, value: [-1, 4, 4]},
+  {time: 12, value: [6, 4, 2]},
+];
+
+const animationLight2 = [
+  {time: 0, value: [-2, 4, -6]},
+  {time: 3, value: [-4, 3, -4]},
+  {time: 6, value: [-8, 3, -2]},
+  {time: 9, value: [-2, 4, -6]},
+];
+
 export const GeometryGLTFPage: LC = () => {
 
   const root = document.querySelector('#use-gpu .canvas');
@@ -56,12 +70,7 @@ export const GeometryGLTFPage: LC = () => {
                 <Animate
                   loop
                   delay={0}
-                  keyframes={[
-                    [0, [6, 4, 2]],
-                    [4, [4, 2, 10]],
-                    [8, [-1, 4, 4]],
-                    [12, [6, 4, 2]],
-                  ]}
+                  keyframes={animationLight1}
                   prop='position'
                 >
                   <PointLight position={[10, 20, 30]} color={[0.5, 0.1, 0.25]} intensity={100} shadowMap={SHADOW_MAP_POINT} debug />
@@ -70,12 +79,7 @@ export const GeometryGLTFPage: LC = () => {
                 <Animate
                   loop
                   delay={0}
-                  keyframes={[
-                    [0, [-2, 4, -6]],
-                    [3, [-4, 3, -4]],
-                    [6, [-8, 3, -2]],
-                    [9, [-2, 4, -6]],
-                  ]}
+                  keyframes={animationLight2}
                   prop='position'
                 >
                   <PointLight position={[10, 20, 30]} color={[0.15, 0.5, 1.0]} intensity={100} shadowMap={SHADOW_MAP_POINT} debug />

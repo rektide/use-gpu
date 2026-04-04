@@ -140,7 +140,7 @@ export const PlotImplicitSurfacePage: LC = () => {
   `;
 
   const root = document.querySelector('#use-gpu .canvas');
-  const keyframes = [[0, 0], [23, 1.0]] as Keyframe<number>[];
+  const keyframes = [{time: 0, value: 0}, {time: 23, value: 1.0}];
 
   return (<>
     <InfoBox>Plot an implicit function with &lt;ImplicitSurface&gt; in an animated &lt;Polar&gt; viewport. Control lighting and environment.</InfoBox>

@@ -10,6 +10,7 @@ import { GeometryLinesPage } from './pages/geometry/lines';
 import { GeometryLabelsPage } from './pages/geometry/labels';
 import { GeometryBinaryPage } from './pages/geometry/binary';
 import { GeometryVoxelPage } from './pages/geometry/voxel';
+import { InteractAnimatePage } from './pages/interact/animate';
 import { InteractEasePage } from './pages/interact/ease';
 import { InteractFPSControlsPage } from './pages/interact/fps';
 import { InteractLookAtPage } from './pages/interact/look-at';
@@ -64,6 +65,7 @@ export const makePages = () => [
   {path: "/plot/picking",                title: "Plot - GPU Picking",                element: <PlotPickingPage />},
   {path: "/data/solar",                  title: "Data - Solar System",               element: <DataSolarSystemPage />},
   {path: "/data/point-cloud",            title: "Data - Point Cloud",                element: <DataPointCloudPage />},
+  {path: "/interact/animate",            title: "Interact - Animate",                element: <InteractAnimatePage />},
   {path: "/interact/ease",               title: "Interact - Ease To Target",         element: <InteractEasePage />},
   {path: "/interact/gizmo",              title: "Interact - Gizmo",                  element: <InteractGizmoPage />},
   {path: "/interact/look-at",            title: "Interact - Look At",                element: <InteractLookAtPage />},
