@@ -2,6 +2,7 @@ import type { LC, PropsWithChildren } from '@use-gpu/live';
 import type { DataSchema, GPUAttributes, LambdaSource } from '@use-gpu/core';
 
 import React, { Gather, useOne, useMemo } from '@use-gpu/live';
+import { proxy, getBoundingBox, toDataBounds } from '@use-gpu/core';
 import { wgsl } from '@use-gpu/shader/wgsl';
 
 import {
@@ -25,6 +26,10 @@ import { vec3 } from 'gl-matrix';
 
 const RANGE = [[0, 256], [0, 256], [0, 256]];
 const GRID = { divide: 16, base: 2, end: true };
+
+const MIN = RANGE.map(r => r[0]);
+const MAX = RANGE.map(r => r[1]);
+const BOUNDS = toDataBounds(getBoundingBox([...MIN, ...MAX], 3));
 
 // Turn binary buffer into XYZ points for consecutive byte triplets.
 const arrayBufferToXYZ = (buffer: ArrayBuffer) => {
@@ -167,7 +172,7 @@ const colorShader = wgsl`
       color = vec4<f32>(luma * tint, 1.0);
     }
     if (transparent > 0) {
-      return color * 0.5;
+      color = vec4<f32>(color.rgb, 0.5);
     }
     return color;
   }
@@ -202,18 +207,18 @@ export const GeometryBinaryPage: LC = () => {
                     args={[mode, transparent, data.range, data.level]}
                   />,
                 ]}
-                then={([positions, colors]: LambdaSource[]) => (
+                then={([positions, colors]: LambdaSource[]) => (<>
                   <PointLayer
                     count={data.count}
-                    positions={positions}
+                    positions={proxy(positions, {bounds: BOUNDS})}
                     colors={colors}
                     size={3}
                     depth={1}
-                    mode={transparent ? "transparent" : "opaque"}
+                    mode={transparent ? "oit" : "opaque"}
                     blend={transparent ? "add" : "none"}
-                    depthWrite={!transparent}
+                    //depthWrite={!transparent}
                   />
-                )}
+                </>)}
               />
             )
           }</Data>
@@ -221,7 +226,7 @@ export const GeometryBinaryPage: LC = () => {
 
         const view = useMemo(() => (
           <Camera>
-            <Pass>
+            <Pass oit>
               {loading ? <LoadingSpinner /> : null}
               <Cartesian
                 range={RANGE}

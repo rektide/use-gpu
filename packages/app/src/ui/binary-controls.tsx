@@ -99,7 +99,7 @@ export const BinaryControls: LC<BinaryControlsProps> = (props: BinaryControlsPro
   const [note, setNote] = useState(true);
   const [loading, setLoading] = useState(false);
 
-  const [fileId, setFileId] = useState('doom');
+  const [fileId, setFileId] = useState('wasm');
   const [customFile, setCustomFile] = useState<string | null>(null);
 
   const [gamma, setGamma] = useState(1);

@@ -6,7 +6,7 @@ import { vec3 } from 'gl-matrix';
 
 import {
   Pass, LinearRGB,
-  GeometryData,
+  GeometryData, PBRMaterial,
   OrbitCamera, EaseToTarget, LookAt, EaseType,
   AxisHelper, Environment, AmbientLight,
 
@@ -54,10 +54,12 @@ export const InteractLookAtPage: LC = () => {
                       <AxisHelper size={2} width={3} />
 
                       <Scene>
-                        <Mesh mesh={boxMesh} shaded />
-                        <Node position={[0, -1, 0]}>
-                          <Mesh mesh={planeMesh} shaded />
-                        </Node>
+                        <PBRMaterial smoothness={0.75}>
+                          <Mesh mesh={boxMesh} shaded />
+                          <Node position={[0, -1, 0]}>
+                            <Mesh mesh={planeMesh} shaded />
+                          </Node>
+                        </PBRMaterial>
                       </Scene>
                     </Environment>
                   </Pass>
