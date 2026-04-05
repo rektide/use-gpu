@@ -3,7 +3,7 @@ const { min, max, pow, ceil, log2, sqrt, cbrt, acos, cos, abs } = Math;
 export const π = Math.PI;
 export const τ = 2*π;
 
-export const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
+export const clamp = (x: number, a: number, b: number) => max(a, Math.min(b, x));
 
 export const sqr = (x: number) => x * x;
 export const lerp = (a: number, b: number, t: number) => a * (1 - t) + b * t;
@@ -128,12 +128,19 @@ export const bezierEase = (t: number, x1: number, y1: number, x2: number, y2: nu
 
 // Velocity helper for cubic bezier ease.
 // Ease across arcLength over duration, entering at speed v1 and exiting at speed v2.
-export const velocityToBezierEase = (fraction: number, duration: number, arcLength: number, v1: number, v2: number) => {
+export const velocityToBezierEase = (
+  duration: number,
+  arcLength: number,
+  v1: number,
+  v2: number,
+  w1: number = 1/3,
+  w2: number = 1/3,
+) => {
   const slope1 = arcLength ? v1 * duration / arcLength : 0;
   const slope2 = arcLength ? v2 * duration / arcLength : 0;
 
-  const x1 = 1 / max(3, slope1);
-  const x2 = 1 / max(3, slope2);
+  const x1 = min(w1, 1 / slope1);
+  const x2 = min(w2, 1 / slope2);
   const y1 = x1 * slope1;
   const y2 = x2 * slope2;
 

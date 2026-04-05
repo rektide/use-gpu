@@ -110,11 +110,11 @@ export const Animate: LC<AnimateProps<any>> = <T extends Lerpable | LerpableReco
       const n = keyframes.length;
       for (let i = 0; i < n - 1; ++i) {
         if (keyframes[i].knots) {
-          const sp = splines[k][i];
+          const spline = splines[k][i];
 
           const measure = (t1: number, t2: number) => {
-            sp(v1, t1);
-            sp(v2, t2);
+            spline(v1, t1);
+            spline(v2, t2);
             return et.measure(v1, v2);
           };
 
@@ -152,14 +152,17 @@ export const Animate: LC<AnimateProps<any>> = <T extends Lerpable | LerpableReco
   const Run = useCallback(() => {
     const {elapsed, delta, start} = useTimeContext();
 
-    // Reset internal clock if external loop was interrupted
-    if (start !== startedRef.current) {
-      startedRef.current = start;
-      timeRef.current = elapsed;
-    }
-    else if (!paused) {
-      timeRef.current += delta * speed;
-    }
+    useOne(() => {
+      // Reset internal clock if external loop was interrupted
+      if (start !== startedRef.current) {
+        startedRef.current = start;
+        timeRef.current = elapsed;
+      }
+      // Increment clock
+      else if (!paused) {
+        timeRef.current += delta * speed;
+      }
+    }, elapsed);
 
     const time = Math.max(0, timeRef.current / 1000 - delay);
     const [t, max] = getLoopedTime(time, length, rest, loop ? repeat : 0, mirror);

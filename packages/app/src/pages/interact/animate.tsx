@@ -2,7 +2,7 @@ import type { LC, PropsWithChildren } from '@use-gpu/live';
 import type { VectorLikes } from '@use-gpu/core';
 
 import React from '@use-gpu/live';
-import { seq } from '@use-gpu/core';
+import { π, seq } from '@use-gpu/core';
 import { quat, vec2, mat4 } from 'gl-matrix';
 
 import {
@@ -10,6 +10,7 @@ import {
   FlatCamera, Animate,
   EaseTypes,
   AmbientLight, PointLight, PBRMaterial,
+  automaticKeyframes,
 } from '@use-gpu/workbench';
 import {
   Cursor, PanControls,
@@ -20,7 +21,7 @@ import {
 
 import { InfoBox } from '../../ui/info-box';
 
-const WIDTH = 400;
+const WIDTH = 300;
 
 const animationLinear = [
   {
@@ -58,12 +59,12 @@ const animationSpline = [
   },
 ];
 
-const animationQuat = [
+const animationQuat = automaticKeyframes([
   {time: 0, value: quat.fromValues(1, 0, 0, 0) },
   {time: 5, value: quat.fromValues(0.707, 0, 0.707, 0) },
   {time: 10, value: quat.fromValues(-0.707, -0.707, 0, 0) },
   {time: 15, value: quat.fromValues(1, 0, 0, 0) },
-];
+], 'quat', true);
 
 const animationMat4 = [
   {
@@ -113,14 +114,33 @@ const animationMat4 = [
   },
 ];
 
+const animationAuto = automaticKeyframes(seq(32).map(i => ({
+  time: i,
+  value: [Math.cos(i * π/4) * (1 - i / 32) * 100, Math.sin(i * π/4) * (1 - i / 32) * 100],
+})), 'number');
+
 const [a, b] = animationSpline;
 const spline = EaseTypes.number.spline(a.value, b.value, a.knots);
 
-const splinePath = seq(65).map(i => {
+const splinePath1 = seq(65).map(i => {
   const v = vec2.create();
   spline(v, i / 64);
   return v;
 });
+
+const splinePath2 = animationAuto.flatMap((keyframe, i) => {
+  const next = animationAuto[i + 1];
+  if (!next) return [];
+
+  const spline = EaseTypes.number.spline(keyframe.value, next.value, keyframe.knots);
+  return seq(16).map(i => {
+    const v = vec2.create();
+    spline(v, i / 16);
+    return v;
+  });
+});
+
+const splinePoints2 = animationAuto.map((keyframe) => keyframe.value);
 
 const POSITIONS: VectorLikes[][] = [
   [[[1, 0, 0], [0, 1, 0], [0, 0, 1]]],
@@ -181,13 +201,13 @@ export const InteractAnimatePage: LC = () => {
 
             <Transform position={[100, 500]}>
               <Label position={[WIDTH + 25, 0]} placement={'left'} label="Spline" color={[1, 1, 1]} />
-              <Line positions={splinePath} width={10} color={[0.5, 0.5, 0.5]} />
+              <Line positions={splinePath1} width={10} color={[0.5, 0.5, 0.5]} />
               <Animate prop="position" keyframes={animationSpline} ease="bezier" loop mirror>
                 <Point size={30} color={[1, 1, 1]} />
               </Animate>
             </Transform>
 
-            <Transform position={[100, 600]}>
+            <Transform position={[200 + WIDTH, 100]}>
               <Label position={[WIDTH + 25, 0]} placement={'left'} label="Quaternion" color={[1, 1, 1]} />
 
               <Transform position={[WIDTH / 2, 0, 0]}>
@@ -201,7 +221,7 @@ export const InteractAnimatePage: LC = () => {
               </Transform>
             </Transform>
 
-            <Transform position={[100, 700]}>
+            <Transform position={[200 + WIDTH, 200]}>
               <Label position={[WIDTH + 25, 0]} placement={'left'} label="Matrix" color={[1, 1, 1]} />
 
               <Transform position={[WIDTH / 2, 0, 0]}>
@@ -209,6 +229,23 @@ export const InteractAnimatePage: LC = () => {
                   <Transform scale={[50, 50, 50]}>
                     <PBRMaterial>
                       <Face positions={POSITIONS} color={[0.8, 0.6, 0.7]} flat shaded side="both" />
+                    </PBRMaterial>
+                  </Transform>
+                </Animate>
+              </Transform>
+            </Transform>
+
+            <Transform position={[200 + WIDTH, 400]}>
+              <Label position={[WIDTH + 25, 0]} placement={'left'} label="Auto-Bezier" color={[1, 1, 1]} />
+
+              <Transform position={[WIDTH / 2, 0, 0]}>
+                <Line positions={splinePath2} width={3} color={[0.5, 0.5, 0.5]} />
+                <Point positions={splinePoints2} size={5} color={[0.7, 0.7, 0.7]} />
+
+                <Animate prop="position" keyframes={animationAuto} loop>
+                  <Transform scale={[50, 50, 50]}>
+                    <PBRMaterial>
+                      <Face positions={POSITIONS} color={[0.4, 0.8, 1.0]} flat shaded side="both" />
                     </PBRMaterial>
                   </Transform>
                 </Animate>

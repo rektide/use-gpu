@@ -1,7 +1,7 @@
 import type { EaseTypeImpl } from '../types';
-import { cubicBezier } from '@use-gpu/core';
+import { catmullRomWeightedDual, cubicBezier, sampleToCubicBezier } from '@use-gpu/core';
 import { quat } from 'gl-matrix';
-import { zip4 } from './zip';
+import { for4, zip4 } from './zip';
 
 export const EaseQuat: EaseTypeImpl<quat> = {
   spline: (a: quat, b: quat, knots?: quat[]) => {
@@ -9,6 +9,7 @@ export const EaseQuat: EaseTypeImpl<quat> = {
       const [k1, k2] = knots;
       if (!k1 || !k2) throw new Error("Spline ease needs 2 knots");
 
+      // Relative to a
       const ak1 = quat.clone(k1);
       const ak2 = quat.clone(k2);
       const ab = quat.clone(b);
@@ -28,6 +29,38 @@ export const EaseQuat: EaseTypeImpl<quat> = {
     else {
       return (target: quat, t: number) => quat.slerp(target, a, b, t);
     }
+  },
+  auto: (a: quat, b: quat, c: quat, d: quat) => {
+    const l1 = EaseQuat.measure(a, b);
+    const l2 = EaseQuat.measure(b, c);
+    const l3 = EaseQuat.measure(c, d);
+
+    const ba = quat.clone(a);
+    const bc = quat.clone(c);
+    const bd = quat.clone(d);
+
+    quat.slerp(ba, b, a, 1);
+    quat.slerp(bc, b, c, 1);
+    quat.slerp(bd, b, d, 1);
+
+    const k1s = [];
+    const k2s = [];
+
+    for4(ba, b, bc, bd,
+      (a: number, b: number, c: number, d: number) => {
+        const [,k1,k2] = sampleToCubicBezier((t: number) => catmullRomWeightedDual(t, a, b, c, d, l1, l2, l3))
+        k1s.push(k1);
+        k2s.push(k2);
+      }
+    );
+
+    const k1 = quat.clone(k1s);
+    const k2 = quat.clone(k2s);
+
+    quat.normalize(k1, k1);
+    quat.normalize(k2, k2);
+
+    return [k1, k2];
   },
   lerp: (target: quat, a: quat, b: quat, t: number) => {
     return quat.slerp(target, a, b, t);

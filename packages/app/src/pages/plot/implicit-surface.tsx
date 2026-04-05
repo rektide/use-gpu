@@ -9,7 +9,7 @@ import { vec3 } from 'gl-matrix';
 import {
   Pass,
   OrbitCamera,
-  Animate, Keyframe,
+  Animate,
   LinearRGB, DirectionalLight,
   DataShader,
   Environment, PBRMaterial, PrefilteredEnvMap,

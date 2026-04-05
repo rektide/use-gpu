@@ -1,6 +1,6 @@
 import type { EaseTypeImpl, Lerpable } from '../types';
-import { cubicBezier, lerp, sqr } from '@use-gpu/core';
-import { for2, zip2, zip4 } from './zip';
+import { catmullRomWeightedDual, cubicBezier, lerp, sampleToCubicBezier, sqr } from '@use-gpu/core';
+import { clone, for2, for4, zip2, zip4 } from './zip';
 
 export const EaseNumber: EaseTypeImpl<Lerpable> = {
   spline: (a: Lerpable, b: Lerpable, knots?: Lerpable[]) => {
@@ -18,6 +18,30 @@ export const EaseNumber: EaseTypeImpl<Lerpable> = {
           (a: number, b: number) => lerp(a, b, t)
         );
     }
+  },
+  auto: (a: Lerpable, b: Lerpable, c: Lerpable, d: Lerpable) => {
+    const l1 = EaseNumber.measure(a, b);
+    const l2 = EaseNumber.measure(b, c);
+    const l3 = EaseNumber.measure(c, d);
+
+    const k1 = clone(b);
+    const k2 = clone(b);
+
+    const k1s = [];
+    const k2s = [];
+
+    for4(a, b, c, d,
+      (a: number, b: number, c: number, d: number) => {
+        const [,k1,k2] = sampleToCubicBezier((t: number) => catmullRomWeightedDual(t, a, b, c, d, l1, l2, l3))
+        k1s.push(k1);
+        k2s.push(k2);
+      }
+    );
+
+    zip2(k1, k1, k1, () => k1s.shift());
+    zip2(k2, k2, k2, () => k2s.shift());
+
+    return [k1, k2];
   },
   lerp: (target: Lerpable, a: Lerpable, b: Lerpable, t: number) => {
     return zip2(target, a, b, (a: number, b: number) => lerp(a, b, t));

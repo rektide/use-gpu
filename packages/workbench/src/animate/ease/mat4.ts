@@ -65,6 +65,28 @@ export const EaseMat4: EaseTypeImpl<mat4> = {
       return target;
     };
   },
+  auto: (a: mat4, b: mat4, c: mat4, d: mat4) => {
+    const am = decomposeMatrix(a);
+    const bm = decomposeMatrix(b);
+    const cm = decomposeMatrix(c);
+    const dm = decomposeMatrix(d);
+
+    const [p1, p2] = EaseNumber.auto(am.p, bm.p, cm.p, dm.p);
+    const [q1, q2] = EaseQuat.auto(am.q, bm.q, cm.q, dm.q);
+    const [s1, s2] = EaseNumber.auto(am.s, bm.s, cm.s, dm.s);
+    const [m1, m2] = EaseNumber.auto(am.m, bm.m, cm.m, dm.m);
+
+    const k1 = mat4.create();
+    const k2 = mat4.create();
+
+    mat4.fromRotationTranslationScale(k1, q1, p1, s1);
+    mat4.multiply(k1, m1, k1);
+
+    mat4.fromRotationTranslationScale(k2, q2, p2, s2);
+    mat4.multiply(k2, m2, k2);
+
+    return [k1, k2];
+  },
   lerp: (target: mat4, a: mat4, b: mat4, t: number) => {
     const am = decomposeMatrix(a);
     const bm = decomposeMatrix(b);

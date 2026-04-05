@@ -1,6 +1,6 @@
 import type { XY } from './types';
-import { sqr } from './tuple';
 import {
+  sqr,
   cubicBezier,
   cubicBezierInverse01NR,
   cubicBezierInverse01,
@@ -8,6 +8,7 @@ import {
   makeArcLengthMap,
   queryArcLengthMap,
   sampleToCubicBezier,
+  catmullRomWeighted,
   catmullRomWeightedDual,
 } from './ease';
 import { vec2 } from 'gl-matrix';
@@ -101,6 +102,49 @@ describe('ease', () => {
     expect(map.length).toBeCloseTo(1.7785519999027182, 5);
     expect(queryArcLengthMap(map, 0.1)).toBeCloseTo(0.19208538216220233, 5);
 
+  });
+
+  it('computes catmull rom derivative', () => {
+    const p0 = [1, 2];
+    const p1 = [2, 1];
+    const p2 = [4, 3];
+    const p3 = [4, 0];
+
+    const d1 = vec2.clone(p1);
+    const d2 = vec2.clone(p2);
+    const d3 = vec2.clone(p3);
+    vec2.sub(d1, p1, p0);
+    vec2.sub(d2, p2, p1);
+    vec2.sub(d3, p3, p2);
+
+    const l1 = vec2.length(d1);
+    const l2 = vec2.length(d2);
+    const l3 = vec2.length(d3);
+
+    const eps = 1e-5;
+
+    const sampleDX = (t: number) => {
+      const vp = catmullRomWeighted(t + eps, p0[0], p1[0], p2[0], p3[0], l1, l2, l3);
+      const vn = catmullRomWeighted(t - eps, p0[0], p1[0], p2[0], p3[0], l1, l2, l3);
+      return (vp - vn) / (2 * eps);
+    };
+    const sampleDY = (t: number) => {
+      const vp = catmullRomWeighted(t + eps, p0[1], p1[1], p2[1], p3[1], l1, l2, l3);
+      const vn = catmullRomWeighted(t - eps, p0[1], p1[1], p2[1], p3[1], l1, l2, l3);
+      return (vp - vn) / (2 * eps);
+    };
+
+    const sampleAX = (t: number) => catmullRomWeightedDual(t, p0[0], p1[0], p2[0], p3[0], l1, l2, l3);
+    const sampleAY = (t: number) => catmullRomWeightedDual(t, p0[1], p1[1], p2[1], p3[1], l1, l2, l3);
+
+    for (let i = 0; i <= 16; ++i) {
+      const t = i / 16;
+      const dm = [sampleDX(t), sampleDY(t)];
+      const am = [sampleAX(t)[1], sampleAY(t)[1]];
+
+      expect(dm[0]).toBeCloseTo(am[0], 8);
+      expect(dm[1]).toBeCloseTo(am[1], 8);
+    }
   });
 
   it('converts centripetal catmull rom to bezier', () => {

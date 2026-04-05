@@ -1,6 +1,5 @@
 import type { LC, PropsWithChildren } from '@use-gpu/live';
 import type { Emit } from '@use-gpu/core';
-import type { Keyframe } from '@use-gpu/workbench';
 
 import React, { memo } from '@use-gpu/live';
 import { vec3 } from 'gl-matrix';

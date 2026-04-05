@@ -109,13 +109,52 @@ export const zip2 = <T extends Lerpable>(
   }
 };
 
-export const zip4 = <T extends Lerpable>(
+export const for4 = <T extends Lerpable>(
+  a: T,
+  b: T,
+  c: T,
+  d: T,
+  fn: (a: number, b: number, c: number, d: number) => void,
+): T => {
+  const as = a as number[];
+  const bs = b as number[];
+  const cs = c as number[];
+  const ds = d as number[];
+  const aas = a as number[][];
+  const bbs = b as number[][];
+  const ccs = c as number[][];
+  const dds = d as number[][];
+
+  if (typeof a === 'number') fn(a as number, b as number, c as number, d as number);
+  else if (typeof as[0] === 'number') {
+    const n = as.length;
+    for (let i = 0; i < n; ++i) fn(as[i], bs[i], cs[i], ds[i]);
+  }
+  else if (typeof aas[0][0] === 'number') {
+    const n = aas.length;
+    for (let i = 0; i < n; ++i) {
+      const aa = aas[i];
+      const bb = bbs[i];
+      const cc = ccs[i];
+      const dd = dds[i];
+      const m = aa.length;
+      for (let j = 0; j < m; ++j) {
+        fn(aa[j], bb[j], cc[j], dd[j]);
+      }
+    }
+  }
+  else {
+    throw new Error(`Cannot zip4 value for '${a}' '${b}' '${c}' '${d}'`);
+  }
+};
+
+export const zip4 = <T extends Lerpable, R>(
   target: T,
   a: T,
   b: T,
   c: T,
   d: T,
-  fn: (a: number, b: number, c: number, d: number) => number,
+  fn: (a: number, b: number, c: number, d: number) => R,
 ): T => {
   const as = a as number[];
   const bs = b as number[];
