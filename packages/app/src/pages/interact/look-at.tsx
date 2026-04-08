@@ -54,7 +54,7 @@ export const InteractLookAtPage: LC = () => {
                       <AxisHelper size={2} width={3} />
 
                       <Scene>
-                        <PBRMaterial smoothness={0.75}>
+                        <PBRMaterial roughness={0.75}>
                           <Mesh mesh={boxMesh} shaded />
                           <Node position={[0, -1, 0]}>
                             <Mesh mesh={planeMesh} shaded />

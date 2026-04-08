@@ -115,7 +115,7 @@ export const for4 = <T extends Lerpable>(
   c: T,
   d: T,
   fn: (a: number, b: number, c: number, d: number) => void,
-): T => {
+) => {
   const as = a as number[];
   const bs = b as number[];
   const cs = c as number[];
@@ -148,13 +148,13 @@ export const for4 = <T extends Lerpable>(
   }
 };
 
-export const zip4 = <T extends Lerpable, R>(
+export const zip4 = <T extends Lerpable>(
   target: T,
   a: T,
   b: T,
   c: T,
   d: T,
-  fn: (a: number, b: number, c: number, d: number) => R,
+  fn: (a: number, b: number, c: number, d: number) => number,
 ): T => {
   const as = a as number[];
   const bs = b as number[];

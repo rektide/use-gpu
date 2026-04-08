@@ -1,4 +1,4 @@
-import type { AutoKeyframe, EaseType, EaseTypeImpl, Keyframe } from './types';
+import type { AutoKeyframe, EaseType, EaseTypeImpl, Keyframe, Lerpable } from './types';
 
 import { makeArcLengthMap, velocityToBezierEase } from '@use-gpu/core';
 
@@ -18,15 +18,15 @@ export const EaseTypes: Record<EaseType, EaseTypeImpl<any>> = {
   mat4: EaseMat4,
 };
 
-export const automaticKeyframes = <T>(
+export const automaticKeyframes = <T extends Lerpable>(
   keyframes: AutoKeyframe<T>[],
   easeType: EaseType = 'number',
   loop?: boolean,
-): Keyframe[] => {
+): Keyframe<T>[] => {
 
   const et = EaseTypes[easeType];
 
-  const intervals = [];
+  const intervals: { duration: number, knots: T[] }[] = [];
   const n = keyframes.length;
 
   for (let i = 0; i < n - 1; ++i) {
@@ -103,10 +103,11 @@ export const automaticKeyframes = <T>(
       ease: 'bezier',
       bezier,
       knots,
-    };
+    } as Keyframe<T>;
   });
 
-  const {time, value} = keyframes.at(-1);
+  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+  const {time, value} = keyframes.at(-1)!;
 
   return [...mapped, {time, value}];
 };

@@ -27,8 +27,8 @@ export const EaseNumber: EaseTypeImpl<Lerpable> = {
     const k1 = clone(b);
     const k2 = clone(b);
 
-    const k1s = [];
-    const k2s = [];
+    const k1s: number[] = [];
+    const k2s: number[] = [];
 
     for4(a, b, c, d,
       (a: number, b: number, c: number, d: number) => {
@@ -38,8 +38,10 @@ export const EaseNumber: EaseTypeImpl<Lerpable> = {
       }
     );
 
-    zip2(k1, k1, k1, () => k1s.shift());
-    zip2(k2, k2, k2, () => k2s.shift());
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    zip2(k1, k1, k1, () => k1s.shift()!);
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    zip2(k2, k2, k2, () => k2s.shift()!);
 
     return [k1, k2];
   },

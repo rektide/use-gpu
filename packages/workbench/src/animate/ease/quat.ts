@@ -43,8 +43,8 @@ export const EaseQuat: EaseTypeImpl<quat> = {
     quat.slerp(bc, b, c, 1);
     quat.slerp(bd, b, d, 1);
 
-    const k1s = [];
-    const k2s = [];
+    const k1s: number[] = [];
+    const k2s: number[] = [];
 
     for4(ba, b, bc, bd,
       (a: number, b: number, c: number, d: number) => {
@@ -54,8 +54,8 @@ export const EaseQuat: EaseTypeImpl<quat> = {
       }
     );
 
-    const k1 = quat.clone(k1s);
-    const k2 = quat.clone(k2s);
+    const k1 = quat.clone(k1s as quat);
+    const k2 = quat.clone(k2s as quat);
 
     quat.normalize(k1, k1);
     quat.normalize(k2, k2);

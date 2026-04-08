@@ -79,11 +79,11 @@ export const EaseMat4: EaseTypeImpl<mat4> = {
     const k1 = mat4.create();
     const k2 = mat4.create();
 
-    mat4.fromRotationTranslationScale(k1, q1, p1, s1);
-    mat4.multiply(k1, m1, k1);
+    mat4.fromRotationTranslationScale(k1, q1, p1 as vec3, s1 as vec3);
+    mat4.multiply(k1, m1 as mat4, k1);
 
-    mat4.fromRotationTranslationScale(k2, q2, p2, s2);
-    mat4.multiply(k2, m2, k2);
+    mat4.fromRotationTranslationScale(k2, q2, p2 as vec3, s2 as vec3);
+    mat4.multiply(k2, m2 as mat4, k2);
 
     return [k1, k2];
   },
