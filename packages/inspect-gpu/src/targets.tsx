@@ -207,16 +207,19 @@ const TextureViews: LiveComponent<TexturesProps> = memo((props: TexturesProps) =
   };
 
   const makeViews = (texture: TextureTarget | TextureSource): LiveElement[] => {
-    const {layout, size, format, history} = texture as TextureTarget;
+    const {layout, size, format, history, hint} = texture as TextureTarget;
 
     const isCube = layout.match(/cube/);
     const isDepth = layout.match(/depth/);
+    const isArray = layout.match(/array/);
+
     const hasStencil = format?.match(/stencil/);
 
     const out = [];
 
+    if (hint === 'volatile') return out;
     if (history) return splitHistoryTexture(texture as TextureTarget).flatMap(makeViews);
-    if (size[2] > 1 && !isCube) return splitArrayTexture(texture as TextureTarget).flatMap(makeViews);
+    if ((size[2] > 1 || isArray) && !isCube) return splitArrayTexture(texture as TextureTarget).flatMap(makeViews);
 
     if (isCube) {
       let t = texture as ShaderSource;

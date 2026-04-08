@@ -133,6 +133,7 @@ export const Canvas: LiveComponent<CanvasProps> = (props: CanvasProps) => {
       size: [width, height],
       volatile: 1,
       version: 0,
+      hint: 'volatile',
     };
 
     return source;
@@ -203,8 +204,9 @@ export const Canvas: LiveComponent<CanvasProps> = (props: CanvasProps) => {
     depthStencilState,
     depthStencilAttachment,
 
-    swap,
+    source,
     depth,
+    swap,
   ]);
 
   const inspect = useInspectable();
