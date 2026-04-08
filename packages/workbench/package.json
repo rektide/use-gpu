@@ -14,6 +14,7 @@
     "@use-gpu/shader": "^0.19.0",
     "@use-gpu/glyph": "^0.19.0",
     "@use-gpu/wgsl": "^0.19.0",
+    "comlink": "^4.4.1",
     "gl-matrix": "^3.3.0",
     "lodash": "^4.17.21",
     "lru-cache": "^6.0.0"
