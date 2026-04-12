@@ -41,7 +41,7 @@ export const MaterialEnvMapPage: LC = () => {
 
   return (<>
     <InfoBox>PBR material spheres of varying roughness and metalness. Octahedral PMREM environment map is generated using compute shaders.</InfoBox>
-    <EnvMapControls container={root} hasDebug render={({preset, map, seamFix, debugGrid}) => (
+    <EnvMapControls container={root} hasTonemap hasDebug render={({tonemap, preset, map, seamFix, debugGrid}) => (
       <Gather
         children={[
           <GeometryData {...geometry} />,
@@ -62,7 +62,7 @@ export const MaterialEnvMapPage: LC = () => {
               debugGrid={debugGrid}
             >{
               (cubeMap: ShaderSource | null, textureMap: TextureSource | null) =>
-                <LinearRGB tonemap="aces">
+                <LinearRGB tonemap={tonemap}>
                   <Cursor cursor='move' />
                   <Pass lights>
 

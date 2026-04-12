@@ -78,6 +78,7 @@ export type VirtualTable<T extends SymbolTableT = any> = {
   render: VirtualRender,
   constants?: DataBinding<T>[],
   uniforms?: DataBinding<T>[],
+  samplers?: DataBinding<T>[],
   storages?: DataBinding<T>[],
   textures?: DataBinding<T>[],
   bindingBase?: number,
@@ -97,6 +98,7 @@ export type BundleSummary = {
 export type DataBinding<T extends SymbolTableT = any> = {
   attribute: UniformAttribute,
   uniform?: StorageSource,
+  sampler?: SamplerSource,
   storage?: StorageSource,
   texture?: TextureSource,
   lambda?: LambdaSource<ShaderModule<T>>,

@@ -69,12 +69,13 @@ export const ShadowSpotPass: LC<ShadowSpotPassProps> = memo((props: ShadowSpotPa
     depth: nearFar,
     depth: [near, far],
     size: [width, height],
+    unit: [unitX, unitY],
     fov,
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
   } = shadow!;
 
   updateViewProjection(uniforms, undefined, undefined, undefined, nearFar);
-  updateViewSize(uniforms, width, height);
+  updateViewSize(uniforms, width, height, 1, unitX, unitY, 1);
 
   const projectionMatrix = useMemo(() => {
     const f = fov * τ / 360;
@@ -94,8 +95,10 @@ export const ShadowSpotPass: LC<ShadowSpotPassProps> = memo((props: ShadowSpotPa
   const clearDepthBuffer = useCopyDepth(renderContext, null, null, shadowUV!, SHADOW_PAGE);
 
   const inspected = inspect({
-    pass: uniforms,
-    bindings: dataBindings,
+    pass: {
+      uniforms,
+      bindings: dataBindings,
+    },
     render: {
       vertices: 0,
       triangles: 0,

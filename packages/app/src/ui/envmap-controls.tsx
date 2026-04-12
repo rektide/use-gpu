@@ -48,6 +48,7 @@ const TONEMAPS = [
   {label: "ACES", value: 'aces'},
   {label: "Hable/Uncharted2", value: 'hable'},
   {label: "Unreal3", value: 'unreal'},
+  {label: "Reinhard", value: 'reinhard'},
   {label: "Linear (none)", value: 'linear'},
 ] as {label: string, value: Tonemap}[];
 

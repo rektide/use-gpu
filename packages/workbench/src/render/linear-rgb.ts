@@ -16,6 +16,7 @@ import { useShaderRef } from '../hooks/useShaderRef';
 import { gainColor } from '@use-gpu/wgsl/fragment/gain.wgsl';
 import { tonemapACES } from '@use-gpu/wgsl/tonemap/aces.wgsl';
 import { tonemapHable } from '@use-gpu/wgsl/tonemap/hable.wgsl';
+import { tonemapReinhard } from '@use-gpu/wgsl/tonemap/reinhard.wgsl';
 import { tonemapUnreal } from '@use-gpu/wgsl/tonemap/unreal.wgsl';
 
 export type LinearRGBProps = PropsWithChildren<{
@@ -30,8 +31,10 @@ export type LinearRGBProps = PropsWithChildren<{
 
   colorInput?: ColorSpace,
   samples?: number,
-  tonemap?: 'aces' | 'hable' | 'unreal' | 'linear',
+  tonemap?: 'aces' | 'hable' | 'unreal' | 'reinhard' | 'linear',
+
   gain?: number,
+  whitePoint?: number,
 
   label?: string,
   overlay?: boolean,
@@ -44,6 +47,7 @@ export const LinearRGB: LiveComponent<LinearRGBProps> = (props: LinearRGBProps) 
   const {
     tonemap = 'linear',
     gain = 1,
+    whitePoint = 16,
     overlay = false,
     then,
     children,
@@ -59,17 +63,33 @@ export const LinearRGB: LiveComponent<LinearRGBProps> = (props: LinearRGBProps) 
     }),
     ([target]: UseGPURenderContext[]) => {
       const g = useShaderRef(gain);
+      const w = useShaderRef(whitePoint);
+
       const defs = useOne(() => ({IS_OPAQUE: !overlay}), overlay);
 
       const [filter, colorSpace] = useMemo(() => {
         let filter = getShader(gainColor, [g], defs);
         let colorSpace = 'linear';
-        if (tonemap === 'aces') filter = chainTo(filter, tonemapACES);
-        if (tonemap === 'hable') filter = chainTo(filter, tonemapHable);
-        if (tonemap === 'unreal') {
-          filter = chainTo(filter, tonemapUnreal);
+        let shader;
+
+        if (tonemap === 'aces') shader = tonemapACES;
+        else if (tonemap === 'hable') shader = tonemapHable;
+        else if (tonemap === 'reinhard') shader = tonemapReinhard;
+        else if (tonemap === 'unreal') {
+          shader = tonemapUnreal;
           colorSpace = 'srgb';
         }
+        else if (tonemap === 'linear') {
+          //
+        }
+        else {
+          throw new Error(`Unknown tonemap '${tonemap}'`);
+        }
+        
+        if (shader) {
+          filter = chainTo(filter, getShader(shader, [w]));
+        }
+
         return [filter, colorSpace];
         // eslint-disable-next-line react-hooks/exhaustive-deps
       }, [defs, tonemap, g]);

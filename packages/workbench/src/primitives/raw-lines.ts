@@ -15,10 +15,10 @@ import { useMaterialContext } from '../providers/material-provider';
 import { TransformContextProps } from '../providers/transform-provider';
 
 import { useApplyTransform } from '../hooks/useApplyTransform';
-import { getShader, useShader } from '../hooks/useShader';
+import { getShader, useShader, useNoShader } from '../hooks/useShader';
 import { useSource } from '../hooks/useSource';
 import { useDataLength } from '../hooks/useDataBinding';
-import { useInstancedVertex } from '../hooks/useInstancedVertex';
+import { useInstancedVertex, useNoInstancedVertex } from '../hooks/useInstancedVertex';
 import { usePipelineOptions, PipelineOptions } from '../hooks/usePipelineOptions';
 import { useShaderRef } from '../hooks/useShaderRef';
 
@@ -145,10 +145,10 @@ export const RawLines: LiveComponent<RawLinesProps> = memo((props: RawLinesProps
   const scissor = useScissorShader();
 
   // Solid or shaded material
-  const renderer = shadow || shaded ? 'shaded' : 'solid';
+  const renderer = shaded ? 'shaded' : 'solid';
   const material = useMaterialContext()[renderer];
 
-  const boundVertex = useShader(shaded ? getLineShadedVertex : getLineVertex, [
+  const solidVertex = useShader(getLineVertex, [
     positions,
     u, s,
     g ?? auto, c, w, d, z,
@@ -156,7 +156,19 @@ export const RawLines: LiveComponent<RawLinesProps> = memo((props: RawLinesProps
     instanceCount,
     scissor,
   ]);
-  const [getVertex, totalCount, instanceDefs] = useInstancedVertex(boundVertex, instance, instances, instanceCount);
+
+  const shadedVertex = shaded ? useShader(getLineShadedVertex, [
+    positions,
+    u, s,
+    g ?? auto, c, w, d, z,
+    t, e,
+    instanceCount,
+    scissor,
+  ]) : (useNoShader(), null);
+
+  const [getVertex, totalCount, instanceDefs] = useInstancedVertex(shadedVertex ?? solidVertex, instance, instances, instanceCount);
+  const [getVertexDepth] = shadow ? useInstancedVertex(solidVertex, instance, instances, instanceCount) : (useNoInstancedVertex(), [null]);
+
   const getPicking = usePickingShader(props);
   const getFacet = useFacetShader(props);
 
@@ -165,7 +177,8 @@ export const RawLines: LiveComponent<RawLinesProps> = memo((props: RawLinesProps
     getPicking,
     getFacet,
     ...material,
-  }), [getVertex, getPicking, getFacet, shadow, shaded, material]);
+    getVertexDepth,
+  }), [getVertex, getVertexDepth, getPicking, getFacet, shadow, shaded, material]);
 
   const [pipeline, defs] = usePipelineOptions({
     mode,

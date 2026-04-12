@@ -31,6 +31,7 @@ export const ShadowRender: LiveComponent<ShadowRenderProps> = (props: ShadowRend
   const {
     links: {
       getVertex,
+      getVertexDepth,
       getFragment,
       getDepth,
       getSurface,
@@ -67,7 +68,7 @@ export const ShadowRender: LiveComponent<ShadowRenderProps> = (props: ShadowRend
   // Binds links into shader
   const [v, f] = useMemo(() => {
     const links = {
-      getVertex,
+      getVertex: getVertexDepth ?? getVertex,
       getFragment,
       getDepth,
       getSurface,
@@ -76,7 +77,7 @@ export const ShadowRender: LiveComponent<ShadowRenderProps> = (props: ShadowRend
     const v = bindBundle(vertexShader, links);
     const f = bindBundle(fragmentShader, links);
     return [v, f];
-  }, [vertexShader, fragmentShader, getVertex, getFragment, getDepth, getSurface, defines]);
+  }, [vertexShader, fragmentShader, getVertex, getVertexDepth, getFragment, getDepth, getSurface, defines]);
 
   const defs = useOne(() => ({...defines, HAS_ALPHA_TO_COVERAGE: true}), defines);
 

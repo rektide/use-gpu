@@ -1,4 +1,4 @@
-use '@use-gpu/wgsl/use/types'::{ DepthNormalFragment };
+use '@use-gpu/wgsl/use/types'::{ RTFragment };
 
 @infer type T;
 
@@ -19,7 +19,7 @@ use '@use-gpu/wgsl/use/types'::{ DepthNormalFragment };
   tangent: vec4<f32>,
   position: vec4<f32>,
   coord: vec4<f32>,
-) -> DepthNormalFragment;
+) -> RTFragment;
 
 @export fn getRaytraceSurface(
   color: vec4<f32>,
@@ -34,6 +34,7 @@ use '@use-gpu/wgsl/use/types'::{ DepthNormalFragment };
   var surface = getSurface(color, uv, st, normal, tangent, position, coord);
   let fragment = traceSurface(uv, st, normal, tangent, position, coord);
 
+  surface.position = fragment.position;
   surface.normal = fragment.normal;
   surface.depth = fragment.depth;
   surface.albedo.a *= fragment.alpha;

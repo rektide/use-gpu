@@ -70,8 +70,10 @@ export const ColorPass: LC<ColorPassProps> = memo((props: ColorPassProps) => {
     output: {
       sources: [renderContext.source, renderContext.depth],
     },
-    pass: uniforms,
-    bindings: dataBindings,
+    pass: {
+      uniforms,
+      bindings: dataBindings,
+    },
     render: {
       vertices: 0,
       triangles: 0,

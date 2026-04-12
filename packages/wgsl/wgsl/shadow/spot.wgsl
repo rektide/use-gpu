@@ -1,5 +1,4 @@
 use '@use-gpu/wgsl/use/types'::{ Light, SurfaceFragment };
-use '@use-gpu/wgsl/codec/octahedral'::{ encodeOctahedral, encodeHemiOctahedral };
 
 @optional @link fn sampleShadow(uv: vec2<f32>, index: u32, level: f32) -> f32 { return 1.0; }
 
@@ -9,19 +8,20 @@ use '@use-gpu/wgsl/codec/octahedral'::{ encodeOctahedral, encodeHemiOctahedral }
 ) -> f32 {
   let index = u32(light.shadowMap);
 
-  let pos = light.into * vec4<f32>(surface.position.xyz + surface.normal.xyz * light.shadowBias.z, 1.0);
-  let dir = normalize(pos.xyz);
+  let surfacePos = surface.position.xyz + surface.normal.xyz * light.shadowBias.z;
+  let pos = light.into * vec4<f32>(surfacePos, 1.0);
 
-  let n = dot(surface.normal.xyz, dir);
-  let slope = (1.0 - abs(n));
+  let n = dot(surface.normal.xyz, light.normal.xyz);
+  let slope = sqrt(1 - n * n) / abs(n);
 
-  let z = abs(pos.z) * (1.0 - light.shadowBias.x) - slope * light.shadowBias.y;
-
-  let depth = dot(vec2<f32>(1.0, 1.0/z), light.shadowDepth);
+  let z = abs(pos.z);
+  let refDepth = dot(vec2<f32>(1.0, 1.0/z), light.shadowDepth);
+  let depth = refDepth * (1.0 + light.shadowBias.x + slope * light.shadowBias.y);
 
   let blur = light.shadowBlur;
+  let size = (light.shadowUV.zw - light.shadowUV.xy) * SHADOW_PAGE;
 
-  let res = f32(blur) / (2.0 * (light.shadowUV.zw - light.shadowUV.xy) * SHADOW_PAGE);
+  let res = f32(blur) / (2.0 * size);
   let uvm = clamp(pos.xy / abs(pos.z) * light.opts.z * .5 + .5, vec2<f32>(res), vec2<f32>(1.0 - res));
   let uv = mix(light.shadowUV.xy, light.shadowUV.zw, uvm);
 

@@ -65,7 +65,7 @@ const SHADOW_MAP_DIRECTIONAL = {
   size: [2048, 2048],
   span: [50, 50],
   depth: [0, 100],
-  bias: [1/4096, 1/512, 0],
+  bias: [0, 1/512, 1/64],
   blur: 4,
 };
 

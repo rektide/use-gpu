@@ -15,6 +15,9 @@ import { getMaterialSurface } from '@use-gpu/wgsl/instance/surface/material-surf
 export const DEFAULT_MATERIAL_CONTEXT = {
   solid: {
     getFragment: getPassThruColor,
+    getSurface: bindBundle(getMaterialSurface, {
+      getMaterial: getDefaultPBRMaterial,
+    }),
   },
   shaded: {
     getFragment: getPassThruColor,

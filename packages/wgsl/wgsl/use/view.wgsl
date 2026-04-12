@@ -62,8 +62,8 @@
 }
 
 @export fn viewToW(position: vec4<f32>) -> f32 {
-  let pvm = viewUniforms.projectionMatrix;
-  let w = dot(vec4<f32>(pvm[0][3], pvm[1][3], pvm[2][3], pvm[3][3]), position);
+  let pm = viewUniforms.projectionMatrix;
+  let w = dot(vec4<f32>(pm[0][3], pm[1][3], pm[2][3], pm[3][3]), position);
   return w;
 }
 
@@ -82,9 +82,9 @@
 }
 
 @export fn depthToView(depth: f32) -> f32 {
-  let pm = viewUniforms.inverseProjectionMatrix;
-  let z = dot(vec2<f32>(pm[2][2], pm[3][2]), vec2<f32>(depth, 1.0));
-  let w = dot(vec2<f32>(pm[2][3], pm[3][3]), vec2<f32>(depth, 1.0));
+  let ipm = viewUniforms.inverseProjectionMatrix;
+  let z = dot(vec2<f32>(ipm[2][2], ipm[3][2]), vec2<f32>(depth, 1.0));
+  let w = dot(vec2<f32>(ipm[2][3], ipm[3][3]), vec2<f32>(depth, 1.0));
   return z / w;
 }
 
@@ -133,27 +133,28 @@
 }
 
 // Screen-space sizing in world space (or absolute)
-@export fn getWorldScale(w: f32, f: f32) -> f32 {
-  let pvm = viewUniforms.projectionViewMatrix;
+@export fn getWorldScale(w: f32, depth: f32) -> f32 {
+  if (depth < 0.0) {
+    return 1.0;
+  }
+
+  let pvm = viewUniforms.projectionMatrix;
   let effectiveW = select(1.0, w, pvm[2][3] != 0.0);
-  return getScreenScale(w, f) * getClipToWorldScale() * effectiveW;
+
+  return getClipScale(effectiveW, depth) * getClipToWorldScale() * effectiveW;
 }
 
 // Screen-space sizing in screen space (or absolute)
-@export fn getScreenScale(w: f32, f: f32) -> f32 {
-  let pvm = viewUniforms.projectionViewMatrix;
+@export fn getScreenScale(w: f32, depth: f32) -> f32 {
+  let pvm = viewUniforms.projectionMatrix;
   let effectiveW = select(1.0, w, pvm[2][3] != 0.0);
 
-  if (f < 0.0) {
+  if (depth < 0.0) {
     // Fixed world-space units
     return getWorldToClipScale() / effectiveW;
   }
 
-  let worldScale = viewUniforms.viewWorldScale.y;
-  let clipScale = mix(1.0, worldScale / effectiveW, f);
-  let pixelScale = clipScale * viewUniforms.viewPixelRatio;
-
-  return pixelScale;
+  return getClipScale(effectiveW, depth);
 }
 
 // Ratio of world-space units to clip space units
@@ -163,6 +164,14 @@
 
 @export fn getClipToWorldScale() -> f32 {
   return viewUniforms.viewWorldScale.x;
+}
+
+@export fn getClipScale(w: f32, depth: f32) -> f32 {
+  let worldScale = viewUniforms.viewWorldScale.y;
+  let clipScale = mix(1.0, worldScale / w, depth);
+  let pixelScale = clipScale * viewUniforms.viewPixelRatio;
+  
+  return pixelScale;
 }
 
 @export fn applyZBias3(position: vec3<f32>, zBias: f32, w: f32) -> vec3<f32> {

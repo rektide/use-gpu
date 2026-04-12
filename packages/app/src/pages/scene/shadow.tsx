@@ -24,21 +24,28 @@ const SHADOW_MAP_DIRECTIONAL = {
   size: [2048, 2048],
   span: [50, 50],
   depth: [0, 100],
-  bias: [1/4096, 1/512, 0],
+  bias: [0, 1/1024, 1/64],
   blur: 4,
 };
 
 const SHADOW_MAP_POINT = {
   size: [2048, 2048],
   depth: [0.1, 50],
-  bias: [1/128, 1/64, 1/16],
+  bias: [0, 1/8192, 1/64],
+  blur: 4,
+};
+
+const SHADOW_MAP_HEMI = {
+  size: [2048, 2048],
+  depth: [0.1, 70],
+  bias: [0, 1/8192, 1/64],
   blur: 4,
 };
 
 const SHADOW_MAP_SPOT = {
   size: [2048, 2048],
   depth: [0.1, 70],
-  bias: [1/64, 1/32, 1/16],
+  bias: [0, 1/1024, 1/64],
   blur: 4,
 };
 
@@ -114,7 +121,7 @@ export const SceneShadowPage: LC = () => {
                 <DirectionalLight {...lightData[0]} intensity={1}   shadowMap={SHADOW_MAP_DIRECTIONAL} debug />
                 <DirectionalLight {...lightData[1]} intensity={0.5} shadowMap={SHADOW_MAP_DIRECTIONAL} debug />
                 <PointLight       {...lightData[2]} intensity={100} shadowMap={SHADOW_MAP_POINT} debug />
-                <SpotLight        {...lightData[3]} intensity={600} shadowMap={SHADOW_MAP_SPOT} debug />
+                <SpotLight        {...lightData[3]} intensity={600} shadowMap={SHADOW_MAP_HEMI} debug />
                 <SpotLight        {...lightData[4]} intensity={600} shadowMap={SHADOW_MAP_SPOT} debug />
 
                 <Environment preset="none">

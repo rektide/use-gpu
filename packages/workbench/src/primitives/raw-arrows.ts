@@ -17,10 +17,10 @@ import { TransformContextProps } from '../providers/transform-provider';
 import { useRawSource, useNoRawSource } from '../hooks/useRawSource';
 import { useApplyTransform } from '../hooks/useApplyTransform';
 import { useShaderRef } from '../hooks/useShaderRef';
-import { useShader } from '../hooks/useShader';
+import { useShader, useNoShader } from '../hooks/useShader';
 import { useSource } from '../hooks/useSource';
 import { useDataLength } from '../hooks/useDataBinding';
-import { useInstancedVertex } from '../hooks/useInstancedVertex';
+import { useInstancedVertex, useNoInstancedVertex } from '../hooks/useInstancedVertex';
 import { usePipelineOptions, PipelineOptions } from '../hooks/usePipelineOptions';
 
 import { makeArrowFlatGeometry } from './geometry/arrow-flat';
@@ -128,7 +128,7 @@ export const RawArrows: LiveComponent<RawArrowsProps> = memo((props: RawArrowsPr
   const renderer = shadow || shaded ? 'shaded' : 'solid';
   const material = useMaterialContext()[renderer];
 
-  const boundVertex = useShader(shaded ? getArrowVertexShaded : getArrowVertex, [
+  const solidVertex = useShader(getArrowVertex, [
     gp, shaded ? gn : null,
     a, positions,
     u, s,
@@ -136,8 +136,21 @@ export const RawArrows: LiveComponent<RawArrowsProps> = memo((props: RawArrowsPr
     positionCount,
     scissor,
   ]);
+
+  const shadedVertex = shaded ? useShader(getArrowVertexShaded, [
+    gp, shaded ? gn : null,
+    a, positions,
+    u, s,
+    c, e, w, d, z,
+    positionCount,
+    scissor,
+  ]): (useNoShader(), null);
+
   const anchorIndex = useShader(getAnchorIndex, [a]);
-  const [getVertex, totalCount, instanceDefs] = useInstancedVertex(boundVertex, instance, instances, anchorCount, anchorIndex);
+
+  const [getVertex, totalCount, instanceDefs] = useInstancedVertex(shadedVertex ?? solidVertex, instance, instances, anchorCount, anchorIndex);
+  const [getVertexDepth] = shadow ? useInstancedVertex(solidVertex, instance, instances, anchorCount, anchorIndex) : (useNoInstancedVertex(), [null]);
+
   const getPicking = usePickingShader(props);
   const getFacet = useFacetShader(props);
 
@@ -146,7 +159,8 @@ export const RawArrows: LiveComponent<RawArrowsProps> = memo((props: RawArrowsPr
     getPicking,
     getFacet,
     ...material,
-  }), [getVertex, getPicking, getFacet, shadow, shaded, material]);
+    getVertexDepth,
+  }), [getVertex, getVertexDepth, getPicking, getFacet, shadow, shaded, material]);
 
   const [pipeline, defs] = usePipelineOptions({
     mode,

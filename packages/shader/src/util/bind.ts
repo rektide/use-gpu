@@ -110,7 +110,7 @@ export const mergeBindings = <T extends SymbolTableT>(into: Set<ParsedModule<T>>
 
   // Gather virtual tables of modules with bindings
   const v = c.module?.virtual ?? c.virtual;
-  if (v && (v.constants || v.storages || v.textures)) {
+  if (v && (v.constants || v.uniforms || v.samplers || v.storages || v.textures)) {
     into.add(c.module ?? c);
   }
 };
@@ -182,9 +182,10 @@ export const makeResolveBindings = (
         visibles.add(key);
 
         if (m.virtual) {
-          const {uniforms, storages, textures} = m.virtual;
+          const {uniforms, samplers, storages, textures} = m.virtual;
 
           if (uniforms) for (const b of uniforms) addVisibility(b, visibility);
+          if (samplers) for (const b of samplers) addVisibility(b, visibility);
           if (storages) for (const b of storages) addVisibility(b, visibility);
           if (textures) for (const b of textures) addVisibility(b, visibility);
         }
@@ -197,7 +198,7 @@ export const makeResolveBindings = (
       DEBUG && console.log('virtual', m.code, m.hash, m.key);
 
       if (m.virtual) {
-        const {constants, uniforms, storages, textures} = m.virtual;
+        const {constants, uniforms, samplers, storages, textures} = m.virtual;
         allVirtuals.set(key, m.virtual);
 
         // Mutate virtual modules as they are ephemeral
@@ -212,6 +213,7 @@ export const makeResolveBindings = (
         // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
         if (constants) for (const c of constants) allUniforms.push(namespaceBinding(namespace!, c));
         if (uniforms)  for (const b of uniforms)  addBinding(b, 1, visibility);
+        if (samplers)  for (const b of samplers)  addBinding(b, 1, visibility);
         if (storages)  for (const b of storages)  addBinding(b, 1, visibility);
         // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
         if (textures)  for (const b of textures)  addBinding(b, 1 + +!!(b.texture!.sampler && (b.attribute!.args !== null)), visibility);

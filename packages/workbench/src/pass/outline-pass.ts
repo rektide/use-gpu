@@ -96,8 +96,10 @@ export const OutlinePass: LC<OutlinePassProps> = memo((props: PropsWithChildren<
         edgeContext.source,
       ],
     },
-    pass: uniforms,
-    bindings: dataBindings,
+    pass: {
+      uniforms,
+      bindings: dataBindings,
+    },
   });
 
   return gather(resolveOutline, (calls: {outline: OutlineCommand}[]) => {

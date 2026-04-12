@@ -67,14 +67,20 @@ export const renderShader = (props: any) => <Shader {...props} />;
 
 export const Shader: React.FC<ShaderProps> = ({type, fiber}) => {
 
-  const shader = fiber.__inspect?.[type];
-  const uniforms = fiber.__inspect?.uniforms;
-  const bindings = fiber.__inspect?.bindings;
-  const volatiles = fiber.__inspect?.volatiles;
-  const indirect = fiber.__inspect?.indirect;
+  const shader = fiber.__inspect?.shader;
   const pass = fiber.__inspect?.pass;
   const view = fiber.__inspect?.view;
   const data = fiber.__inspect?.data;
+
+  const module = shader?.[type];
+  
+  const ref = type === 'pass' ? pass : shader;
+
+  const constants = type === 'pass' ? pass?.uniforms : null;
+  const uniforms = type === 'pass' ? null : shader?.uniforms;
+  const bindings = ref?.bindings;
+  const volatiles = ref?.volatiles;
+  const indirect = ref?.indirect;
 
   const [state, setState] = useState<Record<string, boolean>>({});
   const toggleState = (id: string) => setState((state) => ({
@@ -108,7 +114,7 @@ export const Shader: React.FC<ShaderProps> = ({type, fiber}) => {
     return out;
   }
 
-  const hash = shader?.hash;
+  const hash = module?.hash;
   const handleCommit = useCallback((code: string) => {
     if (hash == null) return;
     fiber.__inspect?.updateShader?.(hash, code);
@@ -118,44 +124,44 @@ export const Shader: React.FC<ShaderProps> = ({type, fiber}) => {
   const cmd = isMac ? '⌘' : 'Ctrl';
 
   return (<div style={{maxHeight: '80vh'}}>
-    {uniforms?.length || bindings?.length || volatiles?.length || indirect || pass || view || data ? (<>
+    {uniforms?.length || bindings?.length || volatiles?.length || indirect || view || data ? (<>
       {indirect ? <>
         <div><b>Indirect Dispatch</b></div>
         <InspectObject object={{source: indirect}} state={state} toggleState={toggleState} path={'i'} />
       </> : null}
       {data ? <>
         <div><b>Data</b></div>
-        <InspectObject object={data} state={state} toggleState={toggleState} path={'v'} />
+        <InspectObject object={data} state={state} toggleState={toggleState} path={'d'} />
       </> : null}
       {view ? <>
         <div><b>View</b></div>
         <InspectObject object={resolveRefs(view)} state={state} toggleState={toggleState} path={'v'} />
       </> : null}
-      {pass ? <>
+      {constants ? <>
         <div><b>Globals</b></div>
-        <InspectObject object={resolveRefs(pass)} state={state} toggleState={toggleState} path={'p'} />
+        <InspectObject object={resolveRefs(constants)} state={state} toggleState={toggleState} path={'cs'} />
       </> : null}
       {uniforms?.length ? <>
         <div><b>Constants</b></div>
-        <InspectObject object={resolveDataBindings(uniforms)} state={state} toggleState={toggleState} path={'u'} />
+        <InspectObject object={resolveDataBindings(uniforms)} state={state} toggleState={toggleState} path={'us'} />
       </> : null}
       {bindings?.length ? <>
         <div><b>Bindings</b></div>
-        <InspectObject object={resolveDataBindings(bindings)} state={state} toggleState={toggleState} path={'b'} />
+        <InspectObject object={resolveDataBindings(bindings)} state={state} toggleState={toggleState} path={'bs'} />
       </> : null}
       {volatiles?.length ? <>
         <div><b>Volatiles</b></div>
-        <InspectObject object={resolveDataBindings(volatiles)} state={state} toggleState={toggleState} path={'v'} />
+        <InspectObject object={resolveDataBindings(volatiles)} state={state} toggleState={toggleState} path={'vs'} />
       </> : null}
       <Spacer />
     </>) : null}
-    {shader != null ? (<>
+    {module != null ? (<>
       <StyledHeader>
-        <Grow><b>Shader</b> (<code>{shader.hash}</code>)</Grow>
+        <Grow><b>Shader</b> (<code>{module.hash}</code>)</Grow>
         <StyledHint><span>Hot Reload</span><StyledKey>{cmd}</StyledKey>+<StyledKey>S</StyledKey></StyledHint>
       </StyledHeader>
       <StyledShader><Selectable>
-        <WGSL code={shader.code} onCommit={handleCommit} />
+        <WGSL code={module.code} onCommit={handleCommit} />
       </Selectable></StyledShader>
     </>) : null}
   </div>);

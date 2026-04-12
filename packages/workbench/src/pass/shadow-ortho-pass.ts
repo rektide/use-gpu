@@ -67,20 +67,23 @@ export const ShadowOrthoPass: LC<ShadowOrthoPassProps> = memo((props: ShadowOrth
   const {
     depth: nearFar,
     size: [width, height],
+    unit: [unitX, unitY],
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
   } = shadow!;
 
   updateViewProjection(uniforms, undefined, undefined, undefined, nearFar);
-  updateViewSize(uniforms, width, height);
+  updateViewSize(uniforms, width, height, 1, unitX, unitY, 1);
 
-  const projectionMatrix = useOne(() => mat4.fromValues(1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1));
+  const projectionMatrix = useOne(() => mat4.fromValues(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1));
 
   // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
   const clearDepthBuffer = useCopyDepth(renderContext, null, null, shadowUV!, SHADOW_PAGE);
 
   const inspected = inspect({
-    pass: uniforms,
-    bindings: dataBindings,
+    pass: {
+      uniforms,
+      bindings: dataBindings,
+    },
     render: {
       vertices: 0,
       triangles: 0,

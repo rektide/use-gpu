@@ -19,12 +19,13 @@ import { useShaderRef } from '../hooks/useShaderRef';
 import { useShader, useNoShader } from '../hooks/useShader';
 import { useSource } from '../hooks/useSource';
 import { useDataLength } from '../hooks/useDataBinding';
-import { useInstancedVertex } from '../hooks/useInstancedVertex';
+import { useInstancedVertex, useNoInstancedVertex } from '../hooks/useInstancedVertex';
 import { usePipelineOptions, PipelineOptions } from '../hooks/usePipelineOptions';
 
 import { getQuadVertex, getQuadVertexShaded } from '@use-gpu/wgsl/instance/vertex/quad.wgsl';
-import { getMaskedColor, getMaskedSurface } from '@use-gpu/wgsl/mask/masked.wgsl';
+import { getMaskedColor } from '@use-gpu/wgsl/mask/masked.wgsl';
 import { solidToShaded } from '@use-gpu/wgsl/instance/surface/solid-to-shaded.wgsl';
+import { getMaskedSurface } from '@use-gpu/wgsl/instance/surface/masked-surface.wgsl';
 import { getRaytraceSurface } from '@use-gpu/wgsl/instance/surface/raytrace-surface.wgsl';
 
 const POSITIONS: UniformAttribute = { format: 'vec4<f32>', name: 'getPosition' };
@@ -109,23 +110,34 @@ export const RawQuads: LiveComponent<RawQuadsProps> = memo((props: RawQuadsProps
   const scissor = useScissorShader();
 
   // Solid or shaded material
-  const renderer = shadow || shaded ? 'shaded' : 'solid';
+  const renderer = shaded ? 'shaded' : 'solid';
   const material = useMaterialContext()[renderer];
 
-  const boundVertex = useShader(shaded ? getQuadVertexShaded : getQuadVertex, [
+  const solidVertex = useShader(getQuadVertex, [
     positions,
     r,
     c, d, z, u, s,
     instanceCount,
     scissor,
   ]);
-  const [getVertex, totalCount, instanceDefs] = useInstancedVertex(boundVertex, instance, instances, instanceCount);
+
+  const shadedVertex = shaded ? useShader(getQuadVertexShaded, [
+    positions,
+    r,
+    c, d, z, u, s,
+    instanceCount,
+    scissor,
+  ]) : (useNoShader(), null);
+
+  const [getVertex, totalCount, instanceDefs] = useInstancedVertex(shadedVertex ?? solidVertex, instance, instances, instanceCount);
+  const [getVertexDepth] = shadow ? useInstancedVertex(solidVertex, instance, instances, instanceCount) : (useNoInstancedVertex(), [null]);
+
   const getPicking = usePickingShader(props);
   const getFacet = useFacetShader(props);
 
   // Shape mask (2D)
   const applyFragmentMask = m && material.getFragment ? useShader(getMaskedColor, [m]) : useNoShader();
-  const applySurfaceMask = m && material.getSurface ? useShader(getMaskedSurface, [m]) : useNoShader();
+  const getSurfaceMasked = !rt && m && material.getSurface ? useShader(getMaskedSurface, [m, material.getSurface]) : useNoShader();
 
   // Depth/normal mask via raytrace (3D)
   const getSurfaceRT = (
@@ -137,9 +149,10 @@ export const RawQuads: LiveComponent<RawQuadsProps> = memo((props: RawQuadsProps
     getPicking,
     getFacet,
     ...material,
-    getSurface: getSurfaceRT ?? (material.getSurface && applySurfaceMask ? chainTo(applySurfaceMask, material.getSurface) : material.getSurface),
+    getVertexDepth,
+    getSurface: getSurfaceRT ?? getSurfaceMasked ?? material.getSurface,
     getFragment: material.getFragment && applyFragmentMask ? chainTo(applyFragmentMask, material.getFragment) : material.getFragment,
-  }), [getVertex, getPicking, getFacet, getSurfaceRT, applyFragmentMask, applySurfaceMask, shadow, shaded, material]);
+  }), [getVertex, getVertexDepth, getPicking, getFacet, getSurfaceMasked, getSurfaceRT, applyFragmentMask, shadow, shaded, material]);
 
   const [pipeline, defs] = usePipelineOptions({
     mode,

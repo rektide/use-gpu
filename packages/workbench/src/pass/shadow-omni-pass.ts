@@ -4,19 +4,18 @@ import type { Renderable } from '../pass';
 import type { BoundLight } from '../light/types';
 import { mat4, vec4 } from 'gl-matrix';
 
-import { yeet, memo, useMemo, useOne } from '@use-gpu/live';
+import { yeet, memo, useMemo } from '@use-gpu/live';
 import {
   makeDepthStencilAttachments, makeTexture,
   getCubeFaceLabel, getCubeFaceMatrix, reverseZ, updateViewProjection, updateViewSize,
 } from '@use-gpu/core';
-import { castTo } from '@use-gpu/shader/wgsl';
 
 import { useDeviceContext } from '../providers/device-provider';
 import { usePassContext } from '../providers/pass-provider';
 import { QueueReconciler } from '../reconcilers/index';
 
 import { useInspectable } from '../hooks/useInspectable';
-import { getShader } from '../hooks/useShader';
+import { useShader } from '../hooks/useShader';
 import { useShaderRef } from '../hooks/useShaderRef';
 
 import { useCopyDepth } from '../render/copy/value-copy';
@@ -25,7 +24,7 @@ import { SHADOW_FORMAT, SHADOW_PAGE } from '../render/light/light-data';
 import { useDynamicViewBinding, useApplyPassBindGroup } from './bindings';
 import { drawToPass } from './util';
 
-import { getCubeToOmniSample } from '@use-gpu/wgsl/render/sample/cube-to-omni.wgsl';
+import { getDepthCubeToOmniSample } from '@use-gpu/wgsl/render/sample/depth-cube-to-omni.wgsl';
 
 const {quote} = QueueReconciler;
 
@@ -77,17 +76,19 @@ export const ShadowOmniPass: LC<ShadowOmniPassProps> = memo((props: ShadowOmniPa
     shadowMap,
     shadowUV,
     shadowBlur,
+    shadowDepth,
   } = map;
 
   const {
     depth: nearFar,
     depth: [near, far],
     size: [width, height],
+    unit: [unitX, unitY],
     resolution,
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
   } = shadow!;
 
-  const [cubeSource, cubeDescriptors] = useMemo(() => {
+  const [cubeSource, cubeSampler, cubeSize, cubeDescriptors] = useMemo(() => {
     const s = Math.round(Math.max(width, height) * (resolution ?? 0.5));
     const texture = makeTexture(
       device,
@@ -110,40 +111,59 @@ export const ShadowOmniPass: LC<ShadowOmniPassProps> = memo((props: ShadowOmniPa
       depthStencilAttachment,
     }));
 
-    const source = {
-      texture,
+    const sampler = {
       sampler: {
         minFilter: 'nearest',
         magFilter: 'nearest',
         mipmapFilter: 'nearest',
       },
+      filter: 'non-filtering',
+    };
+
+    const source = {
+      texture,
+      sampler: null,
       length: s*s*6,
       size: [s, s, 6],
       format: SHADOW_FORMAT,
-      layout: 'texture_depth_cube',
+      layout: 'texture_depth_2d_array',
       hint: 'depth',
       version: 0,
     };
 
-    return [source, descriptors];
+    return [source, sampler, s, descriptors];
   }, [device, width, height, resolution]);
 
-  const [projectionMatrix, viewMatrix] = useOne(() => {
+  const [projectionMatrix, viewMatrix] = useMemo(() => {
     const m = mat4.perspectiveZO(mat4.create(), τ/4, 1, near, far);
     reverseZ(m, m);
+    // For seamless cubemap filtering, ensure each face's texels go edge-to-edge
+    const s = (cubeSize - 1) / cubeSize;
+    mat4.multiply(m, [
+      s, 0, 0, 0,
+      0, s, 0, 0,
+      0, 0, 1, 0,
+      0, 0, 0, 1,
+    ], m);
     return [m, mat4.create()];
-  }, nearFar);
+  }, [cubeSize, near, far]);
 
   updateViewProjection(uniforms, undefined, undefined, undefined, nearFar);
-  updateViewSize(uniforms, width, height);
+  updateViewSize(uniforms, width, height, 1, unitX, unitY, 1);
 
+  // For seamless blurring, extend octahedral map by a border
   const border = Math.max(1, Math.min(4, shadowBlur || 1));
   const scaleRef = useShaderRef([width / (width - border * 2), height / (height - border * 2)]);
 
-  const getDepth = useMemo(() => {
-    const sample = getShader(getCubeToOmniSample, [cubeSource, scaleRef]);
-    return castTo(sample, 'f32');
-  }, [cubeSource, scaleRef]);
+  const getDepth = useShader(
+    getDepthCubeToOmniSample, [
+      cubeSource,
+      cubeSampler,
+      cubeSource.size,
+      shadowDepth,
+      scaleRef,
+    ]
+  );
 
   // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
   const blit = useCopyDepth(renderContext, getDepth, null, shadowUV!, SHADOW_PAGE);
@@ -152,8 +172,10 @@ export const ShadowOmniPass: LC<ShadowOmniPassProps> = memo((props: ShadowOmniPa
     output: {
       depth: cubeSource,
     },
-    pass: uniforms,
-    bindings: dataBindings,
+    pass: {
+      uniforms,
+      bindings: dataBindings,
+    },
     render: {
       vertices: 0,
       triangles: 0,

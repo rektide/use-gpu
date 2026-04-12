@@ -9,7 +9,7 @@ import { memo, use, useMemo } from '@use-gpu/live';
 import { useLightContext } from '../providers/light-provider';
 import { useMatrixContext } from '../providers/matrix-provider';
 
-import { mat4, vec3, vec4 } from 'gl-matrix';
+import { mat4, vec2, vec3, vec4 } from 'gl-matrix';
 
 import { POINT_LIGHT } from './types';
 import { PointHelper } from '../helpers/point-helper';
@@ -28,7 +28,7 @@ const DEFAULT_SHADOW_MAP = {
   size: [2048, 2048],
   depth: [0.1, 1000],
 
-  bias: [1/4096, 1/512, 0],
+  bias: [0, 1/4096, 1/128],
   blur: 4,
   resolution: 0.6,
 };
@@ -50,7 +50,7 @@ export const PointLight: LC<PointLightProps> = memo((props: PointLightProps) => 
     const size       = parseVec2(shadowMap.size  ?? DEFAULT_SHADOW_MAP.size);
     const depth      = parseVec2(shadowMap.depth ?? DEFAULT_SHADOW_MAP.depth);
     const bias       = parseVec3(shadowMap.bias  ?? DEFAULT_SHADOW_MAP.bias);
-    const blur       = parseNumber(shadowMap.blur ?? DEFAULT_SHADOW_MAP.blur);
+    const blur       = parseNumber(shadowMap.blur ?? DEFAULT_SHADOW_MAP.blur) || 1;
     const resolution = parseNumber(shadowMap.resolution ?? DEFAULT_SHADOW_MAP.resolution);
 
     const matrix = mat4.create();
@@ -60,7 +60,12 @@ export const PointLight: LC<PointLightProps> = memo((props: PointLightProps) => 
 
     mat4.invert(matrix, matrix);
 
-    const shadow = {type: 'omni', size, depth, bias, blur, resolution, fov: 0};
+    const unit = vec2.fromValues(
+      2 / size[1],
+      1,
+    );
+
+    const shadow = {type: 'omni', size, unit, depth, bias, blur, resolution, fov: 0};
     return [matrix, shadow];
   }, [position, shadowMap, parent]);
 

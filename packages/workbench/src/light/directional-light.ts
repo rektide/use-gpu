@@ -10,7 +10,7 @@ import { memo, use, useMemo, useOne } from '@use-gpu/live';
 import { useLightContext } from '../providers/light-provider';
 import { useMatrixContext } from '../providers/matrix-provider';
 
-import { mat4, vec3, vec4 } from 'gl-matrix';
+import { mat4, vec2, vec3, vec4 } from 'gl-matrix';
 
 import { DIRECTIONAL_LIGHT } from './types';
 import { PointHelper } from '../helpers/point-helper';
@@ -34,7 +34,7 @@ const DEFAULT_SHADOW_MAP = {
   span: [1000, 1000],
   up: [0, 1, 0],
 
-  bias: [0, 1/4096, 1/32],
+  bias: [0, 1/1024, 1/64],
   blur: 4,
 };
 
@@ -63,7 +63,7 @@ export const DirectionalLight: LC<DirectionalLightProps> = memo((props: Directio
     const bias  = parseVec3(shadowMap.bias  ?? DEFAULT_SHADOW_MAP.bias);
     const span  = parseVec2(shadowMap.span  ?? DEFAULT_SHADOW_MAP.span);
     const up    = parseVec3(shadowMap.up    ?? DEFAULT_SHADOW_MAP.up);
-    const blur  = parseNumber(shadowMap.blur ?? DEFAULT_SHADOW_MAP.blur);
+    const blur  = parseNumber(shadowMap.blur ?? DEFAULT_SHADOW_MAP.blur) || 1;
 
     const matrix = mat4.create();
     const tangent = vec3.create();
@@ -80,21 +80,26 @@ export const DirectionalLight: LC<DirectionalLightProps> = memo((props: Directio
     vec3.cross(bitangent, normal as vec3, tangent);
     mat4.set(matrix,
       tangent[0], tangent[1], tangent[2], 0.0,
-      bitangent[0], bitangent[1], bitangent[2], 0.0,
-      normal[0], normal[1], normal[2], 0.0,
+      -bitangent[0], -bitangent[1], -bitangent[2], 0.0,
+      -normal[0], -normal[1], -normal[2], 0.0,
       position[0], position[1], position[2], 1.0,
     );
 
     const [w, h] = span;
     const [near, far] = depth;
-    mat4.scale(matrix, matrix, [w/2, h/2, near - far]);
+    mat4.scale(matrix, matrix, [w/2, h/2, far - near]);
 
     if (parent) mat4.multiply(matrix, parent, matrix);
 
     mat4.invert(matrix, matrix);
-    matrix[14] += far / (far - near);
+    matrix[14] += near / (far - near);
 
-    const shadow = {type: 'ortho', size, depth, bias, blur, resolution: 0, fov: 0};
+    const unit = vec2.fromValues(
+      span[1] / size[1],
+      1 / (span[1] / size[1]),
+    );
+
+    const shadow = {type: 'ortho', size, depth, unit, bias, blur, resolution: 0, fov: 0};
     return [matrix, shadow, near, far];
   }, [position, normal, shadowMap, parent]);
 
@@ -130,8 +135,8 @@ export const DirectionalLight: LC<DirectionalLightProps> = memo((props: Directio
     use(VectorHelper, { position, direction: normal, color, length: far || 100 }),
     shadow ? use(AABBHelper, {
       into,
-      min: [-1, -1, 0],
-      max: [1, 1, 1],
+      min: [-1, -1, -1],
+      max: [1, 1, 0],
       color
     }) : null,
   ];

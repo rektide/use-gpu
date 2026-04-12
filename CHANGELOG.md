@@ -5,9 +5,13 @@
 - `@use-gpu/workbench`: Change `Keyframe` format to a `Record` to avoid type annotations
 - `@use-gpu/workbench`: Support bezier and spline easing in `<Animate>`
 - `@use-gpu/workbench`: Support matrix and quaternion interpolation in `<Animate>` and `<EaseToTarget>`
+- `@use-gpu/workbench`: Add `whitePoint` to `<LinearRGB>` for tonemaps that support it
 - `@use-gpu/workbench`: Refactor how lights and material shaders are tracked to simplify late binding
 - `@use-gpu/workbench`: Redesign the scissor mechanism to allow masks to stack and apply in world-, UV- or ST-space
 - `@use-gpu/workbench`: Improved UVs for `<LabelLayer>`, now supports scissor masks
+- `@use-gpu/workbench`: Consistent shadows for shaded/unshaded points and lines (if sized absolute)
+- `@use-gpu/workbench`: Improve accuracy of `<PointLight>` and `<Spotlight>` shadow map
+- `@use-gpu/workbench`: Improve calculation of shadow map biases
 - `@use-gpu/webgpu`: Allow for dynamic config based on adapter metadata
 - `@use-gpu/webgpu`: Add `onError` callback to `<WebGPU>` device wrapper
 

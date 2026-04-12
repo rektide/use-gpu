@@ -1,5 +1,5 @@
 use '@use-gpu/wgsl/use/types'::{ SolidVertex, ShadedVertex };
-use '@use-gpu/wgsl/use/view'::{ getViewResolution, viewToWorld, worldToClip, worldToW, getClipToWorldScale, getScreenScale, getViewNearFar, getViewVector, clipToWorld, to3D, applyZBias };
+use '@use-gpu/wgsl/use/view'::{ getViewResolution, viewToWorld, worldToClip, worldToW, getClipToWorldScale, getScreenScale, getWorldScale, getViewNearFar, getViewVector, clipToWorld, to3D, applyZBias };
 use '@use-gpu/wgsl/geometry/quad'::{ getQuadUV };
 use '@use-gpu/wgsl/geometry/strip'::{ getStripGridUV };
 
@@ -78,12 +78,12 @@ use '@use-gpu/wgsl/geometry/strip'::{ getStripGridUV };
 
   // Lerp between fixed size and full perspective.
   let pixelScale = getScreenScale(centerW, depth);
-  let worldScale = centerW * getClipToWorldScale();
+  let worldScale = getWorldScale(centerW, depth);
 
   // Get UV for quad corners + edge bleed
   let uvxy = getRectangleUV(uvQuad, rectangle, rectangleUV, pixelScale);
   let uv = uvxy.xy;
-  let xy = uvxy.zw * worldScale;
+  let xy = uvxy.zw * worldScale / pixelScale;
 
   // XY size
   let size = max(abs(xy.x), abs(xy.y));

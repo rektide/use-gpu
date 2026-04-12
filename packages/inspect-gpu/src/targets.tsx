@@ -215,7 +215,7 @@ const TextureViews: LiveComponent<TexturesProps> = memo((props: TexturesProps) =
 
     const hasStencil = format?.match(/stencil/);
 
-    const out = [];
+    const out: LiveElement[] = [];
 
     if (hint === 'volatile') return out;
     if (history) return splitHistoryTexture(texture as TextureTarget).flatMap(makeViews);

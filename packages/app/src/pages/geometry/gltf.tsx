@@ -26,7 +26,7 @@ import { InfoBox } from '../../ui/info-box';
 const SHADOW_MAP_POINT = {
   size: [2048, 2048],
   depth: [0.1, 50],
-  bias: [1/128, 1/64, 1/16],
+  bias: [0, 1/2048, 1/16],
   blur: 4,
 };
 

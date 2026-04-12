@@ -17,7 +17,6 @@
   shadowUV: vec4<f32>,
 };
 
-
 @export struct PickVertex {
   position: vec4<f32>,
   scissor: vec4<f32>,
@@ -77,7 +76,8 @@
   depth: f32,
 };
 
-@export struct DepthNormalFragment {
+@export struct RTFragment {
+  position: vec4<f32>,
   normal: vec4<f32>,
   alpha: f32,
   depth: f32,

@@ -231,7 +231,7 @@ export const GizmoMatrix: LC<GizmoMatrixProps> = (props: GizmoMatrixProps) => {
     axes,
     absolute,
     negative,
-    nonUniform = typeof scale === 'object',
+    nonUniform = typeof scale === 'string',
 
     style = DEFAULT_GIZMO_STYLE,
     size = 100,

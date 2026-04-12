@@ -23,6 +23,7 @@ export const makeBindingAccessors = (
   // Extract uniforms
   const lambdas = bindings.filter(({lambda}) => lambda != null);
   const uniforms = bindings.filter(({uniform}) => uniform != null);
+  const samplers = bindings.filter(({sampler}) => sampler != null);
   const storages = bindings.filter(({storage}) => storage != null);
   const textures = bindings.filter(({texture}) => texture != null);
   const constants = bindings.filter(({constant}) => constant != null);
@@ -30,7 +31,7 @@ export const makeBindingAccessors = (
   const buffers = [...uniforms, ...storages];
 
   // Virtual module symbols
-  const virtuals = [...constants, ...uniforms, ...storages, ...textures];
+  const virtuals = [...constants, ...uniforms, ...samplers, ...storages, ...textures];
   const symbols = virtuals.map(({attribute}) => attribute.name);
   const types = virtuals.map(({attribute}) => attribute.format);
   const declarations = virtuals.map(({attribute}) => ({
@@ -103,6 +104,7 @@ export const makeBindingAccessors = (
   const virtual = loadVirtualModule({
     constants,
     uniforms,
+    samplers,
     storages,
     textures,
     render,
@@ -114,6 +116,7 @@ export const makeBindingAccessors = (
   const links: Record<string, ShaderModule> = {};
   for (const binding of constants) links[binding.attribute.name] = virtual;
   for (const binding of uniforms)  links[binding.attribute.name] = virtual;
+  for (const binding of samplers)  links[binding.attribute.name] = virtual;
   for (const binding of storages)  links[binding.attribute.name] = virtual;
   for (const binding of textures)  links[binding.attribute.name] = virtual;
   // eslint-disable-next-line @typescript-eslint/no-non-null-assertion

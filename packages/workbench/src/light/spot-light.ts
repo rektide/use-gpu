@@ -9,7 +9,7 @@ import { memo, use, useMemo } from '@use-gpu/live';
 import { useLightContext } from '../providers/light-provider';
 import { useMatrixContext } from '../providers/matrix-provider';
 
-import { mat4, vec3, vec4 } from 'gl-matrix';
+import { mat4, vec2, vec3, vec4 } from 'gl-matrix';
 
 import { HEMI_LIGHT, SPOT_LIGHT } from './types';
 import { PointHelper } from '../helpers/point-helper';
@@ -36,7 +36,7 @@ const DEFAULT_SHADOW_MAP = {
   depth: [0.1, 1000],
   up: [0, 1, 0],
 
-  bias: [1/4096, 1/512, 0],
+  bias: [0, 1/512, 1/64],
   blur: 4,
   resolution: 0.85,
 };
@@ -67,7 +67,7 @@ export const SpotLight: LC<SpotLightProps> = memo((props: SpotLightProps) => {
     const depth      = parseVec2(shadowMap.depth ?? DEFAULT_SHADOW_MAP.depth);
     const bias       = parseVec3(shadowMap.bias  ?? DEFAULT_SHADOW_MAP.bias);
     const up         = parseVec3(shadowMap.up    ?? DEFAULT_SHADOW_MAP.up);
-    const blur       = parseNumber(shadowMap.blur ?? DEFAULT_SHADOW_MAP.blur);
+    const blur       = parseNumber(shadowMap.blur ?? DEFAULT_SHADOW_MAP.blur) || 1;
     const resolution = parseNumber(shadowMap.resolution ?? DEFAULT_SHADOW_MAP.resolution);
 
     const matrix = mat4.create();
@@ -105,9 +105,16 @@ export const SpotLight: LC<SpotLightProps> = memo((props: SpotLightProps) => {
 
     mat4.invert(matrix, matrix);
 
+    const f = fov / 2 * Math.PI / 180;
+    const effectiveTan = (isHemi ? 1 : Math.tan(f)) * 2;
+    const unit = vec2.fromValues(
+      effectiveTan / size[1],
+      1,
+    );
+
     const [near, far] = depth;
     const type = isHemi ? 'hemi' : 'spot';
-    const shadow = {type, size, depth, bias, blur, resolution, fov};
+    const shadow = {type, size, unit, depth, bias, blur, resolution, fov};
 
     return [matrix, shadow, normal, near, far];
   }, [position, direction, shadowMap, parent, fov, isHemi]);
@@ -124,8 +131,8 @@ export const SpotLight: LC<SpotLightProps> = memo((props: SpotLightProps) => {
     }
 
     const f = fov / 2 * Math.PI / 180;
+    const itanFov2 = 1 / Math.tan(f);
 
-    const itanFov = 1/Math.tan(f);
     const cosFov = Math.cos(f);
     const cosFeather = Math.cos((fov / 2 - feather) * Math.PI / 180);
     const featherRamp = 1 / (cosFeather - cosFov);
@@ -139,7 +146,7 @@ export const SpotLight: LC<SpotLightProps> = memo((props: SpotLightProps) => {
       cutoff,
       intensity,
       shadow,
-      opts: vec4.fromValues(cosFov, featherRamp, itanFov, +infinite),
+      opts: vec4.fromValues(cosFov, featherRamp, itanFov2, +infinite),
     };
   }, [into, position, normal, color, intensity, cutoff, fov, feather, shadow, parent, infinite, isHemi]);
 

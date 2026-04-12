@@ -57,6 +57,7 @@ export const makeBindingAccessors = (
   // Extract attributes by type
   const lambdas = bindings.filter(({lambda}) => lambda != null);
   const uniforms = bindings.filter(({uniform}) => uniform != null);
+  const samplers = bindings.filter(({sampler}) => sampler != null);
   const storages = bindings.filter(({storage}) => storage != null);
   const textures = bindings.filter(({texture}) => texture != null);
   const constants = bindings.filter(({constant}) => constant != null);
@@ -64,7 +65,7 @@ export const makeBindingAccessors = (
   const buffers = [...uniforms, ...storages];
 
   // Virtual module symbols
-  const virtuals = [...constants, ...uniforms, ...storages, ...textures];
+  const virtuals = [...constants, ...uniforms, ...samplers, ...storages, ...textures];
   const symbols = virtuals.map(({attribute}) => attribute.name);
   const types = virtuals.map(({attribute}) => attribute.format);
   const exports = virtuals.map((binding) => ({
@@ -132,6 +133,15 @@ export const makeBindingAccessors = (
 
       if (typeof type !== 'string') throw new Error(`Cannot make uniform for struct type`);
       program.push(makeUniformFieldAccessor(PREFIX_VIRTUAL, namespace, type, name, args as any));
+    }
+
+    for (const binding of samplers) {
+      const {attribute: {name, format}} = binding;
+
+      const set = bindingSet;
+      const base = bindingBase++;
+
+      program.push(makeSamplerAccessor(namespace, set, base, format, name));
     }
 
     for (const binding of buffers) {
@@ -209,13 +219,14 @@ export const makeBindingAccessors = (
       const type = formatOut.match(/auto(<|$)/) ? resolveBindingValueType(binding) : formatOut as string;
       program.push(makeTextureAccessor(namespace, set, base, type, formatIn, name, layout, variant, aspect, absolute, !!sampler, filter, args));
     }
-
+  
     return program.join('\n');
   }
 
   const virtual = loadVirtualModule({
     constants,
     uniforms,
+    samplers,
     storages,
     textures,
     render,
@@ -233,6 +244,7 @@ export const makeBindingAccessors = (
   const links: Record<string, ShaderModule> = {};
   for (const {attribute} of constants) links[attribute.name] = bundle;
   for (const {attribute} of uniforms)  links[attribute.name] = bundle;
+  for (const {attribute} of samplers)  links[attribute.name] = bundle;
   for (const {attribute} of storages)  links[attribute.name] = bundle;
   for (const {attribute} of textures)  links[attribute.name] = bundle;
   for (const {attribute, lambda} of lambdas)   {
@@ -252,8 +264,9 @@ export const resolveBindingValueType = (binding: DataBinding) => {
   const {attribute: {name, format}} = binding;
   if (!format.match(/auto(<|$)/)) return format;
 
-  const {uniform, storage, texture} = binding;
+  const {uniform, sampler, storage, texture} = binding;
   if (uniform) return uniform.format;
+  if (sampler) return 'sampler';
   if (storage) return storage.format;
   if (texture) {
     if (texture.format.match(/depth/)) return 'f32';
@@ -422,6 +435,18 @@ fn ${ns}${name}(${args.map((t, i) => `${arg(i)}: ${t}`).join(', ')}) -> ${type} 
   }${hasCast ? 'let v =' : 'return'} ${variant}(${ns}${name}Texture, ${sampler ? `${ns}${name}Sampler, ` : ''}${args.map((_, i) => `${i === 0 && absolute ? 'relUV' : arg(i)}`).join(', ')});
 ${hasCast ? '  return ' + makeSwizzle(shaderType, type, 'v') + ';\n' : ''
 }}
+`)
+};
+
+export const makeSamplerAccessor = (
+  ns: string,
+  set: number | string,
+  binding: number,
+  type: string,
+  name: string,
+) => {
+  return (
+    `@group(${set}) @binding(${binding}) var ${ns}${name}: ${type};
 `)
 };
 

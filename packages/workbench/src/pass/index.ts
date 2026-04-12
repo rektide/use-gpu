@@ -4,6 +4,7 @@ export * from './compute-pass';
 export * from './deferred-g-pass';
 export * from './deferred-resolve-pass';
 export * from './dispatch-pass';
+export * from './env-pass';
 export * from './motion-pass';
 export * from './normal-pass';
 export * from './outline-pass';

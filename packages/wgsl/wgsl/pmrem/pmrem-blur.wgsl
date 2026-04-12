@@ -49,7 +49,7 @@ use '@use-gpu/wgsl/codec/octahedral'::{ encodeOctahedral, decodeOctahedral };
     let axis = cross(ray, on);
 
     // Project variance onto tangent plane
-    let proj = length(cross(ray, on));
+    let proj = length(axis);
     let dn = SIGMA_CUTOFF / f32(samples - 1);
     let dr = proj * sigma;
 

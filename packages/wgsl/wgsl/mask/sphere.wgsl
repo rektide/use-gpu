@@ -1,5 +1,5 @@
 use '@use-gpu/wgsl/mask/sdf'::{ getUVWScale };
-use '@use-gpu/wgsl/use/types'::{ DepthNormalFragment };
+use '@use-gpu/wgsl/use/types'::{ RTFragment };
 use '@use-gpu/wgsl/use/view'::{ getViewVector, worldToDepth, worldToW };
 
 @export fn traceSphereQuad(
@@ -9,7 +9,7 @@ use '@use-gpu/wgsl/use/view'::{ getViewVector, worldToDepth, worldToW };
   tangent: vec4<f32>,
   position: vec4<f32>,
   coord: vec4<f32>,
-) -> DepthNormalFragment {
+) -> RTFragment {
 
   // Sphere encoded in tangent component
   let center = tangent.xyz;
@@ -27,7 +27,7 @@ use '@use-gpu/wgsl/use/view'::{ getViewVector, worldToDepth, worldToW };
   let b = dot(direction, dp);
   let d = length(dp - b * direction);
   if (d > radius + dr) {
-    return DepthNormalFragment(normal, 0.0, 0.0);
+    return RTFragment(position, normal, 0.0, 0.0);
   }
 
   // Extend radius for anti-aliasing (ray always hits)
@@ -45,10 +45,11 @@ use '@use-gpu/wgsl/use/view'::{ getViewVector, worldToDepth, worldToW };
   // Sphere point
   let world = origin + direction * t;
   let worldNormal = normalize(world - center);
+  let outWorld = vec4<f32>(world, 1.0);
   let outNormal = vec4<f32>(worldNormal, 0.0);
 
   let alpha = select(select(0.0, 1.0, a >= 0.5), a, POINT_SMOOTH);
-  let depth = worldToDepth(vec4<f32>(world.xyz, 1.0));
+  let depth = worldToDepth(outWorld);
 
-  return DepthNormalFragment(outNormal, alpha, depth);
+  return RTFragment(outWorld, outNormal, alpha, depth);
 }

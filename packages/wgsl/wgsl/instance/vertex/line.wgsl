@@ -97,6 +97,15 @@ const ARROW_ASPECT: f32 = 2.5;
   let center = clipped.center;
   let after = clipped.after;
 
+  //let before4 = worldToClip(beforePos);
+  //let center4 = worldToClip(centerPos);
+  //let after4  = worldToClip(afterPos);
+  //let clipped = center4;
+  //
+  //let before = to3D(before4);
+  //let center = to3D(center4);
+  //let after  = to3D(after4);
+
   // Lerp between fixed size and full perspective
   let pixelScale = getScreenScale(clipped.w, depth);
   let lineWidth = width * pixelScale;

@@ -95,8 +95,10 @@ export const OITPass: LC<OITPassProps> = memo((props: PropsWithChildren<OITPassP
     output: {
       sources: transparencyContext.sources,
     },
-    pass: uniforms,
-    bindings: dataBindings,
+    pass: {
+      uniforms,
+      bindings: dataBindings,
+    },
     render: {
       vertices: 0,
       triangles: 0,

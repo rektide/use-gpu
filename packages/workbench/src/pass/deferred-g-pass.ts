@@ -78,8 +78,10 @@ export const DeferredGPass: LC<DeferredGPassProps> = memo((props: DeferredGPassP
     output: {
       sources: [...(gBuffer.sources ?? [])],
     },
-    pass: uniforms,
-    bindings: dataBindings,
+    pass: {
+      uniforms,
+      bindings: dataBindings,
+    },
     render: {
       vertices: 0,
       triangles: 0,

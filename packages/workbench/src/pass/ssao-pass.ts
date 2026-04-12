@@ -144,8 +144,10 @@ export const SSAOPass: LC<SSAOPassProps> = memo((props: PropsWithChildren<SSAOPa
         resolveContext.source,
       ],
     },
-    pass: uniforms,
-    bindings: dataBindings,
+    pass: {
+      uniforms,
+      bindings: dataBindings,
+    },
   });
 
   return gather(resolveSSAO, (calls: {ssao: SSAOCommand}[]) => {

@@ -102,12 +102,14 @@ export const useLinkedShader = (
     }
 
     inspect({
-      compute:   isCompute ? out[0] : null,
-      vertex:   !isCompute ? out[0] : null,
-      fragment: !isCompute ? out[1] : null,
-      uniforms,
-      bindings,
-      volatiles,
+      shader: {
+        compute:   isCompute ? out[0] : null,
+        vertex:   !isCompute ? out[0] : null,
+        fragment: !isCompute ? out[1] : null,
+        uniforms,
+        bindings,
+        volatiles,
+      },
       updateShader: (keyVersion: string, code?: string) => {
         const key = keyVersion.split('-').slice(0, 2).join('-');
         hot.set(key, code ?? null);

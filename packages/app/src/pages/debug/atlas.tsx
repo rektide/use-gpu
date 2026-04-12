@@ -7,7 +7,7 @@ import {
 import {
   UI, Layout, Absolute, Flex, Block, Inline, Text, Embed,
 } from '@use-gpu/layout';
-import { PanControls } from '@use-gpu/interact';
+import { Cursor, PanControls } from '@use-gpu/interact';
 
 import { GlyphControls } from '../../ui/glyph-controls';
 import { InfoBox } from '../../ui/info-box';
@@ -16,6 +16,7 @@ export const DebugAtlasPage: LC = () => {
 
   const view = (
     <LinearRGB>
+      <Cursor cursor="move" />
       <Pass>
         <UI>
           <Layout>
@@ -30,7 +31,7 @@ export const DebugAtlasPage: LC = () => {
                 <Block>
                   <Inline>
                     <Text
-                      size={40}
+                      size={30}
                       text="Balanced Text Wrap"
                       weight="bold"
                       color={[0.35, 0.35, 0.35, 1]}
@@ -38,13 +39,13 @@ export const DebugAtlasPage: LC = () => {
                   </Inline>
                   <Inline align='justify-start' balanced={true}>
                     <Text
-                      size={60}
+                      size={55}
                       text="A simple"
                       weight="bold"
                       color={[0.5, 0.5, 0.5, 1]}
                     />
                     <Text
-                      size={60}
+                      size={55}
                       family="Lato, Noto Emoji"
                       text={" and efficient method is ⭐️✨✌️🌿🐲🐬🍅🍲🫕🏴‍☠️👨‍🚀 presented which allows improved rendering of glyphs composed of curved and linear elements. A distance field is generated from a glyph image, and then stored into a channel of an RGBA texture.\n\nIn the simplest case, this texture can then be rendered simply by using the alpha-testing and alpha-thresholding feature of modern GPUs, without a custom shader. This allows the technique to be used on even the lowest-end 3D graphics hardware."}
                       color={[0.5, 0.5, 0.5, 1]}
@@ -54,7 +55,7 @@ export const DebugAtlasPage: LC = () => {
                 <Block>
                   <Inline>
                     <Text
-                      size={40}
+                      size={30}
                       text="Greedy Text Wrap"
                       weight="bold"
                       color={[0.35, 0.35, 0.35, 1]}
@@ -62,13 +63,13 @@ export const DebugAtlasPage: LC = () => {
                   </Inline>
                   <Inline align='justify-start' balanced={false}>
                     <Text
-                      size={60}
+                      size={55}
                       text="A simple"
                       weight="bold"
                       color={[0.5, 0.5, 0.5, 1]}
                     />
                     <Text
-                      size={60}
+                      size={55}
                       family="Lato, Noto Emoji"
                       text={" and efficient method is ⭐️✨✌️🌿🐲🐬🍅🍲🫕🏴‍☠️👨‍🚀 presented which allows improved rendering of glyphs composed of curved and linear elements. A distance field is generated from a glyph image, and then stored into a channel of an RGBA texture.\n\nIn the simplest case, this texture can then be rendered simply by using the alpha-testing and alpha-thresholding feature of modern GPUs, without a custom shader. This allows the technique to be used on even the lowest-end 3D graphics hardware."}
                       color={[0.5, 0.5, 0.5, 1]}

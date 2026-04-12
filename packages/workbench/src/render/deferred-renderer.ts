@@ -141,11 +141,11 @@ export const DeferredRenderer: LC<DeferredRendererProps> = memo((props: Deferred
   ], props);
 
   // Add resource dispatches to render
-  const dispatches = yeet({ dispatch: resources.dispatches });
-  const combined = [
+  const dispatches = resources.dispatches?.length ? yeet({ dispatch: resources.dispatches }) : null;
+  const combined = dispatches ? [
     quote(dispatches),
     children,
-  ];
+  ] : children;
 
   // Gather lights via capture provider
   // Emit deferred light draw calls

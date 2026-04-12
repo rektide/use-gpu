@@ -36,6 +36,7 @@ export type ShadowMapProps = {
   type: string,
   size: vec2,
   depth: vec2,
+  unit: vec2,
   bias: vec3,
   blur: number,
   resolution: number,
