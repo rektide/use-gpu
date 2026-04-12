@@ -2,13 +2,13 @@
 - `@use-gpu/live`: Fix issue with quoted fibers not running if re-ordering mid-run
 - `@use-gpu/plot`: Replace old `<Scissor>` with oriented `<ScissorBox>` and `<ScissorPlane>`
 - `@use-gpu/scene`: Add `<Batch>` wrapper which allows scene content to be reused in multiple passes
+- `@use-gpu/workbench`: Redesign the scissor mechanism to allow masks to stack and apply in world-, UV- or ST-space
+- `@use-gpu/workbench`: Improved UVs for `<LabelLayer>`, now supports scissor masks
 - `@use-gpu/workbench`: Change `Keyframe` format to a `Record` to avoid type annotations
 - `@use-gpu/workbench`: Support bezier and spline easing in `<Animate>`
 - `@use-gpu/workbench`: Support matrix and quaternion interpolation in `<Animate>` and `<EaseToTarget>`
-- `@use-gpu/workbench`: Add `whitePoint` to `<LinearRGB>` for tonemaps that support it
 - `@use-gpu/workbench`: Refactor how lights and material shaders are tracked to simplify late binding
-- `@use-gpu/workbench`: Redesign the scissor mechanism to allow masks to stack and apply in world-, UV- or ST-space
-- `@use-gpu/workbench`: Improved UVs for `<LabelLayer>`, now supports scissor masks
+- `@use-gpu/workbench`: Add `whitePoint` to `<LinearRGB>` for tonemaps that support it
 - `@use-gpu/workbench`: Consistent shadows for shaded/unshaded points and lines (if sized absolute)
 - `@use-gpu/workbench`: Improve accuracy of `<PointLight>` and `<Spotlight>` shadow map
 - `@use-gpu/workbench`: Improve calculation of shadow map biases
