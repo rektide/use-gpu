@@ -8,7 +8,10 @@ use '@use-gpu/wgsl/use/types'::{ Light, SurfaceFragment };
 ) -> f32 {
   let index = u32(light.shadowMap);
 
-  let surfacePos = surface.position.xyz + surface.normal.xyz * light.shadowBias.z;
+  let toLight = light.position.xyz - surface.position.xyz;
+  let lightRadius = length(toLight);
+
+  let surfacePos = surface.position.xyz + surface.normal.xyz * light.shadowBias.z * lightRadius;
   let pos = light.into * vec4<f32>(surfacePos, 1.0);
 
   let n = dot(surface.normal.xyz, light.normal.xyz);
@@ -16,7 +19,7 @@ use '@use-gpu/wgsl/use/types'::{ Light, SurfaceFragment };
 
   let z = abs(pos.z);
   let refDepth = dot(vec2<f32>(1.0, 1.0/z), light.shadowDepth);
-  let depth = refDepth * (1.0 + light.shadowBias.x + slope * light.shadowBias.y);
+  let depth = refDepth * (1.0 + (light.shadowBias.x + slope * light.shadowBias.y) * lightRadius);
 
   let blur = light.shadowBlur;
   let size = (light.shadowUV.zw - light.shadowUV.xy) * SHADOW_PAGE;

@@ -6,7 +6,7 @@ import {
   Pass, EnvPass,
   OrbitCamera,
   PointLayer,
-  GeometryData, LinearRGB,
+  GeometryData, LinearRGB, PBRMaterial,
   DirectionalLight, PointLight, AmbientLight, SpotLight,
   makeBoxGeometry,
   useShader,
@@ -69,7 +69,7 @@ const SHADOW_MAP_HEMI = {
 const SHADOW_MAP_SPOT = {
   size: [SHADOW_MAP_SIZE, SHADOW_MAP_SIZE],
   depth: [0.1, 80],
-  bias: [0, 0/4096, 0/1024],
+  bias: [0, 1/8192, 1/64],
   blur: 4,
 };
 
@@ -117,6 +117,27 @@ mat4.invert(matrix2, into2);
 
 const matrix3 = mat4.create();
 mat4.invert(matrix3, into3);
+
+const depthMapColor = wgsl`
+@link fn getDepth(xy: vec2<u32>, i: u32, l: u32) -> f32;
+
+@export fn getColor(i: u32) -> vec4<f32> {
+  let x = i % ${u32(SHADOW_MAP_SIZE)};
+  let y = i / ${u32(SHADOW_MAP_SIZE)};
+
+  let xy = vec2<u32>(x, y);
+  let uv = (vec2<f32>(xy) + .5) / ${f32(SHADOW_MAP_SIZE)};
+  let depth = getDepth(xy, 0u, 0u);
+
+  return vec4<f32>(
+    mix(
+      select(vec3<f32>(0.0, 0.5, 1.0), vec3<f32>(1.0, 0.0, 0.0), depth < 0 || depth > 1),
+      vec3<f32>(1.0),
+      depth,
+    ), 1.0
+  );
+};
+`;
 
 const depthMapOrthoPoints = wgsl`
 @link fn getMatrix() -> mat4x4<f32>;
@@ -264,6 +285,12 @@ export const DebugShadowsPage: LC = () => {
                     depth={.85}                  
                     count={SHADOW_MAP_SIZE*SHADOW_MAP_SIZE}
                     zBias={1}
+                    colors={useShader(depthMapColor, [
+                      proxy(env.light!.sources.shadowMap!, {
+                        variant: 'textureLoad',
+                        sampler: null,
+                      }),
+                    ])}
                     positions={useShader(depthMapOrthoPoints, [
                       matrix1,
                       // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -280,6 +307,12 @@ export const DebugShadowsPage: LC = () => {
                     depth={.85}
                     count={SHADOW_MAP_SIZE*SHADOW_MAP_SIZE}
                     zBias={1}
+                    colors={useShader(depthMapColor, [
+                      proxy(env.light!.sources.shadowMap!, {
+                        variant: 'textureLoad',
+                        sampler: null,
+                      }),
+                    ])}
                     positions={useShader(depthMapOmniPoints, [
                       lightData[1].position,
                       // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -297,6 +330,12 @@ export const DebugShadowsPage: LC = () => {
                     depth={.85}
                     count={SHADOW_MAP_SIZE*SHADOW_MAP_SIZE}
                     zBias={1}
+                    colors={useShader(depthMapColor, [
+                      proxy(env.light!.sources.shadowMap!, {
+                        variant: 'textureLoad',
+                        sampler: null,
+                      }),
+                    ])}
                     positions={useShader(depthMapHemiPoints, [
                       matrix2,
                       // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -313,6 +352,12 @@ export const DebugShadowsPage: LC = () => {
                     depth={.85}
                     count={SHADOW_MAP_SIZE*SHADOW_MAP_SIZE}
                     zBias={1}
+                    colors={useShader(depthMapColor, [
+                      proxy(env.light!.sources.shadowMap!, {
+                        variant: 'textureLoad',
+                        sampler: null,
+                      }),
+                    ])}
                     positions={useShader(depthMapSpotPoints, [
                       matrix3,
                       // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -368,8 +413,9 @@ export const DebugShadowsPage: LC = () => {
                       <Instance position={[15, -2.5, 15]} rotation={[0, 20, 0]} scale={[3.2, 1, 1.8]} />
                       <Instance position={[40, -1.25, -50]} rotation={[0, 20, 0]} scale={[3.2, 1.5, 2.8]} />
                       <Instance position={[-30, -2.5, 50]} rotation={[0, 40, 0]} scale={[1.2, 1, 3.8]} />
-                      <Instance position={[-45, -2.5, 50]} rotation={[0, 70, 0]} scale={[1.5, 2, 1.8]} />
+                      <Instance position={[-45, 0, 50]} rotation={[0, 70, 0]} scale={[1.5, 2, 1.8]} />
                       <Instance position={[0, -1.25, -60]} rotation={[0, 40, 0]} scale={[1.5, 1.5, 1.8]} />
+                      <Instance position={[-84, 0, -84]} rotation={[0, 40, 0]} scale={[2.5, 2, 2.8]} />
                     </>)
                   }</Instances>
                 )
