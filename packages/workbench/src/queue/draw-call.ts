@@ -123,7 +123,7 @@ export const drawCall = (props: DrawCallProps) => {
   // Shaders
   const {
     shader,
-    uniforms,
+    fields,
     bindings,
     constants,
     volatiles,
@@ -205,8 +205,8 @@ export const drawCall = (props: DrawCallProps) => {
   // Bound storage
   const force = !!volatiles.length;
   const storage = useMemo(() =>
-    makeBoundUniforms(device, pipeline, uniforms, bindings, base, force),
-    [device, pipeline, uniforms, bindings, base, force]);
+    makeBoundUniforms(device, pipeline, fields, bindings, base, force),
+    [device, pipeline, fields, bindings, base, force]);
 
   // Volatile storage
   const volatile = useMemo(() =>

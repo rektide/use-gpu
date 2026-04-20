@@ -426,11 +426,15 @@ export const makeUniformLayout = (
 
     let s = 0;
     let a = 0;
+    
+    let resolved = format;
 
     if (isComposite) {
-      const {length, align} = makeUniformLayout(format as UniformAttribute[]);
+      const {length, align, attributes} = makeUniformLayout(format as UniformAttribute[]);
       a = align;
       s = length;
+
+      resolved = attributes;
     }
     else if (isArray) {
       const el = getUniformElementType(f) as UniformType;
@@ -449,7 +453,7 @@ export const makeUniformLayout = (
     if (!a) throw new Error(`Type ${format} is not host-shareable or unimplemented`);
 
     const o = alignSizeTo(offset, a);
-    out.push({name, offset: o, format});
+    out.push({name, offset: o, format: resolved});
     max = Math.max(max, a);
 
     offset = o + s;
@@ -507,11 +511,7 @@ export const makeLayoutFiller = (
   const fieldNameMap = new Map<string, number>();
   for (const [i, attr] of attributes.entries()) fieldNameMap.set(attr.name, i);
 
-  const setters = attributes.map(attr => {
-    const {offset, format} = attr;
-    const setter = getUniformArrayByteSetter(format as string);
-    return (view: DataView, base: number, value: any) => setter(view, base + offset, value);
-  });
+  const setters = attributes.map(makeAttributeSetter);
 
   const setValue = (index: number, field: number, value: any) => {
     const base = index * length;
@@ -540,6 +540,27 @@ export const makeLayoutFiller = (
   };
 
   return {fill, setData, setValue};
+}
+
+export const makeAttributeSetter = (attribute: UniformAttributeDescriptor): UniformByteSetter => {
+  const {format, offset} = attribute;
+
+  if (Array.isArray(format)) {
+    const setters = format.map(makeAttributeSetter);
+
+    return (view: DataView, base: number, value: any) => {
+      let i = 0;
+      for (const {name} of format) {
+        const v = value[name];
+        if (v != null) setters[i++](view, base, value[name]);
+      }
+    };
+  };
+  
+  const setter = getUniformArrayByteSetter(format as string);
+  if (!setter) throw new Error(`No binary setter for uniform type '${format}'`);
+  
+  return (view: DataView, base: number, value: any) => setter(view, base + offset, value);
 }
 
 const miniLRU = <T>(max: number) => {

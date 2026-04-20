@@ -1,7 +1,7 @@
 import type { ShaderModuleDescriptor } from '@use-gpu/core';
 import type { ShaderModule, ShaderDefine } from '@use-gpu/shader';
 
-import { resolveBindings, linkBundle, getBundleHash, getBundleKey, getBundleLabel } from '@use-gpu/shader/wgsl';
+import { attributeToFields, resolveBindings, linkBundle, getBundleHash, getBundleKey, getBundleLabel } from '@use-gpu/shader/wgsl';
 import { formatMurmur53, mixBits53, toMurmur53 } from '@use-gpu/state';
 import { makeShaderModuleDescriptor, makeBindGroupLayoutEntries, makeUniformLayoutEntry } from '@use-gpu/core';
 import { useMemo, useOne } from '@use-gpu/live';
@@ -45,6 +45,12 @@ export const useLinkedShader = (
     instanceKey
   );
 
+  // Flatten composite uniform types to primitives
+  const fields = useOne(() => uniforms.map(u => ({
+    ...u,
+    attribute: attributeToFields(u.attribute),
+  })), uniforms);
+
   // Generate bind group layout
   const entries = useOne(() => {
     const cached = LAYOUT_CACHE.get(codeKey);
@@ -56,7 +62,7 @@ export const useLinkedShader = (
 
     const bindingsEntries  = makeBindGroupLayoutEntries(bindings, visibilities);
     const volatilesEntries = makeBindGroupLayoutEntries(volatiles, visibilities);
-    const uniformEntry     = makeUniformLayoutEntry(uniforms, visibility, bindingsEntries.length);
+    const uniformEntry     = makeUniformLayoutEntry(fields, visibility, bindingsEntries.length);
 
     const mergedStaticBindings = uniformEntry ? [...bindingsEntries, uniformEntry] : bindingsEntries;
 
@@ -68,9 +74,9 @@ export const useLinkedShader = (
     return entries;
   }, codeKey);
 
-  // Keep static set of uniforms/bindings to avoid recreating descriptors unless necessary
+  // Keep static set of fields/bindings to avoid recreating descriptors unless necessary
   const ref = useOne(() => ({
-    uniforms,
+    fields,
     bindings,
     constants: {} as Record<string, any>,
     entries,
@@ -107,6 +113,7 @@ export const useLinkedShader = (
         vertex:   !isCompute ? out[0] : null,
         fragment: !isCompute ? out[1] : null,
         uniforms,
+        fields,
         bindings,
         volatiles,
       },
@@ -118,8 +125,8 @@ export const useLinkedShader = (
       },
     });
 
-    // Replace uniforms/bindings/entries as structure changed
-    ref.uniforms = uniforms;
+    // Replace fields/bindings/entries as structure changed
+    ref.fields = fields;
     ref.bindings = bindings;
     ref.entries  = entries;
 
@@ -128,8 +135,8 @@ export const useLinkedShader = (
 
   // Update uniform constant values in-place
   useOne(() => {
-    for (const u of uniforms) ref.constants[u.attribute.name] = u.constant;
-  }, uniforms);
+    for (const u of fields) ref.constants[u.attribute.name] = u.constant;
+  }, fields);
 
   // Refresh all bindings if buffer assignment changed, as they need new a storage bind group
   const buffers = [] as (GPUBuffer | GPUTexture)[];

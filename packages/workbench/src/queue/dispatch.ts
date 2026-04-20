@@ -67,9 +67,9 @@ export const dispatch = (props: DispatchProps) => {
   // Shader
   const {
     shader: [module],
-    uniforms,
-    bindings,
+    fields,
     constants,
+    bindings,
     volatiles,
     entries,
   } = useLinkedShader(
@@ -88,8 +88,8 @@ export const dispatch = (props: DispatchProps) => {
   // Bound storage
   const force = !!volatiles.length;
   const storage = useMemo(() =>
-    makeBoundUniforms(device, pipeline, uniforms, bindings, 0, force),
-    [device, pipeline, uniforms, bindings, force]);
+    makeBoundUniforms(device, pipeline, fields, bindings, 0, force),
+    [device, pipeline, fields, bindings, force]);
 
   // Volatile storage
   const volatile = useMemo(() =>

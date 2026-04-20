@@ -250,8 +250,6 @@ export const makeResolveBindings = (
       VIRTUAL_BINDINGS,
     );
 
-    //const lib = loadStaticModule(code, VIRTUAL_BINDINGS);
-
     const imported = {at: -1, symbols: NO_SYMBOLS, name: VIRTUAL_BINDINGS, imports: NO_SYMBOLS};
 
     // Append to modules
