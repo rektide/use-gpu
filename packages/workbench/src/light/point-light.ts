@@ -44,8 +44,8 @@ export const PointLight: LC<PointLightProps> = memo((props: PointLightProps) => 
   const {shadowMap} = props;
   const parent = useMatrixContext();
 
-  const [into, shadow] = useMemo(() => {
-    if (!shadowMap) return [null, null];
+  const [matrix, into, shadow] = useMemo(() => {
+    if (!shadowMap) return [null, null, null];
 
     const size       = parseVec2(shadowMap.size  ?? DEFAULT_SHADOW_MAP.size);
     const depth      = parseVec2(shadowMap.depth ?? DEFAULT_SHADOW_MAP.depth);
@@ -58,7 +58,8 @@ export const PointLight: LC<PointLightProps> = memo((props: PointLightProps) => 
 
     if (parent) mat4.multiply(matrix, parent, matrix);
 
-    mat4.invert(matrix, matrix);
+    const into = mat4.create();
+    mat4.invert(into, matrix);
 
     const unit = vec2.fromValues(
       2 / size[1],
@@ -66,7 +67,7 @@ export const PointLight: LC<PointLightProps> = memo((props: PointLightProps) => 
     );
 
     const shadow = {type: 'omni', size, unit, depth, bias, blur, resolution, fov: 0};
-    return [matrix, shadow];
+    return [matrix, into, shadow];
   }, [position, shadowMap, parent]);
 
   const light = useMemo(() => {
@@ -76,6 +77,7 @@ export const PointLight: LC<PointLightProps> = memo((props: PointLightProps) => 
 
     return {
       kind: POINT_LIGHT,
+      matrix,
       into,
       position: p,
       color,
@@ -84,7 +86,7 @@ export const PointLight: LC<PointLightProps> = memo((props: PointLightProps) => 
       shadow,
       opts: vec4.fromValues(0, 0, 0, +infinite),
     };
-  }, [into, position, color, intensity, cutoff, shadow, parent, infinite]);
+  }, [matrix, into, position, color, intensity, cutoff, shadow, parent, infinite]);
 
   const useLight = useLightContext();
   useLight(light);

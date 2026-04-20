@@ -1,6 +1,6 @@
 import { ShaderModule, ShaderDefine, LambdaSource, StorageSource, TextureSource, DataBinding } from './types';
 
-import { makeBindingAccessors, makeUniformBlock } from './gen';
+import { makeBindingAccessors, makeUniformRender } from './gen';
 import { makeResolveBindings, getBindingArgument } from '../util/bind';
 import { VIRTUAL_BINDGROUP } from './constants';
 
@@ -36,4 +36,4 @@ export const sourceToModule = <T>(
   return null;
 }
 
-export const resolveBindings = makeResolveBindings(makeUniformBlock, getVirtualBindGroup);
+export const resolveBindings = makeResolveBindings(makeUniformRender, getVirtualBindGroup);

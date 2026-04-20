@@ -1,8 +1,8 @@
 import { ParsedBundle, ParsedModule, ShaderModule, ShaderDefine, DataBinding, VirtualTable, SymbolTableT } from '../types';
 
 import { toMurmur53, scrambleBits53, mixBits53 } from '../util/hash';
-import { toBundle, getBundleName, getBundleHash, getBundleKey } from '../util/bundle';
-import { loadStaticModule } from '../util/shader';
+import { toBundle, toModule, getBundleName, getBundleHash, getBundleKey } from '../util/bundle';
+import { loadVirtualModule } from '../util/shader';
 import { VIRTUAL_BINDINGS } from '../constants';
 
 import { timed } from './timed';
@@ -30,11 +30,11 @@ export type DefineConstants = (
   defines: Record<string, ShaderDefine>
 ) => string;
 
-export type MakeUniformBlock = (
+export type MakeUniformRender = (
   constants: DataBinding[],
   set?: number | string,
   binding?: number | string,
-) => string;
+) => VirtualRender;
 
 export const bindBundle = (
   subject: ShaderModule,
@@ -70,7 +70,7 @@ export const bindBundle = (
     ...defines,
   } : defines ?? bundle.defines ?? undefined;
 
-  const rebound = new Set<ParsedModule>();
+  const rebound = new Set<ParsedBundle>();
   mergeBindings(rebound, bundle);
 
   const {module: {table: {linkable}}} = bundle;
@@ -102,7 +102,7 @@ export const bindBundle = (
 
 export const bindModule = bindBundle;
 
-export const mergeBindings = <T extends SymbolTableT>(into: Set<ParsedModule<T>>, chunk: ParsedBundle | ParsedModule) => {
+export const mergeBindings = <T extends SymbolTableT>(into: Set<ParsedBundle<T>>, chunk: ParsedBundle | ParsedModule) => {
   const c = chunk as any;
 
   // Copy bundle's sub-bindings
@@ -111,12 +111,12 @@ export const mergeBindings = <T extends SymbolTableT>(into: Set<ParsedModule<T>>
   // Gather virtual tables of modules with bindings
   const v = c.module?.virtual ?? c.virtual;
   if (v && (v.constants || v.uniforms || v.samplers || v.storages || v.textures)) {
-    into.add(c.module ?? c);
+    into.add(c);
   }
 };
 
 export const makeResolveBindings = (
-  makeUniformBlock: MakeUniformBlock,
+  makeUniformRender: MakeUniformRender,
   getVirtualBindGroup: (defines?: Record<string, ShaderDefine>) => string | number,
 ) => timed('resolveBindings', (
   modules: (ParsedBundle | null)[],
@@ -135,6 +135,9 @@ export const makeResolveBindings = (
 
   const allVisibilities = new Map<DataBinding, GPUShaderStageFlags>();
   const allVirtuals = new Map<number, VirtualTable>();
+
+  const allVirtualImports = [] as any[];
+  const allVirtualLibs = {} as any;
 
   const seen = new Set<number>();
   DEBUG && console.log('------------')
@@ -170,7 +173,8 @@ export const makeResolveBindings = (
       ? (stage ? GPUShaderStage.FRAGMENT : GPUShaderStage.VERTEX)
       : GPUShaderStage.COMPUTE;
 
-    if (bound) for (const m of bound) {
+    if (bound) for (const b of bound) {
+      const m = toModule(b);
       const key = getBundleKey(m);
 
       if (seen.has(key)) {
@@ -201,6 +205,14 @@ export const makeResolveBindings = (
         const {constants, uniforms, samplers, storages, textures} = m.virtual;
         allVirtuals.set(key, m.virtual);
 
+        const hasStruct = constants.some(({attribute}) => !!attribute.type);
+        if (hasStruct) {
+          allVirtualImports.push(...m.table.modules);
+
+          const {libs} = toBundle(b);
+          if (libs) for (const k in libs) allVirtualLibs[k] = libs[k];
+        }
+
         // Mutate virtual modules as they are ephemeral
         const namespace = constants?.length ? toNamespace(++index) : undefined;
         if (DEBUG && namespace) console.log('assign', key, namespace);
@@ -227,8 +239,18 @@ export const makeResolveBindings = (
   // Create combined uniform block as top-level import
   if (!lazy) {
     const virtualBindGroup = getVirtualBindGroup(defines);
-    const code = makeUniformBlock(allUniforms, virtualBindGroup, bindingBase);
-    const lib = loadStaticModule(code, VIRTUAL_BINDINGS);
+
+    const render = makeUniformRender(allUniforms, virtualBindGroup, bindingBase);
+    
+    const lib = loadVirtualModule(
+      { render },
+      { modules: allVirtualImports },
+      undefined,
+      undefined,
+      VIRTUAL_BINDINGS,
+    );
+
+    //const lib = loadStaticModule(code, VIRTUAL_BINDINGS);
 
     const imported = {at: -1, symbols: NO_SYMBOLS, name: VIRTUAL_BINDINGS, imports: NO_SYMBOLS};
 
@@ -255,7 +277,10 @@ export const makeResolveBindings = (
         },
         libs: {
           ...libs,
-          [VIRTUAL_BINDINGS]: lib,
+          [VIRTUAL_BINDINGS]: {
+            module: lib,
+            libs: allVirtualLibs,
+          },
         },
       };
     });

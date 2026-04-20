@@ -1,4 +1,5 @@
 @export struct Light {
+  matrix: mat4x4<f32>,
   into: mat4x4<f32>,
 
   position: vec4<f32>,

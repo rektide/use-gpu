@@ -9,7 +9,7 @@ import {
   GeometryData, LinearRGB, PBRMaterial,
   DirectionalLight, PointLight, AmbientLight, SpotLight,
   makeBoxGeometry,
-  useShader,
+  useShader, SHADOW_PAGE,
 } from '@use-gpu/workbench';
 import {
   Cursor, OrbitControls,
@@ -25,6 +25,8 @@ import { seq } from '@use-gpu/core';
 
 import { InfoBox } from '../../ui/info-box';
 import { ShadowsControls } from '../../ui/shadows-controls';
+
+import { debugShadowMapPosition } from '@use-gpu/wgsl/shadow/debug.wgsl';
 
 import { decodeOctahedral, wrapOctahedral, decodeHemiOctahedral } from '@use-gpu/wgsl/codec/octahedral.wgsl';
 
@@ -285,12 +287,7 @@ export const DebugShadowsPage: LC = () => {
                     depth={.85}                  
                     count={SHADOW_MAP_SIZE*SHADOW_MAP_SIZE}
                     zBias={1}
-                    colors={useShader(depthMapColor, [
-                      proxy(env.light!.sources.shadowMap!, {
-                        variant: 'textureLoad',
-                        sampler: null,
-                      }),
-                    ])}
+                    color={[0, 0.75, 1.0]}
                     positions={useShader(depthMapOrthoPoints, [
                       matrix1,
                       // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -307,13 +304,8 @@ export const DebugShadowsPage: LC = () => {
                     depth={.85}
                     count={SHADOW_MAP_SIZE*SHADOW_MAP_SIZE}
                     zBias={1}
-                    colors={useShader(depthMapColor, [
-                      proxy(env.light!.sources.shadowMap!, {
-                        variant: 'textureLoad',
-                        sampler: null,
-                      }),
-                    ])}
-                    positions={useShader(depthMapOmniPoints, [
+                    color={[0, 0.75, 1.0]}
+                     positions={/*useShader(depthMapOmniPoints, [
                       lightData[1].position,
                       // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
                       proxy(env.light!.sources.shadowMap!, {
@@ -322,7 +314,15 @@ export const DebugShadowsPage: LC = () => {
                       }),
                       wrapOctahedral,
                       decodeOctahedral,
-                    ])}
+                    ])*/
+                      useShader(debugShadowMapPosition, [
+                        [...env.light.shadows.values()][0],
+                        proxy(env.light!.sources.shadowMap!, {
+                          variant: 'textureLoad',
+                          sampler: null,
+                        }),
+                      ], {SHADOW_PAGE})
+                      }
                   /> : null}
                   {light === 2 ? <PointLayer
                     color={[1, 1, 1]}
@@ -330,12 +330,7 @@ export const DebugShadowsPage: LC = () => {
                     depth={.85}
                     count={SHADOW_MAP_SIZE*SHADOW_MAP_SIZE}
                     zBias={1}
-                    colors={useShader(depthMapColor, [
-                      proxy(env.light!.sources.shadowMap!, {
-                        variant: 'textureLoad',
-                        sampler: null,
-                      }),
-                    ])}
+                    color={[0, 0.75, 1.0]}
                     positions={useShader(depthMapHemiPoints, [
                       matrix2,
                       // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -352,12 +347,7 @@ export const DebugShadowsPage: LC = () => {
                     depth={.85}
                     count={SHADOW_MAP_SIZE*SHADOW_MAP_SIZE}
                     zBias={1}
-                    colors={useShader(depthMapColor, [
-                      proxy(env.light!.sources.shadowMap!, {
-                        variant: 'textureLoad',
-                        sampler: null,
-                      }),
-                    ])}
+                    color={[0, 0.75, 1.0]}
                     positions={useShader(depthMapSpotPoints, [
                       matrix3,
                       // eslint-disable-next-line @typescript-eslint/no-non-null-assertion

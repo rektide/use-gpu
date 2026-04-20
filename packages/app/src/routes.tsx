@@ -113,7 +113,7 @@ export const makePages = () => [
   {path: "/mesh/interleaved",            title: "Raw Mesh - Native Components",      element: <MeshInterleavedPage />},
   {path: "/debug/atlas",                 title: "Debug - Text Atlas",                element: <DebugAtlasPage />},
   {path: "/debug/axes",                  title: "Debug - Axes",                      element: <DebugAxesPage />},
-  {path: "/debug/shadow",                title: "Debug - Shadows",                   element: <DebugShadowsPage />},
+  {path: "/debug/shadows",               title: "Debug - Shadows",                   element: <DebugShadowsPage />},
   {path: "/debug/wireframe",             title: "Debug - Wireframe",                 element: <DebugWireframePage />},
 
   {path: "/", title: "Index", element: <HomePage container={document.querySelector('#use-gpu')} />},

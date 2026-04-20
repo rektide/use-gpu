@@ -50,6 +50,20 @@ const getFormatKey = (b: DataBinding) =>
 const getBindingsKey = (bs: DataBinding[]) => scrambleBits(bs.reduce((a, b) => mixBits(a, getTypeKey(b) ^ getFormatKey(b)), 0)) >>> 0;
 const getValueKey = (b: DataBinding) => getObjectKey(b.constant ?? b.uniform ?? b.storage ?? b.texture);
 
+const resolveType = (
+  format: string,
+  type?: ShaderModule,
+  rename: Map<string, string>,
+) => {
+  if (!type) return format;
+
+  const entry = getBundleEntry(type);
+  let t = rename.get(entry) ?? entry ?? null;
+  if (t == null) throw new Error(`Invalid type '${getBundleName(type)}'. Module has no entry point.`);
+
+  return t;
+};
+
 export const makeBindingAccessors = (
   bindings: DataBinding[],
 ): Record<string, ShaderModule> => {
@@ -63,6 +77,8 @@ export const makeBindingAccessors = (
   const constants = bindings.filter(({constant}) => constant != null);
 
   const buffers = [...uniforms, ...storages];
+  const structs = bindings.filter(({attribute, constant, storage, uniform}) =>
+    !!attribute.type && (constant || storage || uniform));
 
   // Virtual module symbols
   const virtuals = [...constants, ...uniforms, ...samplers, ...storages, ...textures];
@@ -77,12 +93,12 @@ export const makeBindingAccessors = (
     flags: RF.Exported,
   })) as any[];
 
-  // Inject import for storage struct types
+  // Inject import for constant/storage struct types
   const libs: Record<string, ShaderModule> = {};
-  const modules = buffers.map(({attribute, storage, uniform}) => {
+  const modules = structs.map(({attribute, constant, storage, uniform}) => {
     const {type: typeOut} = attribute;
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-    const {type: typeIn} = (storage ?? uniform)!;
+    const {type: typeIn} = (storage ?? uniform ?? constant)!;
 
     const type = typeOut ?? typeIn;
     if (type) {
@@ -129,10 +145,10 @@ export const makeBindingAccessors = (
     const maybeRename = (s?: string | null) => s != null ? rename.get(s) ?? s : s;
 
     for (const binding of constants) {
-      const {attribute: {name, format: type, args}} = binding;
+      const {attribute: {name, format, type, args}} = binding;
 
-      if (typeof type !== 'string') throw new Error(`Cannot make uniform for struct type`);
-      program.push(makeUniformFieldAccessor(PREFIX_VIRTUAL, namespace, type, name, args as any));
+      const t = resolveType(format, type, rename);
+      program.push(makeUniformFieldAccessor(PREFIX_VIRTUAL, namespace, t, name, args as any));
     }
 
     for (const binding of samplers) {
@@ -153,11 +169,9 @@ export const makeBindingAccessors = (
       const base = volatile ? volatileBase++ : bindingBase++;
 
       const type = typeOut ?? typeIn;
-      if (type) {
+      if (type) {        
         const format = type === typeOut ? formatOut : formatIn;
-        const entry = getBundleEntry(type);
-        let t = maybeRename(entry) ?? 'unknown';
-        if (t === 'unknown') throw new Error(`Invalid type '${getBundleName(type)}'. Module has no entry point.`);
+        let t = resolveType(format, type, rename);
 
         if (format === 'array<T>') t = `array<${t}>`;
         program.push(makeStorageAccessor(namespace, set, base, t, t, name, readWrite, !!uniform, args));
@@ -328,15 +342,24 @@ export const needsCastLambdaType = (
   return true;
 };
 
-export const makeUniformBlock = (
+export const makeUniformRender = (
   constants: DataBinding[],
   set: number | string = 0,
   binding: number | string = 0,
-): string => {
+): VirtualRender => (
+  namespace: string,
+  rename: Map<string, string>,
+) => {
+  const maybeRename = (s?: string | null) => s != null ? rename.get(s) ?? s : s;
+
   // Uniform Buffer Object struct members
-  const members = constants.map(({attribute: {name, format}}) => `${name}: ${format}`);
+  const members = constants.map(({attribute: {name, type, format}}) => {
+    const t = resolveType(format, type, rename);
+    return `${name}: ${t}`;
+  });
+
   return members.length ? makeUniformBlockLayout(PREFIX_VIRTUAL, set, binding, members) : '';
-}
+};
 
 export const makeUniformBlockLayout = (
   ns: string,

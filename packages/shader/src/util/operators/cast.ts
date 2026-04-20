@@ -1,4 +1,4 @@
-import { ParsedModule, ShaderModule, ParsedBundle, UniformAttribute, RefFlags as RF } from '../../types';
+import { ShaderModule, ParsedBundle, UniformAttribute, RefFlags as RF } from '../../types';
 import { loadVirtualModule } from '../shader';
 import { toMurmur53, scrambleBits53, mixBits53 } from '../hash';
 import { toBundle, getBundleHash, getBundleKey } from '../bundle';
@@ -121,7 +121,7 @@ export const makeCastTo = (
   );
 
   // Don't reuse bundle.bindings because source may be virtual
-  const rebound = new Set<ParsedModule>();
+  const rebound = new Set<ParsedBundle>();
   mergeBindings(rebound, bundle);
 
   return {

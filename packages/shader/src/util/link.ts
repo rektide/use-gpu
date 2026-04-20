@@ -288,7 +288,7 @@ export const makeLinker = (
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
     for (const k of staticRename.keys()) rename.set(k, staticRename.get(k)!);
 
-    if (name === VIRTUAL_BINDINGS) hasBoundBindings = true;
+    if (code === VIRTUAL_BINDINGS) hasBoundBindings = true;
 
     if (virtual) {
       const {constants, storages, textures} = virtual;

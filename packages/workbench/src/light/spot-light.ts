@@ -57,11 +57,11 @@ export const SpotLight: LC<SpotLightProps> = memo((props: SpotLightProps) => {
 
   const isHemi = fov > 90;
 
-  const [into, shadow, normal,, far] = useMemo(() => {
+  const [matrix, into, shadow, normal,, far] = useMemo(() => {
     const normal = vec3.create();
     vec3.normalize(normal, (direction ?? [0, 0, -1]) as vec3);
 
-    if (!shadowMap) return [null, null, normal, 0, 0];
+    if (!shadowMap) return [null, null, null, normal, 0, 0];
 
     const size       = parseVec2(shadowMap.size  ?? DEFAULT_SHADOW_MAP.size);
     const depth      = parseVec2(shadowMap.depth ?? DEFAULT_SHADOW_MAP.depth);
@@ -103,7 +103,8 @@ export const SpotLight: LC<SpotLightProps> = memo((props: SpotLightProps) => {
 
     if (parent) mat4.multiply(matrix, parent, matrix);
 
-    mat4.invert(matrix, matrix);
+    const into = mat4.create();
+    mat4.invert(into, matrix);
 
     const f = fov / 2 * Math.PI / 180;
     const effectiveTan = (isHemi ? 1 : Math.tan(f)) * 2;
@@ -116,7 +117,7 @@ export const SpotLight: LC<SpotLightProps> = memo((props: SpotLightProps) => {
     const type = isHemi ? 'hemi' : 'spot';
     const shadow = {type, size, unit, depth, bias, blur, resolution, fov};
 
-    return [matrix, shadow, normal, near, far];
+    return [matrix, into, shadow, normal, near, far];
   }, [position, direction, shadowMap, parent, fov, isHemi]);
 
   const light = useMemo(() => {
@@ -139,6 +140,7 @@ export const SpotLight: LC<SpotLightProps> = memo((props: SpotLightProps) => {
 
     return {
       kind: isHemi ? HEMI_LIGHT : SPOT_LIGHT,
+      matrix,
       into,
       position: p,
       normal: n,
@@ -148,7 +150,7 @@ export const SpotLight: LC<SpotLightProps> = memo((props: SpotLightProps) => {
       shadow,
       opts: vec4.fromValues(cosFov, featherRamp, itanFov2, +infinite),
     };
-  }, [into, position, normal, color, intensity, cutoff, fov, feather, shadow, parent, infinite, isHemi]);
+  }, [matrix, into, position, normal, color, intensity, cutoff, fov, feather, shadow, parent, infinite, isHemi]);
 
   const useLight = useLightContext();
   useLight(light);

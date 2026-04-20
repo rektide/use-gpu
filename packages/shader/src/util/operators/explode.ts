@@ -1,4 +1,4 @@
-import { ShaderModule, ParsedBundle, ParsedModule, UniformAttribute, RefFlags as RF } from '../../types';
+import { ShaderModule, ParsedBundle, UniformAttribute, RefFlags as RF } from '../../types';
 import { loadVirtualModule } from '../shader';
 import { toMurmur53, scrambleBits53, mixBits53 } from '../hash';
 import { toBundle, getBundleEntry, getBundleHash, getBundleKey, getBundleName } from '../bundle';
@@ -89,7 +89,7 @@ export const makeExplode = (
     rekey,
   );
 
-  const rebound = new Set<ParsedModule>();
+  const rebound = new Set<ParsedBundle>();
   mergeBindings(rebound, tBundle);
   mergeBindings(rebound, sBundle);
 

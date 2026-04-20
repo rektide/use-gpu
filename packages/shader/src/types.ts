@@ -55,7 +55,7 @@ export type ParsedBundle<T extends SymbolTableT = any> = {
   hash?: number,
   key?: number,
   defines?: Record<string, any>,
-  bound?: Set<ParsedModule<T>>,
+  bound?: Set<ParsedBundle<T>>,
 };
 
 export type ParsedModule<T extends SymbolTableT = any> = {

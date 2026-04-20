@@ -1,4 +1,4 @@
-import { UniformAttribute, ShaderModule, ParsedBundle, ParsedModule, ModuleRef, RefFlags as RF } from '../../types';
+import { UniformAttribute, ShaderModule, ParsedBundle, ModuleRef, RefFlags as RF } from '../../types';
 import { loadVirtualModule } from '../shader';
 import { toMurmur53, scrambleBits53, mixBits53 } from '../hash';
 import { toBundle, getBundleEntry, getBundleHash, getBundleKey } from '../bundle';
@@ -140,7 +140,7 @@ export const makeChainTo = (
     rekey,
   );
 
-  const rebound = new Set<ParsedModule>();
+  const rebound = new Set<ParsedBundle>();
   mergeBindings(rebound, fBundle);
   mergeBindings(rebound, tBundle);
 

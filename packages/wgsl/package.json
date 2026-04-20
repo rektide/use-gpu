@@ -216,6 +216,7 @@
     "./scissor/scissor-combine.wgsl": "./src/scissor/scissor-combine.wgsl.ts",
     "./scissor/scissor-level.wgsl": "./src/scissor/scissor-level.wgsl.ts",
     "./scissor/scissor-plane.wgsl": "./src/scissor/scissor-plane.wgsl.ts",
+    "./shadow/debug.wgsl": "./src/shadow/debug.wgsl.ts",
     "./shadow/directional.wgsl": "./src/shadow/directional.wgsl.ts",
     "./shadow/hemi.wgsl": "./src/shadow/hemi.wgsl.ts",
     "./shadow/point.wgsl": "./src/shadow/point.wgsl.ts",

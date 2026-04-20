@@ -125,11 +125,11 @@ export const makeBindingAccessors = (
   return links;
 };
 
-export const makeUniformBlock = (
+export const makeUniformRender = (
   constants: DataBinding[],
   set: number | string = 0,
   binding: number | string = 0,
-): string => {
+) => () => {
   // Uniform Buffer Object struct members
   const members = constants.map(({attribute: {name, format}}) => `${format} ${name}`);
   return members.length ? makeUniformBlockLayout(PREFIX_VIRTUAL, set, binding, members) : '';

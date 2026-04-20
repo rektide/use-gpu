@@ -1,4 +1,4 @@
-import { UniformAttribute, ShaderModule, ParsedBundle, ParsedModule, RefFlags as RF } from '../../types';
+import { UniformAttribute, ShaderModule, ParsedBundle, RefFlags as RF } from '../../types';
 import { loadVirtualModule } from '../shader';
 import { formatMurmur53, toMurmur53 } from '../hash';
 import { toBundle, getBundleHash, getBundleKey } from '../bundle';
@@ -85,7 +85,7 @@ export const makeDiffBy = (
     rekey,
   );
 
-  const rebound = new Set<ParsedModule>();
+  const rebound = new Set<ParsedBundle>();
   mergeBindings(rebound, bundle);
 
   for (const m of sizes) if (m) {

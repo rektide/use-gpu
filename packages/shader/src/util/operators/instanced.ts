@@ -1,4 +1,4 @@
-import { ShaderModule, ParsedBundle, ParsedModule, UniformAttribute, RefFlags as RF } from '../../types';
+import { ShaderModule, ParsedBundle, UniformAttribute, RefFlags as RF } from '../../types';
 import { loadVirtualModule } from '../shader';
 import { toMurmur53, scrambleBits53, mixBits53 } from '../hash';
 import { toBundle, getBundleHash, getBundleKey } from '../bundle';
@@ -55,7 +55,7 @@ export const makeInstanceWith = (
   const arg = i?.args?.[0] ?? 'u32';
   const exports = makeDeclarations(entry, 'void', [arg]);
 
-  const rebound = new Set<ParsedModule>();
+  const rebound = new Set<ParsedBundle>();
   if (iBundle) mergeBindings(rebound, iBundle);
 
   for (const k in values) {

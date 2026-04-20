@@ -55,8 +55,8 @@ export const DirectionalLight: LC<DirectionalLightProps> = memo((props: Directio
   const {shadowMap} = props;
   const parent = useMatrixContext();
 
-  const [into, shadow,, far] = useMemo(() => {
-    if (!shadowMap) return [null, null, 0, 0];
+  const [matrix, into, shadow,, far] = useMemo(() => {
+    if (!shadowMap) return [null, null, null, 0, 0];
 
     const size  = parseVec2(shadowMap.size  ?? DEFAULT_SHADOW_MAP.size);
     const depth = parseVec2(shadowMap.depth ?? DEFAULT_SHADOW_MAP.depth);
@@ -91,8 +91,13 @@ export const DirectionalLight: LC<DirectionalLightProps> = memo((props: Directio
 
     if (parent) mat4.multiply(matrix, parent, matrix);
 
-    mat4.invert(matrix, matrix);
-    matrix[14] += near / (far - near);
+    const into = mat4.create();
+    mat4.invert(into, matrix);
+
+    into[14] += near / (far - near);
+    matrix[12] += near * normal[0];
+    matrix[13] += near * normal[1];
+    matrix[14] += near * normal[2];
 
     const unit = vec2.fromValues(
       span[1] / size[1],
@@ -100,7 +105,7 @@ export const DirectionalLight: LC<DirectionalLightProps> = memo((props: Directio
     );
 
     const shadow = {type: 'ortho', size, depth, unit, bias, blur, resolution: 0, fov: 0};
-    return [matrix, shadow, near, far];
+    return [matrix, into, shadow, near, far];
   }, [position, normal, shadowMap, parent]);
 
   const light = useMemo(() => {
@@ -116,6 +121,7 @@ export const DirectionalLight: LC<DirectionalLightProps> = memo((props: Directio
 
     return {
       kind: DIRECTIONAL_LIGHT,
+      matrix,
       into,
       position: p,
       normal: n,
@@ -123,7 +129,7 @@ export const DirectionalLight: LC<DirectionalLightProps> = memo((props: Directio
       intensity,
       shadow,
     };
-  }, [into, position, normal, color, intensity, shadow, parent]);
+  }, [matrix, into, position, normal, color, intensity, shadow, parent]);
 
   const useLight = useLightContext();
   useLight(light);

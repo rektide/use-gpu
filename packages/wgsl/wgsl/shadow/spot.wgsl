@@ -20,6 +20,7 @@ use '@use-gpu/wgsl/use/types'::{ Light, SurfaceFragment };
   let z = abs(pos.z);
   let refDepth = dot(vec2<f32>(1.0, 1.0/z), light.shadowDepth);
   let depth = refDepth * (1.0 + (light.shadowBias.x + slope * light.shadowBias.y) * lightRadius);
+  if (depth < 0.0) { return 1.0; }
 
   let blur = light.shadowBlur;
   let size = (light.shadowUV.zw - light.shadowUV.xy) * SHADOW_PAGE;
