@@ -1,4 +1,4 @@
-import { ShaderModule, StorageSource, LambdaSource, UniformAttribute, DataBinding, ModuleRef, RefFlags as RF } from './types';
+import { ShaderModule, StorageSource, LambdaSource, UniformAttribute, DataBinding, ModuleRef, RefFlags as RF, VirtualRender } from './types';
 
 import { formatMurmur53, toMurmur53, getObjectKey, mixBits, scrambleBits } from '../util/hash';
 import { getBundleHash, getBundleEntry, getBundleName, toBundle, toModule } from '../util/bundle';
@@ -51,14 +51,14 @@ const getBindingsKey = (bs: DataBinding[]) => scrambleBits(bs.reduce((a, b) => m
 const getValueKey = (b: DataBinding) => getObjectKey(b.constant ?? b.uniform ?? b.storage ?? b.texture);
 
 const resolveType = (
+  rename: Map<string, string>,
   format: string,
   type?: ShaderModule,
-  rename: Map<string, string>,
 ) => {
   if (!type) return format;
 
   const entry = getBundleEntry(type);
-  let t = rename.get(entry) ?? entry ?? null;
+  const t = entry != null ? rename.get(entry) ?? entry ?? null : null;
   if (t == null) throw new Error(`Invalid type '${getBundleName(type)}'. Module has no entry point.`);
 
   return t;
@@ -142,12 +142,10 @@ export const makeBindingAccessors = (
     const bindingSet = getBindingArgument(rename.get(VIRTUAL_BINDGROUP));
     const volatileSet = getBindingArgument(rename.get(VOLATILE_BINDGROUP));
 
-    const maybeRename = (s?: string | null) => s != null ? rename.get(s) ?? s : s;
-
     for (const binding of constants) {
       const {attribute: {name, format, type, args}} = binding;
 
-      const t = resolveType(format, type, rename);
+      const t = resolveType(rename, format, type);
       program.push(makeUniformFieldAccessor(PREFIX_VIRTUAL, namespace, t, name, args as any));
     }
 
@@ -171,7 +169,7 @@ export const makeBindingAccessors = (
       const type = typeOut ?? typeIn;
       if (type) {        
         const format = type === typeOut ? formatOut : formatIn;
-        let t = resolveType(format, type, rename);
+        let t = resolveType(rename, format, type);
 
         if (format === 'array<T>') t = `array<${t}>`;
         program.push(makeStorageAccessor(namespace, set, base, t, t, name, readWrite, !!uniform, args));
@@ -350,11 +348,9 @@ export const makeUniformRender = (
   namespace: string,
   rename: Map<string, string>,
 ) => {
-  const maybeRename = (s?: string | null) => s != null ? rename.get(s) ?? s : s;
-
   // Uniform Buffer Object struct members
   const members = constants.map(({attribute: {name, type, format}}) => {
-    const t = resolveType(format, type, rename);
+    const t = resolveType(rename, format, type);
     return `${name}: ${t}`;
   });
 

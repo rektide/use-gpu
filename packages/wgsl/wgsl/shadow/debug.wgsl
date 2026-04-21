@@ -10,7 +10,7 @@ use '@use-gpu/wgsl/use/types'::{ Light };
   let kind = l.kind;
 
   let matrix = l.matrix;
-  let tfov2 = l.opts.z;
+  let itfov2 = l.opts.z;
 
   let layer = l.shadowMap;
   let blur = l.shadowBlur;
@@ -32,16 +32,16 @@ use '@use-gpu/wgsl/use/types'::{ Light };
   let depth = getDepth(xy, u32(layer), 0u);
 
   if (kind == 2) {
-    return mapOrtho(uv, depth, matrix);
+    return mapOrtho(uvm, depth, matrix);
   }
   if (kind == 3) {
-    return mapOmni(uv, depth, matrix, znf, size.x, blur);
+    return mapOmni(uvm, depth, matrix, znf, size.x, blur);
   }
   if (kind == 4) {
-    return mapHemi(uv, depth, matrix, znf);
+    return mapHemi(uvm, depth, matrix, znf);
   }
   if (kind == 5) {
-    return mapSpot(uv, depth, matrix, znf, tfov2);
+    return mapSpot(uvm, depth, matrix, znf, itfov2);
   }
 
   return vec4<f32>(0.0);
@@ -60,7 +60,6 @@ fn mapOrtho(uv: vec2<f32>, depth: f32, matrix: mat4x4<f32>) -> vec4<f32> {
 }
 
 fn mapOmni(uv: vec2<f32>, depth: f32, matrix: mat4x4<f32>, znf: vec2<f32>, size: f32, blur: i32) -> vec4<f32> {
-
   // Reverse Z = View space (perspective)
   let linearZ = znf.y / (depth - znf.x);
 
@@ -87,11 +86,11 @@ fn mapHemi(uv: vec2<f32>, depth: f32, matrix: mat4x4<f32>, znf: vec2<f32>) -> ve
   return world;
 }
 
-fn mapSpot(uv: vec2<f32>, depth: f32, matrix: mat4x4<f32>, znf: vec2<f32>, tfov2: f32) -> vec4<f32> {
+fn mapSpot(uv: vec2<f32>, depth: f32, matrix: mat4x4<f32>, znf: vec2<f32>, itfov2: f32) -> vec4<f32> {
   // Reverse Z = View space (perspective)
   let linearZ = znf.y / (depth - znf.x);
 
-  let uvm = (uv * 2.0 - 1.0) * tfov2;
+  let uvm = (uv * 2.0 - 1.0) / itfov2;
   let xyz = vec3<f32>(uvm.x, uvm.y, -1.0);
 
   let object = vec4<f32>(xyz * linearZ, 1.0);

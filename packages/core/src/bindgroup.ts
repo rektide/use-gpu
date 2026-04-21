@@ -101,11 +101,11 @@ export const makeBindGroupLayoutEntry = (
   if (!b) return [];
 
   if (b.uniform != null) {
-    const minBindingSize = getMinBindingSize(b.uniform.format, b.uniform.type ?? b.attribute.type);
+    const minBindingSize = getMinBindingSize(b.attribute, b.uniform);
     return {binding, visibility, buffer: {type: 'uniform', minBindingSize}};
   }
   if (b.storage != null) {
-    const minBindingSize = getMinBindingSize(b.storage.format, b.storage.type ?? b.attribute.type);
+    const minBindingSize = getMinBindingSize(b.attribute, b.storage);
     if (b.storage.readWrite) return {binding, visibility, buffer: {type: 'storage', minBindingSize}};
     return {binding, visibility, buffer: {type: 'read-only-storage', minBindingSize}};
   }
@@ -141,12 +141,16 @@ export const makeBindGroupLayoutEntry = (
 };
 
 export const makeUniformLayoutEntry = (
-  attributes: any[],
+  bs: (DataBinding | RawBinding | null | undefined)[],
   visibility: GPUShaderStageFlags,
   binding: number = 0,
 ) => {
-  if (!attributes.length) return null;
-  return {binding, visibility, buffer: {}};
+  if (!bs.length) return null;
+
+  const attributes = bs.filter(b => !!b).map(b => b.attribute);
+  const minBindingSize = getMinBindingSize({format: attributes});
+
+  return {binding, visibility, buffer: {type: 'uniform', minBindingSize}};
 };
 
 export const makeBindGroupLayout = (
@@ -171,16 +175,31 @@ export const makeBindGroup = (
     entries,
     label,
   });
-}
+};
+
+type Bindable = {
+  format: UniformFormat,
+  type?: ShaderType,
+};
 
 /**
  * Compute minimum binding size in bytes for a given attribute.
  */
 export const getMinBindingSize = (
-  format: UniformFormat | UniformAttribute[],
-  type?: ShaderType,
+  attribute: Bindable,
+  source?: Bindable,
 ) => {
+  const binding = Array.isArray(attribute.format) ? attribute : source;
+  if (!binding) {
+    console.warn('getMinBindingSize on empty binding', {attribute, source});
+    return 0;
+  }
+
+  const {format, type} = binding;
+
   if (type) {
+    console.warn('getMinBindingSize on bundle', {attribute, source});
+
     const t = type as any;
     const module = (t.module ?? t) as any;
     const entry = t.entry ?? module.entry;
@@ -191,7 +210,7 @@ export const getMinBindingSize = (
       locals.find((d: any) => d.struct?.name === entry)
     );
     if (!decl) {
-      console.warn('getMinBindingSize = 0. Struct declaration not found.', {format, type})
+      console.warn('getMinBindingSize = 0. Struct declaration not found.', {attribute, source})
       return 0;
     }
 
@@ -204,7 +223,7 @@ export const getMinBindingSize = (
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (e) {
       // TODO: resolve arrays of structs inside structs
-      console.warn('getMinBindingSize = 0. Struct declaration failed to parse.', {format, type});
+      console.warn('getMinBindingSize = 0. Struct declaration failed to parse.', {attribute, source});
       return 0;
     }
   }

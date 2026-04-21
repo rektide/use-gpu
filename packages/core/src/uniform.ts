@@ -1,6 +1,6 @@
 import type {
   UniformAllocation, VirtualAllocation, VolatileAllocation, GlobalAllocation,
-  UniformAttribute, UniformLayout, UniformType,
+  UniformAttribute, UniformAttributeDescriptor, UniformLayout, UniformType,
   UniformPipe, UniformByteSetter, UniformFiller, UniformDataSetter, UniformValueSetter,
   TypedArrayConstructor,
   DataBinding,
@@ -546,13 +546,14 @@ export const makeAttributeSetter = (attribute: UniformAttributeDescriptor): Unif
   const {format, offset} = attribute;
 
   if (Array.isArray(format)) {
-    const setters = format.map(makeAttributeSetter);
+    const setters = (format as UniformAttributeDescriptor[]).map(makeAttributeSetter);
 
     return (view: DataView, base: number, value: any) => {
       let i = 0;
       for (const {name} of format) {
         const v = value[name];
-        if (v != null) setters[i++](view, base, value[name]);
+        if (v != null) setters[i](view, base + offset, value[name]);
+        i++;
       }
     };
   };

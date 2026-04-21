@@ -18,6 +18,7 @@ use '@use-gpu/wgsl/use/types'::{ Light };
 
   var light = Light(
     mat4x4<f32>(),
+    mat4x4<f32>(),
     vec4<f32>(0.0),
     vec4<f32>(-0.267, -3*0.267, -2*0.267, 0.0),
     vec4<f32>(1.0),

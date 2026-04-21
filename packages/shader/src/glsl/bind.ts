@@ -4,6 +4,8 @@ import { makeBindingAccessors, makeUniformRender } from './gen';
 import { makeResolveBindings } from '../util/bind';
 import { VIRTUAL_BINDGROUP, VOLATILE_BINDGROUP } from './constants';
 
+import { attributeToFields } from './shader';
+
 export { bindBundle, bindModule } from '../util/bind';
 
 const getVirtualBindGroup = () => VIRTUAL_BINDGROUP;
@@ -34,4 +36,4 @@ export const sourceToModule = <T>(
   return null;
 }
 
-export const resolveBindings = makeResolveBindings(makeUniformRender, getVirtualBindGroup);
+export const resolveBindings = makeResolveBindings(attributeToFields, makeUniformRender, getVirtualBindGroup);

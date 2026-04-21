@@ -77,7 +77,7 @@ export const Shader: React.FC<ShaderProps> = ({type, fiber}) => {
   const ref = type === 'pass' ? pass : shader;
 
   const constants = type === 'pass' ? pass?.uniforms : null;
-  const uniforms = type === 'pass' ? null : shader?.uniforms;
+  const uniforms = type === 'pass' ? null : shader?.fields;
   const bindings = ref?.bindings;
   const volatiles = ref?.volatiles;
   const indirect = ref?.indirect;

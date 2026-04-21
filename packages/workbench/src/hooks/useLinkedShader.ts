@@ -1,7 +1,7 @@
 import type { ShaderModuleDescriptor } from '@use-gpu/core';
 import type { ShaderModule, ShaderDefine } from '@use-gpu/shader';
 
-import { attributeToFields, resolveBindings, linkBundle, getBundleHash, getBundleKey, getBundleLabel } from '@use-gpu/shader/wgsl';
+import { resolveBindings, linkBundle, getBundleHash, getBundleKey, getBundleLabel } from '@use-gpu/shader/wgsl';
 import { formatMurmur53, mixBits53, toMurmur53 } from '@use-gpu/state';
 import { makeShaderModuleDescriptor, makeBindGroupLayoutEntries, makeUniformLayoutEntry } from '@use-gpu/core';
 import { useMemo, useOne } from '@use-gpu/live';
@@ -40,35 +40,36 @@ export const useLinkedShader = (
   useOne(() => { lazy = false }, structuralKey);
 
   // Resolve bindings across stages if instance key changed
-  const {modules, uniforms, bindings, volatiles, visibilities} = useOne(() =>
+  const {
+    modules,
+    fields,
+    bindings,
+    volatiles,
+    bindingVisibilities,
+    volatileVisibilities,
+  } = useOne(() =>
     resolveBindings(stages, defines, lazy),
     instanceKey
   );
-
-  // Flatten composite uniform types to primitives
-  const fields = useOne(() => uniforms.map(u => ({
-    ...u,
-    attribute: attributeToFields(u.attribute),
-  })), uniforms);
 
   // Generate bind group layout
   const entries = useOne(() => {
     const cached = LAYOUT_CACHE.get(codeKey);
     if (cached) return cached;
 
-    const visibility = modules.length === 2
+    const allVisibility = modules.length === 2
       ? GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT
       : GPUShaderStage.COMPUTE;
 
-    const bindingsEntries  = makeBindGroupLayoutEntries(bindings, visibilities);
-    const volatilesEntries = makeBindGroupLayoutEntries(volatiles, visibilities);
-    const uniformEntry     = makeUniformLayoutEntry(fields, visibility, bindingsEntries.length);
+    const bindingEntries  = makeBindGroupLayoutEntries(bindings, bindingVisibilities);
+    const volatileEntries = makeBindGroupLayoutEntries(volatiles, volatileVisibilities);
+    const uniformEntry    = makeUniformLayoutEntry(fields, allVisibility, bindingEntries.length);
 
-    const mergedStaticBindings = uniformEntry ? [...bindingsEntries, uniformEntry] : bindingsEntries;
+    const mergedStaticBindings = uniformEntry ? [...bindingEntries, uniformEntry] : bindingEntries;
 
     const entries = [];
-    if (volatilesEntries.length || mergedStaticBindings.length) entries.push(mergedStaticBindings);
-    if (volatilesEntries.length) entries.push(volatilesEntries);
+    if (volatileEntries.length || mergedStaticBindings.length) entries.push(mergedStaticBindings);
+    if (volatileEntries.length) entries.push(volatileEntries);
 
     LAYOUT_CACHE.set(codeKey, entries);
     return entries;
@@ -112,7 +113,6 @@ export const useLinkedShader = (
         compute:   isCompute ? out[0] : null,
         vertex:   !isCompute ? out[0] : null,
         fragment: !isCompute ? out[1] : null,
-        uniforms,
         fields,
         bindings,
         volatiles,

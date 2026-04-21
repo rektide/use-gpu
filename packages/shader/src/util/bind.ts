@@ -1,4 +1,4 @@
-import { ParsedBundle, ParsedModule, ShaderModule, ShaderDefine, DataBinding, VirtualTable, SymbolTableT } from '../types';
+import { ParsedBundle, ParsedModule, ShaderModule, ShaderDefine, DataBinding, VirtualTable, SymbolTableT, UniformAttribute, VirtualRender } from '../types';
 
 import { toMurmur53, scrambleBits53, mixBits53 } from '../util/hash';
 import { toBundle, toModule, getBundleName, getBundleHash, getBundleKey } from '../util/bundle';
@@ -29,6 +29,8 @@ export type BindModule = (
 export type DefineConstants = (
   defines: Record<string, ShaderDefine>
 ) => string;
+
+export type AttributeToFields = (a: UniformAttribute) => UniformAttribute;
 
 export type MakeUniformRender = (
   constants: DataBinding[],
@@ -116,6 +118,7 @@ export const mergeBindings = <T extends SymbolTableT>(into: Set<ParsedBundle<T>>
 };
 
 export const makeResolveBindings = (
+  attributeToFields: AttributeToFields,
   makeUniformRender: MakeUniformRender,
   getVirtualBindGroup: (defines?: Record<string, ShaderDefine>) => string | number,
 ) => timed('resolveBindings', (
@@ -124,12 +127,13 @@ export const makeResolveBindings = (
   lazy?: boolean,
 ): {
   modules: (ParsedBundle | null)[],
-  uniforms: DataBinding[],
+  fields: DataBinding[],
   bindings: DataBinding[],
   volatiles: DataBinding[],
-  visibilities: Map<DataBinding, GPUShaderStageFlags>,
+  bindingVisibilities: GPUShaderStageFlags[],
+  volatileVisibilities: GPUShaderStageFlags[],
 } => {
-  const allUniforms  = [] as DataBinding[];
+  const allFields  = [] as DataBinding[];
   const allBindings  = [] as DataBinding[];
   const allVolatiles = [] as DataBinding[];
 
@@ -159,7 +163,7 @@ export const makeResolveBindings = (
     allVisibilities.set(b, (allVisibilities.get(b) || 0) | visibility);
   }
 
-  // Gather all namespaced uniforms and bindings from all virtual modules.
+  // Gather all namespaced fields and bindings from all virtual modules.
   // Assign base offset to each virtual module in-place.
   let bindingBase = 0;
   let volatileBase = 0;
@@ -205,7 +209,7 @@ export const makeResolveBindings = (
         const {constants, uniforms, samplers, storages, textures} = m.virtual;
         allVirtuals.set(key, m.virtual);
 
-        const hasStruct = constants.some(({attribute}) => !!attribute.type);
+        const hasStruct = constants?.some(({attribute}) => !!attribute.type);
         if (hasStruct) {
           allVirtualImports.push(...m.table.modules);
 
@@ -223,7 +227,7 @@ export const makeResolveBindings = (
         }
 
         // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-        if (constants) for (const c of constants) allUniforms.push(namespaceBinding(namespace!, c));
+        if (constants) for (const c of constants) allFields.push(namespaceBinding(namespace!, c));
         if (uniforms)  for (const b of uniforms)  addBinding(b, 1, visibility);
         if (samplers)  for (const b of samplers)  addBinding(b, 1, visibility);
         if (storages)  for (const b of storages)  addBinding(b, 1, visibility);
@@ -236,11 +240,11 @@ export const makeResolveBindings = (
 
   let out = modules;
 
-  // Create combined uniform block as top-level import
+  // Create combined uniform fields block as top-level import
   if (!lazy) {
     const virtualBindGroup = getVirtualBindGroup(defines);
 
-    const render = makeUniformRender(allUniforms, virtualBindGroup, bindingBase);
+    const render = makeUniformRender(allFields, virtualBindGroup, bindingBase);
     
     const lib = loadVirtualModule(
       { render },
@@ -286,12 +290,15 @@ export const makeResolveBindings = (
 
   DEBUG && console.log('visibility', allVisibilities);
 
+  const flattenAttribute = (b: DataBinding) => ({...b, attribute: attributeToFields(b.attribute)});
+
   return {
     modules: out,
-    uniforms: allUniforms,
-    bindings: allBindings,
-    volatiles: allVolatiles,
-    visibilities: allVisibilities,
+    fields: allFields.map(flattenAttribute),
+    bindings: allBindings.map(flattenAttribute),
+    volatiles: allVolatiles.map(flattenAttribute),
+    bindingVisibilities: allBindings.map(b => allVisibilities.get(b) || 0),
+    volatileVisibilities: allVolatiles.map(b => allVisibilities.get(b) || 0),
   };
 });
 

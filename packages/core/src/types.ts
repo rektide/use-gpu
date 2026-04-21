@@ -156,8 +156,9 @@ export type UniformAttributeValue = UniformAttribute & {
   value: any,
 };
 
-export type UniformAttributeDescriptor = UniformAttribute & {
+export type UniformAttributeDescriptor = Omit<UniformAttribute, 'format'> & {
   offset: number,
+  format: UniformType | UniformAttributeDescriptor[] | UniformNamedType,
 };
 
 export type UniformLayout = {
