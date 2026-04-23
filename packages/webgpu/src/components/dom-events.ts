@@ -3,7 +3,7 @@ import type { XY } from '@use-gpu/core';
 
 import { proxy } from '@use-gpu/core';
 import { use, memo, useMemo, useOne, useResource } from '@use-gpu/live';
-import { EventProvider } from '@use-gpu/workbench';
+import { EventProvider, useRenderContext } from '@use-gpu/workbench';
 
 import { DOM_EVENT_PROPS } from './dom-props';
 
@@ -70,11 +70,22 @@ export const DOMEvents: LiveComponent<DOMEventsProps> = memo((props: DOMEventsPr
   const moveRef = useOne(makeMoveRef);
   const gestureRef = useOne(makeMoveRef);
 
+  // Scale to render buffer size in case canvas is transformed
+  const {
+    width,
+    height,
+    pixelRatio,
+  } = useRenderContext();
+
+  const scaleRef = useOne(makeMoveRef);
+  scaleRef.current[0] = width / pixelRatio;
+  scaleRef.current[1] = height / pixelRatio;
+
   // Event capturing mode
   const domCaptureOptions = useOne(() => ({capture: !!capture}), capture);
   const subscribeEvent = useMemo(() => (
-    makeDOMSubscriber(element, domCaptureOptions, moveRef, gestureRef)
-  ), [element, domCaptureOptions, moveRef, gestureRef]);
+    makeDOMSubscriber(element, domCaptureOptions, moveRef, gestureRef, scaleRef)
+  ), [element, domCaptureOptions, moveRef, gestureRef, scaleRef]);
 
   const {pointerDown, pointerMove, pointerOut} = useMemo(() => {
     const pointerDown = (e: any) => {
@@ -147,6 +158,7 @@ const makeDOMSubscriber = (
   domCaptureOptions: any,
   moveRef: Ref<XY>,
   gestureRef: Ref<XY>,
+  scaleRef: Ref<XY>,
 ) => (
   type: string,
   handler: ArrowFunction,
@@ -155,11 +167,12 @@ const makeDOMSubscriber = (
   const f = (e: Event) => {
     const {current: move} = moveRef;
     const {current: gesture} = gestureRef;
+    const {current: scale} = scaleRef;
 
     const decorate = type === 'wheel' ? harmonizeWheelProps : undefined;
     const extra = decorate?.(e);
 
-    const ev = makeSyntheticEvent(el, e, extra, move, gesture);
+    const ev = makeSyntheticEvent(el, e, extra, move, gesture, scale);
     handler(ev);
   };
 
@@ -196,6 +209,7 @@ const makeSyntheticEvent = (
   extra?: Record<string, any>,
   move?: XY,
   gesture?: XY,
+  scale?: XY,
 ) => {
   const {key, type, clientX, clientY} = nativeEvent;
 
@@ -241,13 +255,18 @@ const makeSyntheticEvent = (
     event.type = t.length > 2 ? t[1] + t[2].slice(0, 1).toUpperCase() + t[2].slice(1) : type;
   }
 
-  if (clientX != null && clientY != null) {
+  if (clientX != null && clientY != null && scale) {
     const {left, top, width, height} = element.getBoundingClientRect();
-    event.x = clientX - left;
-    event.y = clientY - top;
+    const [renderWidth, renderHeight] = scale;
 
-    event.u = event.x / width;
-    event.v = event.y / height;
+    const x = clientX - left;
+    const y = clientY - top;
+
+    event.x = x * renderWidth / width;
+    event.y = y * renderHeight / height;
+
+    event.u = x / width;
+    event.v = y / height;
 
     if (!('moveX' in event)) {
       if (move && type === 'pointermove') {

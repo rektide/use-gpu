@@ -3,7 +3,7 @@ import type { LiveComponent, LiveElement, ArrowFunction } from '@use-gpu/live';
 import { use, yeet, memo, provide, unquote, multiGather, makeContext, useCallback, useContext, useNoContext, useMemo, useOne, useResource, useNoResource, useRef, useState } from '@use-gpu/live';
 import { seq, proxy, makeIdAllocator } from '@use-gpu/core';
 import { EventHandler, EventBinding, MouseState, WheelState, KeyboardState, PickRef, PointerCaptureAPI, PointerLockAPI } from '../interact/event';
-import { PickingContext } from '../providers/picking-provider';
+import { usePickingContext } from '../providers/picking-provider';
 import { EventReconciler } from '../reconcilers/index';
 
 const {reconcile, quote} = EventReconciler;
@@ -73,7 +73,7 @@ export const EventProvider: LiveComponent<EventProviderProps> = memo((props: Eve
   const {subscribeEvent, pointerLock, children} = props;
 
   // Read ID from picking buffer (callback)
-  const pickingContext = useContext(PickingContext);
+  const pickingContext = usePickingContext();
   const pick = useCallback((x: number, y: number) => {
     return pickingContext?.samplePoint(x, y) ?? [-1, -1];
   }, [pickingContext]);

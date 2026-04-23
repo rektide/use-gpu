@@ -119,7 +119,7 @@ export const DebugShadowsPage: LC = () => {
                     depth={.85}
                     count={SHADOW_MAP_SIZE*SHADOW_MAP_SIZE}
                     zBias={1}
-                    color={[0, 0.75, 1.0]}
+                    color={[0, .75, 1, 1]}
                     positions={
                       useShader(debugShadowMapPosition, [
                         // eslint-disable-next-line @typescript-eslint/no-non-null-assertion

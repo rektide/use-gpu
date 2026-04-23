@@ -201,6 +201,8 @@ export const PickingTarget: LiveComponent<PickingProps> = (props: PickingProps) 
 
         width,
         height,
+        pixelRatio: 1,
+
         samples,
         colorStates,
 
