@@ -85,7 +85,7 @@ export const LinearRGB: LiveComponent<LinearRGBProps> = (props: LinearRGBProps) 
         else {
           throw new Error(`Unknown tonemap '${tonemap}'`);
         }
-        
+
         if (shader) {
           filter = chainTo(filter, getShader(shader, [w]));
         }

@@ -55,7 +55,7 @@ export const RTTScreenshotPage: LC = () => {
       then={([sphere]: [GPUGeometry]) => (<>
         <LinearRGB tonemap="aces">
           <Cursor cursor="move" />
-          
+
           <Camera>
             <Loop converge={32}>
               <Pass lights ssao={0.5}>

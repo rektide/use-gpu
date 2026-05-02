@@ -45,11 +45,11 @@ const INITIAL_STATE = [
 export const SceneScissorPage: LC = () => {
 
   const model = base + 'gltf/Engine/Engine.glb';
-  
+
   const outline = {
     color: [.05, .05, .05, 1],
   };
-  
+
   const [matrices, updateMatrices] = useUpdateState(() => INITIAL_STATE.map(m => mat4.clone(m)));
 
   const mesh = (
@@ -94,9 +94,9 @@ export const SceneScissorPage: LC = () => {
 
           </Environment>
         </Pass>
-        
+
         <Pass overlay picking>
-          {matrices.map((matrix, i) => 
+          {matrices.map((matrix, i) =>
             <GizmoMatrix
               key={i}
               axes

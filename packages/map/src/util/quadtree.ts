@@ -65,7 +65,7 @@ export const gatherQuadTreeNode = <T>(
 
 export const makeQuadTreeNode = <T>(key: number, data: T): QuadTreeNode<T> => {
   const [x, y, zoom] = parseQuadTreeKey(key);
-  
+
   return {
     key,
 
@@ -97,7 +97,7 @@ export const addQuadTreeNode = <T>(tree: QuadTreeRoot<T>, node: QuadTreeNode<T>)
     const gx = (x >>> (zoom - z - 1)) & 1;
     const gy = (y >>> (zoom - z - 1)) & 1;
 
-    const gi = getQuadTreeNodeIndex(gx, gy); 
+    const gi = getQuadTreeNodeIndex(gx, gy);
     const next = n.nodes?.[gi];
     if (next == null) throw new Error("Insert into non-existent node");
 
@@ -125,7 +125,7 @@ export const collapseQuadTreeNode = <T>(tree: QuadTreeRoot<T>, key: number) => {
     const gx = (x >>> (zoom - z - 1)) & 1;
     const gy = (y >>> (zoom - z - 1)) & 1;
 
-    const gi = getQuadTreeNodeIndex(gx, gy); 
+    const gi = getQuadTreeNodeIndex(gx, gy);
     const next = n.nodes?.[gi];
     if (next == null) throw new Error("Remove from non-existent node");
 
@@ -157,7 +157,7 @@ export const removeQuadTreeNode = <T>(tree: QuadTreeRoot<T>, key: number) => {
     const gx = (x >>> (zoom - z - 1)) & 1;
     const gy = (y >>> (zoom - z - 1)) & 1;
 
-    const gi = getQuadTreeNodeIndex(gx, gy); 
+    const gi = getQuadTreeNodeIndex(gx, gy);
     const next = n.nodes?.[gi];
     if (next == null) throw new Error("Remove from non-existent node");
 

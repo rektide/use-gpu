@@ -245,7 +245,7 @@ export const makeResolveBindings = (
     const virtualBindGroup = getVirtualBindGroup(defines);
 
     const render = makeUniformRender(allFields, virtualBindGroup, bindingBase);
-    
+
     const lib = loadVirtualModule(
       { render },
       { modules: allVirtualImports },

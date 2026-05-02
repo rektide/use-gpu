@@ -42,7 +42,7 @@ export const Readback: LC<ReadbackProps> = memo((props: ReadbackProps) => {
   const readbacks = resolvedSources.map(source =>
     (source as any).texture ? useReadbackTexture(source as TextureSource, buffers) : useReadbackStorage(source as StorageSource, buffers)
   );
-  
+
   return yeet({
     post: () => {
       if (cancelled) return null;

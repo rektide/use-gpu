@@ -27,7 +27,7 @@ export const Loop: LC<LoopProps> = (props: LoopProps) => {
   // Reset remaining frames if view changes
   const viewFrame = usePerViewFrame();
   useOne(() => remainingRef.current = converge, viewFrame);
-  
+
   // Request new animation frame as long as frames remain
   if (live || remainingRef.current > 0) useAnimationFrame();
   else useNoAnimationFrame();
@@ -39,7 +39,7 @@ export const Loop: LC<LoopProps> = (props: LoopProps) => {
 
     return [
       signal(),
-      useMemo(() => {      
+      useMemo(() => {
         const run = () => {
           const {current: frame} = frameRef;
 
@@ -51,7 +51,7 @@ export const Loop: LC<LoopProps> = (props: LoopProps) => {
 
           frameRef.current = (frameRef.current + 1) % (decimate || 1);
         };
-      
+
         return quote(yeet(run));
         // eslint-disable-next-line react-hooks/exhaustive-deps
       }, ts),

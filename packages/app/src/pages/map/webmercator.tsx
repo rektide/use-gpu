@@ -111,7 +111,7 @@ export const styleSheet = {
     line: null,
     point: null,
   },
-  
+
   country: {
     font: {
       stroke: parseColor('#000000'),

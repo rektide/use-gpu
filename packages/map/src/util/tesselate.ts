@@ -273,7 +273,7 @@ export const clipPoints = (points: XY[], minX: number, minY: number, maxX: numbe
 export const classifyRings = (rings: XY[][]): XY[][][] => {
   const polys: XY[][][] = [];
   let poly: XY[][] | null = null;
-  
+
   for (const ring of rings) {
     const area = getRingArea(ring);
     if (area === 0) continue;

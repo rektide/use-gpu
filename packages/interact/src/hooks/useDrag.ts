@@ -77,7 +77,7 @@ export const applyScaleDrag = (
 
   let s = hit[axis] / anchor[axis];
   if (!negative) s = Math.max(s, 1e-3);
-  
+
   if (nonUniform) d[axis] = s;
   else d = [s, s, s];
 
@@ -93,7 +93,7 @@ export const applyScaleDrag = (
     // Undo translation
     mat4.fromTranslation(s, [-v[0], -v[1], -v[2]]);
     mat4.multiply(s, s, snapshot);
-    
+
     // Rotate
     mat4.multiply(m, m, s);
 
@@ -112,11 +112,11 @@ export const applyPolarDrag = (axis: number, absolute?: boolean) => (snapshot: m
 
   const tangent = vec3.cross(vec3.create(), anchor, n);
   vec3.normalize(tangent, tangent);
-  
+
   const diff = vec3.sub(vec3.create(), hit, anchor);
   const r = vec3.length(anchor as vec3);
   const th = -vec3.dot(diff, tangent) / r;
-  
+
   const v = vec3.create();
   const m = mat4.create();
   const s = mat4.create();
@@ -129,7 +129,7 @@ export const applyPolarDrag = (axis: number, absolute?: boolean) => (snapshot: m
     // Undo translation
     mat4.fromTranslation(s, [-v[0], -v[1], -v[2]]);
     mat4.multiply(s, s, snapshot);
-    
+
     // Rotate
     mat4.multiply(m, m, s);
 
@@ -143,7 +143,7 @@ export const applyPolarDrag = (axis: number, absolute?: boolean) => (snapshot: m
     // Undo scaling
     mat4.fromScaling(s, [1/v[0], 1/v[1], 1/v[2]]);
     mat4.multiply(s, snapshot, s);
-    
+
     // Rotate
     mat4.multiply(m, s, m);
 
@@ -186,7 +186,7 @@ export const useDrag = (
     const [lo, lr] = transformRay(origin, ray, i);
     const dragHit = hit(lo, lr);
     if (!dragHit) return;
-    
+
     const dragGesture = get(dragHit);
 
     setDragFrame(i);

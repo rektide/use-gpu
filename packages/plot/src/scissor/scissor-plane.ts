@@ -24,7 +24,7 @@ export const ScissorPlane: LC<ScissorPlaneProps> = (props: ScissorPlaneProps) =>
   const xform = useCombinedMatrix(matrix);
 
   const plane = useMemo(() => {
-    
+
     const n = vec3.clone(normal as vec3);
     const p = vec3.create();
 
@@ -37,7 +37,7 @@ export const ScissorPlane: LC<ScissorPlaneProps> = (props: ScissorPlaneProps) =>
 
     vec3.normalize(n, n);
     const o = offset - vec3.dot(n, p);
-    
+
     return vec4.fromValues(n[0], n[1], n[2], o);
   }, [xform, normal, offset]);
 

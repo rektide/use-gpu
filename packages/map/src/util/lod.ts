@@ -30,7 +30,7 @@ export const distanceLODStrategy = <T extends DistanceLODNode>(options: Partial<
       mat4.getScaling(v2, matrix);
       scale = 1 / vec3.length(v2);
     }
-  
+
     return (
       node: QuadTreeNode<T>,
     ) => {

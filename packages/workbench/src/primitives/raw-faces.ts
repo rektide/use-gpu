@@ -30,9 +30,9 @@ export type RawFacesFlags = {
   flat?: boolean,
   shaded?: boolean,
   fragDepth?: boolean,
-  
+
   zBias?: number,
-} 
+}
   & Pick<PickingSource, 'id' | 'lookup'>
   & Pick<FacetSource, 'facet'>
   & Pick<Partial<PipelineOptions>, 'mode' | 'side' | 'shadow' | 'depthTest' | 'depthWrite' | 'alphaToCoverage' | 'alphaToDiscard' | 'blend'>

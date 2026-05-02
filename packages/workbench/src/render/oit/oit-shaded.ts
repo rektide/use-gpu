@@ -44,7 +44,7 @@ export const OITShadedRender: LiveComponent<OITShadedRenderProps> = (props: OITS
     bindGroups: {color: {layout: globalLayout, key: pipelineKey}},
     options: {ssao: ssaoOptions},
   } = usePassContext();
-  
+
   const {useApplyMaterial, useNoApplyMaterial} = useLightMaterialContext();
   const applyLights = applyMaterial ? useApplyMaterial(applyMaterial) : (useNoApplyMaterial(), null);
 
@@ -70,7 +70,7 @@ export const OITShadedRender: LiveComponent<OITShadedRenderProps> = (props: OITS
     const f = bindBundle(fragmentShader, links);
     return [v, f];
   }, [vertexShader, fragmentShader, getVertex, getSurface, getLight, applyLights, applyEnvironment, colorInput, colorSpace, hasScissor, ssao, ssaoOptions]);
-  
+
   // Inline the render fiber
   const call = {
     ...rest,

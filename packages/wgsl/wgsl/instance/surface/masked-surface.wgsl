@@ -24,6 +24,6 @@
   var surface = getSurface(color, uv, st, normal, tangent, position, coord);
 
   surface.albedo.a *= getMask(uv.xy);
-  
+
   return surface;
 }

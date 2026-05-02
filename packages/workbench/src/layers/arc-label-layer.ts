@@ -128,7 +128,7 @@ export const ArcLabelLayer: LiveComponent<ArcLabelLayerProps> = memo((props: Arc
 
     ...rest
   } = props;
-  
+
   const strings = useOne(() => labels ?? (label != null ? [label] : []), labels ?? label);
 
   const ps = useSource(POSITIONS, useShaderRef(props.position, props.positions));
@@ -163,11 +163,11 @@ export const ArcLabelLayer: LiveComponent<ArcLabelLayerProps> = memo((props: Arc
           attributes: data,
           archetype: 0,
         }], [data, count]);
-        
+
         const aggregate = useAggregator(RAW_LABEL_SCHEMA, items);
 
         const vertexCount = useDataLength(propCount, props.positions);
-        const [arcLengths, allocateArcLengths] = useScratchSource('f32', READ_WRITE_SOURCE_VOLATILE);        
+        const [arcLengths, allocateArcLengths] = useScratchSource('f32', READ_WRITE_SOURCE_VOLATILE);
 
         const onDispatch = () => {
           allocateArcLengths(resolve(vertexCount));
@@ -199,7 +199,7 @@ export const ArcLabelLayer: LiveComponent<ArcLabelLayerProps> = memo((props: Arc
             arcLengths,
           ],
         );
-        
+
         const attachLabelShader = useShader(
           attachArcLabelTo, [
             getPosition,
@@ -216,7 +216,7 @@ export const ArcLabelLayer: LiveComponent<ArcLabelLayerProps> = memo((props: Arc
             label: 'arcLength',
             onDispatch,
           }),
-          ...seq(logMaxArc).map(step => 
+          ...seq(logMaxArc).map(step =>
             use(Dispatch, {
               shader: arcPrefixSumShader,
               size: vertexCount,
@@ -273,7 +273,7 @@ export const ArcLabelLayer: LiveComponent<ArcLabelLayerProps> = memo((props: Arc
             ...rest,
           })
         );
-        
+
         return [
           dispatches,
           render,

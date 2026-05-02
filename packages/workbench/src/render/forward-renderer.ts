@@ -105,7 +105,7 @@ export const ForwardRenderer: LC<ForwardRendererProps> = memo((props: ForwardRen
     lights = false,
     motion = !!targets.motion,
     normals = !!targets.normal,
-    oit = !!targets.oit, 
+    oit = !!targets.oit,
     outline = targets.outline ? {} : undefined,
     picking = !!targets.picking,
     shadows = !!targets.shadow,
@@ -167,7 +167,7 @@ export const ForwardRenderer: LC<ForwardRendererProps> = memo((props: ForwardRen
 
   // Pass bindings
   const bindGroups = useStandardBindGroups(resources, extendedFlags);
-  
+
   // Render variants
   const variants = useMakeUseVariants(components, extendedFlags);
 

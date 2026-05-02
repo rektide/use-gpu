@@ -271,7 +271,7 @@ export const transformBounds = (matrix: mat4) => {
 
     vec3.transformMat4(center as any, from.center as any, matrix);
     const r = to.radius = scale * from.radius;
-  
+
     vec3.set(min as vec3, -r, -r, -r);
     vec3.add(min as vec3, min as vec3, center as vec3);
 

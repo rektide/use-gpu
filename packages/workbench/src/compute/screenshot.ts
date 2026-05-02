@@ -57,7 +57,7 @@ export const Screenshot: LC<ScreenshotProps> = (props: ScreenshotProps) => {
 
           const imageData = new ImageData(array as any, width, height, {
             pixelFormat,
-            colorSpace: 'srgb',            
+            colorSpace: 'srgb',
           } as any); // TODO: new ImageData API
 
           const context = canvas.getContext('2d');

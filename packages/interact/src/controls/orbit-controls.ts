@@ -185,7 +185,7 @@ export const OrbitControls: LiveComponent<OrbitControlsProps> = (props) => {
     pointerUp: handleEvent,
     wheel: handleEvent,
   }), [handleEvent]);
-  
+
   const id = usePickingId();
   const handlers = useCanvasEvents(-id, callbacks);
 

@@ -10,7 +10,7 @@ const reducer = <T>(xs: T[], s: number, e: number, fn: (a: T, b: T, i: number) =
     accum = fn(accum, xs[i], i);
   }
   return accum;
-}; 
+};
 
 /*
  Alignment
@@ -222,19 +222,19 @@ export const makeInlineBalancedCursor = (
   align: Alignment,
   even?: boolean,
 ): InlineCursor => {
-  
+
   //console.log('---')
 
   let chunkAdvance = 0;
   let chunkIndex = 0;
   let chunkCross = 0;
-  
+
   const candidates: InlineOption[] = [];
   candidates.push({ space: 0, spans: [], span: makeInlineSpan() });
 
   const open: InlineOption[] = [];
   const options: InlineOption[] = [];
-  
+
   const advances: number[] = [];
   const trims: number[] = [];
 
@@ -342,7 +342,7 @@ export const makeInlineBalancedCursor = (
     span.end = index + 1;
     span.advance += advance;
   };
-  
+
   const trimOne = (s: InlineSpan) => s.end - s.start > 1 && advances[s.end - 1] > trims[s.end - 1] ? ({
     start: s.start,
     end: s.end - 1,
@@ -356,7 +356,7 @@ export const makeInlineBalancedCursor = (
     : 0;
 
   const flush = (hard: number) => {
-    
+
     // Prefer least open space for longer last lines
     candidates.sort((a, b) => {
       if (a.span.end - a.span.start < 2) return 1;
@@ -364,7 +364,7 @@ export const makeInlineBalancedCursor = (
       return (a.space - b.space);
     });
     const [option] = candidates;
-    
+
     const {spans, span} = option;
     for (const s of spans) flushSpan(s, 0);
     flushSpan(span, hard);
@@ -386,7 +386,7 @@ export const makeInlineBalancedCursor = (
     if (end == start) return;
     if (end < start) throw new Error("! <<<");
 
-    const trim = trims[end - 1]; 
+    const trim = trims[end - 1];
     const spanSize = advance - trim;
     chunkAdvance = Math.max(chunkAdvance, spanSize);
 
@@ -407,9 +407,9 @@ export const makeInlineBalancedCursor = (
 
   const gather = (reduce: InlineReduce) => {
     flush(2);
-    
+
     //console.log({advances, trims})
-    
+
     const s = makeTuples(sizes, 2);
     const r = makeTuples(rows, 10);
     r.iterate((

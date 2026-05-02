@@ -80,19 +80,19 @@ use '@use-gpu/wgsl/use/view'::{ getViewPosition, worldToDepth };
 
 fn traceIntoSphere(origin: vec3<f32>, ray: vec3<f32>, center: vec3<f32>, size: vec3<f32>) -> T {
   let s = max(size.x, max(size.y, size.z));
-  
+
   // Minimum/maximum trace distance
   let dp = origin - center;
   let ry = ray;
 
-  let b = dot(ray, dp);  
+  let b = dot(ray, dp);
   let c = dot(dp, dp) - s * s;
 
   let det = max(0.0, b * b - c);
 
   let t1 = -(b + sqrt(det));
   let t2 = -(b - sqrt(det));
-  
+
   let distMin = max(0.001, t1);
   let distMax = max(0.001, t2);
 

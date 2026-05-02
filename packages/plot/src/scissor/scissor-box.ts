@@ -34,7 +34,7 @@ export const ScissorBox: LC<ScissorBoxProps> = (props: ScissorBoxProps) => {
     return m;
   }, [mode, combined]);
   const xf = useShaderRef(xform);
-  
+
   const range = props.range ? (useNoRangeContext(), props.range) : useRangeContext();
 
   const min = useOne(() => seq(4).map(i => range[i]?.[0] ?? (i < 3 ? -1 : 0)), range);
@@ -43,7 +43,7 @@ export const ScissorBox: LC<ScissorBoxProps> = (props: ScissorBoxProps) => {
   const bound = useShader(getScissorBox, useShaderRefs<number | number[]>(min, max, bias));
 
   const transform = xform ? useShader(getCartesianPosition, [xf]) : null;
-  const transformed = useMemo(() => transform ? chainTo(transform, bound) : bound, [transform, bound]); 
+  const transformed = useMemo(() => transform ? chainTo(transform, bound) : bound, [transform, bound]);
 
   const scissor = useCombinedScissor(transformed, mode);
 

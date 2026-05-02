@@ -119,7 +119,7 @@ export const useMatrixBounds = (
 
     vec3.transformMat4(center as any, b.center as any, matrix);
     const r = bounds.radius = scale * b.radius;
-    
+
     vec3.set(min as vec3, -r, -r, -r);
     vec3.add(min as vec3, min as vec3, center as vec3);
 

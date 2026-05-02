@@ -13,7 +13,7 @@
   if (globalId.x >= dispatchSize) { return; }
 
   let i = globalId.x;
-  
+
   let start = getTrim(i).x;
   let i1 = select(i, i - 1, i > start);
 

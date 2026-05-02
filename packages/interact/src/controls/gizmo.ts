@@ -38,7 +38,7 @@ export type GizmoMatrixProps = {
   move?: boolean | string,
   rotate?: boolean | string,
   scale?: boolean | string,
-  
+
   style?: GizmoMatrixStyles,
 };
 
@@ -67,7 +67,7 @@ export type GizmoAxisProps = {
 
   xformUniform: mat4,
   xformNonUniform: mat4,
-  
+
   element: string,
   style: GizmoMatrixStyles,
 };
@@ -87,7 +87,7 @@ const AXES: XYZ[][] = [
   [[0, 0, 0], [1, 0, 0]],
   [[0, 0, 0], [0, 1, 0]],
   [[0, 0, 0], [0, 0, 1]],
-];  
+];
 
 const GIZMO_ELEMENTS = [
   'moveX',
@@ -246,7 +246,7 @@ export const GizmoMatrix: LC<GizmoMatrixProps> = (props: GizmoMatrixProps) => {
   const [, xformNonUniform] = useGizmoMatrix({matrix: nonUniformFrame, size, flip: true});
 
   const [draggingElement, setDraggingElement] = useState<number | null>(null);
-  
+
   const onDrags = useMemo(() => {
     const makeOnDrag = (element: number) => (dragging: boolean) => {
       setDraggingElement(dragging ? element : null);
@@ -349,14 +349,14 @@ export const GizmoAxis: LC<GizmoAxisProps> = (props: GizmoAxisProps) => {
     onChange,
     onDrag,
   );
-  
+
   return (
     use(Pick, {
       ...handlers,
       capture: true,
       render: ({id, hovered}: PickState) => {
         if (!visible) return null;
-        
+
         const props = hovered ? styled.hovered : styled.element;
 
         return [
@@ -427,9 +427,9 @@ export const GizmoPlane: LC<GizmoAxisProps> = (props: GizmoAxisProps) => {
       capture: true,
       render: ({id, hovered}: PickState) => {
         if (!visible) return null;
-      
+
         const props = hovered ? styled.hovered : styled.element;
-        
+
         return [
           hovered ? use(Cursor, {cursor: 'pointer'}) : null,
           use(Polygon, {
@@ -471,7 +471,7 @@ export const GizmoRotate: LC<GizmoRotateProps> = (props: GizmoRotateProps) => {
 
     const plane: XYZW = [0, 0, 0, 0];
     plane[axis] = 1;
-    
+
     return [plane, arc];
   }, [axis, axes, steps]);
 

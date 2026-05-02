@@ -167,7 +167,7 @@ export const makeBindingAccessors = (
       const base = volatile ? volatileBase++ : bindingBase++;
 
       const type = typeOut ?? typeIn;
-      if (type) {        
+      if (type) {
         const format = type === typeOut ? formatOut : formatIn;
         let t = resolveType(rename, format, type);
 
@@ -231,7 +231,7 @@ export const makeBindingAccessors = (
       const type = formatOut.match(/auto(<|$)/) ? resolveBindingValueType(binding) : formatOut as string;
       program.push(makeTextureAccessor(namespace, set, base, type, formatIn, name, layout, variant, aspect, absolute, !!sampler, filter, args));
     }
-  
+
     return program.join('\n');
   }
 

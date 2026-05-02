@@ -11,7 +11,7 @@ type GizmoMatrixOptions = {
 // Flip orientation relative to view + maintain absolute on-screen scale
 export const useGizmoMatrix = (opts: GizmoMatrixOptions) => {
   const {matrix, size, flip = false} = opts;
-  
+
   const {uniforms} = useViewContext();
   const frameCount = usePerViewFrame();
 

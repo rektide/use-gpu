@@ -154,7 +154,7 @@ export const SyncLoop: LiveComponent<SyncLoopProps> = (props: SyncLoopProps) => 
           time.timestamp = timestamp;
         }
       }
-      
+
       // Schedule enqueued fibers from last frame
       DEBUG && console.log('Animated fibers', fibers.size, '#' + fiberId)
       for (const fiber of fibers.values()) if (fiber.bound) {

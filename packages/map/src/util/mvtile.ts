@@ -114,7 +114,7 @@ export const getMVTShapes = (
   const oy = y * iz;
 
   const {layers} = mvt;
-  
+
   const nameProp = locale ? `name_${locale}` : 'name';
 
   const shapes: Required<MVTShapes> = {
@@ -236,7 +236,7 @@ export const getMVTShapes = (
       shapes.label.zBias.push(style.font.zBias);
 
       shapes.label.labels.push(text);
-    }    
+    }
   };
 
   const addArcLabel = (
@@ -264,7 +264,7 @@ export const getMVTShapes = (
       shapes.arcLabel.expands.push(0);
       shapes.arcLabel.depths.push(style.font.depth);
       shapes.arcLabel.zBiases.push(style.font.zBias);
-    }    
+    }
   };
 
   const addPolygon = (
@@ -360,7 +360,7 @@ export const getMVTShapes = (
       const style = ownStyles ?? styles.default;
 
       if (DEBUG_UNSTYLED && !ownStyles) unstyled.push(`${klass}/${name} ${t}`);
-      
+
       //if (klass === 'country') debugger;
 
       const transformTile = (x: number, y: number): XY => [
@@ -371,7 +371,7 @@ export const getMVTShapes = (
       if (t === 1) {
         const loaded = feature.loadGeometry().map(([{x, y}]: Vec2[]): XY => [x, y]);
         if (!loaded) continue;
-        
+
         const geometry = clipPoints(loaded, 0, 0, extent, extent);
         if (geometry.length) addPoint(geometry, properties, style, transformTile);
       }
@@ -385,7 +385,7 @@ export const getMVTShapes = (
       else if (t === 3) {
         const loaded = feature.loadGeometry();
         if (!loaded) continue;
-        
+
         const rings = loaded.map((ring: Vec2[]) => {
           const r = ring.map((({x, y}): XY => [x, y]));
           r.pop();
@@ -425,11 +425,11 @@ export const aggregateMVTShapes = (shapes: MVTShapes): MVTAggregates => {
   if (shapes.ring) out.ring = aggregateMVTShape(shapes.ring, SCHEMAS.line, getLineSegments, true);
   if (shapes.face) out.face = aggregateMVTShape(shapes.face, SCHEMAS.face, getFaceSegmentsConcave);
   if (shapes.label) out.label = aggregateMVTShape(shapes.label, SCHEMAS.label);
-  
+
   if (shapes.arcLabel) {
     out.arcLabel = aggregateMVTShape(shapes.arcLabel, SCHEMAS.arcLabel, undefined, false, false, false, 'labels', 1);
     out.arcGeometry = aggregateMVTShape(shapes.arcLabel, SCHEMAS.arcGeometry, getArcSegments);
-  
+
     out.arcLabel.attributes.anchors = out.arcGeometry.attributes.anchors;
     delete out.arcGeometry.attributes.anchors;
   }
@@ -474,7 +474,7 @@ const aggregateMVTShape = (
     if (js) {
       (array as any).length = 0;
       (array as any).push(...(shape as any)[prop]);
-      
+
       if (slice) slices.push(...seq(array.length).map(() => 1));
       continue;
     }
@@ -569,7 +569,7 @@ const decorateMVTSegments = (
   const mergedSchema = {...schema, ...segmentSchema};
   const emitters = schemaToEmitters(mergedSchema, {...attributes, ...rest});
   const emitted = emitAttributes(mergedSchema, emitters, 1, total, indexed);
-  
+
   return [mergedSchema, emitted, total, indexed, sparse];
 };
 

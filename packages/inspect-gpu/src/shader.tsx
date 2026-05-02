@@ -73,7 +73,7 @@ export const Shader: React.FC<ShaderProps> = ({type, fiber}) => {
   const data = fiber.__inspect?.data;
 
   const module = shader?.[type];
-  
+
   const ref = type === 'pass' ? pass : shader;
 
   const constants = type === 'pass' ? pass?.uniforms : null;

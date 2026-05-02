@@ -50,7 +50,7 @@ export const QuadTree = <T>(props: QuadTreeProps<T>): any => {
   const {uniforms} = useViewContext();
   const render = getRenderFunc(props);
   if (!render) return null;
-  
+
   const gatherTreeNode = useMemo(() => strategy(uniforms, parent), [strategy, uniforms, parent]);
   const loadJSX = (key: number) => keyed(QuadTreeTileLoader, key, {k: key, fetch});
 
@@ -69,7 +69,7 @@ export const QuadTree = <T>(props: QuadTreeProps<T>): any => {
   }, render);
 
   // Using `memo(...)` on a child component would also work, but is not as efficient
-  //const renderJSX = (node: QuadTreeNode<any>) => keyed(QuadTreeTileRender, node.key, {node, render});  
+  //const renderJSX = (node: QuadTreeNode<any>) => keyed(QuadTreeTileRender, node.key, {node, render});
   const renderJSX = jsxRenderCache(render);
 
   const Run = () => {
@@ -100,7 +100,7 @@ export const QuadTree = <T>(props: QuadTreeProps<T>): any => {
               tree = collapseQuadTreeNode(tree, key);
             }
             return tree;
-          });          
+          });
         }
         if (nodes.length) {
           setTree(tree => {
@@ -137,8 +137,8 @@ const QuadTreeTileLoader = memo(<T>(props: QuadTreeTileLoaderProps<T>) => {
     const node = makeQuadTreeNode(k, data);
     return node;
   }, [k, fetch]);
-  
+
   if (error) console.error(error)
-  
+
   return value ? yeet(value) : null;
 }, 'QuadTreeTileLoader');

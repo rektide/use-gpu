@@ -72,7 +72,7 @@ export const GeometryLinesPage: LC = () => {
           <Cursor cursor='move' />
           <Pass>
             <SDFFontProvider>
-          
+
               <Data
                 schema={labelSchema}
                 data={labelData}
@@ -86,7 +86,7 @@ export const GeometryLinesPage: LC = () => {
                   />
                 </>)
               }</Data>
-        
+
               <Data
                 schema={lineSchema}
                 data={lineData}

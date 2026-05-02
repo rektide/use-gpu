@@ -104,7 +104,7 @@ export const OITPass: LC<OITPassProps> = memo((props: PropsWithChildren<OITPassP
       triangles: 0,
     },
   });
-  
+
   return gather(resolveOIT, (calls: {oit: OITCommand}[]) => {
 
     const nf = vec2.create();
@@ -134,7 +134,7 @@ export const OITPass: LC<OITPassProps> = memo((props: PropsWithChildren<OITPassP
       const bounds = toDataBounds(box);
       const {viewMatrix} = uniforms;
       transformBounds(viewMatrix.current)(bounds, bounds);
-      
+
       // Adjust near/far plane to tight bounds (for OIT calc only)
       for (const k in viewUniforms) {
         uniforms[k as keyof ViewUniforms].current = viewUniforms[k].current;
@@ -146,7 +146,7 @@ export const OITPass: LC<OITPassProps> = memo((props: PropsWithChildren<OITPassP
       uniforms.viewNearFar.current = nf;
 
       uploadView(uniforms);
-      
+
       // Draw transparency into MRT
       {
         const passEncoder = commandEncoder.beginRenderPass(transparencyPassDescriptor);
@@ -164,9 +164,9 @@ export const OITPass: LC<OITPassProps> = memo((props: PropsWithChildren<OITPassP
       if (debugs.length) {
         const passEncoder = commandEncoder.beginRenderPass(debugPassDescriptor);
         bindPass?.(passEncoder);
-      
+
         drawToPass(cull, debugs, passEncoder, countGeometry, uniforms);
-      
+
         passEncoder.end();
       }
 

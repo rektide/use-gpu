@@ -14,7 +14,7 @@
   if (globalId.x >= dispatchSize) { return; }
 
   let i = globalId.x;
-  
+
   let start = getTrim(i).x;
   let index = i - start;
 

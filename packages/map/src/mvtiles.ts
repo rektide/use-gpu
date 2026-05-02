@@ -70,7 +70,7 @@ export const MVTiles: LC<MVTilesProps> = (props: MVTilesProps) => {
     dispose(worker.terminate);
     return worker;
   });
-  
+
   const fetchTile = async ({x, y, zoom}: QuadTreeKey) => {
     const {url, options} = getMVT(x, y, zoom);
     const tesselate = Math.max(1, minTesselate - zoom);
@@ -93,7 +93,7 @@ export const MVTiles: LC<MVTilesProps> = (props: MVTilesProps) => {
 
     return {...data, bounds};
   };
-  
+
   const renderTile = ({key, data}: QuadTreeNode<MVTileData>) => {
     const out = [];
 
@@ -156,7 +156,7 @@ export const MVTiles: LC<MVTilesProps> = (props: MVTilesProps) => {
         immutable: true,
         data: data.arcLabel.attributes,
         schema: SCHEMAS.arcLabel,
-        render: (labelProps: Record<string, StorageSource | LambdaSource>) => 
+        render: (labelProps: Record<string, StorageSource | LambdaSource>) =>
           use(Data, {
             immutable: true,
             data: data.arcGeometry?.attributes,
@@ -174,7 +174,7 @@ export const MVTiles: LC<MVTilesProps> = (props: MVTilesProps) => {
     }
     return fragment(out, key);
   };
-  
+
   return (
     use(SDFFontProvider, {
       children: (

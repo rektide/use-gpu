@@ -170,7 +170,7 @@
   let worldScale = viewUniforms.viewWorldScale.y;
   let clipScale = mix(1.0, worldScale / w, depth);
   let pixelScale = clipScale * viewUniforms.viewPixelRatio;
-  
+
   return pixelScale;
 }
 

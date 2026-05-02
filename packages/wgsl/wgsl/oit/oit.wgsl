@@ -25,7 +25,7 @@ use '@use-gpu/wgsl/display/depth'::{ displayDepth };
 
   let relativeZ = (abs(z) - nf.x) / (nf.y - nf.x);
   let relativeD = (1.0 - relativeZ) / (1.0 + relativeZ);
-  
+
   let d1 = relativeD;
   let d1_3 = d1 * d1 * d1;
   let weight = color.a * max(1e-2, 3e3 * d1_3);

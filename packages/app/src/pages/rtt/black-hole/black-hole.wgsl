@@ -41,7 +41,7 @@ const MAX_STEPS = 192;
     let env = getBackdrop(ray);
     return disc + env;
   }
-  
+
   else {
     let rgba = raymarchVolume(pos, ray);
     return rgba;
@@ -53,15 +53,15 @@ fn raymarchVolume(
   pos: vec3<f32>,
   ray: vec3<f32>,
 ) -> vec4<f32> {
-  
+
   let time = getTime();
-  
+
   let nc = cross(pos, ray);
   let h2 = dot(nc, nc);
 
   var p = pos;
   var v = ray;
-  
+
   var rgba: vec4<f32> = vec4<f32>(0.0);
 
   var i: i32 = 0;
@@ -79,7 +79,7 @@ fn raymarchVolume(
       let k2 = getAcceleration2(pm + k1 * (step / 2.0), h2);
       let k3 = getAcceleration2(pm + k2 * (step / 2.0), h2);
       let k4 = getAcceleration2(pm + k3 * step, h2);
-      
+
       let s = step / 6.0 * (k1 + 2 * k2 + 2 * k3 + k4);
 
       v += s[1];
@@ -95,7 +95,7 @@ fn raymarchVolume(
     else {
       // Leapfrog
       p += v * step;
-    
+
       if (py * p.y < 0.0) {
         let disc = getDisc(p.xz, time);
         rgba += disc;
@@ -104,7 +104,7 @@ fn raymarchVolume(
       let a = getAcceleration(p, h2);
       v += a * step;
     }
-    
+
     if (length(p) < 1.5 && dot(p, v) < 0.0) {
       rgba.a = 1.0;
       break;
@@ -156,7 +156,7 @@ fn getDisc(uv: vec2<f32>, t: f32) -> vec4<f32> {
 
   for (var i = 0; i < 12; i++) {
     let nm = gradientNoiseDeriv(uvl, u32(i + getSeed()), scale);
-    
+
     let n = nm[0];
     let dnx = nm[1];
     let dny = nm[2];
@@ -164,7 +164,7 @@ fn getDisc(uv: vec2<f32>, t: f32) -> vec4<f32> {
     // Noise gated by derivative cross product
     let g = smoothstep(0.0, 1.0, -dnx.x * n.x * .5 + band);
     let c = max(vec3<f32>(0.0), (dnx.y * .5 + .5) * weight * cross(dnx.xzw, dny.wxy));
-    
+
     let v = mix(1.0 - accum, vec4<f32>(1.0), 0.5);
 
     let d = vec4<f32>(c, length(c)) * v;
@@ -177,7 +177,7 @@ fn getDisc(uv: vec2<f32>, t: f32) -> vec4<f32> {
     scale *= 2.0;
     weight = weight / 1.4142135624;
   }
-  
+
   // Color shift
   let c = accum * band;
 
@@ -198,7 +198,7 @@ fn getDisc(uv: vec2<f32>, t: f32) -> vec4<f32> {
   //let cg = c.r + c.g*c.g + c.b;
   //let cb = c.r*c.r + c.g + c.b;
   let ca = c.a;
-  
+
   return vec4<f32>(mr, mg, mb, ca);
 }
 
@@ -228,7 +228,7 @@ fn gradientNoiseDeriv(uv: vec2<f32>, s: u32, w: f32) -> mat3x4<f32> {
   let w01 = x01 * duv01.x + y01 * duv01.y;
   let w10 = x10 * duv10.x + y10 * duv10.y;
   let w11 = x11 * duv11.x + y11 * duv11.y;
-  
+
   let f = uv - uv00;
 
   let suv = f*f*f*(f*(f*6.0-15.0)+10.0);
@@ -237,7 +237,7 @@ fn gradientNoiseDeriv(uv: vec2<f32>, s: u32, w: f32) -> mat3x4<f32> {
   let v = w00 + suv.x * (w10 - w00) + suv.y * (w01 - w00) + suv.x * suv.y * (w00 - w10 - w01 + w11);
   let x = x00 + suv.x * (x10 - x00) + suv.y * (x01 - x00) + suv.x * suv.y * (x00 - x10 - x01 + x11) + sduv.x * (suv.y * (w00 - w10 - w01 + w11) + w10 - w00);
   let y = y00 + suv.x * (y10 - y00) + suv.y * (y01 - y00) + suv.x * suv.y * (y00 - y10 - y01 + y11) + sduv.y * (suv.x * (w00 - w10 - w01 + w11) + w01 - w00);
-  
+
   return mat3x4(v, x, y);
 };
 

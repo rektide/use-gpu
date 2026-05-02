@@ -10,7 +10,7 @@
 
   let normal = plane.xyz;
   let offset = plane.w + bias;
-  
+
   var o = dot(normal, value.xyz) + offset;
   var v = vec4<f32>(1e5);
 
@@ -37,7 +37,7 @@
   else if (channel == 2) {
     v.z = o;
   }
-  else if (channel == 3) { 
+  else if (channel == 3) {
     v.w = o;
   }
 

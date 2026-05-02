@@ -10,8 +10,8 @@ fn luminance(rgb: vec3<f32>) -> f32 {
 
   let lIn = luminance(rgb);
   let numerator = lIn * (1.0 + (lIn / (wp * wp)));
-  let lOut = numerator / (1.0 + lIn);  
-  
+  let lOut = numerator / (1.0 + lIn);
+
   return vec4<f32>(rgb * lOut / lIn, color.a);
 };
 

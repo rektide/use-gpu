@@ -152,7 +152,7 @@ export const SphereImpostor: LC<SphereImpostorProps> = memo((props: SphereImpost
             apply: applyPBRMaterial,
             environment: getEnvironment,
             children: [
-            
+
               // Debug layer
               debug ? use(FaceLayer, {
                 positions: getPosition,
@@ -161,7 +161,7 @@ export const SphereImpostor: LC<SphereImpostorProps> = memo((props: SphereImpost
                 fragDepth: true,
                 mode: 'debug',
               }) : null,
-              
+
               // Outside layer
               use(FaceLayer, {
                 positions: getPosition,
@@ -178,7 +178,7 @@ export const SphereImpostor: LC<SphereImpostorProps> = memo((props: SphereImpost
                   return !insideRef.current;
                 } : undefined,
               }),
-              
+
               // Inside layer
               inside ? use(FaceLayer, {
                 positions: getPosition,

@@ -107,13 +107,13 @@ export const LabelLayer: LiveComponent<LabelLayerProps> = memo((props: LabelLaye
 
         const {getTexture} = useSDFFontContext();
         const texture = getTexture();
-        
+
         const items = useMemo(() => [{
           count,
           attributes: data,
           archetype: 0,
         }], [data, count]);
-        
+
         const aggregate = useAggregator(RAW_LABEL_SCHEMA, items);
 
         return use(RawLabels, {

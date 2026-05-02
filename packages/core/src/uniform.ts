@@ -426,7 +426,7 @@ export const makeUniformLayout = (
 
     let s = 0;
     let a = 0;
-    
+
     let resolved = format;
 
     if (isComposite) {
@@ -557,10 +557,10 @@ export const makeAttributeSetter = (attribute: UniformAttributeDescriptor): Unif
       }
     };
   };
-  
+
   const setter = getUniformArrayByteSetter(format as string);
   if (!setter) throw new Error(`No binary setter for uniform type '${format}'`);
-  
+
   return (view: DataView, base: number, value: any) => setter(view, base + offset, value);
 }
 

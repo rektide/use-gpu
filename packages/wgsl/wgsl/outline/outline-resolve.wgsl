@@ -30,7 +30,7 @@ const LIMIT = 5;
   //return vec4<f32>(edge, 1.0);
 
   var accum = max(ec.r, ec.g);
-  
+
   for (var i = 1; i < n; i++) {
     let el = loadEdge(vec2<u32>(sampleXY + vec2<i32>(-i, 0)));
     let er = loadEdge(vec2<u32>(sampleXY + vec2<i32>( i, 0)));

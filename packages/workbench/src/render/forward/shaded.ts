@@ -48,7 +48,7 @@ export const ShadedRender: LiveComponent<ShadedRenderProps> = (props: ShadedRend
     bindGroups: {color: {layout: globalLayout, key: pipelineKey}},
     options: {ssao: ssaoOptions},
   } = usePassContext();
-  
+
   const {useApplyMaterial, useNoApplyMaterial} = useLightMaterialContext();
   const applyLights = applyMaterial ? useApplyMaterial(applyMaterial) : (useNoApplyMaterial(), null);
 
