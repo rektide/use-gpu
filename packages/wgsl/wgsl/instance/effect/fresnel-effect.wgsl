@@ -33,10 +33,10 @@ use '@use-gpu/wgsl/fragment/pbr'::{ fresnelSchlick };
   let V: vec3<f32> = normalize(toView);
 
   let opacity = getOpacity();
-  
+
   let cosTheta = clamp(dot(N, V), 0.0, 1.0);
   let f = fresnelSchlick(cosTheta, opacity, 1.0);
-  
+
   surface.albedo.a = surface.albedo.a * f;
 
   return surface;

@@ -39,7 +39,7 @@ export const FresnelMaterialEffect: LC<FresnelMaterialEffectProps> = (props: Fre
       getSurface,
     }
   } = material;
-  
+
   const o = useShaderRef(opacity);
   const boundSurface = useShader(getFresnelEffectSurface, [getSurface, o]);
 

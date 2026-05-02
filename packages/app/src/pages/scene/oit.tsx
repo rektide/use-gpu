@@ -31,8 +31,8 @@ const planeGeometry = makePlaneGeometry({ width: 5, height: 10, axes: 'xz' });
 export const SceneOITPage: LC = () => {
 
   const model = base + 'gltf/Engine/Engine.glb';
-  
-  const view = (fresnel: boolean) => {
+
+  const view = ({fresnel}: {fresnel: boolean}) => {
     const withMaterial = (el: LiveElement) => (
       fresnel
       ?
@@ -46,7 +46,7 @@ export const SceneOITPage: LC = () => {
           {el}
         </PBRMaterial>
     );
-    
+
     return (
       <LinearRGB tonemap="aces">
         <Cursor cursor='move' />
@@ -71,7 +71,7 @@ export const SceneOITPage: LC = () => {
 
               <Transform position={[-2.5, -1, -1.5]}>
                 {withMaterial(
-                
+
                   <Gather
                     children={
                       <GLTFData url={model} fallback={<LoadingSpinner />}>{
