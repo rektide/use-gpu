@@ -89,6 +89,7 @@
     "./geometry/tube.wgsl": "./src/geometry/tube.wgsl.ts",
     "./instance/compute/arc-length.wgsl": "./src/instance/compute/arc-length.wgsl.ts",
     "./instance/compute/arc-prefix-sum.wgsl": "./src/instance/compute/arc-prefix-sum.wgsl.ts",
+    "./instance/effect/fresnel-effect.wgsl": "./src/instance/effect/fresnel-effect.wgsl.ts",
     "./instance/fragment/deferred-emissive.wgsl": "./src/instance/fragment/deferred-emissive.wgsl.ts",
     "./instance/fragment/deferred-environment.wgsl": "./src/instance/fragment/deferred-environment.wgsl.ts",
     "./instance/fragment/deferred-light.wgsl": "./src/instance/fragment/deferred-light.wgsl.ts",
