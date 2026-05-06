@@ -1,8 +1,7 @@
 import type { LC, LiveElement } from '@use-gpu/live';
-import type { ColorLike, VectorLike, Lazy, XYZW } from '@use-gpu/core';
 import type { ShaderSource } from '@use-gpu/shader';
 
-import { provide, useMemo } from '@use-gpu/live';
+import { yeet, provide, useMemo } from '@use-gpu/live';
 
 import { getRenderFunc } from '../hooks/useRenderProp';
 import { useShader } from '../hooks/useShader';
@@ -22,9 +21,6 @@ export type FresnelMaterialEffectProps = {
   render?: (material: Record<string, Record<string, ShaderSource | null | undefined | void>>) => LiveElement,
   children?: LiveElement | ((material: Record<string, Record<string, ShaderSource | null | undefined | void>>) => LiveElement),
 };
-
-const WHITE = [1, 1, 1, 1] as XYZW;
-const BLACK = [0, 0, 0, 0] as XYZW;
 
 export const FresnelMaterialEffect: LC<FresnelMaterialEffectProps> = (props: FresnelMaterialEffectProps) => {
   const {

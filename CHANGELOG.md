@@ -1,4 +1,4 @@
-0.20.0-dev
+0.20.0
 - `@use-gpu/live`: Fix issue with quoted fibers not running if re-ordering mid-run
 - `@use-gpu/plot`: Replace old `<Scissor>` with oriented `<ScissorBox>` and `<ScissorPlane>`
 - `@use-gpu/scene`: Add `<Batch>` wrapper which allows scene content to be reused in multiple passes
@@ -12,6 +12,7 @@
 - `@use-gpu/workbench`: Consistent shadows for shaded/unshaded points and lines (if sized absolute)
 - `@use-gpu/workbench`: Improve accuracy of `<PointLight>` and `<Spotlight>` shadow map
 - `@use-gpu/workbench`: Improve calculation of shadow map biases
+- `@use-gpu/workbench`: Add `<FresnelMaterialEffect>` to create softly outlined materials
 - `@use-gpu/webgpu`: Allow for dynamic config based on adapter metadata
 - `@use-gpu/webgpu`: Add `onError` callback to `<WebGPU>` device wrapper
 

@@ -21,9 +21,8 @@ const STYLE = {
 
 type OITControlsProps = {
   container?: Element | null,
-  children?: ({light}: {
-    light: number,
-    showTexels: boolean,
+  children?: (opts: {
+    fresnel: boolean,
   }) => LiveElement
 };
 
