@@ -1,5 +1,5 @@
 import type { LC, PropsWithChildren } from '@use-gpu/live';
-import type { LightEnv, Renderable } from './types';
+import type { LightEnv, OverlayFlags, Renderable } from './types';
 
 import { yeet, memo, useMemo } from '@use-gpu/live';
 
@@ -25,7 +25,7 @@ export type DeferredResolvePassProps = PropsWithChildren<{
     stencil?: Renderable[],
     light?: Renderable[],
   },
-  overlay?: boolean,
+  overlay?: boolean | OverlayFlags,
 }>;
 
 const NO_OPS: any[] = [];

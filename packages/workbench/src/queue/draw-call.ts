@@ -3,7 +3,7 @@ import type { DataBounds, StorageSource, RenderPassMode, Lazy, UniformAttribute,
 import type { ShaderModule } from '@use-gpu/shader';
 import type { Update } from '@use-gpu/state';
 
-import { yeet, useMemo, useNoMemo, useOne, useNoOne, SUSPEND } from '@use-gpu/live';
+import { yeet, useMemo, useNoMemo, useOne, SUSPEND } from '@use-gpu/live';
 import { patch, $apply } from '@use-gpu/state';
 import {
   makeMultiUniforms, makeBoundUniforms, makeVolatileUniforms,
@@ -17,7 +17,7 @@ import { useSuspenseContext } from '../providers/suspense-provider';
 
 import { useLinkedShader } from '../hooks/useLinkedShader';
 import { usePipelineLayout } from '../hooks/usePipelineLayout';
-import { RenderShader, useRenderPipelineAsync, useNoRenderPipelineAsync } from '../hooks/useRenderPipeline';
+import { RenderShader, useRenderPipelineAsync } from '../hooks/useRenderPipeline';
 import { useInspectable } from '../hooks/useInspectable'
 
 export type DrawCallProps = {
@@ -138,8 +138,7 @@ export const drawCall = (props: DrawCallProps) => {
   const layout = usePipelineLayout(device, entries, globalLayout, customLayouts, label);
 
   // Rendering pipeline
-  // eslint-disable-next-line prefer-const
-  let [pipeline, isStale] = useRenderPipelineAsync(
+  const [pipeline, isStale] = useRenderPipelineAsync(
     device,
     renderContext,
     shader as RenderShader,
@@ -150,33 +149,21 @@ export const drawCall = (props: DrawCallProps) => {
   );
 
   // Flip pipeline winding order for mirrored passes (e.g. cubemap or reflection)
-  const cullMode = (propPipeline as any)?.primitive?.cullMode;
-  const needsFlip = cullMode === 'front' || cullMode === 'back';
+  const propPipelineFlipped = useOne(() => patch(propPipeline, {
+    primitive: {
+      frontFace: $apply((s?: string) => s === 'cw' ? 'ccw' : 'cw'),
+    },
+  }), propPipeline);
 
-  let pipelineFlipped = pipeline;
-  if (needsFlip) {
-    const propPipelineFlipped = useOne(() => patch(propPipeline, {
-      primitive: {
-        frontFace: $apply((s?: string) => s === 'cw' ? 'ccw' : 'cw'),
-      },
-    }), propPipeline);
-
-    const [pipeline, isStaleFlipped] = useRenderPipelineAsync(
-      device,
-      renderContext,
-      shader as RenderShader,
-      layout,
-      propPipelineFlipped,
-      pipelineKey,
-      label,
-    );
-    pipelineFlipped = pipeline;
-    isStale = isStale || isStaleFlipped;
-  }
-  else {
-    useNoOne();
-    useNoRenderPipelineAsync();
-  }
+  const [pipelineFlipped, isStaleFlipped] = useRenderPipelineAsync(
+    device,
+    renderContext,
+    shader as RenderShader,
+    layout,
+    propPipelineFlipped,
+    pipelineKey,
+    label,
+  );
 
   if (!pipeline || !pipelineFlipped) {
     useNoMemo();
@@ -184,7 +171,7 @@ export const drawCall = (props: DrawCallProps) => {
     useNoMemo();
     return suspense ? SUSPEND : NO_CALL;
   }
-  if (isStale) {
+  if (isStale || isStaleFlipped) {
     useNoMemo();
     useNoMemo();
     useNoMemo();

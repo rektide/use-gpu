@@ -23,8 +23,13 @@ export type PassFlags = {
   outline?: OutlineOptions,
 
   color?: boolean,
-  overlay?: boolean,
+  overlay?: boolean | OverlayFlags,
   merge?: boolean,
+};
+
+export type OverlayFlags = {
+  color?: boolean,
+  picking?: boolean,
 };
 
 export type ExtendedPassFlags = PassFlags & {

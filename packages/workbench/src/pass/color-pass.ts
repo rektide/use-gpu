@@ -1,5 +1,5 @@
 import type { LC, PropsWithChildren } from '@use-gpu/live';
-import type { LightEnv, Renderable } from './types';
+import type { LightEnv, OverlayFlags, Renderable } from './types';
 
 import { yeet, memo, useMemo } from '@use-gpu/live';
 import { updateMipTextureChain } from '@use-gpu/core';
@@ -25,7 +25,7 @@ export type ColorPassProps = PropsWithChildren<{
     transparent?: Renderable[],
     debug?: Renderable[],
   },
-  overlay?: boolean,
+  overlay?: boolean | OverlayFlags,
   merge?: boolean,
 }>;
 
@@ -47,6 +47,8 @@ export const ColorPass: LC<ColorPassProps> = memo((props: ColorPassProps) => {
     env,
   } = props;
 
+  const resolvedOverlay = (typeof overlay === 'boolean' ? overlay === true : overlay?.color);
+
   const inspect = useInspectable();
 
   const device = useDeviceContext();
@@ -63,8 +65,8 @@ export const ColorPass: LC<ColorPassProps> = memo((props: ColorPassProps) => {
   const debugs       = toArray(calls['debug']       as Renderable[]);
 
   const renderPassDescriptor = useMemo(() =>
-    getRenderPassDescriptor(renderContext, {overlay, merge, label}),
-    [renderContext, overlay, merge]);
+    getRenderPassDescriptor(renderContext, {overlay: resolvedOverlay, merge, label}),
+    [renderContext, resolvedOverlay, merge]);
 
   const inspected = inspect({
     output: {
@@ -87,7 +89,7 @@ export const ColorPass: LC<ColorPassProps> = memo((props: ColorPassProps) => {
     const countGeometry = (v: number, t: number) => { vs += v; ts += t; };
 
     const commandEncoder = device.createCommandEncoder(LABEL);
-    if (!overlay && !merge) renderContext.swap?.();
+    if (!resolvedOverlay && !merge) renderContext.swap?.();
 
     const passEncoder = commandEncoder.beginRenderPass(renderPassDescriptor);
     bindPass?.(passEncoder);

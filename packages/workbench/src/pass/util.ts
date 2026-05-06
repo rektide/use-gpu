@@ -1,7 +1,7 @@
 import type { UseGPURenderContext } from '@use-gpu/core';
 import type { Ref } from '@use-gpu/live';
 import type { ShaderModule } from '@use-gpu/shader';
-import type { Culler, Renderable } from './types';
+import type { Culler, OverlayFlags, Renderable } from './types';
 
 import { getBundleName } from '@use-gpu/shader/wgsl';
 
@@ -16,7 +16,7 @@ export const getShaderLabel = (bundles: (ShaderModule | null | undefined)[], pre
 export const getRenderPassDescriptor = (
   renderContext: UseGPURenderContext,
   {overlay, merge, stencil, label, view = 0}: {
-    overlay?: boolean,
+    overlay?: boolean | OverlayFlags,
     merge?: boolean,
     stencil?: boolean,
     label?: string,

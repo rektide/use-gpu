@@ -1,5 +1,5 @@
 import type { LC, PropsWithChildren } from '@use-gpu/live';
-import type { LightEnv, Renderable } from './types';
+import type { LightEnv, OverlayFlags, Renderable } from './types';
 import { mat4 } from 'gl-matrix';
 
 import { yeet, memo, useMemo, useOne } from '@use-gpu/live';
@@ -26,7 +26,7 @@ export type ColorCubePassProps = PropsWithChildren<{
     transparent?: Renderable[],
     debug?: Renderable[],
   },
-  overlay?: boolean,
+  overlay?: boolean | OverlayFlags,
   merge?: boolean,
 }>;
 

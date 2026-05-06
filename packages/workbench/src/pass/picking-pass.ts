@@ -1,5 +1,5 @@
 import type { LC, PropsWithChildren } from '@use-gpu/live';
-import type { Renderable } from '../pass';
+import type { OverlayFlags, Renderable } from '../pass';
 
 import { yeet, memo, useMemo } from '@use-gpu/live';
 
@@ -19,7 +19,7 @@ export type PickingPassProps = PropsWithChildren<{
   calls: {
     picking?: Renderable[],
   },
-  overlay?: boolean,
+  overlay?: boolean | OverlayFlags,
   merge?: boolean,
 }>;
 
@@ -40,6 +40,8 @@ export const PickingPass: LC<PickingPassProps> = memo((props: PickingPassProps) 
     calls,
     env,
   } = props;
+
+  const resolvedOverlay = (typeof overlay === 'boolean' ? overlay === true : overlay?.picking);
 
   const inspect = useInspectable();
 
@@ -79,7 +81,7 @@ export const PickingPass: LC<PickingPassProps> = memo((props: PickingPassProps) 
     const countGeometry = (v: number, t: number) => { vs += v; ts += t; };
 
     const commandEncoder = device.createCommandEncoder(LABEL);
-    if (!overlay && !merge) renderContext.swap?.();
+    if (!resolvedOverlay && !merge) renderContext.swap?.();
 
     const passEncoder = commandEncoder.beginRenderPass(renderPassDescriptor);
     bindPass?.(passEncoder);
