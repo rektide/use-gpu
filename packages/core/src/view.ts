@@ -180,8 +180,9 @@ const NO_TARGET = [0, 0, 0];
 
 export const makeOrbitMatrix = (
   radius: number,
-  phi: number,
-  theta: number,
+  bearing: number,
+  pitch: number,
+  roll: number,
   target: number[] | vec3 | vec4 = NO_TARGET,
   dolly: number = 1,
 ): mat4 => {
@@ -190,8 +191,9 @@ export const makeOrbitMatrix = (
   if (dolly > DOLLY_CUTOFF) {
     mat4.translate(matrix, matrix, vec3.fromValues(0, 0, -radius / dolly));
   }
-  mat4.rotate(matrix, matrix, theta, vec3.fromValues(1, 0, 0));
-  mat4.rotate(matrix, matrix, phi, vec3.fromValues(0, 1, 0));
+  mat4.rotate(matrix, matrix, roll, vec3.fromValues(0, 0, 1));
+  mat4.rotate(matrix, matrix, pitch, vec3.fromValues(1, 0, 0));
+  mat4.rotate(matrix, matrix, bearing, vec3.fromValues(0, 1, 0));
 
   const t = [-target[0], -target[1], -target[2]] as any as vec3;
   mat4.translate(matrix, matrix, t);

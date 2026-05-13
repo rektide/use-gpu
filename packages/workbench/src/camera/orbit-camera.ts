@@ -9,8 +9,10 @@ import { RenderContext } from '../providers/render-provider';
 import { ViewProvider } from '../providers/view-provider';
 
 const DEFAULT_ORBIT_CAMERA = {
-  phi: 0,
-  theta: 0,
+  bearing: 0,
+  pitch: 0,
+  roll: 0,
+  
   radius: 5,
 
   focus: 5,
@@ -22,8 +24,10 @@ const DEFAULT_ORBIT_CAMERA = {
 };
 
 export type OrbitCameraProps = PropsWithChildren<{
-  phi?: number,
-  theta?: number,
+  bearing?: number,
+  pitch?: number,
+  roll?: number,
+
   radius?: number,
   target?: VectorLike,
 
@@ -44,15 +48,16 @@ export const OrbitCamera: LiveComponent<OrbitCameraProps> = (props) => {
   } = useContext(RenderContext);
 
   const {
-    phi    = DEFAULT_ORBIT_CAMERA.phi,
-    theta  = DEFAULT_ORBIT_CAMERA.theta,
-    radius = DEFAULT_ORBIT_CAMERA.radius,
-    fov    = DEFAULT_ORBIT_CAMERA.fov,
-    near   = DEFAULT_ORBIT_CAMERA.near,
-    far    = DEFAULT_ORBIT_CAMERA.far,
-    dolly  = DEFAULT_ORBIT_CAMERA.dolly,
-    focus  = DEFAULT_ORBIT_CAMERA.focus,
-    scale  = null,
+    bearing = DEFAULT_ORBIT_CAMERA.bearing,
+    pitch   = DEFAULT_ORBIT_CAMERA.pitch,
+    roll    = DEFAULT_ORBIT_CAMERA.roll,
+    radius  = DEFAULT_ORBIT_CAMERA.radius,
+    fov     = DEFAULT_ORBIT_CAMERA.fov,
+    near    = DEFAULT_ORBIT_CAMERA.near,
+    far     = DEFAULT_ORBIT_CAMERA.far,
+    dolly   = DEFAULT_ORBIT_CAMERA.dolly,
+    focus   = DEFAULT_ORBIT_CAMERA.focus,
+    scale   = null,
     children,
   } = props;
 
@@ -69,7 +74,7 @@ export const OrbitCamera: LiveComponent<OrbitCameraProps> = (props) => {
   const effectiveFocus = focus / effectiveR;
 
   const [projectionMatrix, nearFar] = makeProjectionMatrix(width, height, fov, near, far, radius, dolly);
-  const viewMatrix = makeOrbitMatrix(radius, phi, theta, target, dolly);
+  const viewMatrix = makeOrbitMatrix(radius, bearing, pitch, roll, target, dolly);
 
   updateViewProjection(
     uniforms,

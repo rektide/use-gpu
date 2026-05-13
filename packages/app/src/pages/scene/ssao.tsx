@@ -183,7 +183,7 @@ const Camera = ({dolly, children}: PropsWithChildren<{ dolly: number }>) => {
       radius={9}
       bearing={-1.8}
       pitch={0.6}
-      render={(radius: number, phi: number, theta: number, target: vec3) => (
+      render={(radius: number, bearing: number, pitch: number, target: vec3) => (
         <EaseToTarget
           values={{
             radius,

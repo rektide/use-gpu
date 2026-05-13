@@ -111,7 +111,7 @@ export const OrbitControls: LiveComponent<OrbitControlsProps> = (props) => {
   const radiusRef = useShaderRef(radius);
 
   const matrix = useMemo(() => {
-    const m = makeOrbitMatrix(radius, bearing, pitch, [0, 0, 0], 1);
+    const m = makeOrbitMatrix(radius, bearing, pitch, 0, [0, 0, 0], 1);
     m[12] = m[13] = m[14] = 0;
     mat4.invert(m, m);
     return m;

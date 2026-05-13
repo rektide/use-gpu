@@ -134,11 +134,11 @@ const Camera: LC<CameraProps> = ({active, children}: CameraProps) => {
       radius={6.5}
       bearing={-2.4}
       pitch={0.2}
-      render={(radius: number, phi: number, theta: number, target: vec3) =>
+      render={(radius: number, bearing: number, pitch: number, target: vec3) =>
         <OrbitCamera
           radius={radius}
-          phi={phi}
-          theta={theta}
+          bearing={bearing}
+          pitch={pitch}
           target={target}
         >
           {children}

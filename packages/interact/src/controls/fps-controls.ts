@@ -120,7 +120,7 @@ export const FPSControls: LiveComponent<FPSControlsProps> = (props) => {
   useOne(() => {
     if (!moving) return;
 
-    const m = makeOrbitMatrix(0, bearing, pitch, [0, 0, 0], 1);
+    const m = makeOrbitMatrix(0, bearing, pitch, 0, [0, 0, 0], 1);
     m[12] = m[13] = m[14] = 0;
     mat4.invert(m, m);
 

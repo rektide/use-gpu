@@ -111,11 +111,11 @@ const Camera = ({children}: PropsWithChildren<object>) => (
     radius={6}
     bearing={0.5}
     pitch={0.3}
-    render={(radius: number, phi: number, theta: number, target: vec3) =>
+    render={(radius: number, bearing: number, pitch: number, target: vec3) =>
       <OrbitCamera
         radius={radius}
-        phi={phi}
-        theta={theta}
+        bearing={bearing}
+        pitch={pitch}
         target={target}
         scale={2160}
       >
