@@ -61,6 +61,8 @@ export const OrbitCamera: LiveComponent<OrbitCameraProps> = (props) => {
     children,
   } = props;
 
+  if ('phi' in props || 'theta' in props) console.warn('[OrbitCamera] Warning: `phi` and `theta` were renamed to `bearing` and `pitch`');
+
   const target = useProp(props.target, parsePosition);
 
   const uniforms = useOne(makeViewUniforms);

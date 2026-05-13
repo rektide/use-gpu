@@ -13,6 +13,7 @@
 - `@use-gpu/workbench`: Improve accuracy of `<PointLight>` and `<Spotlight>` shadow map
 - `@use-gpu/workbench`: Improve calculation of shadow map biases
 - `@use-gpu/workbench`: Add `<FresnelMaterialEffect>` to create softly outlined materials
+- `@use-gpu/workbench`: Rename `phi` and `theta` in `<OrbitCamera>` to `bearing` and `pitch`
 - `@use-gpu/webgpu`: Allow for dynamic config based on adapter metadata
 - `@use-gpu/webgpu`: Add `onError` callback to `<WebGPU>` device wrapper
 
