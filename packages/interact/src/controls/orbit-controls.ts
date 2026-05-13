@@ -45,6 +45,7 @@ export type OrbitControlsProps = {
   radius?: number,
   bearing?: number,
   pitch?: number,
+  roll?: number,
   target?: VectorLike,
   version?: number,
 
@@ -74,6 +75,7 @@ export const OrbitControls: LiveComponent<OrbitControlsProps> = (props) => {
     radius: initialRadius = 1,
     bearing: initialBearing = 0,
     pitch: initialPitch = 0,
+    roll = 0,
     version = 0,
 
     actionBindings = ORBIT_CONTROLS_DEFAULT,
@@ -111,11 +113,11 @@ export const OrbitControls: LiveComponent<OrbitControlsProps> = (props) => {
   const radiusRef = useShaderRef(radius);
 
   const matrix = useMemo(() => {
-    const m = makeOrbitMatrix(radius, bearing, pitch, 0, [0, 0, 0], 1);
+    const m = makeOrbitMatrix(radius, bearing, pitch, roll, [0, 0, 0], 1);
     m[12] = m[13] = m[14] = 0;
     mat4.invert(m, m);
     return m;
-  }, [radius, bearing, pitch]);
+  }, [radius, bearing, pitch, roll]);
   const matrixRef = useShaderRef(matrix);
 
   const handleMove = useCallback((moveX: number, moveY: number) => {
@@ -133,9 +135,15 @@ export const OrbitControls: LiveComponent<OrbitControlsProps> = (props) => {
     const speedX = bearingSpeed / size;
     const speedY = pitchSpeed   / size;
 
-    setBearing((phi: number) => maybeClamp(phi + moveX * speedX, minBearing, maxBearing));
-    setPitch((theta: number) => clamp(theta + moveY * speedY, minPitch ?? (-π/2 + 1e-5), maxPitch ?? (π/2 - 1e-5)));
-  }, [bearingSpeed, pitchSpeed, minBearing, maxBearing, minPitch, maxPitch, setBearing, setPitch, size]);
+    const c = Math.cos(roll);
+    const s = Math.sin(roll);
+
+    const moveB = c * moveX - s * moveY;
+    const moveP = s * moveX + c * moveY;
+
+    setBearing((phi: number) => maybeClamp(phi + moveB * speedX, minBearing, maxBearing));
+    setPitch((theta: number) => clamp(theta + moveP * speedY, minPitch ?? (-π/2 + 1e-5), maxPitch ?? (π/2 - 1e-5)));
+  }, [roll, bearingSpeed, pitchSpeed, minBearing, maxBearing, minPitch, maxPitch, setBearing, setPitch, size]);
 
   const handleZoom = useCallback((spinY: number) => {
     const speedY = radiusSpeed;
