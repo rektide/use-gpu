@@ -83,7 +83,7 @@ const Camera = ({children}: PropsWithChildren<object>) => (
     pitch={0.1}
     moveSpeed={8}
   >{
-    (phi: number, theta: number, target: vec3) => (
+    (bearing: number, pitch: number, target: vec3) => (
       <OrbitCamera
         radius={0}
         bearing={bearing}

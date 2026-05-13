@@ -187,8 +187,8 @@ const Camera = ({dolly, children}: PropsWithChildren<{ dolly: number }>) => {
         <EaseToTarget
           values={{
             radius,
-            phi,
-            theta,
+            bearing,
+            pitch,
             target,
           }}
         >

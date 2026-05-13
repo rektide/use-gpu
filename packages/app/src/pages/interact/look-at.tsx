@@ -91,7 +91,7 @@ const Camera = ({position, target, children}: CameraProps) => {
         {(orbit) =>
           <OrbitControls {...orbit}>
             {(radius: number, bearing: number, pitch: number, target: vec3) =>
-              <EaseToTarget types={types} values={{radius, phi, theta, target}} duration={0.2}>
+              <EaseToTarget types={types} values={{radius, bearing, pitch, target}} duration={0.2}>
                 {view}
               </EaseToTarget>
             }

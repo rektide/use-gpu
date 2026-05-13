@@ -198,8 +198,8 @@ const Camera = ({children}: PropsWithChildren<object>) => {
         <EaseToTarget
           values={{
             radius,
-            phi,
-            theta,
+            bearing,
+            pitch,
             target,
           }}
         >
