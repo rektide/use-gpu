@@ -14,6 +14,7 @@ import { displayInt } from '@use-gpu/wgsl/display/int.wgsl';
 
 import { displayAlpha } from '@use-gpu/wgsl/display/alpha.wgsl';
 import { displayDepth } from '@use-gpu/wgsl/display/depth.wgsl';
+import { displayLogRGB } from '@use-gpu/wgsl/display/log-rgb.wgsl';
 import { displayMotionXY } from '@use-gpu/wgsl/display/motion-xy.wgsl';
 import { displayMotionZ } from '@use-gpu/wgsl/display/motion-z.wgsl';
 import { displayPicking } from '@use-gpu/wgsl/display/picking.wgsl';
@@ -25,6 +26,8 @@ import { getMultiViewSample } from '@use-gpu/wgsl/display/multiview.wgsl';
 const HINT_SHADERS = {
   'alpha': displayAlpha,
   'depth': displayDepth,
+  'float': displayFloat,
+  'log/rgb': displayLogRGB,
   'motion/xy': displayMotionXY,
   'motion/z': displayMotionZ,
   'picking': displayPicking,
@@ -51,14 +54,16 @@ export const getDisplayShader = (texture: TextureSource): LambdaSource => {
 
   const t = getTextureUVToXY(getTextureAccess(texture), size).shader;
   if (f === 'f32') {
-    return getLambdaSource(chainTo(t, h ?? displayFloat), texture);
+    const max = typeof hint === 'number' ? hint : 1;
+    const s = chainTo(t, getShader(h ?? displayFloat, [1/max]));
+    return getLambdaSource(s, texture);
   }
   else {
     const bits = getTypedArraysBitCount(a) ?? 1;
-    const gain = bits < 32 ? (1 << bits) - 1 : 0xffffffff;
+    const max = bits < 32 ? (1 << bits) - 1 : 0xffffffff;
 
     const c = aspect === 'stencil-only' ? castTo(t, 'vec4<u32>') : t;
-    const s = chainTo(c, getShader(displayInt, [1/gain]));
+    const s = chainTo(c, getShader(displayInt, [1/max]));
     return getLambdaSource(h ? chainTo(s, h) : s, texture);
   }
 };

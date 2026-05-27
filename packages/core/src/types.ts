@@ -288,7 +288,7 @@ export type TextureSource = {
   colorSpace?: ColorSpace,
   aspect?: GPUTextureAspect,
 
-  hint?: string,
+  hint?: string | number,
   label?: string,
 };
 

@@ -65,6 +65,7 @@
     "./display/depth.wgsl": "./src/display/depth.wgsl.ts",
     "./display/float.wgsl": "./src/display/float.wgsl.ts",
     "./display/int.wgsl": "./src/display/int.wgsl.ts",
+    "./display/log-rgb.wgsl": "./src/display/log-rgb.wgsl.ts",
     "./display/motion-xy.wgsl": "./src/display/motion-xy.wgsl.ts",
     "./display/motion-z.wgsl": "./src/display/motion-z.wgsl.ts",
     "./display/multiview.wgsl": "./src/display/multiview.wgsl.ts",

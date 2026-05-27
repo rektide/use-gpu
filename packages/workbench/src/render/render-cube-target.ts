@@ -44,7 +44,7 @@ export type RenderCubeTargetProps = {
   colorInput?: ColorSpace,
 
   label?: string,
-  hint?: string,
+  hint?: string | number,
 
   render?: (rttContext: OffscreenRenderContext) => LiveElement,
   children?: LiveElement | ((rttContext: OffscreenRenderContext) => LiveElement),
