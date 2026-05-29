@@ -2,6 +2,7 @@ import type { Tuples, XY, XYZW, Rectangle } from '@use-gpu/core';
 import type { LiveElement } from '@use-gpu/live';
 import type { FontMetrics } from '@use-gpu/glyph';
 import type { ShaderSource, ShaderModule } from '@use-gpu/shader';
+import type { WheelEvent, PointerEvent } from '@use-gpu/workbench';
 
 export type AutoXY = [number | null, number | null];
 export type AutoRectangle = [number | null, number | null, number | null, number | null];
@@ -79,13 +80,32 @@ export type LayoutShaders = {
   mask?: ShaderModule | null,
 };
 
+export type LayoutPickMode = 'id' | 'inspect' | 'scroll' | 'pointer';
 export type LayoutScroller = (x: number, y: number) => void;
-export type LayoutPicker = (x: number, y: number, l: number, t: number, r: number, b: number, scroll: boolean) => [number, Rectangle, LayoutScroller] | null;
+export type LayoutPicker = (x: number, y: number, mode: LayoutPickMode) => LayoutPickResult | null;
+
+export type LayoutBoxPicker = (x: number, y: number, l: number, t: number, r: number, b: number, mode: LayoutPickMode) => LayoutPickResult;
+
+export type LayoutEventHandlers = {
+  scroll?: (dx: number | null, dy: number | null) => void,
+  wheel?: (e: WheelEvent, x: number, y: number) => void,
+  pointerDown?: (e: PointerEvent, x: number, y: number) => void,
+  pointerMove?: (e: PointerEvent, x: number, y: number) => void,
+  pointerUp?: (e: PointerEvent, x: number, y: number) => void,
+};
+
+export type LayoutPickResult = {
+  id: number,
+  box: Rectangle,
+  handlers?: LayoutEventHandlers,
+};
 
 export type LayoutFit = {
+  id: number,
+  ids?: number[],
   size: XY,
   render: LayoutRenderer,
-  pick?: LayoutPicker | null,
+  pick?: LayoutBoxPicker | null,
   transform?: ShaderModule,
 };
 
@@ -111,6 +131,8 @@ export type LayoutElement = {
 };
 
 export type InlineElement = {
+  ids?: number[],
+
   spans: Tuples<3>,
   height: FontMetrics,
   margin?: Margin,
@@ -118,7 +140,7 @@ export type InlineElement = {
   block?: LayoutFit,
   absolute?: boolean,
   render: InlineRenderer,
-  pick?: LayoutPicker | null,
+  pick?: LayoutBoxPicker | null,
 };
 
 export type InlineLine = {

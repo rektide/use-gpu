@@ -1,11 +1,11 @@
 import type { LiveComponent, PropsWithChildren } from '@use-gpu/live';
 import type { XY, Rectangle } from '@use-gpu/core';
 import type { ShaderModule } from '@use-gpu/shader';
-import type { InlineElement, LayoutPicker, LayoutRenderer, FitInto, Direction, Alignment, Baseline } from '../types';
+import type { InlineElement, LayoutBoxPicker, LayoutRenderer, FitInto, Direction, Alignment, Baseline } from '../types';
 import type { TraitProps } from '@use-gpu/traits';
 
 import { useProp } from '@use-gpu/traits/live';
-import { keyed, fragment, use, memo, gather, yeet, useFiber, useMemo } from '@use-gpu/live';
+import { keyed, fragment, use, memo, gather, yeet, useFiberId, useMemo } from '@use-gpu/live';
 import { getInlineMinMax, fitInline, resolveInlineBlockElements } from '../lib/inline';
 import { makeBoxPicker, memoFit, memoLayout } from '../lib/util';
 import { useInspectable, useInspectHoverable } from '@use-gpu/workbench';
@@ -42,7 +42,7 @@ export const Inline: LiveComponent<InlineProps> = memo((props: InlineProps) => {
   const anchor = useProp(props.anchor, parseBaseline, 'base');
   const align = useProp(props.align, parseAlignment);
 
-  const {id} = useFiber();
+  const id = useFiberId();
   const inspect = useInspectable();
   const hovered = useInspectHoverable();
 
@@ -54,13 +54,13 @@ export const Inline: LiveComponent<InlineProps> = memo((props: InlineProps) => {
       const sizing = getInlineMinMax(inlineEls, direction, wrap, snap);
 
       const fit = (into: FitInto) => {
-          const {size, sizes, ranges, offsets, anchors, renders, pickers, key} =
+          const {ids, size, sizes, ranges, offsets, anchors, renders, pickers, key} =
             fitInline(inlineEls, into, direction, align, anchor, wrap, snap, balanced);
 
           const blockSizes: XY[] = [];
           const blockOffsets: XY[] = [];
           const blockRenders: LayoutRenderer[] = [];
-          const blockPickers: (LayoutPicker | null | undefined)[] = [];
+          const blockPickers: (LayoutBoxPicker | null | undefined)[] = [];
 
           let i = 0;
           for (const el of blockEls) {
@@ -96,6 +96,8 @@ export const Inline: LiveComponent<InlineProps> = memo((props: InlineProps) => {
           const inline = {ranges, sizes, offsets, renders, key};
 
           return {
+            id,
+            ids,
             size,
             render: memoLayout((
               box: Rectangle,
@@ -119,7 +121,7 @@ export const Inline: LiveComponent<InlineProps> = memo((props: InlineProps) => {
               ], id);
               return el;
             }),
-            pick: makeBoxPicker(id, pickSizes, pickOffsets as any, pickPickers),
+            pick: makeBoxPicker(id, ids, pickSizes, pickOffsets as any, pickPickers),
           };
         };
 

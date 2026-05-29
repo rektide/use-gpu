@@ -1,11 +1,12 @@
 import type { LiveComponent } from '@use-gpu/live';
 import type { ColorLike, XY, XYZW, Rectangle, TypedArray } from '@use-gpu/core';
 import type { ShaderModule } from '@use-gpu/shader';
-import type { Direction, OverflowMode, FitInto, UIAggregate } from '../types';
+import type { PointerEvent } from '@use-gpu/workbench';
+import type { Direction, OverflowMode, FitInto, LayoutPickMode, UIAggregate } from '../types';
 
 import { useProp } from '@use-gpu/traits/live';
 import { parseColor } from '@use-gpu/parse';
-import { yeet, use, useMemo } from '@use-gpu/live';
+import { yeet, use, useFiberId, useMemo, useRef } from '@use-gpu/live';
 import { schemaToArchetype } from '@use-gpu/core';
 import { useInspectHoverable, UI_SCHEMA } from '@use-gpu/workbench';
 
@@ -26,6 +27,8 @@ export type ScrollBarProps = {
   track?: ColorLike,
   thumb?: ColorLike,
 
+  scrollBy?: (dx?: number | null, dy?: number | null) => void,
+
   overflow?: OverflowMode,
   scrollRef?: XY,
   sizeRef?: XYZW,
@@ -43,11 +46,14 @@ export const ScrollBar: LiveComponent<ScrollBarProps> = (props) => {
     direction = 'y',
     size = 10,
 
+    scrollBy = () => {},
+
     overflow = 'scroll',
     scrollRef = NO_POINT,
     sizeRef = NO_POINT4,
   } = props;
 
+  const id = useFiberId();
   const hovered = useInspectHoverable();
 
   const track = useProp(props.track, parseColor, TRACK);
@@ -55,8 +61,11 @@ export const ScrollBar: LiveComponent<ScrollBarProps> = (props) => {
 
   const isX = isHorizontal(direction);
 
+  const dragRef = useRef<number | null>(null);
+
   const fit = (into: FitInto) => {
     return {
+      id,
       size: [into[2], into[3]],
       render: (
         layout: Rectangle,
@@ -68,12 +77,49 @@ export const ScrollBar: LiveComponent<ScrollBarProps> = (props) => {
       ) => (
         quote(use(Bar, sizeRef, scrollRef, overflow, size, track, thumb, isX, layout, origin, z, clip, mask, transform, hovered))
       ),
-      /*
-      pick: (x: number, y: number, l: number, t: number, r: number, b: number, scroll?: boolean) => {
-        if (x < l || x > r || y < t || y > b) return null;
-        return !scroll ? [id, [l, t, r, b]] : null;
+      pick: (x: number, y: number, l: number, t: number, r: number, b: number, mode?: LayoutPickMode) => {
+        const box: Rectangle = [l, t, r, b];
+        const [ll, tt, rr, bb, f] = getScrollBarLayout(isX, box, size, sizeRef);
+
+        const pointerDown = (e: PointerEvent, x: number, y: number) => {
+          const start = isX ? ll + scrollRef[0] * f : tt + scrollRef[1] * f;
+          const end = start + (isX ? rr - ll : bb - tt);
+          const page = isX ? r - l : b - t;
+
+          const offset = (isX ? x - start : y - start) / (end - start);
+          console.log({start, end, page, offset})
+
+          if (offset < 0) scrollBy(isX ? -page : 0, isX ? 0 : -page);
+          else if (offset > 1) scrollBy(isX ? page : 0, isX ? 0 : page);
+          else {
+            dragRef.current = isX ? x : y;
+          }
+        };
+
+        const pointerMove = (e: PointerEvent, x: number, y: number) => {
+          const {current: drag} = dragRef;
+          if (drag == null) return;
+
+          const v = isX ? x : y;
+          const d = (v - (dragRef.current || 0)) / f;
+          dragRef.current = v;
+          scrollBy(isX ? d : null, !isX ? d : null);
+        };
+        
+        const pointerUp = () => {
+          dragRef.current = null;
+        };
+
+        const handlers = {pointerDown, pointerMove, pointerUp};
+
+        if (mode === 'id' && x === id) {
+          return {id, box, handlers};
+        }
+        if (x < ll || x > r || y < tt || y > b) {
+          return null;
+        }
+        return {id, box, handlers};
       },
-      */
     };
   };
 
@@ -114,18 +160,8 @@ const Bar = (
   const thumbTransform = useShader(getScrolledPosition, [shift]);
 
   return useMemo(() => {
-    const [outerWidth, outerHeight, innerWidth, innerHeight] = sizeRef;
-
-    const w = isX ? outerWidth : size;
-    const h = isX ? size : outerHeight;
-
-    const [l, t, r, b] = layout;
-    const ll = isX ? l : r - w;
-    const tt = isX ? b - h : t;
-
-    const f = Math.min(1, isX ? outerWidth / innerWidth : outerHeight / innerHeight);
-    const rr = isX ? l + (r - l) * f : r;
-    const bb = isX ? b : t + (b - t) * f;
+    const [r, b] = layout;
+    const [ll, tt, rr, bb, f] = getScrollBarLayout(isX, layout, size, sizeRef);
 
     const trackBox = [ll, tt, r, b] as Rectangle;
     const thumbBox = [ll, tt, rr, bb] as Rectangle;
@@ -179,4 +215,26 @@ const Bar = (
     return yeet(yeets);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [...sizeRef, thumbTransform, overflow, isX, layout, origin, z, clip, mask, transform, inspect]);
+}
+
+const getScrollBarLayout = (
+  isX: boolean,
+  layout: Rectangle,
+  size: number,
+  sizeRef: number[],
+) => {
+  const [outerWidth, outerHeight, innerWidth, innerHeight] = sizeRef;
+
+  const w = isX ? outerWidth : size;
+  const h = isX ? size : outerHeight;
+
+  const [l, t, r, b] = layout;
+  const ll = isX ? l : r - w;
+  const tt = isX ? b - h : t;
+
+  const f = Math.min(1, isX ? outerWidth / innerWidth : outerHeight / innerHeight);
+  const rr = isX ? l + (r - l) * f : r;
+  const bb = isX ? b : t + (b - t) * f;
+  
+  return [ll, tt, rr, bb, f];
 }

@@ -3,7 +3,7 @@ import type { Atlas, StorageSource, TextureSource, UniformAttribute } from '@use
 import type { Light, BoundLight, UseLight } from '../../light/types';
 import type { LightEnv } from '../../pass/types';
 
-import { capture, yeet, makeCapture, useCallback, useCapture, useFiber, useMemo, useOne, useRef, useResource, incrementVersion } from '@use-gpu/live';
+import { capture, yeet, makeCapture, useCallback, useCapture, useFiberId, useMemo, useOne, useRef, useResource, incrementVersion } from '@use-gpu/live';
 import {
   makeUniformLayout, makeLayoutData, makeLayoutFiller,
   makeStorageBuffer, uploadBuffer, uploadBufferRange,
@@ -129,7 +129,7 @@ export const LightData: LiveComponent<LightDataProps> = (props: LightDataProps) 
   const {enqueue, dispose, flush, clear, lights, maps} = useOne(makeLightQueue);
 
   const useLight = useCallback((light: Light) => {
-    const {id} = useFiber();
+    const id = useFiberId();
     useResource((d) => {
       d(() => dispose(id));
     });

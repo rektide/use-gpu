@@ -1,10 +1,10 @@
 import type { LiveComponent, LiveElement, PropsWithChildren } from '@use-gpu/live';
 import type { ColorLike, XYZW, Rectangle } from '@use-gpu/core';
 import type { ShaderModule, ShaderSource } from '@use-gpu/shader';
-import type { MarginLike, AutoXY } from '../types';
+import type { LayoutPickMode, MarginLike, AutoXY } from '../types';
 import type { TraitProps } from '@use-gpu/traits';
 
-import { use, yeet, useFiber, useMemo } from '@use-gpu/live';
+import { use, yeet, useFiberId, useMemo } from '@use-gpu/live';
 import { evaluateDimension } from '../parse';
 import { useInspectHoverable, LayerReconciler } from '@use-gpu/workbench';
 
@@ -44,7 +44,7 @@ export const Element: LiveComponent<ElementProps> = (props: ElementProps) => {
 
   const hovered = useInspectHoverable();
 
-  const {id} = useFiber();
+  const id = useFiberId();
 
   const fit = (into: AutoXY) => {
     const w = width != null ? evaluateDimension(width, into[0] || 0, snap) : into[0] || 0;
@@ -78,11 +78,14 @@ export const Element: LiveComponent<ElementProps> = (props: ElementProps) => {
     )));
 
     return {
+      id,
       size,
       render,
-      pick: (x: number, y: number, l: number, t: number, r: number, b: number, scroll?: boolean) => {
+      pick: (x: number, y: number, l: number, t: number, r: number, b: number, mode: LayoutPickMode) => {
+        const box = [l, t, r, b];
+        if (mode === 'id' && x === id) return {id, box};
         if (x < l || x > r || y < t || y > b) return null;
-        return !scroll ? [id, [l, t, r, b]] : null;
+        return mode === 'inspect' ? {id, box} : null;
       },
     };
   };

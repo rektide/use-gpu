@@ -1,18 +1,20 @@
 import type { LiveComponent, LiveElement, PropsWithChildren } from '@use-gpu/live';
 import type { XY, XYZW, Rectangle } from '@use-gpu/core';
 import type { Placement } from '@use-gpu/parse';
-import type { LayoutElement } from './types';
+import type { PointerEvent, WheelEvent } from '@use-gpu/workbench';
+import type { LayoutElement, LayoutPicker, LayoutPickMode } from './types';
 
 import { parsePlacement } from '@use-gpu/parse';
 import { useProp } from '@use-gpu/traits/live';
-import { memo, provide, gather, yeet, keyed, fragment, useContext, useMemo, useOne, incrementVersion } from '@use-gpu/live';
+import { memo, provide, gather, yeet, keyed, fragment, useCallback, useContext, useMemo, useOne } from '@use-gpu/live';
 import { schemaToArchetype } from '@use-gpu/core';
 
 import {
   DebugContext, ViewContext,
   LayoutContext, useTransformContext,
   useInspectable, useInspectHoverable, useInspectorSelect, Inspector,
-  useShader, useMouseState, useWheelState,
+  useShader, useForceUpdate,
+  useCanvasEvents, usePickingId, usePointerCapture,
   QueueReconciler, LayerReconciler,
   UI_SCHEMA,
 } from '@use-gpu/workbench';
@@ -69,7 +71,7 @@ const Resume = (placement: vec2, inspect: Inspector, hovered: boolean) => (els: 
   const h = Math.abs(b - t);
   const into = [w, h, w, h] as XYZW;
 
-  const pickers: any[] = [];
+  const pickers: LayoutPicker[] = [];
   const sizes: XY[] = [];
   const offsets: XY[] = [];
 
@@ -104,8 +106,8 @@ const Resume = (placement: vec2, inspect: Inspector, hovered: boolean) => (els: 
     sizes.push([w, h]);
     offsets.push([left + ml, top + mt]);
 
-    if (pick) pickers.push((x: number, y: number, scroll: boolean = false) =>
-      pick(x, y, layout[0], layout[1], layout[2], layout[3], scroll));
+    if (pick) pickers.push((x: number, y: number, mode: LayoutPickMode) =>
+      pick(x, y, layout[0], layout[1], layout[2], layout[3], mode));
 
     const el = render(layout, layout, 0, null, null, transform);
 
@@ -152,80 +154,177 @@ const Resume = (placement: vec2, inspect: Inspector, hovered: boolean) => (els: 
   return fragment(out);
 };
 
-const screenToView = (projectionMatrix: mat4, x: number, y: number) => {
-  const v = [x, y, 0.5, 1.0] as any;
-  const m = mat4.create();
-  mat4.invert(m, projectionMatrix);
-  vec3.transformMat4(v, v, m);
-  return [v[0], v[1]];
+const screenToView = (inverseProjectionMatrix: mat4, u: number, v: number) => {
+  const vec = vec3.fromValues(u * 2 - 1, 1 - v * 2, 0.5);
+  vec3.transformMat4(vec, vec, inverseProjectionMatrix);
+  return [vec[0], vec[1]];
 };
 
 export const Scroller = (pickers: any[], flip: [number, number], shift: [number, number]) => {
   const { uniforms: viewUniforms } = useContext(ViewContext);
   const {
-    viewPixelRatio: { current: dpi },
-    viewSize: { current: [width, height] },
-    projectionMatrix: { current: matrix },
+    inverseProjectionMatrix,
   } = viewUniforms;
 
-  const wheel = useWheelState();
-  const [px, py] = screenToView(matrix, wheel.x / width * dpi * 2.0 - 1.0, 1.0 - wheel.y / height * dpi * 2.0);
+  const {beginCapture} = usePointerCapture();
+  const id = usePickingId();
 
-  const versionRef = useOne(() => ({current: 0}));
-  let version = versionRef.current;
+  const [version, forceUpdate] = useForceUpdate();
 
-  useOne(() => {
-    const { moveX, moveY } = wheel;
+  const toXY = useCallback((event: PointerEvent | WheelEvent) => {
+    const {current: matrix} = inverseProjectionMatrix;
 
+    const [px, py] = screenToView(matrix, event.u, event.v);
     let x = px - shift[0];
     let y = py - shift[1];
     if (flip[0]) x = flip[0] - x;
     if (flip[1]) y = flip[1] - y;
 
+    return [x, y];
+  }, [inverseProjectionMatrix, shift, flip]);
+
+  const wheel = useCallback((event: WheelEvent) => {
+    const [x, y] = toXY(event);
+
     for (const picker of pickers) {
-      const picked = picker(x, y, true);
-      if (picked) {
-        const [,, onScroll] = picked;
-        if (onScroll) onScroll(moveX, moveY);
-        version = versionRef.current = incrementVersion(versionRef.current);
+      const picked = picker(x, y, 'scroll');
+      if (!picked) continue;
+
+      const {handlers} = picked;
+      if (!handlers) continue;
+
+      const {wheel} = handlers;
+      if (wheel) {
+        wheel(event, x, y);
+        forceUpdate();
         return;
       }
     }
-  }, wheel);
+  }, [toXY, pickers, forceUpdate]);
+
+  const pointerDown = useCallback((event: PointerEvent) => {
+    const [x, y] = toXY(event);
+    const {pickId} = event;
+
+    for (const picker of pickers) {
+      const picked = picker(x, y, 'pointer');
+      if (!picked) continue;
+
+      const {handlers} = picked;
+      if (!handlers) continue;
+
+      const {pointerDown} = handlers;
+      if (pointerDown) {
+        beginCapture({ pickId, pickIndex: id });
+        pointerDown(event, x, y);
+        forceUpdate();
+        return;
+      }
+    }
+  }, [toXY, pickers, forceUpdate, beginCapture, id]);
+
+  const pointerMove = useCallback((event: PointerEvent) => {
+    const [x, y] = toXY(event);
+    const {pickIndex} = event;
+
+    for (const picker of pickers) {
+      const picked = pickIndex ? picker(pickIndex, 0, 'id') : picker(x, y, 'pointer');
+      if (!picked) continue;
+
+      const {handlers} = picked;
+      if (!handlers) continue;
+
+      const {pointerMove} = handlers;
+      if (pointerMove) {
+        pointerMove(event, x, y);
+        forceUpdate();
+        return;
+      }
+    }
+  }, [toXY, pickers, forceUpdate]);
+
+  const pointerUp = useCallback((event: PointerEvent | WheelEvent) => {
+    const [x, y] = toXY(event);
+    const {pickIndex} = event;
+
+    for (const picker of pickers) {
+      const picked = pickIndex ? picker(pickIndex, 0, 'id') : picker(x, y, 'pointer');
+      if (!picked) continue;
+
+      const {handlers} = picked;
+      if (!handlers) continue;
+
+      const {pointerUp} = handlers;
+      if (pointerUp) {
+        pointerUp(event, x, y);
+        forceUpdate();
+        return;
+      }
+    }
+  }, [toXY, pickers, forceUpdate]);
+
+  const callbacks = useMemo(() => ({
+    pointerDown,
+    pointerMove,
+    pointerUp,
+    wheel,
+  }), [
+    pointerDown,
+    pointerMove,
+    pointerUp,
+    wheel,
+  ]);
+
+  const handlers = useCanvasEvents(-id, callbacks);
 
   const {signal} = QueueReconciler;
-  return useOne(() => signal(), version);
-}
+  const s = useOne(() => signal(), version);
+
+  return [s, handlers];
+};
 
 export const Inspect = (pickers: any[], flip: [number, number], shift: [number, number]) => {
   const { uniforms: viewUniforms } = useContext(ViewContext);
   const {
-    viewPixelRatio: { current: dpi },
-    viewSize: { current: [width, height] },
-    projectionMatrix: { current: matrix },
+    inverseProjectionMatrix,
   } = viewUniforms;
 
   const setHighlight = useInspectorSelect();
 
-  const mouse = useMouseState();
-  const [px, py] = screenToView(matrix, mouse.x / width * dpi * 2.0 - 1.0, 1.0 - mouse.y / height * dpi * 2.0);
+  const toXY = useCallback((event: PointerEvent | WheelEvent) => {
+    const {current: matrix} = inverseProjectionMatrix;
 
-  const picked = useOne(() => {
+    const [px, py] = screenToView(matrix, event.u, event.v);
     let x = px - shift[0];
     let y = py - shift[1];
     if (flip[0]) x = flip[0] - x;
     if (flip[1]) y = flip[1] - y;
+
+    return [x, y];
+  }, [inverseProjectionMatrix, flip, shift]);
+
+  const pointerEvent = useCallback((event: PointerEvent) => {
+    const [x, y] = toXY(event);
+
     for (const picker of pickers) {
-      const picked = picker(x, y);
-      if (picked) return picked;
+      const picked = event.pickIndex ? picker(event.pickIndex, 0, 'id') : picker(x, y, 'inspect');
+      if (!picked) continue;
+
+      const {id} = picked;
+      setHighlight(id, event.buttons.left);
+      return;
     }
-  }, [pickers, flip, shift]);
+  }, [toXY, pickers, setHighlight]);
 
-  if (!picked) return null;
+  const callbacks = useMemo(() => ({
+    pointerDown: pointerEvent,
+    pointerMove: pointerEvent,
+  }), [
+    pointerEvent,
+  ]);
 
-  const [pickedId] = picked;
-  useOne(() => setHighlight(pickedId ?? null), pickedId);
-  useOne(() => mouse.buttons.left && setHighlight(pickedId ?? null, true), mouse.buttons.left);
+  const id = usePickingId();
+  const handlers = useCanvasEvents(-id, callbacks);
 
-  return null;
+  return handlers;
 }

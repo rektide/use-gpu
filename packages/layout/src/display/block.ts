@@ -5,7 +5,7 @@ import type { LayoutElement, FitInto, Direction, MarginLike } from '../types';
 import type { TraitProps } from '@use-gpu/traits';
 
 import { useProp, shouldEqual, sameShallow } from '@use-gpu/traits/live';
-import { keyed, memo, gather, yeet, useFiber, useMemo } from '@use-gpu/live';
+import { keyed, memo, gather, yeet, useFiberId, useMemo } from '@use-gpu/live';
 import { getBlockMinMax, getBlockMargin, fitBlock } from '../lib/block';
 import { isHorizontal, makeBoxPicker, memoFit } from '../lib/util';
 import { useInspectable, useInspectHoverable } from '@use-gpu/workbench';
@@ -42,7 +42,7 @@ export const Block: LiveComponent<BlockProps> = memo((props: BlockProps) => {
       ? Math.abs(padding[0]) + Math.abs(padding[2])
       : Math.abs(padding[1]) + Math.abs(padding[3]));
 
-  const {id} = useFiber();
+  const id = useFiberId();
 
   const inspect = useInspectable();
   const hovered = useInspectHoverable();
@@ -86,7 +86,7 @@ export const Block: LiveComponent<BlockProps> = memo((props: BlockProps) => {
 
         const fixed = [w, h] as [number | number, number | null];
 
-        const {size, sizes, offsets, renders, pickers} = fitBlock(els, into, fixed, padding, direction, contain);
+        const {ids, size, sizes, offsets, renders, pickers} = fitBlock(els, into, fixed, padding, direction, contain);
 
         inspect({
           layout: {
@@ -100,6 +100,8 @@ export const Block: LiveComponent<BlockProps> = memo((props: BlockProps) => {
 
         const inside = {sizes, offsets, renders};
         return {
+          id,
+          ids,
           size,
           render: (
             box: Rectangle,
@@ -111,7 +113,7 @@ export const Block: LiveComponent<BlockProps> = memo((props: BlockProps) => {
           ) => (
             sizes.length ? keyed(BoxLayout, id, inside, {box, origin, z: z + zIndex, clip, mask, transform}, hovered) : null
           ),
-          pick: makeBoxPicker(id, sizes, offsets, pickers),
+          pick: makeBoxPicker(id, ids, sizes, offsets, pickers),
         };
       };
 

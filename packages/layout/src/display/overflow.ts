@@ -1,10 +1,11 @@
 import type { LiveComponent, LiveElement, PropsWithChildren } from '@use-gpu/live';
 import type { ShaderModule } from '@use-gpu/shader';
 import type { UniformType, Rectangle, XY, XYZW } from '@use-gpu/core';
-import type { FitInto, Direction, OverflowMode, LayoutElement, LayoutPicker, LayoutRenderer } from '../types';
+import type { WheelEvent } from '@use-gpu/workbench';
+import type { FitInto, Direction, OverflowMode, LayoutElement, LayoutBoxPicker, LayoutPickMode, LayoutRenderer } from '../types';
 
 import { useProp } from '@use-gpu/traits/live';
-import { memo, use, gather, yeet, extend, useFiber, useOne, useMemo } from '@use-gpu/live';
+import { memo, use, gather, yeet, extend, useFiberId, useOne, useMemo } from '@use-gpu/live';
 import { bindBundle, bundleToAttribute, chainTo } from '@use-gpu/shader/wgsl';
 import { useForceUpdate, useInspectable, getSource } from '@use-gpu/workbench';
 
@@ -89,6 +90,15 @@ export const Overflow: LiveComponent<OverflowProps> = memo((props: OverflowProps
       }
     };
 
+    let canScrollX = false;
+    const wheel = (event: WheelEvent) => {
+      // eslint-disable-next-line prefer-const
+      let { moveX: dx, moveY: dy } = event;
+      if (dx != null && dx !== 0) canScrollX = true;
+      if (!hasScrollY && !canScrollX) dx = dy;
+      scrollBy(dx, dy);
+    };
+
     const scrollBy = (dx?: number | null, dy?: number | null) => {
       scrollTo(
         dx != null ? scrollRef[0] + dx : null,
@@ -132,15 +142,15 @@ export const Overflow: LiveComponent<OverflowProps> = memo((props: OverflowProps
     const transform = bindBundle(getScrolledPosition, {getOffset: o});
     const inverse = bindBundle(getScrolledPosition, {getOffset: s});
 
-    return {clip, transform, inverse, sizeRef, scrollRef, shouldScroll, updateScrollRange, scrollTo, scrollBy};
+    return {clip, transform, inverse, sizeRef, scrollRef, shouldScroll, updateScrollRange, scrollTo, scrollBy, wheel};
   });
 
-  const {clip, transform, inverse, sizeRef, scrollRef, shouldScroll, updateScrollRange, scrollTo, scrollBy} = api;
+  const {clip, transform, inverse, sizeRef, scrollRef, shouldScroll, updateScrollRange, scrollTo, scrollBy, wheel} = api;
 
   useOne(() => scrollTo(scrollX, null), scrollX);
   useOne(() => scrollTo(null, scrollY), scrollY);
 
-  const {id} = useFiber();
+  const id = useFiberId();
   const inspect = useInspectable();
 
   const Resume = (els: LayoutElement[]) => {
@@ -156,7 +166,7 @@ export const Overflow: LiveComponent<OverflowProps> = memo((props: OverflowProps
         const sizes   = [] as XY[];
         const offsets = [] as XY[];
         const renders = [] as (LayoutRenderer[]);
-        const pickers = [] as (LayoutPicker | null | undefined)[];
+        const pickers = [] as (LayoutBoxPicker | null | undefined)[];
 
         const fit = () => {
           sizes.length = 0;
@@ -173,7 +183,7 @@ export const Overflow: LiveComponent<OverflowProps> = memo((props: OverflowProps
             ? [null, into[1] != null ? into[1] - padX : null, into[2] - padX, into[3] - padY]
             : [into[0] != null ? into[0] - padX : null, null, into[2] - padX, into[3] - padY];
 
-          const {render, pick, size} = fitBlock(resolved);
+          const {ids = [], render, pick, size} = fitBlock(resolved);
 
           sizes.push(size);
           offsets.push([ml, mt]);
@@ -181,11 +191,13 @@ export const Overflow: LiveComponent<OverflowProps> = memo((props: OverflowProps
           pickers.push(pick);
 
           for (const {fit} of scrollBars) {
-            const {render, size} = fit(into);
+            const {id, render, pick, size} = fit(into);
+
+            ids.push(id);
             sizes.push(size);
             offsets.push([0, 0]);
             renders.push(render);
-            pickers.push(null);
+            pickers.push(pick);
           }
 
           inspect({
@@ -201,12 +213,42 @@ export const Overflow: LiveComponent<OverflowProps> = memo((props: OverflowProps
           if (shouldScrollY) outer[0] += scrollBarWidth;
           if (shouldScrollX) outer[1] += scrollBarHeight;
 
-          return [outer, size];
+          return [ids, outer, size];
         };
 
-        const [outer, size] = fit();
+        const [ids, outer, size] = fit();
 
+        const elsInside = {
+          ids: ids.slice(0, -scrollBars.length),
+          sizes: [sizes[0]],
+          offsets: [offsets[0]],
+          renders: [renders[0]],
+          pickers: [pickers[0]],
+        };
+        
+        const elsOutside = {
+          ids: ids.slice(-scrollBars.length),
+          sizes: sizes.slice(1),
+          offsets: offsets.slice(1),
+          renders: renders.slice(1),
+          pickers: pickers.slice(1),
+        };
+
+        const pickInside = makeBoxPicker(
+          id, elsInside.ids,
+          elsInside.sizes, elsInside.offsets, elsInside.pickers,
+          scrollRef, {wheel}, false,
+        );
+
+        const pickOutside = makeBoxPicker(
+          id, elsOutside.ids,
+          elsOutside.sizes, elsOutside.offsets, elsOutside.pickers,
+          undefined, {wheel}
+        );
+        
         return {
+          id,
+          ids,
           size: outer,
           render: memoLayout((
             box: Rectangle,
@@ -218,9 +260,9 @@ export const Overflow: LiveComponent<OverflowProps> = memo((props: OverflowProps
           ) => {
 
             // If scrollbar must appear/disappear, re-fit.
-            if (updateScrollRange(box, size, scrollBarWidth, scrollBarHeight) && (hasScrollX || hasScrollY)) {
+            if (updateScrollRange(box, size as XY, scrollBarWidth, scrollBarHeight) && (hasScrollX || hasScrollY)) {
               const [o, s] = fit();
-              updateScrollRange(box, s, scrollBarWidth, scrollBarHeight);
+              updateScrollRange(box, s as XY, scrollBarWidth, scrollBarHeight);
               if (o[0] !== outer[0] || o[1] !== outer[1]) forceUpdate();
             }
 
@@ -236,9 +278,7 @@ export const Overflow: LiveComponent<OverflowProps> = memo((props: OverflowProps
             return [
               use(BoxLayout,
                 {
-                  sizes: [sizes[0]],
-                  offsets: [offsets[0]],
-                  renders: [renders[0]],
+                  ...elsInside,
                   clip,
                   transform,
                   inverse,
@@ -246,16 +286,16 @@ export const Overflow: LiveComponent<OverflowProps> = memo((props: OverflowProps
                 outside,
               ),
               use(BoxLayout,
-                {
-                  sizes: sizes.slice(1),
-                  offsets: offsets.slice(1),
-                  renders: renders.slice(1),
-                },
+                elsOutside,
                 outside,
               ),
             ];
           }),
-          pick: makeBoxPicker(id, sizes, offsets, pickers, scrollRef, scrollBy),
+          pick: (x: number, y: number, l: number, t: number, r: number, b: number, mode: LayoutPickMode) => {
+            const w = into[2] || (r - l);
+            const h = into[3] || (b - t);
+            return pickInside(x, y, l, t, r, b, mode) ?? pickOutside(x, y, l, t, l + w, t + h, mode);
+          },
         };
       };
 
@@ -270,8 +310,8 @@ export const Overflow: LiveComponent<OverflowProps> = memo((props: OverflowProps
     }, [props, els, version]);
   };
 
-  const scrollBarX = hasScrollX ? extend(scrollBar, { direction: 'x', overflow: x, scrollRef, sizeRef }) : null;
-  const scrollBarY = hasScrollY ? extend(scrollBar, { direction: 'y', overflow: y, scrollRef, sizeRef }) : null;
+  const scrollBarX = hasScrollX ? extend(scrollBar, { direction: 'x', overflow: x, scrollBy, scrollRef, sizeRef }) : null;
+  const scrollBarY = hasScrollY ? extend(scrollBar, { direction: 'y', overflow: y, scrollBy, scrollRef, sizeRef }) : null;
 
   return children ? gather([
     use(Block, {contain: true, direction, children}),

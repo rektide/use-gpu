@@ -2,7 +2,7 @@ import type { LC, PropsWithChildren } from '@use-gpu/live';
 import type { TraitProps } from '@use-gpu/traits';
 import type { ParsedEffect, } from '../types';
 
-import { unquote, fence, yeet, use, useMemo, useOne, useFiber } from '@use-gpu/live';
+import { unquote, fence, yeet, use, useMemo, useOne, useFiberId } from '@use-gpu/live';
 import { useLayoutContext } from '@use-gpu/workbench';
 import { TransformUI } from '@use-gpu/layout';
 
@@ -22,7 +22,7 @@ export const Step: LC<StepProps> = (props: StepProps) => {
   const enterEffect = useOne(() => merge(effect, enter) as ParsedEffect, [effect, enter]);
   const exitEffect = useOne(() => merge(effect, exit) as ParsedEffect, [effect, exit]);
 
-  const {id} = useFiber();
+  const id = useFiberId();
   const layout = useLayoutContext();
   const {useUpdateTransition, mask, transform} = usePresentTransition(id, layout, enterEffect, exitEffect);
 

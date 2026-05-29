@@ -1,7 +1,7 @@
 import type { LiveElement } from '@use-gpu/live';
 import type { ShaderModule } from '@use-gpu/shader';
 import type { XY, XYZW, Rectangle } from '@use-gpu/core';
-import type { FitInto, Direction, Alignment, LayoutRenderer, LayoutPicker, InlineRenderer, InlineLine } from '../types';
+import type { FitInto, Direction, Alignment, LayoutEventHandlers, LayoutRenderer, LayoutBoxPicker, LayoutPicker, LayoutPickMode, LayoutPickResult, InlineRenderer, InlineLine } from '../types';
 
 import { fragment, morph, use } from '@use-gpu/live';
 import { toMurmur53 } from '@use-gpu/state';
@@ -269,11 +269,12 @@ export const makeInlineLayout = (
 
 export const makeBoxPicker = (
   id: number,
+  ids: number[],
   sizes: XY[],
   offsets: XY[],
-  pickers: (LayoutPicker | null | undefined)[],
+  pickers: (LayoutBoxPicker | null | undefined)[],
   scrollPos?: XY,
-  onScroll?: (dx: number, dy: number) => void,
+  handlers?: LayoutEventHandlers,
   pickable: boolean = true,
 ) => (
   x: number,
@@ -282,15 +283,17 @@ export const makeBoxPicker = (
   t: number,
   r: number,
   b: number,
-  scroll: boolean = false,
-): [
-  number,
-  Rectangle,
-  ((dx: number, dy: number) => void) | undefined,
-] | null => {
+  mode: LayoutPickMode,
+): LayoutPickResult | null => {
   const n = sizes.length;
 
-  if (x < l || x > r || y < t || y > b) return null;
+  if (mode === 'id') {
+    if (id === x) return {id, box: [l, t, r, b], handlers};
+
+    const i = ids.indexOf(x);
+    if (i === -1) return null;
+  }
+  else if (x < l || x > r || y < t || y > b) return null;
 
   for (let i = n - 1; i >= 0; --i) {
     const size = sizes[i];
@@ -311,11 +314,12 @@ export const makeBoxPicker = (
     const rr = ll + w;
     const bb = tt + h;
 
-    const sub = pick && pick(x, y, ll, tt, rr, bb, scroll);
+    const sub = pick && pick(x, y, ll, tt, rr, bb, mode);
     if (sub) return sub;
   }
 
-  return pickable && (!scroll || onScroll) ? [id, [l, t, r, b], onScroll] : null;
+  const canPick = pickable && (mode === 'inspect' || (mode === 'scroll' && handlers?.wheel) || handlers);
+  return canPick ? {id, box: [l, t, r, b], handlers} : null;
 };
 
 export const intersectRange = (minA: number, maxA: number, minB: number, maxB: number) => !(minA >= maxB || minB >= maxA);

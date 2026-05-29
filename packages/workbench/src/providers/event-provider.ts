@@ -219,7 +219,9 @@ export const EventProvider: LiveComponent<EventProviderProps> = memo((props: Eve
 
             if (typeof handler === 'object') {
               // Dispatch to targeted handler
-              if (handler.id === e.pickId) handler.callback(e);
+              if (handler.id === e.pickId) {
+                handler.callback(e);
+              }
 
               // Dispatch to fallback handler
               else if (handler.id < 0 && capture == null) {

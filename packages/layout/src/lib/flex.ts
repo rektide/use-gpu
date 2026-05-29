@@ -1,5 +1,5 @@
 import type { XY, XYZW } from '@use-gpu/core';
-import type { LayoutElement, LayoutRenderer, LayoutPicker, Direction, FitInto, AutoXY, Alignment, Anchor } from '../types';
+import type { LayoutElement, LayoutRenderer, LayoutBoxPicker, Direction, FitInto, AutoXY, Alignment, Anchor } from '../types';
 
 import { makeFlexCursor } from './cursor';
 import { isHorizontal, getAlignmentSpacing } from './util';
@@ -98,10 +98,12 @@ export const fitFlex = (
   //const isMainFixed = spaceMain != null;
   //const isCrossFixed = spaceCross != null;
 
+  const allIds = [] as number[];
+
   const sizes   = [] as XY[];
   const offsets = [] as XY[];
   const renders = [] as LayoutRenderer[];
-  const pickers = [] as (LayoutPicker | null | undefined)[];
+  const pickers = [] as (LayoutBoxPicker | null | undefined)[];
 
   const rowIndex = [] as number[];
   const flowEls = [] as LayoutElement[];
@@ -167,10 +169,13 @@ export const fitFlex = (
       ) as FitInto;
       if (isX && ratioX != null) flex[2] /= ratioX;
       if (!isX && ratioY != null) flex[3] /= ratioY;
-      const {size, render, pick} = fit(flex);
+      const {id, ids, size, render, pick} = fit(flex);
 
       maxCross = Math.max(maxCross, isX ? size[1] + my : size[0] + mx);
       size[isX ? 0 : 1] = mainSize;
+
+      allIds.push(id);
+      if (ids) allIds.push(...ids);
 
       sizes.push(size);
       offsets.push(isX ? [ml + cm, mt + cc] : [ml + cc, mt + cm]);
@@ -226,7 +231,10 @@ export const fitFlex = (
     absolute[2] = absolute[0];
     absolute[3] = absolute[1];
 
-    const {render, pick, size: fitted} = fit(absolute);
+    const {id, ids, render, pick, size: fitted} = fit(absolute);
+
+    allIds.push(id);
+    if (ids) allIds.push(...ids);
 
     if (under) {
       sizes.unshift(fitted);
@@ -243,6 +251,7 @@ export const fitFlex = (
   }
 
   return {
+    ids: allIds,
     size,
     sizes,
     offsets,

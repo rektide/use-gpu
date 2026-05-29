@@ -111,7 +111,7 @@ export const Inspect: React.FC<InspectProps> = ({
   const [preferredTab, updatePreferredTab] = optionsCursor.preferredTab();
   const [splitLeft, setSplitLeft] = optionsCursor.splitLeft();
   const [splitBottom, setSplitBottom] = optionsCursor.splitBottom();
-  const [, updateInspect] = optionsCursor.inspect();
+  const [inspect, updateInspect] = optionsCursor.inspect();
   const [focusedId, updateFocused] = focusedCursor();
 
   if (!select) selectedCursor()[1] = updateSelected = NOP;
@@ -119,11 +119,12 @@ export const Inspect: React.FC<InspectProps> = ({
   const [open, updateOpen] = optionsCursor.open();
   const toggleOpen = () => updateOpen(!open);
   const toggleInspect = useCallback(() => {
-    updateInspect($apply(s => {
-      onInspect && onInspect(!s);
-      return !s;
-    }));
-  }, [onInspect, updateInspect]);
+    updateInspect($apply(s => !s));
+  }, [updateInspect]);
+
+  useLayoutEffect(() => {
+    onInspect && onInspect(inspect);
+  }, [inspect, onInspect]);
 
   useLayoutEffect(() => {
     const el = document.querySelector('#use-gpu .canvas');

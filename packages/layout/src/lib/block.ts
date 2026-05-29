@@ -1,5 +1,5 @@
 import type { XY, XYZW, Rectangle } from '@use-gpu/core';
-import type { FitInto, AutoXY, Direction, LayoutElement, LayoutRenderer, LayoutPicker, Margin } from '../types';
+import type { FitInto, AutoXY, Direction, LayoutElement, LayoutRenderer, LayoutBoxPicker, Margin } from '../types';
 
 import { isHorizontal, mergeMargin } from './util';
 
@@ -153,10 +153,12 @@ export const fitBlock = (
     (fixed[1] ?? into[3]) - (pt + pb),
   ] as FitInto;
 
+  const allIds = [] as number[];
+
   const sizes = [] as XY[];
   const offsets = [] as XY[];
   const renders = [] as LayoutRenderer[];
-  const pickers = [] as (LayoutPicker | null | undefined)[];
+  const pickers = [] as (LayoutBoxPicker | null | undefined)[];
 
   for (const el of els) if (!el.absolute && !el.stretch) {
     const {margin, fit} = el;
@@ -172,7 +174,10 @@ export const fitBlock = (
     size[2] -= ml + mr
     size[3] -= mt + mb;
 
-    const {render, pick, size: fitted} = fit(size);
+    const {id, ids, render, pick, size: fitted} = fit(size);
+
+    allIds.push(id);
+    if (ids) allIds.push(...ids);
 
     sizes.push(fitted);
     renders.push(render);
@@ -212,7 +217,7 @@ export const fitBlock = (
     size[2] -= ml + mr;
     size[3] -= mt + mb;
 
-    const {render, pick, size: fitted} = fit(size);
+    const {id, ids, render, pick, size: fitted} = fit(size);
 
     let ew = fitted[0] + ml + mr;
     let eh = fitted[1] + mt + mb;
@@ -222,6 +227,9 @@ export const fitBlock = (
 
     if (isX) w = Math.max(ew, fitted[0]);
     else h = Math.max(eh, fitted[1]);
+
+    allIds.push(id);
+    if (ids) allIds.push(...ids);
 
     sizes.push([ew - ml - mr, eh - mt - mb]);
     renders.push(render);
@@ -243,8 +251,11 @@ export const fitBlock = (
     size[2] = size[0];
     size[3] = size[1];
 
-    const {render, pick, size: fitted} = fit(size);
+    const {id, ids, render, pick, size: fitted} = fit(size);
 
+    allIds.push(id);
+    if (ids) allIds.push(...ids);
+    
     if (under) {
       sizes.unshift(fitted);
       renders.unshift(render);
@@ -260,6 +271,7 @@ export const fitBlock = (
   }
 
   return {
+    ids: allIds,
     size: resolved,
     sizes,
     offsets,

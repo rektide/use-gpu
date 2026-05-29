@@ -5,7 +5,7 @@ import type { LayoutElement, Direction, AlignmentLike, GapLike, Anchor, FitInto 
 import type { TraitProps } from '@use-gpu/traits';
 
 import { useProp, shouldEqual, sameShallow } from '@use-gpu/traits/live';
-import { keyed, yeet, memo, gather, useFiber, useMemo } from '@use-gpu/live';
+import { keyed, yeet, memo, gather, useFiberId, useMemo } from '@use-gpu/live';
 import { getFlexMinMax, fitFlex } from '../lib/flex';
 import { makeBoxPicker, memoFit } from '../lib/util';
 import { useInspectable, useInspectHoverable } from '@use-gpu/workbench';
@@ -43,7 +43,7 @@ export const Flex: LiveComponent<FlexProps> = memo((props: FlexProps) => {
   const anchor    = useProp(props.anchor, parseAnchor);
   const gap       = useProp(props.gap, parseGapXY);
 
-  const {id} = useFiber();
+  const id = useFiberId();
 
   const inspect = useInspectable();
   const hovered = useInspectHoverable();
@@ -86,7 +86,7 @@ export const Flex: LiveComponent<FlexProps> = memo((props: FlexProps) => {
 
         const fixed = [w, h] as [number | number, number | null];
 
-        const {size, sizes, offsets, renders, pickers} = fitFlex(els, into, fixed, direction, gap, align[0], align[1], anchor, wrap, snap);
+        const {ids, size, sizes, offsets, renders, pickers} = fitFlex(els, into, fixed, direction, gap, align[0], align[1], anchor, wrap, snap);
 
         inspect({
           layout: {
@@ -100,6 +100,8 @@ export const Flex: LiveComponent<FlexProps> = memo((props: FlexProps) => {
 
         const inside = {sizes, offsets, renders};
         return {
+          id,
+          ids,
           size,
           render: (
             box: Rectangle,
@@ -111,7 +113,7 @@ export const Flex: LiveComponent<FlexProps> = memo((props: FlexProps) => {
           ) => (
             sizes.length ? keyed(BoxLayout, id, inside, {box, origin, z: z + zIndex, clip, mask, transform}, hovered) : null
           ),
-          pick: makeBoxPicker(id, sizes, offsets, pickers),
+          pick: makeBoxPicker(id, ids, sizes, offsets, pickers),
         };
 
         return self;

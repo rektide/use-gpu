@@ -5,7 +5,7 @@ import type { LayoutElement, FitInto, Dimension, Direction } from '../types';
 import type { TraitProps } from '@use-gpu/traits';
 
 import { shouldEqual, sameShallow } from '@use-gpu/traits/live';
-import { memo, gather, keyed, yeet, useFiber, useMemo } from '@use-gpu/live';
+import { memo, gather, keyed, yeet, useFiberId, useMemo } from '@use-gpu/live';
 import { fitAbsoluteBox } from '../lib/absolute';
 import { makeBoxPicker, memoFit } from '../lib/util';
 import { useInspectable, useInspectHoverable } from '@use-gpu/workbench';
@@ -43,7 +43,7 @@ export const Absolute: LiveComponent<AbsoluteProps> = memo((props: AbsoluteProps
 
   const { width, height, aspect, zIndex } = useElementTrait(props);
 
-  const {id} = useFiber();
+  const id = useFiberId();
   const inspect = useInspectable();
   const hovered = useInspectHoverable();
 
@@ -52,7 +52,7 @@ export const Absolute: LiveComponent<AbsoluteProps> = memo((props: AbsoluteProps
   const Resume = (els: LayoutElement[]) => {
     return useMemo(() => {
       const fit = (into: FitInto) => {
-        const {size, sizes, offsets, renders, pickers} = fitAbsoluteBox(els, into, l, t, r, b, width, height, aspect, direction, snap);
+        const {ids, size, sizes, offsets, renders, pickers} = fitAbsoluteBox(els, into, l, t, r, b, width, height, aspect, direction, snap);
 
         inspect({
           layout: {
@@ -66,6 +66,7 @@ export const Absolute: LiveComponent<AbsoluteProps> = memo((props: AbsoluteProps
 
         const inside = {sizes, offsets, renders};
         return {
+          id,
           size,
           render: (
             box: Rectangle,
@@ -77,7 +78,7 @@ export const Absolute: LiveComponent<AbsoluteProps> = memo((props: AbsoluteProps
           ) => (
             sizes.length ? keyed(BoxLayout, id, inside, {box, origin, z: z + zIndex, clip, mask, transform}, hovered) : null
           ),
-          pick: makeBoxPicker(id, sizes, offsets, pickers, undefined, undefined, false),
+          pick: makeBoxPicker(id, ids, sizes, offsets, pickers, undefined, undefined, false),
         };
       };
 

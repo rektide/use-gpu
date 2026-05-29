@@ -47,7 +47,7 @@ export const UseInspect: LC<UseInspectProps> = ({
   if (!fiber) fiber = useFiber();
 
   const [layout, setLayout] = useState<boolean>(false);
-  const handleInspect = () => setLayout(l => !l);
+  const handleInspect = (value: boolean) => setLayout(value);
 
   const debug = useOne(() => ({layout: {inspect: layout}}), layout);
 

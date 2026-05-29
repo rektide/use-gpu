@@ -5,7 +5,7 @@ import type { FitInto, Dimension } from '../types';
 import type { TraitProps } from '@use-gpu/traits';
 
 import { useProp } from '@use-gpu/traits/live';
-import { memo, provide, yeet, useFiber } from '@use-gpu/live';
+import { memo, provide, yeet, useFiberId } from '@use-gpu/live';
 import { getBundleKey } from '@use-gpu/shader/wgsl';
 import { LayoutContext, TransformContext, LayerReconciler } from '@use-gpu/workbench';
 import { memoFit, memoLayout } from '../lib/util';
@@ -45,7 +45,7 @@ export const Embed: LiveComponent<EmbedProps> = memo((props: EmbedProps) => {
   const width  = useProp(props.width,  parseDimension);
   const height = useProp(props.height, parseDimension);
 
-  const {id} = useFiber();
+  const id = useFiberId();
 
   const w = width != null && width === +width ? width : null;
   const h = height != null && height === +height ? height : null;
@@ -67,6 +67,7 @@ export const Embed: LiveComponent<EmbedProps> = memo((props: EmbedProps) => {
     ] as [number, number];
 
     return {
+      id,
       size,
       render: memoLayout((
         layout: Rectangle,

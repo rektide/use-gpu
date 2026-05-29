@@ -10,7 +10,7 @@ import { LiveCanvas } from '@use-gpu/react';
 import { AutoCanvas } from '@use-gpu/webgpu';
 import {
   LinearRGB, Pass, FlatCamera,
-  FontLoader, Queue, QueueReconciler, DeviceContext,
+  FontLoader, Queue, QueueReconciler, DeviceContext, DebugProvider,
   getShader, getLambdaSource, getDisplayShader,
 } from '@use-gpu/workbench';
 import { UI, Layout, Flex, Block, Inline, Text, Overflow, Absolute } from '@use-gpu/layout';
@@ -26,7 +26,7 @@ import { displayCubeDepth } from '@use-gpu/wgsl/display/cube-depth.wgsl';
 const {signal} = QueueReconciler;
 
 const SIZE = 512;
-const HEIGHT = SIZE + 24 * 2 + 24;
+const HEIGHT = SIZE + 10 + 56;
 const IMAGE_FIT = {fit: 'contain', align: 'center', repeat: 'none'};
 const WRAPPER_STYLE: CSSProperties = {position: 'relative', height: HEIGHT};
 
@@ -75,6 +75,7 @@ const View: LiveComponent<ViewProps> = ({canvas, device, sources}) => (
     container: canvas.parentNode,
     active: true,
     fiber: useFiber(),
+    provider: DebugProvider,
     extensions: useOne(() => [inspectGPU], inspectGPU),
     children: (
       provide(DeviceContext, device,

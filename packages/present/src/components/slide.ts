@@ -3,7 +3,7 @@ import type { UIAggregate } from '@use-gpu/layout';
 import type { TraitProps } from '@use-gpu/traits';
 import type { SlideInfo } from '../types';
 
-import { unquote, gather, yeet, use, useFiber, useMemo } from '@use-gpu/live';
+import { unquote, gather, yeet, use, useFiberId, useMemo } from '@use-gpu/live';
 
 import { resolveSlides } from '../lib/slides';
 import { PresentReconciler } from '../reconcilers';
@@ -22,7 +22,7 @@ export const Slide: LC<SlideProps> = (props: SlideProps) => {
   const {order, stay} = useSlideTrait(props);
   const {effect, enter, exit} = useTransitionTrait(props as any);
 
-  const {id} = useFiber();
+  const id = useFiberId();
 
   return (
     unquote(

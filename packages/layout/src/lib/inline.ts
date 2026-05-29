@@ -1,5 +1,5 @@
 import type { XY, XYZW } from '@use-gpu/core';
-import type { InlineElement, LayoutElement, InlineRenderer, LayoutPicker, Direction, FitInto, Alignment, Anchor, Baseline } from '../types';
+import type { InlineElement, LayoutElement, InlineRenderer, LayoutBoxPicker, Direction, FitInto, Alignment, Anchor, Baseline } from '../types';
 
 import { makeTuples } from '@use-gpu/core';
 import { makeInlineCursor, makeInlineBalancedCursor } from './cursor';
@@ -21,12 +21,13 @@ export const resolveInlineBlockElements = (els: (InlineElement | LayoutElement)[
       const {fit, absolute, margin, inline = 'center'} = el;
 
       const block = fit(into);
-      const {size} = block;
+      const {id, ids, size} = block;
 
       const advance = isX ? size[0] : size[1];
       const cross = isX ? size[1] : size[0];
 
       out.push({
+        ids: ids ? [id, ...ids] : [id],
         spans: makeTuples([advance, 1e-10, 0], 3),
         height: {ascent: 0, descent: 0, lineHeight: cross, xHeight: 0, emUnit: 1},
         margin,
@@ -117,12 +118,14 @@ export const fitInline = (
   let caretCross = 0;
   let maxMain = 0;
 
+  const allIds = [] as number[];
+
   const ranges  = [] as XY[];
   const sizes   = [] as XY[];
   const offsets = [] as [number, number, number][];
   const anchors = [] as XY[];
   const renders = [] as InlineRenderer[];
-  const pickers = [] as (LayoutPicker | null)[];
+  const pickers = [] as (LayoutBoxPicker | null)[];
 
   // Text rendering is expensive
   const miniHash = makeMiniHash();
@@ -173,7 +176,7 @@ export const fitInline = (
 
     while (n > 0 && i < els.length) {
       const el = els[i];
-      const {spans, height, margin, inline, block, render, pick} = el;
+      const {ids, spans, height, margin, inline, block, render, pick} = el;
       const {ascent: a, lineHeight: lh} = height;
       const [ml, mt, mr, mb] = margin ?? NO_MARGIN;
 
@@ -219,6 +222,8 @@ export const fitInline = (
       deduct = count === last ? 0 : gap + t;
       const size = (isX ? [accum - deduct, lh] : [lh, accum - deduct]) as XY;
 
+      if (ids) allIds.push(...ids);
+
       ranges.push([s, e]);
       sizes.push(size);
       offsets.push(offset);
@@ -242,6 +247,7 @@ export const fitInline = (
   const size = isX ? [into[0] ?? maxMain, caretCross] : [caretCross, into[1] ?? maxMain];
 
   return {
+    ids: allIds,
     size,
     ranges,
     sizes,
