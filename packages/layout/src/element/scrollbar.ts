@@ -87,7 +87,6 @@ export const ScrollBar: LiveComponent<ScrollBarProps> = (props) => {
           const page = isX ? r - l : b - t;
 
           const offset = (isX ? x - start : y - start) / (end - start);
-          console.log({start, end, page, offset})
 
           if (offset < 0) scrollBy(isX ? -page : 0, isX ? 0 : -page);
           else if (offset > 1) scrollBy(isX ? page : 0, isX ? 0 : page);
@@ -105,7 +104,7 @@ export const ScrollBar: LiveComponent<ScrollBarProps> = (props) => {
           dragRef.current = v;
           scrollBy(isX ? d : null, !isX ? d : null);
         };
-        
+
         const pointerUp = () => {
           dragRef.current = null;
         };
@@ -235,6 +234,6 @@ const getScrollBarLayout = (
   const f = Math.min(1, isX ? outerWidth / innerWidth : outerHeight / innerHeight);
   const rr = isX ? l + (r - l) * f : r;
   const bb = isX ? b : t + (b - t) * f;
-  
+
   return [ll, tt, rr, bb, f];
 }

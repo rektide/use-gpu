@@ -210,7 +210,7 @@ export const Scroller = (pickers: any[], flip: [number, number], shift: [number,
       const picked = picker(x, y, 'pointer');
       if (!picked) continue;
 
-      const {handlers} = picked;
+      const {id, handlers} = picked;
       if (!handlers) continue;
 
       const {pointerDown} = handlers;
