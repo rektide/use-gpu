@@ -1,7 +1,7 @@
 import type { LiveElement } from '@use-gpu/live';
 import type { ShaderModule } from '@use-gpu/shader';
 import type { XY, XYZW, Rectangle } from '@use-gpu/core';
-import type { FitInto, Direction, Alignment, LayoutEventHandlers, LayoutRenderer, LayoutBoxPicker, LayoutPicker, LayoutPickMode, LayoutPickResult, InlineRenderer, InlineLine } from '../types';
+import type { FitInto, Direction, Alignment, LayoutEventHandlers, LayoutRenderer, LayoutBoxPicker, LayoutPickMode, LayoutPickResult, InlineRenderer, InlineLine } from '../types';
 
 import { fragment, morph, use } from '@use-gpu/live';
 import { toMurmur53 } from '@use-gpu/state';

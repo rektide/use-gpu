@@ -1,9 +1,8 @@
 import type { LiveComponent } from '@use-gpu/live';
 import type { VectorLike, Lazy } from '@use-gpu/core';
 import type { ShaderSource } from '@use-gpu/shader';
-import type { PipelineOptions } from '../hooks/usePipelineOptions';
 
-import { RawFaces } from '../primitives/raw-faces';
+import { RawFaces, RawFacesFlags } from '../primitives/raw-faces';
 
 import { use, memo, useMemo, useOne } from '@use-gpu/live';
 import { bundleToAttributes } from '@use-gpu/shader/wgsl';
@@ -16,7 +15,7 @@ import { useShader } from '../hooks/useShader';
 import { getSurfaceIndex, getSurfaceUV } from '@use-gpu/wgsl/plot/surface.wgsl';
 import { getSurfaceNormal } from '@use-gpu/wgsl/plot/surface-normal.wgsl';
 
-export type SurfaceLayerProps = {
+export type SurfaceLayerProps = RawFacesFlags & {
   position?: VectorLike,
   color?: VectorLike,
   uv?: VectorLike,
@@ -34,9 +33,8 @@ export type SurfaceLayerProps = {
   flipped?: boolean,
 
   size?: Lazy<[number, number] | [number, number, number] | [number, number, number, number]>,
-  side?: 'front' | 'back' | 'both',
   id?: number,
-} & Pick<Partial<PipelineOptions>, 'mode' | 'shadow' | 'depthTest' | 'depthWrite' | 'alphaToCoverage' | 'alphaToDiscard' | 'blend'>;
+};
 
 const [SIZE_BINDING] = bundleToAttributes(getSurfaceIndex);
 

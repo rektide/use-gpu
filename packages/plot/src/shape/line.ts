@@ -6,7 +6,7 @@ import { makeUseTrait, shouldEqual, sameShallow } from '@use-gpu/traits/live';
 import { schemaToArchetype, schemaToEmitters, adjustSchema } from '@use-gpu/core';
 import { yeet, memo, useOne } from '@use-gpu/live';
 
-import { useInspectHoverable, useMaterialContext, useNoMaterialContext, useTransformContext, useScissorContext, LINE_SCHEMA, LayerReconciler } from '@use-gpu/workbench';
+import { useInspectHoverable, useMaterialContext, useTransformContext, useScissorContext, LINE_SCHEMA, LayerReconciler } from '@use-gpu/workbench';
 
 import { LineTraits } from '../traits';
 
@@ -61,7 +61,7 @@ export const InnerLine: LiveComponent<LineProps> = (props) => {
   const scissor = useScissorContext();
   const context = useTransformContext();
 
-  const material = flags.shaded ? useMaterialContext() : (useNoMaterialContext(), undefined);
+  const material = useMaterialContext();
   const {transform, nonlinear, matrix: refs} = context;
 
   const schema = useOne(() => adjustSchema(LINE_SCHEMA, formats), formats);

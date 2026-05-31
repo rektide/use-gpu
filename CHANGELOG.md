@@ -1,5 +1,7 @@
 0.20.0
+- `@use-gpu/layout`: Add pointer events to scrollbars
 - `@use-gpu/live`: Fix issue with quoted fibers not running if re-ordering mid-run
+- `@use-gpu/plot`: Always forward `MaterialContext` even if unshaded
 - `@use-gpu/plot`: Replace old `<Scissor>` with oriented `<ScissorBox>` and `<ScissorPlane>`
 - `@use-gpu/scene`: Add `<Batch>` wrapper which allows scene content to be reused in multiple passes
 - `@use-gpu/workbench`: Redesign the scissor mechanism to allow masks to stack and apply in world-, UV- or ST-space
