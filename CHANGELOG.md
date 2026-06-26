@@ -16,6 +16,8 @@
 - `@use-gpu/workbench`: Improve calculation of shadow map biases
 - `@use-gpu/workbench`: Add `<FresnelMaterialEffect>` to create softly outlined materials
 - `@use-gpu/workbench`: Rename `phi` and `theta` in `<OrbitCamera>` to `bearing` and `pitch`
+- `@use-gpu/workbench`: Add dedicated `<RenderDispatch>` to allow compute with render bindings
+- `@use-gpu/workbench`: Auto-suspend `<AccumulateRender>` until shaders are ready
 - `@use-gpu/webgpu`: Allow for dynamic config based on adapter metadata
 - `@use-gpu/webgpu`: Add `onError` callback to `<WebGPU>` device wrapper
 
