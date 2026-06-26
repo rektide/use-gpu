@@ -151,15 +151,15 @@ export const useRenderPipelineAsync = (
     //}
 
     // Mark current pipeline as stale (if any)
+    staleRef.current = key;
+    DEBUG && console.log('async render pipeline miss', key);
+
     const resolve = (pipeline: GPURenderPipeline) => {
       if (staleRef.current === key) {
         staleRef.current = null;
         setResolved(pipeline);
       }
-      return pipeline;
     };
-    staleRef.current = key;
-    DEBUG && console.log('async render pipeline miss', key);
 
     // Mark key as pending
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -189,7 +189,7 @@ export const useRenderPipelineAsync = (
       // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
       pending!.delete(key);
 
-      return resolve(pipeline);
+      resolve(pipeline);
     });
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
     pending!.set(key, promise);

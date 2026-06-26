@@ -2,7 +2,7 @@ import type { LC, LiveElement, PropsWithChildren } from '@use-gpu/live';
 import type { Lazy, OffscreenTarget } from '@use-gpu/core';
 
 import React, { Gather, useMemo, useOne, useRef, useVersion } from '@use-gpu/live';
-import { seq } from '@use-gpu/core';
+import { resolve, seq } from '@use-gpu/core';
 import { vec3 } from 'gl-matrix';
 
 import {
@@ -73,7 +73,7 @@ export const RTTAccumulatePage: LC = () => {
           <Cursor cursor="move" />
           <Camera>
             {/* Use `decimate` to slow down accumulation loop by factor N, e.g. for debugging */}
-            <Loop decimate={2}>
+            <Loop decimate={1}>
 
               <AccumulateView
                 limit={1024}

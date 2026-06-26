@@ -1,9 +1,10 @@
 import type { LC, LiveElement, ArrowFunction } from '@use-gpu/live';
 import type { UseGPURenderContext, Lazy } from '@use-gpu/core';
-import { gather, unquote, use, memo, yeet, useHooks, useMemo, useOne, useRef } from '@use-gpu/live';
+import { gather, provide, unquote, use, memo, yeet, useHooks, useMemo, useOne, useRef, SUSPEND } from '@use-gpu/live';
 import { useRenderProp } from '../hooks/useRenderProp';
 import { usePerViewFrame, useNoPerViewFrame } from '../providers/view-frame-provider';
 import { useAnimationFrame, useNoAnimationFrame } from '../providers/loop-provider';
+import { SuspenseContext } from '../providers/suspense-provider';
 import { QueueReconciler } from '../reconcilers/index';
 import { RenderToTexture } from '../render/render-to-texture';
 
@@ -60,8 +61,11 @@ export const AccumulateRender: LC<AccumulateRenderProps> = memo((props: Accumula
     reconcile(
       quote(
         gather(
-          unquote(use(RenderToTexture, {target, children})),
-          (fs: ArrowFunction[]) => {
+          unquote(use(RenderToTexture, {target, children:
+            provide(SuspenseContext, true, children),
+          })),
+          (fs: ArrowFunction[] | typeof SUSPEND) => {
+            if (fs === SUSPEND) return;
 
             useMemo(() => {
               if (!continued) frameRef.current = 0;
@@ -84,7 +88,8 @@ export const AccumulateRender: LC<AccumulateRenderProps> = memo((props: Accumula
                 // eslint-disable-next-line react-hooks/exhaustive-deps
               }, fs),
             ];
-          }
+          },
+          SUSPEND,
         )
       )
     ),

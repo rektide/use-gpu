@@ -1,10 +1,10 @@
 import type { LC, PropsWithChildren, LiveElement } from '@use-gpu/live';
 import type { AggregatedCalls, PassBindGroup, PassFlags, PassResources } from '../pass/types';
 
-import { use, memo, unquote, provide, multiGather, extend, useMemo } from '@use-gpu/live';
+import { use, yeet, memo, unquote, provide, multiGather, extend, useMemo, SUSPEND } from '@use-gpu/live';
 
 import { PassContext, VariantContext, VariantContextProps } from '../providers/pass-provider';
-import { PassReconciler } from '../reconcilers/index';
+import { QueueReconciler, PassReconciler } from '../reconcilers/index';
 
 import { RenderComputePass } from '../pass/render-compute-pass';
 import { DispatchPass } from '../pass/dispatch-pass';
@@ -49,9 +49,13 @@ export const Renderer: LC<RendererProps> = memo((props: RendererProps) => {
 
   // Pass aggregrated calls to pass runners
   const Resume = (
-    calls: AggregatedCalls,
+    calls: AggregatedCalls | typeof SUSPEND,
   ) =>
     useMemo(() => {
+      if (calls === SUSPEND) {
+        return QueueReconciler.quote(yeet(SUSPEND));
+      }
+
       const env = calls.env?.reduce((env: Record<string, any>, data: Record<string, any>) => {
         for (const k in data) env[k] = data[k];
         return env;
@@ -75,6 +79,7 @@ export const Renderer: LC<RendererProps> = memo((props: RendererProps) => {
           decorate(multiGather(
             unquote(provide(VariantContext, variants, children)),
             Resume,
+            SUSPEND,
           ))
         )
       )

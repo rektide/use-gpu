@@ -35,15 +35,15 @@ fn ndfGGX(cosTheta: f32, alpha: f32) -> f32 {
 }
 
 // F - Schlick approximation of Fresnel
-fn fresnelSchlick3(cosTheta: f32, f0: vec3<f32>, f90: vec3<f32>) -> vec3<f32> {
+@export fn fresnelSchlick3(cosTheta: f32, f0: vec3<f32>, f90: vec3<f32>) -> vec3<f32> {
   return f0 + (f90 - f0) * pow5(1.0 - cosTheta);
 }
 
-fn fresnelSchlick(cosTheta: f32, f0: f32, f90: f32) -> f32 {
+@export fn fresnelSchlick(cosTheta: f32, f0: f32, f90: f32) -> f32 {
   return f0 + (f90 - f0) * pow5(1.0 - cosTheta);
 }
 
-fn fdBurley(dotNL: f32, dotNV: f32, dotLH: f32, alpha: f32) -> f32 {
+@export fn fdBurley(dotNL: f32, dotNV: f32, dotLH: f32, alpha: f32) -> f32 {
   let f90 = 0.5 + 2.0 * alpha * dotLH * dotLH;
   let lightScatter = fresnelSchlick(dotNL, 1.0, f90);
   let viewScatter = fresnelSchlick(dotNV, 1.0, f90);
@@ -51,7 +51,7 @@ fn fdBurley(dotNL: f32, dotNV: f32, dotLH: f32, alpha: f32) -> f32 {
 }
 
 // G - Geometric attenuation term
-fn smithGGXCorrelated(dotNL: f32, dotNV: f32, alpha: f32) -> f32 {
+@export fn smithGGXCorrelated(dotNL: f32, dotNV: f32, alpha: f32) -> f32 {
   let a2 = alpha * alpha;
   let GGXL = dotNV * sqrt((dotNL - a2 * dotNL) * dotNL + a2);
   let GGXV = dotNL * sqrt((dotNV - a2 * dotNV) * dotNV + a2);
