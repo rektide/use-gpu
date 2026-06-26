@@ -16,7 +16,7 @@ import { useShader } from '../hooks/useShader';
 
 import { TransformContextProps } from '../providers/transform-provider';
 
-import { Dispatch } from '../queue/dispatch';
+import { RenderDispatch } from '../render/render-dispatch';
 // import { Readback } from '../primitives/readback';
 import { PassReconciler } from '../reconcilers/index';
 import { useSDFFontContext } from '../text/providers/sdf-font-provider';
@@ -209,7 +209,7 @@ export const ArcLabelLayer: LiveComponent<ArcLabelLayerProps> = memo((props: Arc
         );
 
         const dispatches = quote([
-          use(Dispatch, {
+          use(RenderDispatch, {
             shader: arcLengthShader,
             size: vertexCount,
             group: [64],
@@ -217,7 +217,7 @@ export const ArcLabelLayer: LiveComponent<ArcLabelLayerProps> = memo((props: Arc
             onDispatch,
           }),
           ...seq(logMaxArc).map(step =>
-            use(Dispatch, {
+            use(RenderDispatch, {
               shader: arcPrefixSumShader,
               size: vertexCount,
               group: [64],

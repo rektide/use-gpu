@@ -32,7 +32,7 @@ import { getDualContourVertex } from '@use-gpu/wgsl/instance/vertex/dual-contour
 import { getPassThruColor } from '@use-gpu/wgsl/mask/passthru.wgsl';
 import { usePipelineOptions, PipelineOptions } from '../hooks/usePipelineOptions';
 
-import { Dispatch } from '../queue/dispatch';
+import { RenderDispatch } from '../render/render-dispatch';
 
 const {quote} = PassReconciler;
 
@@ -278,7 +278,7 @@ export const DualContourLayer: LiveComponent<DualContourLayerProps> = memo((prop
 
   const dispatch = useMemo(() => (
     quote([
-      use(Dispatch, {
+      use(RenderDispatch, {
         shader: boundScan,
         size: edgePassSize,
         group: [4, 4, 4],
@@ -286,7 +286,7 @@ export const DualContourLayer: LiveComponent<DualContourLayerProps> = memo((prop
         onDispatch: dispatchEdgePass,
         label: 'dispatchEdgePass',
       }),
-      use(Dispatch, {
+      use(RenderDispatch, {
         group: [1],
         shader: boundFit,
         indirect: indirectReadout2,

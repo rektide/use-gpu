@@ -103,7 +103,7 @@ export const useApplyPassBindGroup = (
     const entries = makeDataBindingsEntries(device, values);
     const bindGroup = makeBindGroup(device, layout, entries, `PassBindGroup/${label ?? 'Apply'}`);
 
-    return (passEncoder: GPURenderPassEncoder) => {
+    return (passEncoder: GPURenderPassEncoder | GPUComputePassEncoder) => {
       passEncoder.setBindGroup(0, bindGroup);
     };
   }, [device, layout, values, label]);

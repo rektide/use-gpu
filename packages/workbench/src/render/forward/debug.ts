@@ -6,7 +6,7 @@ import { patch } from '@use-gpu/state';
 import { bindBundle } from '@use-gpu/shader/wgsl';
 
 import { DrawCall, drawCall } from '../../queue/draw-call';
-import { Dispatch } from '../../queue/dispatch';
+import { RenderDispatch } from '../../render/render-dispatch';
 import { getShaderLabel } from '../../pass/util';
 import { getWireframe, getWireframeIndirect } from '../wireframe';
 
@@ -109,7 +109,7 @@ export const DebugRender: LiveComponent<DebugRenderProps> = (props: DebugRenderP
 
   // Count indirect vertices/instances for wireframe
   if (wireframeCommand) {
-    return [use(Dispatch, {shader: wireframeCommand}), use(DrawCall, call)];
+    return [use(RenderDispatch, {shader: wireframeCommand}), use(DrawCall, call)];
   }
 
   return yeet(drawCall(call));

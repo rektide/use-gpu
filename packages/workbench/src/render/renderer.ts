@@ -6,7 +6,7 @@ import { use, memo, unquote, provide, multiGather, extend, useMemo } from '@use-
 import { PassContext, VariantContext, VariantContextProps } from '../providers/pass-provider';
 import { PassReconciler } from '../reconcilers/index';
 
-import { ComputePass } from '../pass/compute-pass';
+import { RenderComputePass } from '../pass/render-compute-pass';
 import { DispatchPass } from '../pass/dispatch-pass';
 import { ReadbackPass } from '../pass/readback-pass';
 
@@ -61,7 +61,7 @@ export const Renderer: LC<RendererProps> = memo((props: RendererProps) => {
 
       return [
         calls.dispatch ? use(DispatchPass, props) : null,
-        calls.pre || calls.compute ? use(ComputePass, props) : null,
+        calls.pre || calls.compute ? use(RenderComputePass, props) : null,
         ...passes.map(element => extend(element, props)),
         calls.post || calls.readback ? use(ReadbackPass, props) : null,
       ];

@@ -22,16 +22,6 @@ const toArray = <T>(x?: T[]): T[] => Array.isArray(x) ? x : NO_OPS;
 const label = 'ComputePass';
 const LABEL = { label };
 
-const computeToContext = (
-  commandEncoder: GPUCommandEncoder,
-  calls: ComputeToPass[],
-  countDispatch: ComputeCounter,
-) => {
-  const passEncoder = commandEncoder.beginComputePass();
-  for (const f of calls) f(passEncoder, countDispatch);
-  passEncoder.end();
-};
-
 /** Compute pass.
 
 Executes all compute calls. Can optionally run immediately instead of per-frame.
@@ -71,7 +61,10 @@ export const ComputePass: LC<ComputePassProps> = memo((props: ComputePassProps) 
 
     if (computes.length) {
       const commandEncoder = device.createCommandEncoder(LABEL);
-      computeToContext(commandEncoder, computes, countDispatch);
+
+      const passEncoder = commandEncoder.beginComputePass();
+      for (const f of computes) f(passEncoder, countDispatch);
+      passEncoder.end();
 
       const command = commandEncoder.finish();
       queue.push(command);

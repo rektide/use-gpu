@@ -1,6 +1,6 @@
 import type { ArrowFunction, LC } from '@use-gpu/live';
 import type { StorageSource, Lazy, VectorLike } from '@use-gpu/core';
-import type { ParsedBundle } from '@use-gpu/shader';
+import type { ShaderModule } from '@use-gpu/shader';
 
 import { yeet, useMemo, useOne, SUSPEND } from '@use-gpu/live';
 
@@ -8,7 +8,7 @@ import { useDeviceContext } from '../providers/device-provider';
 import { useSuspenseContext } from '../providers/suspense-provider';
 
 import {
-  makeBoundUniforms, makeVolatileUniforms,
+  makeMultiUniforms, makeBoundUniforms, makeVolatileUniforms,
   uploadBuffer,
   resolve,
 } from '@use-gpu/core';
@@ -20,20 +20,40 @@ import { usePipelineLayout } from '../hooks/usePipelineLayout';
 export type DispatchProps = {
   size?: Lazy<number[] | VectorLike>,
   group?: Lazy<number[] | VectorLike>,
-  shader: ParsedBundle,
-  defines?: Record<string, any>,
-  indirect?: StorageSource,
+  indirect?: StorageSource | null,
+
+  shader: ShaderModule,
+
+  globalLayout?: GPUBindGroupLayout | null,
+  globalBinding?: (pipeline: GPURenderPipeline) => VolatileAllocation,
+  globalDefs?: UniformAttribute[][],
+  globalUniforms?: Record<string, Ref<any>>,
+
+  pipelineKey?: string | number,
+  customLayouts?: GPUBindGroupLayout[],
+
   shouldDispatch?: () => boolean | number | null | undefined,
   onDispatch?: () => void,
+
+  defines?: Record<string, any>,
   label?: string,
 };
 
 const NO_SIZE = [1];
 const NO_CALL: Record<string, ArrowFunction> = {};
 
-const DEFAULT_DEFINES = {
+const GLOBAL_DEFINES = {
+  '@group(PASS)': '@group(0)',
+  '@group(VIRTUAL)': '@group(1)',
+  '@group(VOLATILE)': '@group(2)',
+  '@group(CUSTOM)': '@group(3)',
+};
+
+const LOCAL_DEFINES = {
   '@group(VIRTUAL)': '@group(0)',
   '@group(VOLATILE)': '@group(1)',
+  '@group(CUSTOM)': '@group(2)',
+  '@group(LOCAL)': '@group(3)',
 };
 
 export const Dispatch: LC<DispatchProps> = (props: DispatchProps) => {
@@ -48,6 +68,15 @@ export const dispatch = (props: DispatchProps) => {
     group,
     indirect,
     shader: computeShader,
+
+    globalLayout,
+    globalBinding,
+    globalDefs,
+    globalUniforms,
+
+    pipelineKey,
+    customLayouts,
+
     defines: propDefines,
     shouldDispatch,
     onDispatch,
@@ -59,10 +88,13 @@ export const dispatch = (props: DispatchProps) => {
   // Dispatch set up
   const device = useDeviceContext();
   const suspense = useSuspenseContext();
-  const defines = useOne(() => (propDefines ? {
-    ...DEFAULT_DEFINES,
+
+  // Defines
+  const hasGlobals = !!(globalLayout ?? globalBinding ?? globalDefs);
+  const defines = useMemo(() => (propDefines ? {
+    ...(hasGlobals ? GLOBAL_DEFINES : LOCAL_DEFINES),
     ...propDefines,
-  } : DEFAULT_DEFINES), propDefines);
+  } : (hasGlobals ? GLOBAL_DEFINES : LOCAL_DEFINES)), [propDefines, hasGlobals]);
 
   // Shader
   const {
@@ -75,25 +107,37 @@ export const dispatch = (props: DispatchProps) => {
   } = useLinkedShader(
     [computeShader],
     defines,
+    label,
   );
 
   // Pipeline layout with global bind group and optional pass-specific bind group
-  const layout = usePipelineLayout(device, entries, undefined, undefined, label);
+  const layout = usePipelineLayout(device, entries, globalLayout, customLayouts, label);
 
   // Compute pipeline
   const [pipeline, isStale] = useComputePipelineAsync(device, module, layout, label);
   if (!pipeline) return suspense ? SUSPEND : NO_CALL;
   if (isStale) return SUSPEND;
 
+  // @Group(n)
+  const base = +!!hasGlobals;
+
+  // Uniforms
+  const uniform = useMemo(() => {
+    if (globalLayout) return null;
+    if (globalBinding) return globalBinding(pipeline);
+    if (globalDefs) return makeMultiUniforms(device, pipeline, globalDefs, 0);
+    return null;
+  }, [device, pipeline, globalLayout, globalBinding, globalDefs]);
+
   // Bound storage
   const force = !!volatiles.length;
   const storage = useMemo(() =>
-    makeBoundUniforms(device, pipeline, fields, bindings, 0, force),
+    makeBoundUniforms(device, pipeline, fields, bindings, base, force),
     [device, pipeline, fields, bindings, force]);
 
   // Volatile storage
   const volatile = useMemo(() =>
-    makeVolatileUniforms(device, pipeline, volatiles, 1),
+    makeVolatileUniforms(device, pipeline, volatiles, base + 1),
     [device, pipeline, volatiles]
   );
 
@@ -137,14 +181,24 @@ export const dispatch = (props: DispatchProps) => {
     console.log('dispatch', computeShader.module.name, bs)
     */
 
+    if (uniform) {
+      if (globalUniforms) {
+        (uniform as any).pipe.fill(globalUniforms);
+        uploadBuffer(device, (uniform as any).buffer, (uniform as any).pipe.data);
+      }
+
+      if (isVolatileGlobal) passEncoder.setBindGroup(0, (uniform as any).bindGroup());
+      else passEncoder.setBindGroup(0, (uniform as any).bindGroup);
+    }
+
     if (storage.pipe && storage.buffer) {
       storage.pipe.fill(constants);
       uploadBuffer(device, storage.buffer, storage.pipe.data);
     }
 
     passEncoder.setPipeline(pipeline);
-    if (storage.bindGroup) passEncoder.setBindGroup(0, storage.bindGroup);
-    if (volatile.bindGroup) passEncoder.setBindGroup(1, volatile.bindGroup());
+    if (storage.bindGroup) passEncoder.setBindGroup(base, storage.bindGroup);
+    if (volatile.bindGroup) passEncoder.setBindGroup(base + 1, volatile.bindGroup());
 
     if (indirect) passEncoder.dispatchWorkgroupsIndirect(indirect.buffer, indirect.byteOffset ?? 0);
     else {
