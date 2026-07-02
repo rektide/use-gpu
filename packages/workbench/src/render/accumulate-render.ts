@@ -64,8 +64,9 @@ export const AccumulateRender: LC<AccumulateRenderProps> = memo((props: Accumula
           unquote(use(RenderToTexture, {target, children:
             provide(SuspenseContext, true, children),
           })),
-          (fs: ArrowFunction[] | typeof SUSPEND) => {
-            if (fs === SUSPEND) return;
+          (fsOrSuspend: ArrowFunction[] | typeof SUSPEND) => {
+            if (fsOrSuspend === SUSPEND) return;
+            const fs = fsOrSuspend as ArrowFunction[];
 
             useMemo(() => {
               if (!continued) frameRef.current = 0;

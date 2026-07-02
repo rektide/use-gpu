@@ -113,7 +113,7 @@ export type PassBindGroup = {
   bind?: (env: PassEnv) => (ShaderSource | null | undefined)[],
 };
 
-export type PassApplyBindGroup = (passEncoder: GPURenderPassEncoder) => void;
+export type PassApplyBindGroup = (passEncoder: GPURenderPassEncoder | GPUComputePassEncoder) => void;
 
 // Rendering
 

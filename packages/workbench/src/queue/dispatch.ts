@@ -1,8 +1,8 @@
 import type { ArrowFunction, LC } from '@use-gpu/live';
-import type { StorageSource, Lazy, VectorLike } from '@use-gpu/core';
+import type { StorageSource, Lazy, UniformAttribute, VectorLike, VolatileAllocation } from '@use-gpu/core';
 import type { ShaderModule } from '@use-gpu/shader';
 
-import { yeet, useMemo, useOne, SUSPEND } from '@use-gpu/live';
+import { Ref, yeet, useMemo, useOne, SUSPEND } from '@use-gpu/live';
 
 import { useDeviceContext } from '../providers/device-provider';
 import { useSuspenseContext } from '../providers/suspense-provider';
@@ -148,6 +148,8 @@ export const dispatch = (props: DispatchProps) => {
     },
     indirect,
   });
+
+  const isVolatileGlobal = typeof uniform?.bindGroup === 'function';
 
   let dispatchVersion: number | null = null;
 

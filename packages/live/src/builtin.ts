@@ -184,36 +184,36 @@ export const debug = (
 }
 
 /** Reduce values from a subtree, using the given `map(...)` and `reduce(...)`. */
-export const mapReduce = <R, T>(
+export const mapReduce = <R, T, F>(
   calls?: LiveNode<any>,
   map?: (t: T) => R,
   reduce?: (a: R, b: R) => R,
-  then?: LiveFunction<(r: R) => LiveElement>,
-  fallback?: R,
+  then?: LiveFunction<(r: R | F) => LiveElement>,
+  fallback?: F,
   key?: Key,
 ): DeferredCall<ArrowFunction> => ({f: MAP_REDUCE, args: [calls, map, reduce, then, fallback], key, by: getCurrentFiberID()} as any);
 
 /** Gather items from a subtree, into a flat array. */
-export const gather = <T>(
+export const gather = <T, F>(
   calls?: LiveNode<any>,
-  then?: LiveFunction<(r: T[]) => LiveElement>,
-  fallback?: T[],
+  then?: LiveFunction<(r: T[] | F) => LiveElement>,
+  fallback?: F,
   key?: Key,
 ): DeferredCall<ArrowFunction> => ({f: GATHER, args: [calls, then, fallback], key, by: getCurrentFiberID()} as any);
 
 /** Multi-gather items from a subtree, by object key. */
-export const multiGather = <T>(
+export const multiGather = <T, F>(
   calls?: LiveNode<any>,
-  then?: LiveFunction<(r: Record<string, T[]>) => LiveElement>,
-  fallback?: Record<string, T[]>,
+  then?: LiveFunction<(r: Record<string, T[]> | F) => LiveElement>,
+  fallback?: F,
   key?: Key,
 ): DeferredCall<ArrowFunction> => ({f: MULTI_GATHER, args: [calls, then, fallback], key, by: getCurrentFiberID()} as any);
 
 /** Fence gathered items from a subtree. */
-export const fence = <T>(
+export const fence = <T, F>(
   calls?: LiveNode<any>,
-  then?: LiveFunction<(r: T) => LiveElement>,
-  fallback?: T,
+  then?: LiveFunction<(r: T | F) => LiveElement>,
+  fallback?: F,
   key?: Key,
 ): DeferredCall<ArrowFunction> => ({f: FENCE, args: [calls, then, fallback], key, by: getCurrentFiberID()} as any);
 

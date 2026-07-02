@@ -49,12 +49,13 @@ export const Renderer: LC<RendererProps> = memo((props: RendererProps) => {
 
   // Pass aggregrated calls to pass runners
   const Resume = (
-    calls: AggregatedCalls | typeof SUSPEND,
+    callsOrSuspend: AggregatedCalls | typeof SUSPEND,
   ) =>
     useMemo(() => {
-      if (calls === SUSPEND) {
+      if (callsOrSuspend === SUSPEND) {
         return QueueReconciler.quote(yeet(SUSPEND));
       }
+      const calls = callsOrSuspend as AggregatedCalls;
 
       const env = calls.env?.reduce((env: Record<string, any>, data: Record<string, any>) => {
         for (const k in data) env[k] = data[k];
@@ -70,7 +71,7 @@ export const Renderer: LC<RendererProps> = memo((props: RendererProps) => {
         calls.post || calls.readback ? use(ReadbackPass, props) : null,
       ];
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [calls, passes]);
+    }, [callsOrSuspend, passes]);
 
   return (
     reconcile(
