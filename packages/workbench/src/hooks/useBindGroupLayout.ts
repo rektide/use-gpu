@@ -35,7 +35,7 @@ export const getBindGroupLayout = (
     const attributes = bundleToBindings(b.module);
     const visibility = (
       b.visibility === 'vertex' ? GPUShaderStage.VERTEX :
-      b.visibility === 'fragment' ? GPUShaderStage.FRAGMENT :
+      b.visibility === 'fragment' ? GPUShaderStage.FRAGMENT | GPUShaderStage.COMPUTE :
       GPUShaderStage.COMPUTE | GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT
     );
 
