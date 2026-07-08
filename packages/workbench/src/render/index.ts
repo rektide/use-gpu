@@ -26,6 +26,7 @@ export * from './linear-rgb';
 export * from './on';
 export * from './pass';
 export * from './picking-target';
+export * from './render-dispatch';
 export * from './render-target';
 export * from './render-cube-target';
 export * from './render-to-texture';
