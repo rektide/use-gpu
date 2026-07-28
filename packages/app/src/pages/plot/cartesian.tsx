@@ -98,7 +98,7 @@ export const PlotCartesianPage: LC = () => {
                       color='#40406080'
                       size={24}
                       offset={[0, 16]}
-                      expand={5}
+                      expand={2}
                       depth={0.5}
                     />
                     <Label
