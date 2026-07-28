@@ -15,7 +15,6 @@ export * from './providers/index';
 export * from './queue/index';
 export * from './reconcilers/index';
 export * from './render/index';
-export * from './router/index';
 export * from './shader/index';
 export * from './text/index';
 

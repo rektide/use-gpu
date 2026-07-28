@@ -5,6 +5,8 @@ import {
   EaseToTarget as E,
   Fetch as F,
   Queue as Q,
+  Router as Rr,
+  Routes as Rs,
   SyncLoop as S,
 } from '@use-gpu/frame';
 import { deprecated } from '@use-gpu/live';
@@ -26,6 +28,12 @@ export const Fetch = deprecated(F, "Fetch", "@use-gpu/frame::Fetch");
 
 /** @hidden */
 export const Queue = deprecated(Q, "Queue", "@use-gpu/frame::Queue");
+
+/** @hidden */
+export const Router = deprecated(Rr, "Router", "@use-gpu/frame::Router");
+
+/** @hidden */
+export const Routes = deprecated(Rs, "Routes", "@use-gpu/frame::Routes");
 
 /** @hidden */
 export const SyncLoop = deprecated(S, "SyncLoop", "@use-gpu/frame::SyncLoop");

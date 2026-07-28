@@ -3,7 +3,7 @@ import { FC } from 'react';
 
 import { use } from '@use-gpu/live';
 import { HTML } from '@use-gpu/react';
-import { useRouterContext } from '@use-gpu/workbench';
+import { useRouterContext } from '@use-gpu/frame';
 
 import React from 'react';
 import { styled } from '@stitches/react';

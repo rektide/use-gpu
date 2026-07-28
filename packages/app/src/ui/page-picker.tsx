@@ -2,7 +2,7 @@ import React from 'react';
 import { makePages } from '../routes';
 import { use } from '@use-gpu/live';
 import { HTML } from '@use-gpu/react';
-import { useRouterContext } from '@use-gpu/workbench';
+import { useRouterContext } from '@use-gpu/frame';
 
 const ICON = (s: string) => <span className="m-icon">{s}</span>
 

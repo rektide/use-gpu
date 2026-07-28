@@ -3,8 +3,8 @@ import type { LC } from '@use-gpu/live';
 import React, { hot, into, useMemo, useOne, useResource, useState } from '@use-gpu/live';
 import { HTML } from '@use-gpu/react';
 import { AutoCanvas, FPSCounter, WebGPU } from '@use-gpu/webgpu';
-import { DebugProvider, FontLoader, Router, Routes } from '@use-gpu/workbench';
-import { useKeyboardState } from '@use-gpu/frame';
+import { DebugProvider, FontLoader } from '@use-gpu/workbench';
+import { Router, Routes, useKeyboardState } from '@use-gpu/frame';
 
 import { UseInspect } from '@use-gpu/inspect';
 import { inspectGPU } from '@use-gpu/inspect-gpu';

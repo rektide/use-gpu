@@ -32,6 +32,7 @@
     "@use-gpu/inspect": "^0.20.0",
     "@use-gpu/inspect-gpu": "^0.20.0",
     "@use-gpu/interact": "^0.20.0",
+    "@use-gpu/frame": "^0.20.0",
     "@use-gpu/layout": "^0.20.0",
     "@use-gpu/live": "^0.20.0",
     "@use-gpu/parse": "^0.20.0",

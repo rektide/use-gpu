@@ -29,6 +29,9 @@ export * from './providers/suspense-provider';
 export * from './providers/time-provider';
 export * from './providers/view-frame-provider';
 
+export * from './router/router';
+export * from './router/routes';
+
 export * from './reconcilers';
 
 export * from './worker';
