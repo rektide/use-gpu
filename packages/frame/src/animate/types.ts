@@ -15,7 +15,7 @@ export type KeyframeTypeOf<T> = T extends Keyframe<infer E> ? E : never;
 
 export type Ease = 'cosine' | 'linear' | 'hold' | 'bezier';
 
-export type EaseType = 'mat4' | 'quat' | 'angle' | 'number';
+export type EaseType = 'mat3' | 'mat4' | 'quat' | 'angle' | 'number';
 
 export type MakeSpline<T> = (a: T, b: T, knots?: T[]) => Spline<T>;
 export type AutoSpline<T> = (a: T, b: T, c: T, d: T) => T[];

@@ -3,11 +3,10 @@ import type { XY, ColorSpace, TextureSource } from '@use-gpu/core';
 
 import { yeet, gather, keyed, wrap, suspend, useMemo, useRenderProp, getRenderProp } from '@use-gpu/live';
 import { countMips, getTextureSampleType, makeDynamicTexture, uploadDataTexture, uploadExternalTexture, updateMipArrayTextureChain } from '@use-gpu/core';
-import { Suspense, useSuspenseContext, useInspectable } from '@use-gpu/frame';
+import { FetchAPIOptions, Suspense, useSuspenseContext, useInspectable } from '@use-gpu/frame';
 
 import { useDeviceContext } from '../providers/device-provider';
 
-import { FetchAPIOptions } from './fetch';
 import { ImageLoader } from './image-loader';
 
 export type ImageCubeTextureProps = {

@@ -1,6 +1,6 @@
 import type { LC } from '@use-gpu/live';
 import type { CPUGeometry, StorageSource, LambdaSource } from '@use-gpu/core';
-import type { FetchAPIOptions } from '@use-gpu/workbench';
+import type { FetchAPIOptions } from '@use-gpu/frame';
 import type { DistanceLODNode, MVTStyleSheet, QuadTreeKey, QuadTreeNode, QuadTreeLODStrategy } from './types';
 
 import { toDataBounds } from '@use-gpu/core';

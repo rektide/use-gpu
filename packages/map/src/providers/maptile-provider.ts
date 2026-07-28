@@ -1,5 +1,5 @@
 import type { LC, PropsWithChildren } from '@use-gpu/live';
-import type { FetchAPIOptions } from '@use-gpu/workbench';
+import type { FetchAPIOptions } from '@use-gpu/frame';
 import { provide, useMemo } from '@use-gpu/live';
 import { TileContext } from './tile-provider';
 

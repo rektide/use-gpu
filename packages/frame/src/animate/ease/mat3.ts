@@ -28,6 +28,7 @@ const decomposeMatrix = (m: mat3) => {
 };
 
 const vp = vec2.create();
+const vr = new Float32Array([0]);
 const vs = vec2.create();
 const vm = mat3.create();
 
@@ -64,9 +65,9 @@ export const EaseMat3: EaseTypeImpl<mat3> = {
       easeM(vm, t);
 
       mat3.identity(target);
-      mat3.translate(target, target, p);
-      mat3.rotate(target, target, r[0]);
-      mat3.scale(target, target, s);
+      mat3.translate(target, target, vp);
+      mat3.rotate(target, target, vr[0]);
+      mat3.scale(target, target, vs);
 
       mat3.multiply(target, vm, target);
       return target;
@@ -87,16 +88,16 @@ export const EaseMat3: EaseTypeImpl<mat3> = {
     const k2 = mat3.create();
 
     mat3.identity(k1);
-    mat3.translate(k1, k1, p1);
-    mat3.rotate(k1, k1, r1[0]);
-    mat3.scale(k1, k1, s1);
+    mat3.translate(k1, k1, p1 as vec2);
+    mat3.rotate(k1, k1, (r1 as Float32Array)[0]);
+    mat3.scale(k1, k1, s1 as vec2);
 
     mat3.multiply(k1, m1 as mat3, k1);
 
     mat3.identity(k2);
-    mat3.translate(k2, k2, p2);
-    mat3.rotate(k2, k2, r2[0]);
-    mat3.scale(k2, k2, s2);
+    mat3.translate(k2, k2, p2 as vec2);
+    mat3.rotate(k2, k2, (r2 as Float32Array)[0]);
+    mat3.scale(k2, k2, s2 as vec2);
 
     mat3.multiply(k2, m2 as mat3, k2);
 
@@ -107,12 +108,12 @@ export const EaseMat3: EaseTypeImpl<mat3> = {
     const bm = decomposeMatrix(b);
 
     const easeP = EaseNumber.spline(am.p, bm.p);
-    const easeQ = EaseNumber.spline(am.r, bm.r);
+    const easeR = EaseNumber.spline(am.r, bm.r);
     const easeS = EaseNumber.spline(am.s, bm.s);
     const easeM = EaseNumber.spline(am.m, bm.m);
 
     easeP(vp, t);
-    easeR(vq, t);
+    easeR(vr, t);
     easeS(vs, t);
     easeM(vm, t);
 

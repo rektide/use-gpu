@@ -120,26 +120,6 @@ export const EventProvider: LiveComponent<EventProviderProps> = memo((props: Eve
   const pointerEnterIdRef = useOne(makeIdRef);
   const pointerOverIndexRef = useOne(makeIdRef);
 
-  const annotateEvent = (e: any) => {
-    if (e.x != null && e.y != null && e.pickId === undefined) {
-      [e.pickId, e.pickIndex] = pick(e.x, e.y);
-
-      const {beginCapture, hasCapture} = pointerCapture;
-      const capture = hasCapture();
-      if (capture != null) {
-        if (e.pickId !== capture.pickId) {
-          // Stick to original picked pixel
-          e.pickId = capture.pickId;
-          e.pickIndex = capture.pickIndex;
-        }
-        else {
-          // Remember last picked index
-          beginCapture(e);
-        }
-      }
-    }
-  };
-
   // Gather user event handlers
   const Resume = (handlers: Record<string, EventHandler[]>) => {
 

@@ -10,5 +10,5 @@ export const DOMEvents: LiveComponent<DOMEventsProps> = memo((props: DOMEventsPr
   const pickingContext = usePickingContext();
   const pickPoint = pickingContext?.samplePoint;
 
-  return GenericDOMEvents({...props, pickPoint});
+  return GenericDOMEvents({...props, pickPoint} as DOMEventsProps);
 }, 'DOMEvents');

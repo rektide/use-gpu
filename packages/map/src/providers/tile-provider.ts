@@ -1,5 +1,5 @@
 import { makeContext, useContext, useNoContext } from '@use-gpu/live';
-import type { FetchAPIOptions } from '@use-gpu/workbench';
+import type { FetchAPIOptions } from '@use-gpu/frame';
 
 type TileSource = (x: number, y: number, zoom: number) => {
   url: string,
