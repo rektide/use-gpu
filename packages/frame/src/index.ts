@@ -31,4 +31,6 @@ export * from './providers/view-frame-provider';
 
 export * from './reconcilers';
 
+export * from './worker';
+
 export * from './types';

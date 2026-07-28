@@ -1,5 +1,5 @@
 import type { LC, LiveElement } from '@use-gpu/live';
-import type { MouseState } from '@use-gpu/workbench';
+import type { MouseState } from '@use-gpu/frame';
 
 import { useRenderProp, useVersion } from '@use-gpu/live';
 import { useMouseState } from '@use-gpu/frame';

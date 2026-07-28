@@ -1,7 +1,7 @@
 import type { LiveComponent, LiveElement, PropsWithChildren } from '@use-gpu/live';
 import type { XY, XYZW, Rectangle } from '@use-gpu/core';
 import type { Placement } from '@use-gpu/parse';
-import type { PointerEvent, WheelEvent } from '@use-gpu/workbench';
+import type { PointerEvent, WheelEvent } from '@use-gpu/frame';
 import type { LayoutElement, LayoutPicker, LayoutPickMode } from './types';
 
 import { parsePlacement } from '@use-gpu/parse';

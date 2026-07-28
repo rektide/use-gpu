@@ -1,5 +1,5 @@
 0.21.0-dev
-- `@use-gpu/frame`: New package to group functionality independent of WebGPU (animate, queue, providers, reconcilers)
+- `@use-gpu/frame`: New package to group functionality independent of WebGPU (animate, emitters, queue, providers, reconcilers)
 - `@use-gpu/live`: Made `useRenderProp` a built-in hook
 
 0.20.0

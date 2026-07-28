@@ -1,3 +1,5 @@
+export * from './deprecated';
+
 export * from './plot';
 
 export * from './layer/axis';
@@ -15,9 +17,6 @@ export * from './shape/label';
 export * from './shape/line';
 export * from './shape/point';
 export * from './shape/polygon';
-
-export * from './source/tensor'; // deprecated stubs
-export * from './source/sampler'; // deprecated stubs
 
 export * from './source/scale';
 export * from './source/transpose';

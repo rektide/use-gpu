@@ -1,7 +1,7 @@
 import type { LiveComponent, LiveElement, PropsWithChildren } from '@use-gpu/live';
 import type { ShaderModule } from '@use-gpu/shader';
 import type { UniformType, Rectangle, XY, XYZW } from '@use-gpu/core';
-import type { WheelEvent } from '@use-gpu/workbench';
+import type { WheelEvent } from '@use-gpu/frame';
 import type { FitInto, Direction, OverflowMode, LayoutElement, LayoutBoxPicker, LayoutPickMode, LayoutRenderer } from '../types';
 
 import { useProp } from '@use-gpu/traits/live';

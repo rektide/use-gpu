@@ -1,3 +1,5 @@
+export * from './deprecated';
+
 export * from './camera/index';
 export * from './codec/index';
 export * from './compute/index';
@@ -11,7 +13,6 @@ export * from './pass/index';
 export * from './primitives/index';
 export * from './providers/index';
 export * from './queue/index';
-export * from './raw';
 export * from './reconcilers/index';
 export * from './render/index';
 export * from './router/index';

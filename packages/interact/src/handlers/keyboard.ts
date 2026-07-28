@@ -1,5 +1,5 @@
 import type { LC, LiveElement } from '@use-gpu/live';
-import type { KeyboardState } from '@use-gpu/workbench';
+import type { KeyboardState } from '@use-gpu/frame';
 
 import { useRenderProp } from '@use-gpu/live';
 import { useKeyboardState } from '@use-gpu/frame';

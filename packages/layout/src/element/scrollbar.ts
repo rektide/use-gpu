@@ -1,7 +1,7 @@
 import type { LiveComponent } from '@use-gpu/live';
 import type { ColorLike, XY, XYZW, Rectangle, TypedArray } from '@use-gpu/core';
 import type { ShaderModule } from '@use-gpu/shader';
-import type { PointerEvent } from '@use-gpu/workbench';
+import type { PointerEvent } from '@use-gpu/frame';
 import type { Direction, OverflowMode, FitInto, LayoutPickMode, UIAggregate } from '../types';
 
 import { useProp } from '@use-gpu/traits/live';

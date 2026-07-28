@@ -5,7 +5,8 @@ import type { DistanceLODNode, MVTStyleSheet, QuadTreeKey, QuadTreeNode, QuadTre
 
 import { toDataBounds } from '@use-gpu/core';
 import { use, fragment, useResource } from '@use-gpu/live';
-import { AABBHelper, Data, PointLayer, LineLayer, FaceLayer, LabelLayer, ArcLabelLayer, SDFFontProvider, makeWorkerDispatch } from '@use-gpu/workbench';
+import { AABBHelper, Data, PointLayer, LineLayer, FaceLayer, LabelLayer, ArcLabelLayer, SDFFontProvider } from '@use-gpu/workbench';
+import { makeWorkerDispatch } from '@use-gpu/frame';
 
 import { useTileContext } from './providers/tile-provider';
 import { useMVTStyleContext } from './providers/mvt-style-provider';
