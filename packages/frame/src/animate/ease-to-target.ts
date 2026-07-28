@@ -3,10 +3,10 @@ import type { TypedArray, VectorLike, VectorLikes } from '@use-gpu/core';
 import type { EaseType } from './types';
 
 import { seq } from '@use-gpu/core';
-import { extend, mutate, fence, useCallback, useDouble, useMemo, useOne, useNoOne, useRef } from '@use-gpu/live';
+import { extend, mutate, fence, useCallback, useDouble, useMemo, useOne, useNoOne, useRef, getRenderProp } from '@use-gpu/live';
+
 import { useTimeContext } from '../providers/time-provider';
 import { useAnimationFrame, useNoAnimationFrame } from '../providers/loop-provider';
-import { getRenderFunc } from '../hooks/useRenderProp';
 
 import { EaseTypes, cloneLerpable, copyLerpable } from './interpolate';
 
@@ -51,7 +51,7 @@ export const EaseToTarget: LC<EaseToTargetProps<Record<string, Numberish>>> = <T
     children,
   } = props;
 
-  const render = getRenderFunc(props);
+  const render = getRenderProp(props);
 
   const keys = Object.keys(target);
 

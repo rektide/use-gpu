@@ -9,9 +9,11 @@ import {
   Loop, Pass, LinearRGB,
   GeometryData, PBRMaterial, AmbientLight,
   OrbitCamera, Environment,
-  EaseToTarget,
   makeBoxGeometry, makePlaneGeometry, makeSphereGeometry,
 } from '@use-gpu/workbench';
+import {
+  EaseToTarget,
+} from '@use-gpu/frame';
 import {
   Cursor, OrbitControls,
 } from '@use-gpu/interact';

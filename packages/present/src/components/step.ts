@@ -3,7 +3,7 @@ import type { TraitProps } from '@use-gpu/traits';
 import type { ParsedEffect, } from '../types';
 
 import { unquote, fence, yeet, use, useMemo, useOne, useFiberId } from '@use-gpu/live';
-import { useLayoutContext } from '@use-gpu/workbench';
+import { useLayoutContext } from '@use-gpu/frame';
 import { TransformUI } from '@use-gpu/layout';
 
 import { merge } from '../lib/slides';

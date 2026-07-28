@@ -5,11 +5,12 @@ import type { LayerAggregator, LayerAggregate, LayerAggregates } from './types';
 import { use, keyed, yeet, provide, multiGather, unquote, useMemo, useOne } from '@use-gpu/live';
 import { mixBits53, getObjectKey } from '@use-gpu/state';
 import { getBundleKey } from '@use-gpu/shader';
+import { QueueReconciler } from '@use-gpu/frame';
 
 import { TransformContext } from '../providers/transform-provider';
 import { MaterialContext } from '../providers/material-provider';
 import { ScissorContext } from '../providers/scissor-provider';
-import { LayerReconciler, QueueReconciler } from '../reconcilers/index';
+import { LayerReconciler } from '../reconcilers/index';
 
 import { useAggregator } from '../hooks/useAggregator';
 

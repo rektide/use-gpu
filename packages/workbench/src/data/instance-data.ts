@@ -1,7 +1,7 @@
 import type { LiveComponent, LiveElement } from '@use-gpu/live';
 import type { DataSchema, StructAggregateBuffer, StorageSource, UniformType } from '@use-gpu/core';
 import type { ShaderSource } from '@use-gpu/shader';
-import { capture, useCapture, useMemo, useOne, useRef, useResource, incrementVersion, makeCapture } from '@use-gpu/live';
+import { capture, useCapture, useMemo, useOne, useRef, useResource, getRenderProp, incrementVersion, makeCapture } from '@use-gpu/live';
 import {
   makeIdAllocator,
   copyNumberArray,
@@ -15,14 +15,12 @@ import {
   uploadBuffer, uploadBufferRange,
   toCPUDims, toGPUDims,
 } from '@use-gpu/core';
+import { QueueReconciler, useInspectable } from '@use-gpu/frame';
 
 import { useDeviceContext } from '../providers/device-provider';
-import { QueueReconciler } from '../reconcilers/index';
 
 import { useBufferedSize } from '../hooks/useBufferedSize';
-import { useInspectable } from '../hooks/useInspectable';
 import { getInstancedAggregate } from '../hooks/useInstancedSources';
-import { getRenderFunc } from '../hooks/useRenderProp';
 
 const {signal} = QueueReconciler;
 
@@ -200,6 +198,6 @@ export const InstanceData: LiveComponent<InstanceDataProps<'u16' | 'u32' | undef
     return then ? [trigger, then(sources, indexBuffer?.source as any)] : trigger;
   };
 
-  const render = getRenderFunc(props);
+  const render = getRenderProp(props);
   return render ? capture(InstanceCapture, render(useInstance), Resume) : null;
 };

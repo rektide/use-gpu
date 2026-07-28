@@ -1,9 +1,7 @@
 import type { LC, PropsWithChildren, ArrowFunction } from '@use-gpu/live';
 
 import { gather, yeet, unquote, useMemo, useOne, useRef, useCallback } from '@use-gpu/live';
-import { useAnimationFrame, useNoAnimationFrame } from '../providers/loop-provider';
-import { usePerViewFrame } from '../providers/view-frame-provider';
-import { QueueReconciler } from '../reconcilers/index';
+import { QueueReconciler, useAnimationFrame, useNoAnimationFrame, usePerViewFrame } from '@use-gpu/frame';
 
 const {reconcile, quote, signal} = QueueReconciler;
 

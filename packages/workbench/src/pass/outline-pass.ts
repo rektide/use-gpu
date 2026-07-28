@@ -2,13 +2,11 @@ import type { LC, PropsWithChildren } from '@use-gpu/live';
 import { OutlineOptions } from '../pass/types';
 
 import { use, yeet, memo, gather, useOne } from '@use-gpu/live';
+import { QueueReconciler, useInspectable } from '@use-gpu/frame';
 
 import { useDeviceContext } from '../providers/device-provider';
 import { usePassContext } from '../providers/pass-provider';
 import { useRenderContext } from '../providers/render-provider';
-import { QueueReconciler } from '../reconcilers/index';
-
-import { useInspectable } from '../hooks/useInspectable'
 
 import { useApplyPassBindGroup } from '../pass/bindings';
 import { getRenderPassDescriptor } from './util';

@@ -1,7 +1,7 @@
 import type { LiveComponent, LiveElement } from '@use-gpu/live';
 import type { DataSchema, GPUGeometry, StorageSource } from '@use-gpu/core';
 
-import { use, useCallback, useOne, useVersion, tagFunction } from '@use-gpu/live';
+import { use, useCallback, useOne, useVersion, getRenderProp, tagFunction } from '@use-gpu/live';
 import { makeUseTrait, combine, TraitProps } from '@use-gpu/traits/live';
 
 import {
@@ -10,7 +10,6 @@ import {
   UseInstance,
   IndexedTransform,
   useMatrixContext,
-  getRenderFunc,
   PipelineOptions,
 } from '@use-gpu/workbench';
 
@@ -69,7 +68,7 @@ export const Instances: LiveComponent<InstancesProps> = (props: InstancesProps) 
     blend,
   } = props;
 
-  const render = getRenderFunc(props);
+  const render = getRenderProp(props);
 
   const Resume = useCallback((sources: Record<string, StorageSource>) => {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars

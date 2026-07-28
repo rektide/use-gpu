@@ -1,6 +1,6 @@
 import type { LC, LiveElement } from '@use-gpu/live';
 
-import { use, yeet, provide, useMemo, useOne, useRef } from '@use-gpu/live';
+import { use, yeet, provide, useMemo, useOne, useRef, getRenderProp } from '@use-gpu/live';
 import { clearBuffer, seq } from '@use-gpu/core';
 import { bindEntryPoint } from '@use-gpu/shader/wgsl';
 import { useDeviceContext } from '../providers/device-provider';
@@ -9,7 +9,6 @@ import { getDerivedSource } from '../hooks/useDerivedSource';
 import { useScratchSource } from '../hooks/useScratchSource';
 import { getShader } from '../hooks/useShader';
 import { useRawSource } from '../hooks/useRawSource';
-import { getRenderFunc } from '../hooks/useRenderProp';
 import { PassReconciler } from '../reconcilers/index';
 
 import { LineLayer } from '../layers/line-layer';
@@ -80,7 +79,7 @@ export const PrintHelper: LC<PrintHelperProps> = (props: PrintHelperProps) => {
     return {target, attributes, shaders, swap};
   }, [device, atomicStorage, debugPositions, debugColors, debugSegments]);
 
-  const render = getRenderFunc(props);
+  const render = getRenderProp(props);
   return (
     render ? provide(PrintContext, helper, render(helper)) :
     children ? provide(PrintContext, helper, children) :

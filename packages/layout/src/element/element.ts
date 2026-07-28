@@ -5,12 +5,13 @@ import type { LayoutPickMode, MarginLike, AutoXY } from '../types';
 import type { TraitProps } from '@use-gpu/traits';
 
 import { use, yeet, useFiberId, useMemo } from '@use-gpu/live';
-import { evaluateDimension } from '../parse';
-import { useInspectHoverable, LayerReconciler } from '@use-gpu/workbench';
+import { useInspectHoverable } from '@use-gpu/frame';
+import { LayerReconciler } from '@use-gpu/workbench';
 
 import { BoxTrait, ElementTrait, ImageTrait, useBoxTrait, useElementTrait } from '../traits';
 import { INSPECT_STYLE } from '../lib/constants';
 import { memoLayout } from '../lib/util';
+import { evaluateDimension } from '../parse';
 
 import { SDFRectangle } from '../shape/sdf-rectangle';
 

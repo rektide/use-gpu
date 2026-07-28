@@ -1,9 +1,8 @@
 import type { LiveComponent, LiveElement } from '@use-gpu/live';
 import type { TensorArray } from '@use-gpu/core';
 
-import { yeet, provide, useMemo, useNoMemo, useOne } from '@use-gpu/live';
+import { yeet, provide, useMemo, useNoMemo, useOne, getRenderProp } from '@use-gpu/live';
 import { makeCopyPipe, toCPUDims } from '@use-gpu/core';
-import { getRenderFunc } from '@use-gpu/workbench';
 import { parseAxes } from '@use-gpu/parse';
 
 import { useDataContext, DataContext } from '../providers/data-provider';
@@ -67,7 +66,7 @@ export const Transpose: LiveComponent<TransposeProps> = (props) => {
     };
   }, [swizzle, data]);
 
-  const render = getRenderFunc(props);
+  const render = getRenderProp(props);
 
   const context = !render && children ? useMemo(() => ({...dataContext, [as]: value}), [dataContext, value, as]) : useNoMemo();
 

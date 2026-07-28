@@ -2,7 +2,7 @@ import type { LiveComponent, LiveElement } from '@use-gpu/live';
 import type { StorageSource, LambdaSource, Lazy, TensorArray, VectorLike } from '@use-gpu/core';
 import type { ShaderSource, ShaderModule } from '@use-gpu/shader';
 
-import { useMemo } from '@use-gpu/live';
+import { useMemo, useRenderProp } from '@use-gpu/live';
 import { bundleToAttribute, bundleToAttributes, chainTo } from '@use-gpu/shader/wgsl';
 
 import { useShaderRefs } from '../hooks/useShaderRef';
@@ -10,7 +10,6 @@ import { useLambdaSource } from '../hooks/useLambdaSource';
 import { useRawTensorSource, useNoRawTensorSource } from '../hooks/useRawSource';
 import { getSource } from '../hooks/useSource';
 import { getShader } from '../hooks/useShader';
-import { useRenderProp } from '../hooks/useRenderProp';
 
 export type ValueShaderProps = {
   data?: TensorArray,

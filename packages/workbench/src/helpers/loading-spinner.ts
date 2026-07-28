@@ -1,11 +1,11 @@
 import type { LC } from '@use-gpu/live';
 import type { Blending, VectorLike } from '@use-gpu/core';
+
 import { use } from '@use-gpu/live';
+import { useAnimationFrame, useTimeContext } from '@use-gpu/frame';
 
 import { useShader } from '../hooks/useShader';
 import { useShaderRef } from '../hooks/useShaderRef';
-import { useAnimationFrame } from '../providers/loop-provider';
-import { useTimeContext } from '../providers/time-provider';
 import { RawQuads } from '../primitives/raw-quads';
 
 import { getLoadingSpinnerMask } from '@use-gpu/wgsl/mask/loading.wgsl';

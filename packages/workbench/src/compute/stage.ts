@@ -1,9 +1,8 @@
 import type { LC, PropsWithChildren, LiveElement } from '@use-gpu/live';
 import type { StorageTarget, TextureTarget } from '@use-gpu/core';
 
-import { memo, provide, useMemo } from '@use-gpu/live';
+import { memo, provide, useMemo, getRenderProp } from '@use-gpu/live';
 import { ComputeContext } from '../providers/compute-provider';
-import { getRenderFunc } from '../hooks/useRenderProp';
 
 const NO_TARGETS: any[] = [];
 
@@ -22,7 +21,7 @@ export const Stage: LC<StageProps> = memo((props: StageProps) => {
     children,
   } = props;
 
-  const render = getRenderFunc(props);
+  const render = getRenderProp(props);
   const content = render ? render() : children;
   if (!content) return null;
 

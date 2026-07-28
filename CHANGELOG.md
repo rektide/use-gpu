@@ -1,3 +1,7 @@
+0.21.0-dev
+- `@use-gpu/frame`: New package to group functionality independent of WebGPU (animate, queue, providers, reconcilers)
+- `@use-gpu/live`: Made `useRenderProp` a built-in hook
+
 0.20.0
 - `@use-gpu/layout`: Add pointer events to scrollbars
 - `@use-gpu/live`: Fix issue with quoted fibers not running if re-ordering mid-run

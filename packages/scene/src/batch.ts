@@ -5,14 +5,13 @@ import { gather, provide, unquote, use, yeet, useCallback, useHooks, useRef } fr
 import {
   On,
   PassReconciler,
-  QueueReconciler,
   TransformContext,
   VariantContext,
-  useInspectHoverable,
   useMatrixContext,
   useMatrixTransform,
   useVariantContext,
 } from '@use-gpu/workbench';
+import { QueueReconciler, useInspectHoverable } from '@use-gpu/frame';
 
 import { mat3, mat4 } from 'gl-matrix';
 

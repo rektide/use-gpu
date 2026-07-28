@@ -2,7 +2,7 @@ import type { LiveComponent, LiveElement } from '@use-gpu/live';
 import type { StorageSource, LambdaSource, TypedArray, UniformType, Emitter, DataBounds } from '@use-gpu/core';
 import type { ShaderSource } from '@use-gpu/shader';
 
-import { useMemo, useNoMemo, useOne, useNoOne, useContext, incrementVersion } from '@use-gpu/live';
+import { useMemo, useNoMemo, useOne, useNoOne, useContext, useRenderProp, incrementVersion } from '@use-gpu/live';
 import {
   makeGPUArray, copyNumberArray, emitArray, makeNumberWriter,
   makeStorageBuffer, uploadBuffer, UNIFORM_ARRAY_DIMS,
@@ -10,14 +10,10 @@ import {
   toCPUDims, toGPUDims,
   seq,
 } from '@use-gpu/core';
+import { QueueReconciler, useTimeContext, useNoTimeContext, useAnimationFrame, useNoAnimationFrame, useInspectable } from '@use-gpu/frame';
 
 import { DeviceContext } from '../providers/device-provider';
-import { useAnimationFrame, useNoAnimationFrame } from '../providers/loop-provider';
-import { useTimeContext, useNoTimeContext } from '../providers/time-provider';
-import { QueueReconciler } from '../reconcilers/index';
 import { useBufferedSize } from '../hooks/useBufferedSize';
-import { useInspectable } from '../hooks/useInspectable';
-import { useRenderProp } from '../hooks/useRenderProp';
 import { useSource, useNoSource } from '../hooks/useSource';
 import { getShader } from '../hooks/useShader';
 

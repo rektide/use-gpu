@@ -4,14 +4,16 @@ import type { OffscreenRenderContext } from '@use-gpu/core';
 import React, { Gather } from '@use-gpu/live';
 
 import {
-  Loop, Pass, Queue,
+  Loop, Pass,
   CubeCamera, OrbitCamera,
   LinearRGB,
   RenderCubeTarget, RenderToTexture,
   useShader,
   useShaderRef,
-  useTimeContext,
 } from '@use-gpu/workbench';
+import {
+  Queue, useTimeContext,
+} from '@use-gpu/frame';
 import {
   Cursor, OrbitControls,
 } from '@use-gpu/interact';

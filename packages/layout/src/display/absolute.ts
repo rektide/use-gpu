@@ -6,9 +6,10 @@ import type { TraitProps } from '@use-gpu/traits';
 
 import { shouldEqual, sameShallow } from '@use-gpu/traits/live';
 import { memo, gather, keyed, yeet, useFiberId, useMemo } from '@use-gpu/live';
+import { useInspectable, useInspectHoverable } from '@use-gpu/frame';
+
 import { fitAbsoluteBox } from '../lib/absolute';
 import { makeBoxPicker, memoFit } from '../lib/util';
-import { useInspectable, useInspectHoverable } from '@use-gpu/workbench';
 
 import { ElementTrait, useElementTrait } from '../traits';
 import { useImplicitElement } from '../element/element';

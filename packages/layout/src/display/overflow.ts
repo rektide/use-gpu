@@ -6,8 +6,9 @@ import type { FitInto, Direction, OverflowMode, LayoutElement, LayoutBoxPicker, 
 
 import { useProp } from '@use-gpu/traits/live';
 import { memo, use, gather, yeet, extend, useFiberId, useOne, useMemo } from '@use-gpu/live';
+import { useForceUpdate, useInspectable } from '@use-gpu/frame';
 import { bindBundle, bundleToAttribute, chainTo } from '@use-gpu/shader/wgsl';
-import { useForceUpdate, useInspectable, getSource } from '@use-gpu/workbench';
+import { getSource } from '@use-gpu/workbench';
 
 import { getScrolledPosition } from '@use-gpu/wgsl/layout/scroll.wgsl';
 import { getShiftedRectangle } from '@use-gpu/wgsl/layout/shift.wgsl';

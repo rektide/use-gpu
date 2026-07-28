@@ -3,7 +3,8 @@ import type { TraitProps } from '@use-gpu/traits';
 
 import { combine, makeUseTrait } from '@use-gpu/traits/live';
 import { provide, useDouble, useOne, useMemo } from '@use-gpu/live';
-import { MatrixContext, TransformContext, useCombinedMatrixTransform, useCombinedMatrix, useNoCombinedMatrix, QueueReconciler } from '@use-gpu/workbench';
+import { QueueReconciler } from '@use-gpu/frame';
+import { MatrixContext, TransformContext, useCombinedMatrixTransform, useCombinedMatrix, useNoCombinedMatrix } from '@use-gpu/workbench';
 
 import { composeTransform } from '../util/compose';
 import { swizzleMatrix } from '../util/swizzle';

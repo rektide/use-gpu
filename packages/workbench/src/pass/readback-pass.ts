@@ -2,9 +2,9 @@ import type { LC, PropsWithChildren, LiveElement, ArrowFunction } from '@use-gpu
 import type { CommandToBuffer } from '../pass';
 
 import { use, yeet, memo } from '@use-gpu/live';
+import { QueueReconciler, Await } from '@use-gpu/frame';
+
 import { useDeviceContext } from '../providers/device-provider';
-import { Await } from '../queue/await';
-import { QueueReconciler } from '../reconcilers/index';
 
 const {quote} = QueueReconciler;
 

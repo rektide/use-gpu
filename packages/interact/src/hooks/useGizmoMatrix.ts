@@ -1,5 +1,6 @@
 import { useMemo } from '@use-gpu/live';
-import { useMatrixContext, useViewContext, usePerViewFrame } from '@use-gpu/workbench';
+import { useMatrixContext, useViewContext } from '@use-gpu/workbench';
+import { usePerViewFrame } from '@use-gpu/frame';
 import { mat4, vec4 } from 'gl-matrix';
 
 type GizmoMatrixOptions = {

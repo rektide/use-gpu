@@ -2,7 +2,8 @@ import type { LC, LiveElement, PropsWithChildren } from '@use-gpu/live';
 
 import { provide, wrap, useAwait, useResource } from '@use-gpu/live';
 import { injectMethodLogger } from '@use-gpu/core';
-import { Queue, DeviceContext } from '@use-gpu/workbench';
+import { Queue } from '@use-gpu/frame';
+import { DeviceContext } from '@use-gpu/workbench';
 
 import { GPUDeviceOptions, getGPUAdapter, mountGPUDevice } from '../web';
 

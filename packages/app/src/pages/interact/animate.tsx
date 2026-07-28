@@ -5,12 +5,11 @@ import React from '@use-gpu/live';
 import { π, seq } from '@use-gpu/core';
 import { quat, vec2, mat4 } from 'gl-matrix';
 
+import { Animate, EaseTypes, automaticKeyframes } from '@use-gpu/frame';
 import {
   Pass, LinearRGB,
-  FlatCamera, Animate,
-  EaseTypes,
+  FlatCamera,
   AmbientLight, PointLight, PBRMaterial,
-  automaticKeyframes,
 } from '@use-gpu/workbench';
 import {
   Cursor, PanControls,

@@ -2,11 +2,10 @@ import type { LiveComponent, LiveElement, PropsWithChildren } from '@use-gpu/liv
 import type { StorageSource, StorageTarget, UniformType } from '@use-gpu/core';
 
 import { seq, getUniformArraySize, makeDataBuffer } from '@use-gpu/core';
-import { provide, fence, yeet, useContext, useMemo, incrementVersion } from '@use-gpu/live';
+import { provide, fence, yeet, useContext, useMemo, getRenderProp, incrementVersion } from '@use-gpu/live';
 import { RenderContext } from '../providers/render-provider';
 import { DeviceContext } from '../providers/device-provider';
 import { ComputeContext } from '../providers/compute-provider';
-import { getRenderFunc } from '../hooks/useRenderProp';
 
 export type ComputeBufferProps = PropsWithChildren<{
   width?: number,
@@ -112,7 +111,7 @@ export const ComputeBuffer: LiveComponent<ComputeBufferProps> = (props: ComputeB
     return source;
   }, [targetBuffer, width, height, depth, format, history, buffers, counter, length]);
 
-  const render = getRenderFunc(props);
+  const render = getRenderProp(props);
   if (!(render ?? children)) return yeet(source);
 
   const content = render ? render(source) : children;

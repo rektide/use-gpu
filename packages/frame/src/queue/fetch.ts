@@ -1,8 +1,8 @@
 import type { LiveComponent, LiveElement } from '@use-gpu/live';
-import { yeet, suspend, useAwait, useNoAwait, useMemo, useOne } from '@use-gpu/live';
+
+import { yeet, suspend, useAwait, useNoAwait, useMemo, useOne, getRenderProp } from '@use-gpu/live';
 import { toMurmur53 } from '@use-gpu/state';
 import { useSuspenseContext } from '../providers/suspense-provider';
-import { getRenderFunc } from '../hooks/useRenderProp';
 
 const SLOW = 0;
 
@@ -62,7 +62,7 @@ export const Fetch: LiveComponent<FetchProps<any>> = (props: FetchProps<any>) =>
 
   const result = resolved !== undefined ? mapped : (error !== undefined ? fallback ?? loading : loading);
 
-  const render = getRenderFunc(props);
+  const render = getRenderProp(props);
   return result !== undefined && (!suspense || !isLoading) ? (render ? render(result) : yeet(result)) : (suspense ? suspend() : null);
 };
 

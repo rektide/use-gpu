@@ -10,9 +10,11 @@ import {
   LinearRGB, FullScreen, RenderTarget, AccumulateRender,
   PrintHelper, PrintLayer, ShaderPrinter, On,
 
-  useMouseState, useKeyboardState,
-  useShader, useShaderRef, useRawSource, usePerViewFrame,
+  useShader, useShaderRef, useRawSource,
 } from '@use-gpu/workbench';
+import {
+  useMouseState, useKeyboardState, usePerViewFrame,
+} from '@use-gpu/frame';
 import {
   Cursor, OrbitControls,
 } from '@use-gpu/interact';

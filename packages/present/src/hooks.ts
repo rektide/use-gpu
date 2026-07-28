@@ -5,7 +5,8 @@ import { SLIDE_EFFECTS } from './traits';
 import { clamp, lerp } from '@use-gpu/core';
 import { useContext, useMemo, useOne, useRef, useFiber } from '@use-gpu/live';
 import { bundleToAttributes } from '@use-gpu/shader/wgsl';
-import { useTimeContext, LoopContext, useSource, useShader, useShaderRef } from '@use-gpu/workbench';
+import { useSource, useShader, useShaderRef } from '@use-gpu/workbench';
+import { useTimeContext, LoopContext } from '@use-gpu/frame';
 import { usePresentContext } from './providers/present-provider';
 
 import { getSlideMask } from '@use-gpu/wgsl/present/mask.wgsl';

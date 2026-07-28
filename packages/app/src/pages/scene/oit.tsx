@@ -7,10 +7,13 @@ import { vec3 } from 'gl-matrix';
 import {
   Pass, LinearRGB, LoadingSpinner, GeometryData,
   AmbientLight, OrbitCamera, Environment,
-  EaseToTarget, FaceLayer,
+  FaceLayer,
   BasicMaterial, FresnelMaterialEffect, PBRMaterial,
   makePlaneGeometry,
 } from '@use-gpu/workbench';
+import {
+  EaseToTarget,
+} from '@use-gpu/frame';
 import {
   Cursor, OrbitControls,
 } from '@use-gpu/interact';

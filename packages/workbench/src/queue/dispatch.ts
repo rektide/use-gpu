@@ -3,19 +3,20 @@ import type { StorageSource, Lazy, UniformAttribute, VectorLike, VolatileAllocat
 import type { ShaderModule } from '@use-gpu/shader';
 
 import { Ref, yeet, useMemo, useOne, SUSPEND } from '@use-gpu/live';
-
-import { useDeviceContext } from '../providers/device-provider';
-import { useSuspenseContext } from '../providers/suspense-provider';
+import { useInspectable, useSuspenseContext } from '@use-gpu/frame';
 
 import {
   makeMultiUniforms, makeBoundUniforms, makeVolatileUniforms,
   uploadBuffer,
   resolve,
 } from '@use-gpu/core';
+
 import { useLinkedShader } from '../hooks/useLinkedShader';
 import { useComputePipelineAsync } from '../hooks/useComputePipeline';
-import { useInspectable } from '../hooks/useInspectable'
 import { usePipelineLayout } from '../hooks/usePipelineLayout';
+
+import { useDeviceContext } from '../providers/device-provider';
+
 
 export type DispatchProps = {
   size?: Lazy<number[] | VectorLike>,

@@ -1,9 +1,10 @@
 import type { LiveElement } from '@use-gpu/live';
 import type { QuadTreeKey, QuadTreeNode, QuadTreeLODStrategy, QuadTreeRoot } from './types';
 
-import { fence, gather, keyed, memo, yeet, useAwait, useMemo, useOne, useState } from '@use-gpu/live';
+import { fence, gather, keyed, memo, yeet, useAwait, useMemo, useOne, useState, getRenderProp } from '@use-gpu/live';
 import { toMurmur53, mixBits53 } from '@use-gpu/state';
-import { useMatrixContext, useViewContext, usePerFrame, getRenderFunc } from '@use-gpu/workbench';
+import { useMatrixContext, useViewContext } from '@use-gpu/workbench';
+import { usePerFrame } from '@use-gpu/frame';
 
 import { gatherQuadTree, makeQuadTreeNode, parseQuadTreeKey, addQuadTreeNode, collapseQuadTreeNode } from './util/quadtree';
 
@@ -48,7 +49,7 @@ export const QuadTree = <T>(props: QuadTreeProps<T>): any => {
   const parent = useMatrixContext();
 
   const {uniforms} = useViewContext();
-  const render = getRenderFunc(props);
+  const render = getRenderProp(props);
   if (!render) return null;
 
   const gatherTreeNode = useMemo(() => strategy(uniforms, parent), [strategy, uniforms, parent]);

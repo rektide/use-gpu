@@ -4,10 +4,11 @@ import React from '@use-gpu/live';
 
 import {
   Pass, LinearRGB, Loop,
-  OrbitCamera, EaseToTarget,
+  OrbitCamera,
   PointLayer, PBRMaterial,
   AmbientLight, Environment,
 } from '@use-gpu/workbench';
+import { EaseToTarget } from '@use-gpu/frame';
 import { Cursor, OrbitControls } from '@use-gpu/interact';
 import { Transform } from '@use-gpu/plot';
 import { vec3 } from 'gl-matrix';

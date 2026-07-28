@@ -5,8 +5,9 @@ import type { TraitProps } from '@use-gpu/traits';
 import { combine, makeUseTrait } from '@use-gpu/traits/live';
 import { provide, useDouble, useOne, useMemo } from '@use-gpu/live';
 import { chainTo, swizzleTo } from '@use-gpu/shader/wgsl';
+import { QueueReconciler } from '@use-gpu/frame';
 import {
-  MatrixContext, TransformContext, QueueReconciler,
+  MatrixContext, TransformContext,
   useShaderRef, useShader, useCombinedEpsilonTransform,
 } from '@use-gpu/workbench';
 

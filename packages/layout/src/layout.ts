@@ -8,14 +8,24 @@ import { parsePlacement } from '@use-gpu/parse';
 import { useProp } from '@use-gpu/traits/live';
 import { memo, provide, gather, yeet, keyed, fragment, useCallback, useContext, useMemo, useOne } from '@use-gpu/live';
 import { schemaToArchetype } from '@use-gpu/core';
+import {
+  Inspector,
+  LayoutContext,
+  QueueReconciler,
+  useCanvasEvents,
+  useForceUpdate,
+  useInspectable,
+  useInspectHoverable,
+  useInspectorSelect,
+  usePickingId,
+  usePointerCapture,
+} from '@use-gpu/frame';
 
 import {
   DebugContext, ViewContext,
-  LayoutContext, useTransformContext,
-  useInspectable, useInspectHoverable, useInspectorSelect, Inspector,
-  useShader, useForceUpdate,
-  useCanvasEvents, usePickingId, usePointerCapture,
-  QueueReconciler, LayerReconciler,
+  useTransformContext,
+  useShader,
+  LayerReconciler,
   UI_SCHEMA,
 } from '@use-gpu/workbench';
 

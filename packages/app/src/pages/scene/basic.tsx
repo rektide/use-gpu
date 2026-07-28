@@ -5,13 +5,16 @@ import React, { Gather, memo, useOne, useState } from '@use-gpu/live';
 import { vec3 } from 'gl-matrix';
 
 import {
-  Pass, Animate, LinearRGB,
+  Pass, LinearRGB,
   GeometryData, PBRMaterial, ImageTexture,
   OrbitCamera,
   PointLight, AmbientLight,
 
   makeBoxGeometry,
 } from '@use-gpu/workbench';
+import {
+  Animate
+} from '@use-gpu/frame';
 import {
   Cursor, OrbitControls, Pick,
 } from '@use-gpu/interact';

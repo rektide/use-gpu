@@ -1,8 +1,8 @@
 import type { LiveComponent, PropsWithChildren } from '@use-gpu/live';
 import type { UseGPURenderContext, ColorSpace, TextureSource } from '@use-gpu/core';
 
-import { RenderContext, LayoutContext, DeviceContext } from '@use-gpu/workbench';
 import { provide, use, useCallback, useContext, useMemo, useOne, useRef, incrementVersion } from '@use-gpu/live';
+import { RenderContext, DeviceContext } from '@use-gpu/workbench';
 import {
   makeColorState,
   makeColorAttachment,
@@ -13,7 +13,7 @@ import {
   BLEND_PREMULTIPLY,
 } from '@use-gpu/core';
 
-import { SyncLoop, useInspectable } from '@use-gpu/workbench';
+import { LayoutContext, SyncLoop, useInspectable } from '@use-gpu/frame';
 
 import { DEPTH_STENCIL_FORMAT, COLOR_SPACE, BACKGROUND_COLOR } from '../constants';
 import { makePresentationContext } from '../web';

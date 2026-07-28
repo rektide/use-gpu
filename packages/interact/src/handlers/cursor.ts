@@ -1,7 +1,7 @@
 import type { LC } from '@use-gpu/live';
 
 import { memo, useCapture } from '@use-gpu/live';
-import { CursorState } from '@use-gpu/workbench';
+import { CursorState } from '@use-gpu/frame';
 
 export type CursorProps = {
   cursor?: string,

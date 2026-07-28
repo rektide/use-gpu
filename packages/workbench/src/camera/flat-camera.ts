@@ -3,8 +3,8 @@ import type { Rectangle } from '@use-gpu/core';
 
 import { use, provide, deprecated, useContext, useOne, useMemo, incrementVersion } from '@use-gpu/live';
 import { makeOrthogonalMatrix, makeViewUniforms, updateViewProjection, updateViewSize } from '@use-gpu/core';
-import { LayoutContext } from '../providers/layout-provider';
-import { RenderContext } from '../providers/render-provider';
+import { LayoutContext, RenderContext } from '@use-gpu/frame';
+
 import { ViewProvider } from '../providers/view-provider';
 import { mat4, vec2, vec3, vec4 } from 'gl-matrix';
 

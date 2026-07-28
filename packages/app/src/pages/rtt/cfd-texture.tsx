@@ -6,9 +6,12 @@ import { wgsl } from '@use-gpu/shader/wgsl';
 
 import {
   Loop, FlatCamera, Pass,
-  TextureBuffer, Compute, Stage, Iterate, Kernel, Suspense, RawFullScreen,
+  TextureBuffer, Compute, Stage, Iterate, Kernel, RawFullScreen,
   useShader, useLambdaSource,
 } from '@use-gpu/workbench';
+import {
+  Suspense
+} from '@use-gpu/frame';
 import { Mouse } from '@use-gpu/interact';
 import {
   UI, Layout, Absolute, Block, Element, Inline, Text,

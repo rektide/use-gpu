@@ -5,8 +5,8 @@ import { resolveBindings, linkBundle, getBundleHash, getBundleKey, getBundleLabe
 import { formatMurmur53, mixBits53, toMurmur53 } from '@use-gpu/state';
 import { makeShaderModuleDescriptor, makeBindGroupLayoutEntries, makeUniformLayoutEntry } from '@use-gpu/core';
 import { useMemo, useOne } from '@use-gpu/live';
-import { useForceUpdate } from './useForceUpdate';
-import { useInspectable } from './useInspectable';
+import { useForceUpdate, useInspectable } from '@use-gpu/frame';
+
 import LRU from 'lru-cache';
 
 const NO_LIBS = {} as Record<string, any>;

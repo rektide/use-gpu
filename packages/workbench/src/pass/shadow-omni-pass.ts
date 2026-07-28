@@ -9,12 +9,11 @@ import {
   makeDepthStencilAttachments, makeTexture,
   getCubeFaceLabel, getCubeFaceMatrix, reverseZ, updateViewProjection, updateViewSize,
 } from '@use-gpu/core';
+import { QueueReconciler, useInspectable } from '@use-gpu/frame';
 
 import { useDeviceContext } from '../providers/device-provider';
 import { usePassContext } from '../providers/pass-provider';
-import { QueueReconciler } from '../reconcilers/index';
 
-import { useInspectable } from '../hooks/useInspectable';
 import { useShader } from '../hooks/useShader';
 import { useShaderRef } from '../hooks/useShaderRef';
 

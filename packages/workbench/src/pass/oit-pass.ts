@@ -5,13 +5,11 @@ import { OITOptions } from '../pass/types';
 
 import { makeBoundingBox, extendBoundingBox, transformBounds, toDataBounds, resolve } from '@use-gpu/core';
 import { use, yeet, memo, gather, useOne } from '@use-gpu/live';
+import { QueueReconciler, useInspectable } from '@use-gpu/frame';
 
 import { useDeviceContext } from '../providers/device-provider';
 import { useRenderContext } from '../providers/render-provider';
 import { usePassContext } from '../providers/pass-provider';
-import { QueueReconciler } from '../reconcilers/index';
-
-import { useInspectable } from '../hooks/useInspectable'
 
 import { useDynamicViewBinding, useApplyPassBindGroup } from '../pass/bindings';
 import { getRenderPassDescriptor, drawToPass } from './util';

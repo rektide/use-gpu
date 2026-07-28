@@ -1,19 +1,20 @@
 import type { LiveComponent, LiveElement } from '@use-gpu/live';
 import type { VectorLike } from '@use-gpu/core';
+import type { PointerEvent } from '@use-gpu/frame';
 
 import { useProp } from '@use-gpu/traits/live';
 import { parseVec3 } from '@use-gpu/parse';
-import { useCallback, useHooks, useMemo, useOne, useRef, useState } from '@use-gpu/live';
+import { useCallback, useHooks, useMemo, useOne, useRef, useState, getRenderProp } from '@use-gpu/live';
 import { makeOrbitMatrix, clamp } from '@use-gpu/core';
 import {
-  PointerEvent,
   useAnimationFrame, useNoAnimationFrame,
   useCanvasEvents, useKeyboardState, usePointerLock,
   useTimeContext,
   useLayoutContext,
-  useDerivedState,
-  getRenderFunc,
-} from '@use-gpu/workbench';
+} from '@use-gpu/frame';
+
+import { useDerivedState } from '../hooks/useDerivedState';
+
 import { mat4, vec3 } from 'gl-matrix';
 
 const π = Math.PI;
@@ -149,7 +150,7 @@ export const FPSControls: LiveComponent<FPSControlsProps> = (props) => {
 
   const handlers = useCanvasEvents(null, callbacks);
 
-  const render = getRenderFunc(props);
+  const render = getRenderProp(props);
   return [
     active ? handlers : null,
     useHooks(() => render?.(bearing, pitch, position), [render, bearing, pitch, position]),

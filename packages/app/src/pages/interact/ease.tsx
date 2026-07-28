@@ -7,11 +7,14 @@ import { vec3 } from 'gl-matrix';
 import {
   Pass, LinearRGB,
   GeometryData,
-  OrbitCamera, EaseToTarget,
+  OrbitCamera,
   AxisHelper, Environment, AmbientLight,
 
   makeBoxGeometry,
 } from '@use-gpu/workbench';
+import {
+  EaseToTarget,
+} from '@use-gpu/frame';
 import {
   Cursor, OrbitControls,
 } from '@use-gpu/interact';

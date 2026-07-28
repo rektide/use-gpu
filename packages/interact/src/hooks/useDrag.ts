@@ -1,6 +1,7 @@
 import type { XYZ, XYZW } from '@use-gpu/core';
 import { useState } from '@use-gpu/live';
-import { PointerEvent, useViewContext, useEventEffect } from '@use-gpu/workbench';
+import { PointerEvent, useEventEffect } from '@use-gpu/frame';
+import { useViewContext } from '@use-gpu/workbench';
 
 import { transformRay, lineToRay, intersectRays, intersectRayPlane } from '../util/intersect';
 import { mat4, vec3 } from 'gl-matrix';

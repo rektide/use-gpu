@@ -2,20 +2,15 @@ import type { LiveElement, LC, PropsWithChildren } from '@use-gpu/live';
 import type { TypedArray, StorageSource, Emit } from '@use-gpu/core';
 import type { ShaderModule } from '@use-gpu/shader';
 
-import { useDeviceContext } from '../providers/device-provider';
-import { QueueReconciler } from '../reconcilers/index';
-
-import { useMemo, useNoMemo, useOne } from '@use-gpu/live';
+import { useMemo, useNoMemo, useOne, useRenderProp } from '@use-gpu/live';
 import { bundleToAttribute } from '@use-gpu/shader/wgsl';
 import { incrementVersion } from '@use-gpu/live';
 import { makeUniformLayout, makeLayoutFiller, makeLayoutData, makeStorageBuffer, uploadBuffer } from '@use-gpu/core';
+import { QueueReconciler, useTimeContext, useNoTimeContext, useAnimationFrame, useNoAnimationFrame, useInspectable } from '@use-gpu/frame';
 
-import { useTimeContext, useNoTimeContext } from '../providers/time-provider';
-import { useAnimationFrame, useNoAnimationFrame } from '../providers/loop-provider';
+import { useDeviceContext } from '../providers/device-provider';
 
 import { useBufferedSize } from '../hooks/useBufferedSize';
-import { useInspectable } from '../hooks/useInspectable';
-import { useRenderProp } from '../hooks/useRenderProp';
 
 const {signal} = QueueReconciler;
 

@@ -2,13 +2,12 @@ import type { LC, PropsWithChildren } from '@use-gpu/live';
 import type { Renderable } from './types';
 
 import { yeet, memo, useMemo } from '@use-gpu/live';
+import { QueueReconciler, useInspectable } from '@use-gpu/frame';
 
 import { useRenderContext } from '../providers/render-provider';
 import { useDeviceContext } from '../providers/device-provider';
 import { usePassContext } from '../providers/pass-provider';
-import { QueueReconciler } from '../reconcilers/index';
 
-import { useInspectable } from '../hooks/useInspectable'
 import { useTextureAccess, useTextureUVToXY } from '../hooks/useTextureAccess';
 
 import { useCopyDepth } from '../render/copy/value-copy';

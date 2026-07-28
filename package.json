@@ -129,6 +129,7 @@
     "packages/wgsl-loader",
     "packages/react",
     "packages/glyph",
+    "packages/frame",
     "packages/workbench",
     "packages/scene",
     "packages/webgpu",

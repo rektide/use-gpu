@@ -1,14 +1,13 @@
 import type { LC, LiveElement } from '@use-gpu/live';
 import type { ShaderModule, ShaderSource } from '@use-gpu/shader';
 
-import { provide, yeet, useMemo } from '@use-gpu/live';
+import { provide, yeet, useMemo, getRenderProp } from '@use-gpu/live';
+import { QueueReconciler } from '@use-gpu/frame';
 
 import { MaterialContext } from '../providers/material-provider';
-import { QueueReconciler } from '../reconcilers/index';
 
 import { getLitFragment } from '@use-gpu/wgsl/instance/fragment/lit.wgsl';
 import { applyPBRMaterial } from '@use-gpu/wgsl/material/pbr-apply.wgsl';
-import { getRenderFunc } from '../hooks/useRenderProp';
 
 const {signal} = QueueReconciler;
 
@@ -107,7 +106,7 @@ export const ShaderLitMaterial: LC<ShaderLitMaterialProps> = (props: ShaderLitMa
     },
   }), [getSurface, getLight, getDepth, getFragment, applyMaterial, applyEnvironment]);
 
-  const render = getRenderFunc(props);
+  const render = getRenderProp(props);
   const view = render ? render(context) : children;
   return render ?? children ? provide(MaterialContext, context, [signal(), view]) : yeet(context);
 };

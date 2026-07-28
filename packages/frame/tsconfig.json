@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.pkg.json",
+  "references": [
+    { "path": "../state" },
+    { "path": "../core" },
+    { "path": "../live" },
+  ],
+  "compilerOptions": {
+    "rootDir": "..",
+    "baseUrl": "src",
+    "outDir": "../../build/ts",
+    "tsBuildInfoFile": "./tsconfig.tsbuildinfo"
+  },
+  "include": ["src/**/*.ts", "types.ts"]
+}

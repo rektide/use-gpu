@@ -3,7 +3,8 @@ import type { TraitProps } from '@use-gpu/traits';
 
 import { combine, makeUseTrait } from '@use-gpu/traits/live';
 import { provide, useDouble, useOne, useMemo } from '@use-gpu/live';
-import { MatrixContext, TransformContext, QueueReconciler, useCombinedTransform, useShaderRef, getShader } from '@use-gpu/workbench';
+import { QueueReconciler } from '@use-gpu/frame';
+import { MatrixContext, TransformContext, useCombinedTransform, useShaderRef, getShader } from '@use-gpu/workbench';
 import { getBundleKey } from '@use-gpu/shader/wgsl';
 
 import { composeTransform4D } from '../util/compose-4d';

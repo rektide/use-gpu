@@ -4,13 +4,11 @@ import { mat4 } from 'gl-matrix';
 
 import { yeet, memo, useMemo, useOne } from '@use-gpu/live';
 import { getCubeFaceMatrix, reverseZ, seq, updateMipArrayTextureChain, updateViewProjection, updateViewSize } from '@use-gpu/core';
+import { QueueReconciler, useInspectable } from '@use-gpu/frame';
 
 import { useRenderContext } from '../providers/render-provider';
 import { useDeviceContext } from '../providers/device-provider';
 import { usePassContext } from '../providers/pass-provider';
-import { QueueReconciler } from '../reconcilers/index';
-
-import { useInspectable } from '../hooks/useInspectable'
 
 import { useDynamicViewBinding, useApplyPassBindGroup } from './bindings';
 import { getRenderPassDescriptor, drawToPass } from './util';

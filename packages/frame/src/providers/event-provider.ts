@@ -2,9 +2,8 @@ import type { LiveComponent, LiveElement, ArrowFunction } from '@use-gpu/live';
 
 import { use, yeet, memo, provide, unquote, multiGather, makeContext, useCallback, useContext, useNoContext, useMemo, useOne, useResource, useNoResource, useRef, useState } from '@use-gpu/live';
 import { seq, proxy, makeIdAllocator } from '@use-gpu/core';
-import { EventHandler, EventBinding, MouseState, WheelState, KeyboardState, PickRef, PointerCaptureAPI, PointerLockAPI } from '../interact/event';
-import { usePickingContext } from '../providers/picking-provider';
-import { EventReconciler } from '../reconcilers/index';
+import { EventHandler, EventBinding, MouseState, WheelState, KeyboardState, PickRef, PointerCaptureAPI, PointerLockAPI } from '../event/types';
+import { EventReconciler } from '../reconcilers';
 
 const {reconcile, quote} = EventReconciler;
 
@@ -17,6 +16,7 @@ export const KeyboardContext = makeContext<KeyboardState>(undefined, 'KeyboardCo
 
 export type EventProviderProps = {
   subscribeEvent: (type: string, handler: ArrowFunction) => void,
+  pickPoint: (x: number, y: number) => [number, number],
   pointerLock: PointerLockAPI,
   children?: LiveElement,
 };
@@ -70,13 +70,7 @@ const makeIdRef = () => ({
 });
 
 export const EventProvider: LiveComponent<EventProviderProps> = memo((props: EventProviderProps) => {
-  const {subscribeEvent, pointerLock, children} = props;
-
-  // Read ID from picking buffer (callback)
-  const pickingContext = usePickingContext();
-  const pick = useCallback((x: number, y: number) => {
-    return pickingContext?.samplePoint(x, y) ?? [-1, -1];
-  }, [pickingContext]);
+  const {subscribeEvent, pickPoint, pointerLock, children} = props;
 
   // Pointer capturing by ID
   const captureRef = useOne(makeCaptureRef);
@@ -152,7 +146,48 @@ export const EventProvider: LiveComponent<EventProviderProps> = memo((props: Eve
     // Dispatch enter/leave/over/out events before move
     // -- Enter/exit is by ID
     // -- Over/out is by index
-    const {pointerEnter, pointerLeave, pointerOver, pointerOut, ...rest} = handlers;
+    const {pointerEnter, pointerLeave, pointerOver, pointerOut, pointerPick, ...rest} = handlers;
+
+    const pick = useCallback((e: any) => {
+      if (pointerPick) for (const handler of pointerPick) {
+        if (typeof handler === 'object') {
+          const res = handler.callback(e);
+          if (res != null) {
+            if (typeof res == 'number') return [handler.id, res];
+            return [handler.id, 0];
+          }
+        }
+        else if (handler) {
+          const res = handler(e);
+          if (res != null) {
+            if (typeof res == 'number') return [res, 0];
+            if (Array.isArray(res)) return res;
+          }
+        }
+      }
+      return pickPoint?.(e.x, e.y) ?? [0, 0];
+    }, [pointerPick, pickPoint]);
+
+    const annotateEvent = useCallback((e: any) => {
+      if (e.x != null && e.y != null && e.pickId === undefined) {
+        [e.pickId, e.pickIndex] = pick(e);
+
+        const {beginCapture, hasCapture} = pointerCapture;
+        const capture = hasCapture();
+        if (capture != null) {
+          if (e.pickId !== capture.pickId) {
+            // Stick to original picked pixel
+            e.pickId = capture.pickId;
+            e.pickIndex = capture.pickIndex;
+          }
+          else {
+            // Remember last picked index
+            beginCapture(e);
+          }
+        }
+      }
+    }, [pick]);
+
     const handlePointerEnterLeave = useCallback((e: any) => {
       annotateEvent(e);
 
@@ -197,7 +232,7 @@ export const EventProvider: LiveComponent<EventProviderProps> = memo((props: Eve
         }
         pointerOverIndexRef.current = e.pickIndex;
       }
-    }, [pointerEnter, pointerLeave, pointerOver, pointerOut]);
+    }, [annotateEvent, pointerEnter, pointerLeave, pointerOver, pointerOut]);
     useHandler(subscribeEvent, 'pointerMove', handlePointerEnterLeave);
 
     const {hasCapture, endCapture} = pointerCapture;
@@ -235,7 +270,7 @@ export const EventProvider: LiveComponent<EventProviderProps> = memo((props: Eve
             if (e.propagationStopped) break;
           }
         };
-      }, [k, handlers, hasCapture]);
+      }, [annotateEvent, k, handlers, hasCapture]);
 
       useHandler(subscribeEvent, k, fn);
     }

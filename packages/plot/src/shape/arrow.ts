@@ -6,7 +6,8 @@ import { makeUseTrait, shouldEqual, sameShallow } from '@use-gpu/traits/live';
 import { adjustSchema, schemaToArchetype, schemaToEmitters } from '@use-gpu/core';
 import { yeet, memo, useOne } from '@use-gpu/live';
 
-import { useInspectHoverable, useMaterialContext, useTransformContext, useScissorContext, ARROW_SCHEMA, LayerReconciler } from '@use-gpu/workbench';
+import { useMaterialContext, useTransformContext, useScissorContext, ARROW_SCHEMA, LayerReconciler } from '@use-gpu/workbench';
+import { useInspectHoverable } from '@use-gpu/frame';
 
 import { ArrowTraits } from '../traits';
 

@@ -1,4 +1,3 @@
-export * from './animate/index';
 export * from './camera/index';
 export * from './codec/index';
 export * from './compute/index';

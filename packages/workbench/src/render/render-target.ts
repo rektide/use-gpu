@@ -1,16 +1,10 @@
 import type { LiveComponent, LiveElement } from '@use-gpu/live';
 import type { Blending, OffscreenRenderContext, ColorSpace, TextureSource, TextureTarget } from '@use-gpu/core';
 
-import { provide, fence, yeet, useContext, useMemo, useOne } from '@use-gpu/live';
-import { countMips, getTextureSampleType } from '@use-gpu/core';
-import { PRESENTATION_FORMAT, DEPTH_STENCIL_FORMAT, COLOR_SPACE, EMPTY_COLOR } from '../constants';
-import { RenderContext } from '../providers/render-provider';
-import { DeviceContext } from '../providers/device-provider';
-
-import { useInspectable } from '../hooks/useInspectable';
-import { getRenderFunc } from '../hooks/useRenderProp';
-
+import { provide, fence, yeet, useContext, useMemo, useOne, getRenderProp } from '@use-gpu/live';
 import {
+  countMips,
+  getTextureSampleType,
   makeBlendState,
   makeColorState,
   makeColorAttachment,
@@ -20,6 +14,11 @@ import {
   getDefaultBlendMode,
   seq,
 } from '@use-gpu/core';
+import { useInspectable } from '@use-gpu/frame';
+
+import { PRESENTATION_FORMAT, DEPTH_STENCIL_FORMAT, COLOR_SPACE, EMPTY_COLOR } from '../constants';
+import { RenderContext } from '../providers/render-provider';
+import { DeviceContext } from '../providers/device-provider';
 
 const NO_SAMPLER: Partial<GPUSamplerDescriptor> = {};
 
@@ -365,7 +364,7 @@ export const RenderTarget: LiveComponent<RenderTargetProps> = (props: RenderTarg
     });
   }, [source, depth, inspect]);
 
-  const render = getRenderFunc(props);
+  const render = getRenderProp(props);
   if (!(render ?? children)) return yeet(rttContext);
 
   const content = render ? render(rttContext) : children;

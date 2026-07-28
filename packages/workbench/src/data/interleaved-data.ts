@@ -1,7 +1,7 @@
 import type { LiveComponent, LiveElement } from '@use-gpu/live';
 import type { LambdaSource, UniformType, VectorLike, DataSchema } from '@use-gpu/core';
 
-import { useOne, useMemo, useNoMemo } from '@use-gpu/live';
+import { useOne, useMemo, useNoMemo, useRenderProp } from '@use-gpu/live';
 import {
   makePackedLayout,
   normalizeSchema,
@@ -10,14 +10,11 @@ import {
   uploadStorage,
   isUniformArrayType,
 } from '@use-gpu/core';
+import { QueueReconciler, useAnimationFrame, useNoAnimationFrame, useInspectable } from '@use-gpu/frame';
 
 import { useDeviceContext } from '../providers/device-provider';
-import { useAnimationFrame, useNoAnimationFrame } from '../providers/loop-provider';
-import { QueueReconciler } from '../reconcilers/index';
 
 import { useBufferedSize } from '../hooks/useBufferedSize';
-import { useInspectable } from '../hooks/useInspectable';
-import { useRenderProp } from '../hooks/useRenderProp';
 import { useStructSources } from '../hooks/useStructSources';
 
 const {signal} = QueueReconciler;

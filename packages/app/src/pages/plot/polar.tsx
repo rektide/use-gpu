@@ -4,9 +4,11 @@ import React from '@use-gpu/live';
 
 import {
   Pass, FlatCamera,
-  Animate,
   LinearRGB,
 } from '@use-gpu/workbench';
+import {
+  Animate,
+} from '@use-gpu/frame';
 import {
   Plot, Polar, Axis, Grid, Label, Line, Sampler, Scale, Tick,
 } from '@use-gpu/plot';

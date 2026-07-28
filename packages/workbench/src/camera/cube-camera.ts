@@ -5,8 +5,8 @@ import { useProp } from '@use-gpu/traits/live';
 import { parsePosition } from '@use-gpu/parse';
 import { provide, use, useContext, useMemo, useOne, incrementVersion } from '@use-gpu/live';
 import { makeProjectionMatrix, makeViewUniforms, updateViewProjection, updateViewSize } from '@use-gpu/core';
-import { LayoutContext } from '../providers/layout-provider';
-import { RenderContext } from '../providers/render-provider';
+import { LayoutContext, RenderContext } from '@use-gpu/frame';
+
 import { ViewProvider } from '../providers/view-provider';
 import { vec3, mat4 } from 'gl-matrix';
 

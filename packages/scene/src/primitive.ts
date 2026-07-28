@@ -1,7 +1,8 @@
 import type { LiveComponent, PropsWithChildren } from '@use-gpu/live';
 
 import { memo, provide } from '@use-gpu/live';
-import { TransformContext, QueueReconciler, useCombinedMatrixTransform } from '@use-gpu/workbench';
+import { QueueReconciler } from '@use-gpu/frame';
+import { TransformContext, useCombinedMatrixTransform } from '@use-gpu/workbench';
 
 const {signal} = QueueReconciler;
 

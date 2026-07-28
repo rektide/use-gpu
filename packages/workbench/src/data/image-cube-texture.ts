@@ -1,15 +1,11 @@
 import type { LiveComponent, LiveElement } from '@use-gpu/live';
 import type { XY, ColorSpace, TextureSource } from '@use-gpu/core';
 
-import { yeet, gather, keyed, wrap, suspend, useMemo } from '@use-gpu/live';
-import { Suspense } from '@use-gpu/workbench';
+import { yeet, gather, keyed, wrap, suspend, useMemo, useRenderProp, getRenderProp } from '@use-gpu/live';
 import { countMips, getTextureSampleType, makeDynamicTexture, uploadDataTexture, uploadExternalTexture, updateMipArrayTextureChain } from '@use-gpu/core';
+import { Suspense, useSuspenseContext, useInspectable } from '@use-gpu/frame';
 
 import { useDeviceContext } from '../providers/device-provider';
-import { useSuspenseContext } from '../providers/suspense-provider';
-
-import { useInspectable } from '../hooks/useInspectable';
-import { useRenderProp, getRenderFunc } from '../hooks/useRenderProp';
 
 import { FetchAPIOptions } from './fetch';
 import { ImageLoader } from './image-loader';
@@ -57,7 +53,7 @@ export const ImageCubeTexture: LiveComponent<ImageCubeTextureProps> = (props) =>
   );
 
   return gather(fetch, (resources: any[]) => {
-    const render = getRenderFunc(props);
+    const render = getRenderProp(props);
     if (resources.filter(x => !!x).length !== 6) return suspense ? suspend() : render ? render(null) : yeet(null);
 
     const source = useMemo(() => {

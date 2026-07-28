@@ -1,9 +1,9 @@
 import type { LC } from '@use-gpu/live';
 
 import { yeet, memo } from '@use-gpu/live';
+import { useInspectable } from '@use-gpu/frame';
 
 import { usePickingContext } from '../../providers/picking-provider';
-import { useInspectable } from '../../hooks/useInspectable';
 
 // Provide render context for shared picking buffer
 export const PickingBuffer: LC = memo(() => {

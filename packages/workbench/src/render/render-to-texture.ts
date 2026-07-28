@@ -1,11 +1,10 @@
 import type { LiveComponent, LiveElement } from '@use-gpu/live';
 import type { OffscreenRenderContext, TextureTarget } from '@use-gpu/core';
 
-import { provide, yeet, useMemo, incrementVersion } from '@use-gpu/live';
-import { RenderContext, useRenderContext, useNoRenderContext } from '../providers/render-provider';
-import { QueueReconciler } from '../reconcilers/index';
+import { provide, yeet, useMemo, getRenderProp, incrementVersion } from '@use-gpu/live';
+import { QueueReconciler } from '@use-gpu/frame';
 
-import { getRenderFunc } from '../hooks/useRenderProp';
+import { RenderContext, useRenderContext, useNoRenderContext } from '../providers/render-provider';
 
 const {quote} = QueueReconciler;
 
@@ -31,7 +30,7 @@ export const RenderToTexture: LiveComponent<RenderToTextureProps> = (props: Rend
     source!.version = incrementVersion(source!.version);
   })), [source]);
 
-  const render = getRenderFunc(props);
+  const render = getRenderProp(props);
   const view = render ? render(source) : children;
 
   return [trigger, provide(RenderContext, renderContext, view)];

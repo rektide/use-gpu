@@ -1,12 +1,11 @@
 import type { LC, LiveElement } from '@use-gpu/live';
 import type { ShaderModule, ShaderSource } from '@use-gpu/shader';
 
-import { provide, yeet, useMemo } from '@use-gpu/live';
+import { provide, yeet, useMemo, getRenderProp } from '@use-gpu/live';
+import { QueueReconciler } from '@use-gpu/frame';
 
 import { MaterialContext } from '../providers/material-provider';
-import { QueueReconciler } from '../reconcilers/index';
 import { useShader } from '../hooks/useShader';
-import { getRenderFunc } from '../hooks/useRenderProp';
 
 import { getSolidSurface } from '@use-gpu/wgsl/instance/surface/solid-surface.wgsl';
 import { getSolidFragment } from '@use-gpu/wgsl/instance/fragment/solid.wgsl';
@@ -45,7 +44,7 @@ export const ShaderFlatMaterial: LC<ShaderFlatMaterialProps> = (props: ShaderFla
     },
   }), [getFragment, getSurface, getLight]);
 
-  const render = getRenderFunc(props);
+  const render = getRenderProp(props);
   const view = render ? render(context) : children;
   return render ?? children ? provide(MaterialContext, context, [signal(), view]) : yeet(context);
 }

@@ -1,7 +1,7 @@
 import type { LC, PropsWithChildren, ArrowFunction } from '@use-gpu/live';
 
 import { yeet, memo } from '@use-gpu/live';
-import { QueueReconciler } from '../reconcilers/index';
+import { QueueReconciler } from '@use-gpu/frame';
 
 const {quote} = QueueReconciler;
 

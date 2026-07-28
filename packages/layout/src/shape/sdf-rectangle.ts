@@ -3,13 +3,14 @@ import type { Rectangle, XYZW } from '@use-gpu/core';
 import type { ShaderModule, ShaderSource } from '@use-gpu/shader';
 import type { TraitProps } from '@use-gpu/traits';
 
-import { ImageTrait } from '../traits';
 import { proxy } from '@use-gpu/core';
 import { yeet, useContext, useMemo, useNoContext } from '@use-gpu/live';
-import { LayoutContext, getAlignmentAnchor, UI_SCHEMA } from '@use-gpu/workbench';
+import { getAlignmentAnchor, UI_SCHEMA } from '@use-gpu/workbench';
+import { LayoutContext } from '@use-gpu/frame';
 import { schemaToArchetype } from '@use-gpu/core';
 
 import { evaluateDimension, parseAnchorXY } from '../parse';
+import { ImageTrait } from '../traits';
 import { getOriginProjection } from '../lib/util';
 
 const UV_SQUARE = [0, 0, 1, 1] as Rectangle;

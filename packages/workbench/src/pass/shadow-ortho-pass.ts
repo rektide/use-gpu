@@ -5,12 +5,10 @@ import { mat4, vec4 } from 'gl-matrix';
 
 import { yeet, memo, useOne } from '@use-gpu/live';
 import { updateViewProjection, updateViewSize } from '@use-gpu/core';
+import { QueueReconciler, useInspectable } from '@use-gpu/frame';
 
 import { useDeviceContext } from '../providers/device-provider';
 import { usePassContext } from '../providers/pass-provider';
-import { QueueReconciler } from '../reconcilers/index';
-
-import { useInspectable } from '../hooks/useInspectable'
 
 import { useCopyDepth } from '../render/copy/value-copy';
 import { SHADOW_PAGE } from '../render/light/light-data';

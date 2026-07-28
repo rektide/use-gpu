@@ -5,10 +5,10 @@ import { yeet, memo, useMemo, useOne } from '@use-gpu/live';
 import {
   makeColorAttachment, makeColorState, makeDepthStencilAttachment, makeDepthStencilState, makeTargetTexture,
 } from '@use-gpu/core';
+import { useInspectable } from '@use-gpu/frame';
 
 import { useDeviceContext } from '../../providers/device-provider';
 import { useRenderContext } from '../../providers/render-provider';
-import { useInspectable } from '../../hooks/useInspectable';
 
 const LABELS = ['GBuffer/Albedo', 'GBuffer/Normal', 'GBuffer/Material', 'GBuffer/Emissive', 'GBuffer/Depth'];
 

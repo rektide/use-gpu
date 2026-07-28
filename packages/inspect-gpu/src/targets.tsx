@@ -10,9 +10,10 @@ import { LiveCanvas } from '@use-gpu/react';
 import { AutoCanvas } from '@use-gpu/webgpu';
 import {
   LinearRGB, Pass, FlatCamera,
-  FontLoader, Queue, QueueReconciler, DeviceContext, DebugProvider,
+  FontLoader, DeviceContext, DebugProvider,
   getShader, getLambdaSource, getDisplayShader,
 } from '@use-gpu/workbench';
+import { Queue, QueueReconciler } from '@use-gpu/frame';
 import { UI, Layout, Flex, Block, Inline, Text, Overflow, Absolute } from '@use-gpu/layout';
 import { getObjectKey } from '@use-gpu/state';
 

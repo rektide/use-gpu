@@ -4,7 +4,7 @@ import type { TraitProps } from '@use-gpu/traits';
 import type { ParsedEffect, SlideInfo } from '../types';
 
 import { unquote, gather, yeet, use, useFiberId, useMemo, useOne } from '@use-gpu/live';
-import { useLayoutContext } from '@use-gpu/workbench';
+import { useLayoutContext } from '@use-gpu/frame';
 import { TransformUI } from '@use-gpu/layout';
 
 import { PresentReconciler } from '../reconcilers';

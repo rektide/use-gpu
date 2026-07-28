@@ -4,7 +4,7 @@ import { use, detach, provide, unquote, yeet, gather, useCallback, useDouble, us
 import { useRenderContext } from '../providers/render-provider';
 import { TimeContext, TimeContextProps } from '../providers/time-provider';
 import { LoopContext, LoopContextProps } from '../providers/loop-provider';
-import { QueueReconciler } from '../reconcilers/index';
+import { QueueReconciler } from '../reconcilers';
 
 const {reconcile, quote, signal} = QueueReconciler;
 

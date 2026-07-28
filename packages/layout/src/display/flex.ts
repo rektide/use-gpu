@@ -6,9 +6,10 @@ import type { TraitProps } from '@use-gpu/traits';
 
 import { useProp, shouldEqual, sameShallow } from '@use-gpu/traits/live';
 import { keyed, yeet, memo, gather, useFiberId, useMemo } from '@use-gpu/live';
+import { useInspectable, useInspectHoverable } from '@use-gpu/frame';
+
 import { getFlexMinMax, fitFlex } from '../lib/flex';
 import { makeBoxPicker, memoFit } from '../lib/util';
-import { useInspectable, useInspectHoverable } from '@use-gpu/workbench';
 
 import { BoxTrait, ElementTrait, useBoxTrait, useElementTrait } from '../traits';
 import { evaluateDimension, parseAlignmentXY, parseAnchor, parseDirectionX, parseGapXY } from '../parse';

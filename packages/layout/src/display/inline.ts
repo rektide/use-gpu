@@ -6,9 +6,10 @@ import type { TraitProps } from '@use-gpu/traits';
 
 import { useProp } from '@use-gpu/traits/live';
 import { keyed, fragment, use, memo, gather, yeet, useFiberId, useMemo } from '@use-gpu/live';
+import { useInspectable, useInspectHoverable } from '@use-gpu/frame';
+
 import { getInlineMinMax, fitInline, resolveInlineBlockElements } from '../lib/inline';
 import { makeBoxPicker, memoFit, memoLayout } from '../lib/util';
-import { useInspectable, useInspectHoverable } from '@use-gpu/workbench';
 
 import { BoxLayout, InlineLayout } from '../render';
 

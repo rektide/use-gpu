@@ -3,13 +3,11 @@ import type { LightEnv, OverlayFlags, Renderable } from './types';
 
 import { yeet, memo, useMemo } from '@use-gpu/live';
 import { updateMipTextureChain } from '@use-gpu/core';
+import { QueueReconciler, useInspectable } from '@use-gpu/frame';
 
 import { useDeviceContext } from '../providers/device-provider';
 import { usePassContext } from '../providers/pass-provider';
 import { useRenderContext } from '../providers/render-provider';
-import { QueueReconciler } from '../reconcilers/index';
-
-import { useInspectable } from '../hooks/useInspectable';
 
 import { useApplyPassBindGroup } from './bindings';
 import { getRenderPassDescriptor, drawToPass } from './util';

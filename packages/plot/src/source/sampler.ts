@@ -1,7 +1,7 @@
 import type { LiveComponent, LiveElement } from '@use-gpu/live';
 import type { ElementType, TensorArray, VectorLike, Emit, Emitter, UniformType } from '@use-gpu/core';
 
-import { provide, yeet, deprecated, memo, useOne, useMemo, useNoMemo } from '@use-gpu/live';
+import { provide, yeet, deprecated, memo, useOne, useMemo, useNoMemo, getRenderProp } from '@use-gpu/live';
 import {
   seq, makeTensorArray, emitMultiArray, makeNumberWriter, makeNumberInterleavedWriter, updateTensor,
 } from '@use-gpu/core';
@@ -10,8 +10,8 @@ import { optional, useProp, shouldEqual, sameShallow } from '@use-gpu/traits/liv
 import {
   useTimeContext, useNoTimeContext,
   useAnimationFrame, useNoAnimationFrame,
-  useBufferedSize, getRenderFunc,
-} from '@use-gpu/workbench';
+} from '@use-gpu/frame';
+import { useBufferedSize } from '@use-gpu/workbench';
 
 import { useRangeContext, useNoRangeContext } from '../providers/range-provider';
 import { useDataContext, DataContext } from '../providers/data-provider';
@@ -317,7 +317,7 @@ export const Sampler: LiveComponent<SamplerProps<unknown & (string | string[])>>
     value = refresh();
   }
 
-  const render = getRenderFunc(props);
+  const render = getRenderProp(props);
 
   const dataContext = useDataContext();
   const context = !render && children ? useMemo(

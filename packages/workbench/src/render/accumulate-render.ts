@@ -1,11 +1,8 @@
 import type { LC, LiveElement, ArrowFunction } from '@use-gpu/live';
 import type { UseGPURenderContext, Lazy } from '@use-gpu/core';
-import { gather, provide, unquote, use, memo, yeet, useHooks, useMemo, useOne, useRef, SUSPEND } from '@use-gpu/live';
-import { useRenderProp } from '../hooks/useRenderProp';
-import { usePerViewFrame, useNoPerViewFrame } from '../providers/view-frame-provider';
-import { useAnimationFrame, useNoAnimationFrame } from '../providers/loop-provider';
-import { SuspenseContext } from '../providers/suspense-provider';
-import { QueueReconciler } from '../reconcilers/index';
+import { gather, provide, unquote, use, memo, yeet, useHooks, useMemo, useOne, useRenderProp, useRef, SUSPEND } from '@use-gpu/live';
+import { SuspenseContext, QueueReconciler, useAnimationFrame, useNoAnimationFrame, usePerViewFrame, useNoPerViewFrame } from '@use-gpu/frame';
+
 import { RenderToTexture } from '../render/render-to-texture';
 
 const {reconcile, quote, signal} = QueueReconciler;

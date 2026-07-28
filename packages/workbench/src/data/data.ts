@@ -1,13 +1,7 @@
 import type { LiveComponent, LiveElement } from '@use-gpu/live';
 import type { ArrowFunction, FromSchema, TypedArray, StorageSource, LambdaSource, DataSchema, DataField, DataBounds, VectorLike, UniformType } from '@use-gpu/core';
 
-import { useAnimationFrame, useNoAnimationFrame } from '../providers/loop-provider';
-import { QueueReconciler } from '../reconcilers/index';
-import { useAggregator } from '../hooks/useAggregator';
-import { useBufferedSize } from '../hooks/useBufferedSize';
-import { useInspectable } from '../hooks/useInspectable';
-import { useRenderProp } from '../hooks/useRenderProp';
-import { useOne, useMemo } from '@use-gpu/live';
+import { useOne, useMemo, useRenderProp } from '@use-gpu/live';
 import {
   toCPUDims,
   isUniformArrayType,
@@ -23,7 +17,11 @@ import {
   allocateSchema,
   schemaToEmitters,
 } from '@use-gpu/core';
+import { QueueReconciler, useAnimationFrame, useNoAnimationFrame, useInspectable } from '@use-gpu/frame';
 import { sizeToChunkCounts, toChunkCounts, toVertexCount } from '@use-gpu/parse';
+
+import { useAggregator } from '../hooks/useAggregator';
+import { useBufferedSize } from '../hooks/useBufferedSize';
 
 const {signal} = QueueReconciler;
 const NO_TENSOR: number[] = [];

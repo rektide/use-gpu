@@ -15,6 +15,7 @@ export {
   useLog,
   useMemo,
   useOne,
+  useRenderProp,
   useResource,
   useState,
   useVersion,
@@ -27,12 +28,15 @@ export {
   useNoHooks,
   useNoMemo,
   useNoOne,
+  useNoRenderProp,
   useNoResource,
   useNoState,
   useNoVersion,
 
   useRef,
   useNoRef,
+
+  getRenderProp,
 
   memo,
   memoArgs,

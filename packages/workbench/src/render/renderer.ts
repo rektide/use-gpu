@@ -2,9 +2,10 @@ import type { LC, PropsWithChildren, LiveElement } from '@use-gpu/live';
 import type { AggregatedCalls, PassBindGroup, PassFlags, PassResources } from '../pass/types';
 
 import { use, yeet, memo, unquote, provide, multiGather, extend, useMemo, SUSPEND } from '@use-gpu/live';
+import { QueueReconciler } from '@use-gpu/frame';
 
 import { PassContext, VariantContext, VariantContextProps } from '../providers/pass-provider';
-import { QueueReconciler, PassReconciler } from '../reconcilers/index';
+import { PassReconciler } from '../reconcilers/index';
 
 import { RenderComputePass } from '../pass/render-compute-pass';
 import { DispatchPass } from '../pass/dispatch-pass';

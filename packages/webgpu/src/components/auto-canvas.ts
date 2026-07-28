@@ -3,7 +3,7 @@ import type { ColorSpace } from '@use-gpu/core';
 
 import { use, useResource, useNoResource } from '@use-gpu/live';
 import { PickingTarget } from '@use-gpu/workbench';
-import { CursorProvider } from '@use-gpu/workbench';
+import { CursorProvider } from '@use-gpu/frame';
 
 import { makeOrAdoptCanvas } from '../web';
 import { AutoSize } from './auto-size';

@@ -10,10 +10,12 @@ import {
   Pass, FlatCamera, LinearRGB, Environment,
   GeometryData, PBRMaterial, PrefilteredEnvMap,
   OrbitCamera,
-  Suspense,
-  useKeyboardState,
   makeSphereGeometry,
 } from '@use-gpu/workbench';
+import {
+  Suspense,
+  useKeyboardState,
+} from '@use-gpu/frame';
 import {
   Cursor, OrbitControls, PanControls,
 } from '@use-gpu/interact';

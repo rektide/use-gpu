@@ -3,13 +3,13 @@ import type { LiveComponent } from '@use-gpu/live';
 import type { VectorLike } from '@use-gpu/core';
 import type { TraitProps } from '@use-gpu/traits';
 
+import { yeet, memo, useContext, useOne, useMemo } from '@use-gpu/live';
 import { makeUseTrait, shouldEqual, sameShallow } from '@use-gpu/traits/live';
 import { adjustSchema, schemaToArchetype, schemaToEmitters, toCPUDims, getUniformDims } from '@use-gpu/core';
-import { yeet, memo, useContext, useOne, useMemo } from '@use-gpu/live';
+import { useShaderRef, useTransformContext, useScissorContext, LABEL_SCHEMA, LayerReconciler } from '@use-gpu/workbench';
+import { LayoutContext, useInspectHoverable } from '@use-gpu/frame';
+
 import { formatNumber } from '../util/format';
-
-import { useShaderRef, useInspectHoverable, useTransformContext, useScissorContext, LABEL_SCHEMA, LayoutContext, LayerReconciler } from '@use-gpu/workbench';
-
 import { LabelTraits } from '../traits';
 
 const {quote} = LayerReconciler;

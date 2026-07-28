@@ -1,21 +1,20 @@
 import type { LiveComponent, LiveElement } from '@use-gpu/live';
 import type { VectorLike } from '@use-gpu/core';
+import type { PointerEvent, WheelEvent } from '@use-gpu/frame';
 
 import { useProp } from '@use-gpu/traits/live';
 import { parseVec3 } from '@use-gpu/parse';
-import { useContext, useCallback, useMemo, useHooks, useState } from '@use-gpu/live';
+import { useContext, useCallback, useMemo, useHooks, useState, getRenderProp } from '@use-gpu/live';
 import { makeOrbitMatrix, clamp } from '@use-gpu/core';
 import {
-  getRenderFunc,
   useCanvasEvents,
   usePickingId,
   usePointerCapture,
-  useDerivedState,
-  useShaderRef,
   LayoutContext,
-  PointerEvent,
-  WheelEvent,
-} from '@use-gpu/workbench';
+} from '@use-gpu/frame';
+import { useShaderRef } from '@use-gpu/workbench';
+
+import { useDerivedState } from '../hooks/useDerivedState';
 
 import { matchActionBindings } from '../util/hdi';
 import { ActionMap } from '../types';
@@ -197,7 +196,7 @@ export const OrbitControls: LiveComponent<OrbitControlsProps> = (props) => {
   const id = usePickingId();
   const handlers = useCanvasEvents(-id, callbacks);
 
-  const render = getRenderFunc(props);
+  const render = getRenderProp(props);
   return [
     active ? handlers : null,
     useHooks(() => render?.(radius, bearing, pitch, target), [render, radius, bearing, pitch, target]),

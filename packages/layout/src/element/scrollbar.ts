@@ -8,7 +8,8 @@ import { useProp } from '@use-gpu/traits/live';
 import { parseColor } from '@use-gpu/parse';
 import { yeet, use, useFiberId, useMemo, useRef } from '@use-gpu/live';
 import { schemaToArchetype } from '@use-gpu/core';
-import { useInspectHoverable, UI_SCHEMA } from '@use-gpu/workbench';
+import { UI_SCHEMA } from '@use-gpu/workbench';
+import { useInspectHoverable } from '@use-gpu/frame';
 
 import { isHorizontal, memoFit } from '../lib/util';
 import { INSPECT_STYLE } from '../lib/constants';

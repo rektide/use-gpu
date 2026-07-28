@@ -3,8 +3,9 @@ import type { Font, LazyFontSource } from '@use-gpu/glyph';
 
 import { use, gather, keyed, yeet, useOne } from '@use-gpu/live';
 import { toHash } from '@use-gpu/state';
+import { Fetch } from '@use-gpu/frame';
 import { parseWeight } from '@use-gpu/parse';
-import { Fetch } from '../data/fetch';
+
 import { FontProvider } from './providers/font-provider';
 
 export type FontSource = {

@@ -2,9 +2,9 @@ import type { LC, LiveElement } from '@use-gpu/live';
 import type { XY, StorageSource, TextureSource, TypedArray, UniformType } from '@use-gpu/core';
 import type { GLTF, GLTFAccessorData, GLTFBufferData, GLTFImageData, GLTFNodeData, GLTFMeshData, GLTFMaterialData, GLTFSceneData, GLTFTextureData } from './types';
 
-import { use, keyed, gather, fence, suspend, yeet, useContext, useOne, useMemo, useState, useVersion } from '@use-gpu/live';
-
-import { Await, DeviceContext, Fetch, useRenderProp, useInspectable } from '@use-gpu/workbench';
+import { use, keyed, gather, fence, suspend, yeet, useContext, useOne, useMemo, useRenderProp, useState, useVersion } from '@use-gpu/live';
+import { Await, Fetch, useInspectable } from '@use-gpu/frame';
+import { DeviceContext } from '@use-gpu/workbench';
 import { makeDynamicTexture, makeStorageBuffer, uploadBuffer, uploadExternalTexture, toDataBounds, UNIFORM_ATTRIBUTE_SIZES, UNIFORM_ARRAY_TYPES, UNIFORM_ARRAY_DIMS } from '@use-gpu/core';
 
 import { parseBinaryGLTF, parseTextGLTF, toScene, toNode, toMesh, toMaterial } from './parse';

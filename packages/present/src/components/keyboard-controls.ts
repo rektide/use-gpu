@@ -1,7 +1,8 @@
 import type { LC } from '@use-gpu/live';
 
 import { useOne } from '@use-gpu/live';
-import { useKeyboardState } from '@use-gpu/workbench';
+import { useKeyboardState } from '@use-gpu/frame';
+
 import { usePresentContext } from '../providers/present-provider';
 
 export type KeyboardControlsProps = {

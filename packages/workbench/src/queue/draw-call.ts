@@ -10,15 +10,14 @@ import {
   uploadBuffer,
   resolve,
 } from '@use-gpu/core';
+import { useInspectable, useSuspenseContext } from '@use-gpu/frame';
 import { getBundleLabel } from '@use-gpu/shader';
-
-import { useDeviceContext } from '../providers/device-provider';
-import { useSuspenseContext } from '../providers/suspense-provider';
 
 import { useLinkedShader } from '../hooks/useLinkedShader';
 import { usePipelineLayout } from '../hooks/usePipelineLayout';
 import { RenderShader, useRenderPipelineAsync } from '../hooks/useRenderPipeline';
-import { useInspectable } from '../hooks/useInspectable'
+
+import { useDeviceContext } from '../providers/device-provider';
 
 export type DrawCallProps = {
   pipeline?: Update<GPURenderPipelineDescriptor>,

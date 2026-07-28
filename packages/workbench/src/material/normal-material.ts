@@ -1,18 +1,16 @@
 import type { LC, LiveElement } from '@use-gpu/live';
 import type { ShaderSource } from '@use-gpu/shader';
 
-import { provide, yeet, useMemo } from '@use-gpu/live';
+import { provide, yeet, useMemo, getRenderProp } from '@use-gpu/live';
+import { QueueReconciler } from '@use-gpu/frame';
 
 import { useShader, useNoShader } from '../hooks/useShader';
 import { MaterialContext } from '../providers/material-provider';
-import { QueueReconciler } from '../reconcilers/index';
 
 import { getNormalMapSurface } from '@use-gpu/wgsl/instance/surface/normal-map-surface.wgsl';
 import { getSolidSurface } from '@use-gpu/wgsl/instance/surface/solid-surface.wgsl';
 import { getNormalFragment } from '@use-gpu/wgsl/instance/fragment/normal.wgsl';
 import { getColor } from '@use-gpu/wgsl/mask/color.wgsl';
-
-import { getRenderFunc } from '../hooks/useRenderProp';
 
 const {signal} = QueueReconciler;
 
@@ -49,7 +47,7 @@ export const NormalMaterial: LC<NormalMaterialProps> = (props: NormalMaterialPro
     },
   }), [getSurface, getLight, getFragment]);
 
-  const render = getRenderFunc(props);
+  const render = getRenderProp(props);
   const view = render ? render(context) : children;
   return render ?? children ? provide(MaterialContext, context, [signal(), view]) : yeet(context);
 };

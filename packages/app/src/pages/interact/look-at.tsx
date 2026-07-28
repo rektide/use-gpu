@@ -4,10 +4,11 @@ import type { GPUGeometry } from '@use-gpu/core';
 import React, { Gather } from '@use-gpu/live';
 import { vec3 } from 'gl-matrix';
 
+import { EaseToTarget, EaseType } from '@use-gpu/frame';
 import {
   Pass, LinearRGB,
   GeometryData, PBRMaterial,
-  OrbitCamera, EaseToTarget, LookAt, EaseType,
+  OrbitCamera, LookAt,
   AxisHelper, Environment, AmbientLight,
 
   makeBoxGeometry, makePlaneGeometry,

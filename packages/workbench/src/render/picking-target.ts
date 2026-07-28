@@ -26,8 +26,7 @@ import {
   TEXTURE_ARRAY_TYPES,
   seq,
 } from '@use-gpu/core';
-
-import { QueueReconciler } from '../reconcilers/index';
+import { QueueReconciler } from '@use-gpu/frame';
 
 const {quote} = QueueReconciler;
 
@@ -134,6 +133,7 @@ export const PickingTarget: LiveComponent<PickingProps> = (props: PickingProps) 
       const offset = (itemsPerRow * ys + xs) * dimsPerItem;
 
       const index = seq(dimsPerItem).map(i => (captured as TypedArray)[offset + i]);
+      
       return index;
     };
 

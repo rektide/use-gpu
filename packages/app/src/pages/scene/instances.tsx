@@ -6,13 +6,16 @@ import { vec3 } from 'gl-matrix';
 import { seq } from '@use-gpu/core';
 
 import {
-  Pass, Animate, LinearRGB,
+  Pass, LinearRGB,
   GeometryData, PBRMaterial, ImageTexture,
   OrbitCamera,
   PointLight, AmbientLight,
 
   makeBoxGeometry,
 } from '@use-gpu/workbench';
+import {
+  Animate
+} from '@use-gpu/frame';
 import {
   Cursor, OrbitControls,
 } from '@use-gpu/interact';

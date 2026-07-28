@@ -3,8 +3,7 @@ import type { LightEnv, Renderable } from '../pass';
 
 import { keyed, memo, useMemo } from '@use-gpu/live';
 import { makeDepthStencilAttachments } from '@use-gpu/core';
-
-import { useInspectable } from '../hooks/useInspectable'
+import { useInspectable } from '@use-gpu/frame';
 
 import { SHADOW_FORMAT } from '../render/light/light-data';
 

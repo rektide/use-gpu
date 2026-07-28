@@ -1,13 +1,11 @@
 import type { LC, LiveElement } from '@use-gpu/live';
 import type { ShaderSource } from '@use-gpu/shader';
 
-import { yeet, provide, useMemo } from '@use-gpu/live';
+import { yeet, provide, useMemo, getRenderProp } from '@use-gpu/live';
+import { QueueReconciler } from '@use-gpu/frame';
 
-import { getRenderFunc } from '../hooks/useRenderProp';
 import { useShader } from '../hooks/useShader';
 import { useShaderRef } from '../hooks/useShaderRef';
-
-import { QueueReconciler } from '../reconcilers/index';
 
 import { MaterialContext, useMaterialContext } from '../providers/material-provider';
 
@@ -47,7 +45,7 @@ export const FresnelMaterialEffect: LC<FresnelMaterialEffectProps> = (props: Fre
     },
   }), [boundSurface, material]);
 
-  const render = getRenderFunc(props);
+  const render = getRenderProp(props);
   const view = render ? render(context) : children;
   return render ?? children ? provide(MaterialContext, context, [signal(), view]) : yeet(context);
 }

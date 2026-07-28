@@ -3,9 +3,10 @@ import type { LC, LiveElement } from '@use-gpu/live';
 import type { DataBoundingBox } from '@use-gpu/core';
 import type { ShaderModule, TextureSource } from '@use-gpu/shader';
 
-import { Gather, useMemo } from '@use-gpu/live';
+import { Gather, useMemo, useRenderProp } from '@use-gpu/live';
 import { chainTo, wgsl, f32 } from '@use-gpu/shader/wgsl';
-import { Fetch, ImageTexture, PointLayerProps, useRenderProp, getShader, useShader } from '@use-gpu/workbench';
+import { Fetch } from '@use-gpu/frame';
+import { ImageTexture, PointLayerProps, getShader, useShader } from '@use-gpu/workbench';
 
 const makeValueMapper = (precision: number) => wgsl`
 @link fn getIntTexture(ij: vec2<u32>, level: u32) -> vec4<u32>;

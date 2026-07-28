@@ -2,6 +2,8 @@
 
 echo '▶︎▶︎ @use-gpu/core';
 yarn publish --ignore-scripts --access public build/packages/core
+echo '▶︎▶︎ @use-gpu/frame';
+yarn publish --ignore-scripts --access public build/packages/frame
 echo '▶︎▶︎ @use-gpu/glsl-loader';
 yarn publish --ignore-scripts --access public build/packages/glsl-loader
 echo '▶︎▶︎ @use-gpu/gltf';

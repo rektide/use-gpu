@@ -1,9 +1,9 @@
 import type { LC, LiveElement } from '@use-gpu/live';
 
-import { extend, mutate, fence, useCallback, useDouble, useOne } from '@use-gpu/live';
+import { extend, mutate, fence, useCallback, useDouble, useOne, getRenderProp } from '@use-gpu/live';
+
 import { useTimeContext } from '../providers/time-provider';
 import { useAnimationFrame, useNoAnimationFrame } from '../providers/loop-provider';
-import { getRenderFunc } from '../hooks/useRenderProp';
 
 export type ClockProps = {
   prop?: string,
@@ -26,7 +26,7 @@ export const Clock: LC<ClockProps> = (props: ClockProps) => {
     children,
   } = props;
 
-  const render = getRenderFunc(props);
+  const render = getRenderProp(props);
   const [swapValues] = useDouble(() => ({[prop]: 0}), [prop]);
   const [swapElements] = useDouble(() => children && !render ? extend(children, swapValues()) : null, [children, swapValues]);
 

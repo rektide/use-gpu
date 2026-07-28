@@ -4,8 +4,9 @@ import React from '@use-gpu/live';
 
 import {
   Pass, FlatCamera,
-  Animate, LinearRGB,
+  LinearRGB,
 } from '@use-gpu/workbench';
+import { Animate } from '@use-gpu/frame';
 import { Cursor, PanControls } from '@use-gpu/interact';
 import {
   Plot, Cartesian, Axis, Point, Line, Arrow, Face, Transform, Polygon, Label,

@@ -8,7 +8,8 @@ import { Hook } from './types';
 import { bustFiberMemo, getArgCount } from './fiber';
 import { getCurrentFiber } from './current';
 import { isSameDependencies, incrementVersion } from './util';
-import { formatNode } from './debug';
+import { formatNode, formatValue } from './debug';
+import { yeet } from './builtin';
 
 const NOP = () => {};
 const NO_DEPS = [] as any[];
@@ -739,6 +740,11 @@ export const makeResourceTag = () => {
   }
 }
 
+export type RenderProps<T extends any[]> = {
+  render?: (...t: T) => LiveElement,
+  children?: (...t: T) => LiveElement,
+};
+
 export type MaybeRenderProps<T extends any[]> = {
   render?: (...t: T) => LiveElement,
   children?: LiveElement | ((...t: T) => LiveElement),
@@ -749,4 +755,20 @@ export const getRenderProp = <T extends any[]>(props: MaybeRenderProps<T>): Rend
   if (typeof children === 'function') return children;
   if (render) return render;
   return null;
+};
+
+export const useRenderProp = <T extends any[]>(props: RenderProps<T>, ...args: T): LiveElement => {
+  const call = getRenderProp(props);
+  if (!call && props.children)  throw new Error(`Expected render function as children, got: ${formatValue(props.children)}`);
+
+  const rendered = call ? useHooks(() => call(...args), [call, ...args]) : (useNoHooks(), null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const returned = !call ? useMemo(() => yeet(...args), args) : (useNoMemo(), null);
+
+  return call ? rendered : returned;
+};
+
+export const useNoRenderProp = () => {
+  useNoHooks();
+  useNoMemo();
 };

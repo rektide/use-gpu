@@ -1,7 +1,8 @@
 import type { VirtualDraw } from '../pass/types';
 import { use, useHooks, useNoHooks } from '@use-gpu/live';
 
-import { useInspectHoverable } from '../hooks/useInspectable';
+import { useInspectHoverable } from '@use-gpu/frame';
+
 import { useVariantContext } from '../providers/pass-provider';
 import { PassReconciler } from '../reconcilers/index';
 

@@ -1,12 +1,10 @@
 import type { LiveComponent, LiveElement } from '@use-gpu/live';
+import type { PointerEvent, WheelEvent } from '@use-gpu/frame';
 
 import { lerp } from '@use-gpu/core';
-import { useCallback, useContext, useHooks, useMemo, useOne, useRef, useState } from '@use-gpu/live';
-import { matchActionBindings } from '../util/hdi';
-import { ActionMap } from '../types';
+import { useCallback, useContext, useHooks, useMemo, useOne, useRef, useState, getRenderProp } from '@use-gpu/live';
 
 import {
-  getRenderFunc,
   useCanvasEvents,
   usePickingId,
   usePointerCapture,
@@ -15,8 +13,10 @@ import {
   usePerFrame, useNoPerFrame,
   useTimeContext, useNoTimeContext,
   LayoutContext,
-  PointerEvent, WheelEvent,
-} from '@use-gpu/workbench';
+} from '@use-gpu/frame';
+
+import { matchActionBindings } from '../util/hdi';
+import { ActionMap } from '../types';
 
 const SOFT_LERP = 0.35;
 const EASE_LERP = 0.05;
@@ -327,7 +327,7 @@ export const PanControls: LiveComponent<PanControlsProps> = (props) => {
   const id = usePickingId();
   const handlers = useCanvasEvents(-id, callbacks);
 
-  const render = getRenderFunc(props);
+  const render = getRenderProp(props);
   return [
     active ? handlers : null,
     useHooks(() => render ? render(panX, panY, zoom, x, y) : null, [panX, panY, zoom, x, y, render]),

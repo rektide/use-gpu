@@ -2,10 +2,11 @@ import type { LC, LiveElement } from '@use-gpu/live';
 import type { TextureSource, TextureTarget } from '@use-gpu/core';
 import type { ShaderSource, ShaderModule } from '@use-gpu/shader';
 
-import { memo, gather, yeet, use, useMemo, useOne, useHooks, useNoHooks } from '@use-gpu/live';
+import { memo, gather, yeet, use, useMemo, useOne, useHooks, useNoHooks, getRenderProp } from '@use-gpu/live';
 import { makeAtlas, clamp, lerp } from '@use-gpu/core';
+import { Queue, Suspense, useInspectable } from '@use-gpu/frame';
+
 import { DebugAtlas } from '../text/debug-atlas';
-import { Queue } from '../queue/queue';
 import { Dispatch } from '../queue/dispatch';
 import { Compute } from '../compute/compute';
 import { TextureBuffer } from '../compute/texture-buffer';
@@ -13,9 +14,6 @@ import { useShader, getShader } from '../hooks/useShader';
 import { useDerivedSource, getDerivedSource } from '../hooks/useDerivedSource';
 import { useRawSource } from '../hooks/useRawSource';
 import { useScratchSource } from '../hooks/useScratchSource';
-import { useInspectable } from '../hooks/useInspectable';
-import { getRenderFunc } from '../hooks/useRenderProp';
-import { Suspense } from '../providers/suspense-provider';
 import { PassReconciler } from '../reconcilers/index';
 
 import { pmremInit } from '@use-gpu/wgsl/pmrem/pmrem-init.wgsl';
@@ -90,7 +88,7 @@ export const PrefilteredEnvMap: LC<PrefilteredEnvMapProps> = memo((props: Prefil
     debugAtlas = false,
   } = props;
 
-  const render = getRenderFunc(props);
+  const render = getRenderProp(props);
   if (!texture) return useHooks(() => render ? render(null, null) : yeet(null), [render]);
   useNoHooks();
 

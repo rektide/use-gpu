@@ -6,7 +6,8 @@ import { makeUseTrait, shouldEqual, sameShallow } from '@use-gpu/traits/live';
 import { adjustSchema, schemaToArchetype, schemaToAttributes, toCPUDims, getTensorLength, getUniformDims } from '@use-gpu/core';
 import { yeet, memo, useOne } from '@use-gpu/live';
 
-import { useInspectHoverable, useMaterialContext, useTransformContext, useScissorContext, POINT_SCHEMA, LayerReconciler } from '@use-gpu/workbench';
+import { useMaterialContext, useTransformContext, useScissorContext, POINT_SCHEMA, LayerReconciler } from '@use-gpu/workbench';
+import { useInspectHoverable } from '@use-gpu/frame';
 
 import { PointTraits } from '../traits';
 

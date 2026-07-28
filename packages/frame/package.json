@@ -1,0 +1,26 @@
+{
+  "name": "@use-gpu/frame",
+  "version": "0.20.0",
+  "main": "src/index.ts",
+  "author": "Steven Wittens <steven@acko.net>",
+  "module": true,
+  "license": "MIT",
+  "dependencies": {
+    "@use-gpu/core": "^0.20.0",
+    "@use-gpu/live": "^0.20.0",
+    "@use-gpu/state": "^0.20.0"
+  },
+  "scripts": {
+    "build": "NPM_PACKAGE=frame ../../scripts/build-mjs-cjs.sh",
+    "test": "MODULE_ENV=cjs jest --watch",
+    "lint": "eslint src",
+    "coverage": "echo 'jest --collect-coverage' disabled",
+    "types": "tsc --noEmit",
+    "types:watch": "yarn run types -- --watch"
+  },
+  "keywords": [
+    "use-gpu",
+    "use-gpu-components"
+  ],
+  "sideEffects": false
+}

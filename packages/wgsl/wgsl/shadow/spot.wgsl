@@ -26,7 +26,7 @@ use '@use-gpu/wgsl/use/types'::{ Light, SurfaceFragment };
   let size = (light.shadowUV.zw - light.shadowUV.xy) * SHADOW_PAGE;
 
   let res = f32(blur) / (2.0 * size);
-  let uvm = clamp(pos.xy / abs(pos.z) * light.opts.z * .5 + .5, vec2<f32>(res), vec2<f32>(1.0 - res));
+  let uvm = clamp(pos.xy / z * light.opts.z * .5 + .5, vec2<f32>(res), vec2<f32>(1.0 - res));
   let uv = mix(light.shadowUV.xy, light.shadowUV.zw, uvm);
 
   var s = 0.0;

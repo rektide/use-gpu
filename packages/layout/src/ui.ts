@@ -7,9 +7,10 @@ import {
   useAggregator,
   SDFFontProvider,
   SDFRectangles,
-  QueueReconciler, LayerReconciler,
+  LayerReconciler,
   UI_SCHEMA,
 } from '@use-gpu/workbench';
+import { QueueReconciler } from '@use-gpu/frame';
 import { use, keyed, wrap, fragment, gather, unquote, useMemo } from '@use-gpu/live';
 import { mixBits53, hashBits53, getObjectKey } from '@use-gpu/state';
 import { getBundleKey } from '@use-gpu/shader';

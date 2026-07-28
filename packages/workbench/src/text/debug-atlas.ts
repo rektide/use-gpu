@@ -6,7 +6,7 @@ import { useShader, useLambdaSource } from '@use-gpu/workbench';
 
 import { useFontDebug } from './providers/font-provider';
 import { useSDFFontContext, useNoSDFFontContext } from './providers/sdf-font-provider';
-import { useLayoutContext } from '../providers/layout-provider';
+import { useLayoutContext } from '@use-gpu/frame';
 
 //LOGGING.fiber = true;
 

@@ -3,11 +3,11 @@ import type { UseGPURenderContext } from '@use-gpu/core';
 
 import { yeet, memo, useMemo, useOne } from '@use-gpu/live';
 import { proxy } from '@use-gpu/core';
+import { QueueReconciler } from '@use-gpu/frame';
 
 import { useDeviceContext } from '../providers/device-provider';
 import { useRenderContext } from '../providers/render-provider';
 import { usePassContext } from '../providers/pass-provider';
-import { QueueReconciler } from '../reconcilers/index';
 
 import { getMultiViewShader, getDisplayShader } from '../hooks/useDisplayShader';
 import { useCopySample } from '../render/copy/value-copy';

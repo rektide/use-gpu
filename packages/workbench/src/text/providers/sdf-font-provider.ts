@@ -7,15 +7,14 @@ import type { Alignment } from '../types';
 import { provide, memo, yeet, useContext, useNoContext, useFiberId, useMemo, useOne, makeContext, incrementVersion } from '@use-gpu/live';
 import { glyphToSDF, rgbaToSDF, padRectangle } from '@use-gpu/glyph';
 import { makeAtlas, makeAtlasSource, resizeTextureSource, uploadAtlasMapping, updateMipTextureChain } from '@use-gpu/core';
+import { QueueReconciler, useInspectable } from '@use-gpu/frame';
 import { scrambleBits53, mixBits53 } from '@use-gpu/state';
 
 import { getShader } from '../../hooks/useShader';
-import { useInspectable } from '../../hooks/useInspectable'
 
 import { makeInlineCursor } from '../cursor';
 import { DebugContext } from '../../providers/debug-provider';
 import { DeviceContext } from '../../providers/device-provider';
-import { QueueReconciler } from '../../reconcilers/index';
 
 import { FontContext } from './font-provider';
 

@@ -3,7 +3,8 @@ import type { XY } from '@use-gpu/core';
 
 import { proxy } from '@use-gpu/core';
 import { use, memo, useMemo, useOne, useResource } from '@use-gpu/live';
-import { EventProvider, useRenderContext } from '@use-gpu/workbench';
+import { EventProvider, useRenderContext } from '@use-gpu/frame';
+import { usePickingContext } from '@use-gpu/workbench';
 
 import { DOM_EVENT_PROPS } from './dom-props';
 
@@ -146,7 +147,11 @@ export const DOMEvents: LiveComponent<DOMEventsProps> = memo((props: DOMEventsPr
   useHandler(subscribeEvent, 'touchMove', handlePreventDefault);
   useHandler(subscribeEvent, 'contextMenu', handlePreventDefault);
 
-  return use(EventProvider, {subscribeEvent, pointerLock, children});
+  // Read ID from picking buffer
+  const pickingContext = usePickingContext();
+  const pickPoint = pickingContext?.samplePoint;
+
+  return use(EventProvider, {subscribeEvent, pickPoint, pointerLock, children});
 }, 'DOMEvents');
 
 const useHandler = (subscribe: ArrowFunction, type: string, handler: ArrowFunction) => {

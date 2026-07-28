@@ -4,11 +4,13 @@ import type { ShaderSource } from '@use-gpu/shader';
 
 import React from '@use-gpu/live';
 import {
-  Fetch,
   Data,
   ValueShader,
   PointLayer,
 } from '@use-gpu/workbench';
+import {
+  Fetch,
+} from '@use-gpu/frame';
 import { bv2rgb } from './bv2rgb.wgsl';
 
 

@@ -1,6 +1,6 @@
 import type { LiveComponent } from '@use-gpu/live';
 
-import { useTimeContext } from '@use-gpu/workbench';
+import { useTimeContext } from '@use-gpu/frame';
 import { memo, useOne, useResource } from '@use-gpu/live';
 
 export type FPSCounterProps = {

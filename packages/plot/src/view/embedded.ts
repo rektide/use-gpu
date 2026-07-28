@@ -2,8 +2,9 @@ import type { LiveComponent, PropsWithChildren } from '@use-gpu/live';
 import type { Rectangle } from '@use-gpu/core';
 
 import { provide, wrap, useContext, useNoContext, useMemo } from '@use-gpu/live';
+import { LayoutContext } from '@use-gpu/frame';
 import {
-  TransformContext, LayoutContext,
+  TransformContext,
   useShaderRef, useShader, useCombinedTransform,
 } from '@use-gpu/workbench';
 

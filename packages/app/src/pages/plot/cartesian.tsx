@@ -7,9 +7,11 @@ import {
   Pass,
   OrbitCamera,
   Environment,
-  Animate,
   LinearRGB,
 } from '@use-gpu/workbench';
+import {
+  Animate,
+} from '@use-gpu/frame';
 import {
   Cursor, OrbitControls,
 } from '@use-gpu/interact';

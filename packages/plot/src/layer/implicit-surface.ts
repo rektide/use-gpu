@@ -4,7 +4,8 @@ import type { TraitProps } from '@use-gpu/traits';
 
 import { memo, use } from '@use-gpu/live';
 import { makeUseTrait, shouldEqual, sameShallow } from '@use-gpu/traits/live';
-import { useRawTensorSource, useNoRawTensorSource, useInspectHoverable, DualContourLayer } from '@use-gpu/workbench';
+import { useRawTensorSource, useNoRawTensorSource, DualContourLayer } from '@use-gpu/workbench';
+import { useInspectHoverable } from '@use-gpu/frame';
 
 import { useRangeContext, useNoRangeContext } from '../providers/range-provider';
 import { ImplicitSurfaceTraits } from '../traits';

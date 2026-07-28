@@ -10,9 +10,12 @@ import {
   OrbitCamera,
   AmbientLight, PointLight,
   PBRMaterial, GeometryData,
-  Animate, DebugProvider, Environment,
+  DebugProvider, Environment,
   makePlaneGeometry,
 } from '@use-gpu/workbench';
+import {
+  Animate,
+} from '@use-gpu/frame';
 import {
   Cursor, OrbitControls,
 } from '@use-gpu/interact';

@@ -1,8 +1,8 @@
 import type { LC, LiveElement } from '@use-gpu/live';
 import type { MouseState } from '@use-gpu/workbench';
 
-import { useVersion } from '@use-gpu/live';
-import { useRenderProp, useMouseState } from '@use-gpu/workbench';
+import { useRenderProp, useVersion } from '@use-gpu/live';
+import { useMouseState } from '@use-gpu/frame';
 
 export type MouseProps = {
   move?: boolean,

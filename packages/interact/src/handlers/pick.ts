@@ -1,6 +1,6 @@
 import type { LiveComponent, LiveElement } from '@use-gpu/live';
-import { extend, useMemo, useHooks, useState } from '@use-gpu/live';
-import { PointerEvent, usePickingId, useNoPickingId, usePointerCapture, useCanvasEvents, getRenderFunc } from '@use-gpu/workbench';
+import { extend, useMemo, useHooks, useState, getRenderProp } from '@use-gpu/live';
+import { PointerEvent, usePickingId, useNoPickingId, usePointerCapture, useCanvasEvents } from '@use-gpu/frame';
 
 export type PickState = {
   id: number,
@@ -107,7 +107,7 @@ export const Pick: LiveComponent<PickProps> = (props: PickProps) => {
     [id, index, hovered, pressed]
   );
 
-  const render = getRenderFunc(props);
+  const render = getRenderProp(props);
 
   return useHooks(() =>
     [handlers, render ? render(value) : (children ? extend(children as LiveElement, {id}) : null)],

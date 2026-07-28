@@ -3,7 +3,8 @@ import type { LC, RefObject, PropsWithChildren } from '@use-gpu/live';
 import React, { useRef } from '@use-gpu/live';
 import { wgsl } from '@use-gpu/shader/wgsl';
 
-import { Pass, LinearRGB, FullScreen, QueueReconciler } from '@use-gpu/workbench';
+import { Pass, LinearRGB, FullScreen } from '@use-gpu/workbench';
+import { QueueReconciler } from '@use-gpu/frame';
 import { Cursor, PanControls } from '@use-gpu/interact';
 
 import { InfoBox } from '../../ui/info-box';

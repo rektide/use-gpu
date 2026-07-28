@@ -7,6 +7,7 @@
     { "path": "../parse" },
     { "path": "../traits" },
     { "path": "../core" },
+    { "path": "../frame" },
     { "path": "../shader" },
     { "path": "../glyph" },
     { "path": "../webgpu" },

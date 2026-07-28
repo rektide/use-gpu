@@ -3,7 +3,7 @@ import type { ColorSpace, DataTexture } from '@use-gpu/core';
 
 import { use, useCallback } from '@use-gpu/live';
 import { patch } from '@use-gpu/state';
-import { Fetch, FetchAPIOptions } from './fetch';
+import { Fetch, FetchAPIOptions } from '@use-gpu/frame';
 
 import { parseHDR } from '../codec/hdr';
 import { parseRGBM16 } from '../codec/rgbm16';

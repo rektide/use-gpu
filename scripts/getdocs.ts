@@ -17,6 +17,7 @@ try {
 
 let packages = [
   'core',
+  'frame',
   'gltf',
   'glyph',
   'inspect',

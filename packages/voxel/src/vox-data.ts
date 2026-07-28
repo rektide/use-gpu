@@ -2,9 +2,10 @@ import type { LC, LiveElement } from '@use-gpu/live';
 import type { XY, TextureSource } from '@use-gpu/core';
 import type { Vox, VoxShape } from './types';
 
-import { gather, use, useMemo } from '@use-gpu/live';
+import { gather, use, useMemo, useRenderProp } from '@use-gpu/live';
 import { makeTexture, uploadDataTexture } from '@use-gpu/core';
-import { useDeviceContext, useRenderProp, useRawSource, Fetch } from '@use-gpu/workbench';
+import { useDeviceContext, useRawSource } from '@use-gpu/workbench';
+import { Fetch } from '@use-gpu/frame';
 
 import { parseVox, getMipShape } from './lib/vox';
 

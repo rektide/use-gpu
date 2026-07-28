@@ -3,10 +3,10 @@ import type { ArcLengthMap, VectorLike, VectorLikes } from '@use-gpu/core';
 import type { Ease, EaseType, Keyframe, Lerpable, LerpableRecord, Spline, Tracks, TrackTypes } from './types';
 
 import { bezierEase, clamp, makeArcLengthMap, queryArcLengthMap } from '@use-gpu/core';
-import { extend, mutate, fence, useCallback, useDouble, useMemo, useOne } from '@use-gpu/live';
+import { extend, mutate, fence, useCallback, useDouble, useMemo, useOne, getRenderProp } from '@use-gpu/live';
+
 import { useTimeContext } from '../providers/time-provider';
 import { useAnimationFrame, useNoAnimationFrame } from '../providers/loop-provider';
-import { getRenderFunc } from '../hooks/useRenderProp';
 
 import { EaseTypes, cloneLerpable } from './interpolate';
 
@@ -138,7 +138,7 @@ export const Animate: LC<AnimateProps<any>> = <T extends Lerpable | LerpableReco
     return tracks.reduce((length, keyframes) => Math.max(length, keyframes[keyframes.length - 1].time), 0)
   }, [script, duration]);
 
-  const render = getRenderFunc(props);
+  const render = getRenderProp(props);
 
   // To avoid garbage collection, make a double-buffered value object with copies of all values
   const [swapValues] = useDouble(() => mapValues(script, keyframes => cloneLerpable(keyframes[0].value)), Object.keys(script));

@@ -19,6 +19,7 @@
     { "path": "./packages/wgsl-loader" },
     { "path": "./packages/react" },
     { "path": "./packages/glyph" },
+    { "path": "./packages/frame" },
     { "path": "./packages/workbench" },
     { "path": "./packages/scene" },
     { "path": "./packages/webgpu" },

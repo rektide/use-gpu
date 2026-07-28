@@ -3,11 +3,9 @@ import type { DataTexture, TextureSource } from '@use-gpu/core';
 
 import { yeet, useOne, useMemo, useNoMemo, useContext, useHooks, incrementVersion } from '@use-gpu/live';
 import { countMips, makeRawTexture, uploadDataTexture, updateMipTextureChain, updateMipArrayTextureChain } from '@use-gpu/core';
+import { QueueReconciler, useAnimationFrame, useNoAnimationFrame, useInspectable } from '@use-gpu/frame';
 
-import { useInspectable } from '../hooks/useInspectable';
 import { DeviceContext } from '../providers/device-provider';
-import { useAnimationFrame, useNoAnimationFrame } from '../providers/loop-provider';
-import { QueueReconciler } from '../reconcilers/index';
 
 const {signal} = QueueReconciler;
 

@@ -1,16 +1,14 @@
 import type { LiveComponent, LiveElement, PropsWithChildren } from '@use-gpu/live';
 import type { ColorSpace, TextureSource, TextureTarget } from '@use-gpu/core';
 
-import { provide, yeet, fence, useContext, useMemo } from '@use-gpu/live';
-import { seq, getTextureSampleType } from '@use-gpu/core';
+import { provide, yeet, fence, useContext, useMemo, getRenderProp } from '@use-gpu/live';
+import { seq, getTextureSampleType, makeStorageTexture } from '@use-gpu/core';
+import { useInspectable } from '@use-gpu/frame';
+
 import { PRESENTATION_FORMAT, COLOR_SPACE } from '../constants';
 import { RenderContext } from '../providers/render-provider';
 import { DeviceContext } from '../providers/device-provider';
 import { ComputeContext } from '../providers/compute-provider';
-import { getRenderFunc } from '../hooks/useRenderProp';
-import { useInspectable } from '../hooks/useInspectable';
-
-import { makeStorageTexture } from '@use-gpu/core';
 
 const DEFAULT_SAMPLER: Partial<GPUSamplerDescriptor> = {};
 
@@ -161,7 +159,7 @@ export const TextureBuffer: LiveComponent<TextureBufferProps> = (props: TextureB
     },
   });
 
-  const render = getRenderFunc(props);
+  const render = getRenderProp(props);
   if (!(render ?? children)) return yeet(source);
 
   const content = render ? render(source) : children;

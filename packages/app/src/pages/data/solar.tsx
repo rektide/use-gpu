@@ -6,8 +6,10 @@ import React from '@use-gpu/live';
 import {
   Pass, LinearRGB,
   OrbitCamera, FlatCamera,
-  Clock,
 } from '@use-gpu/workbench';
+import {
+  Clock,
+} from '@use-gpu/frame';
 import {
   Cursor, OrbitControls,
 } from '@use-gpu/interact';

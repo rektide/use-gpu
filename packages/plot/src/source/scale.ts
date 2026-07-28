@@ -4,9 +4,8 @@ import type { TraitProps } from '@use-gpu/traits';
 
 import { makeUseTrait, combine, trait, shouldEqual, sameShallow } from '@use-gpu/traits/live';
 import { parsePosition } from '@use-gpu/parse';
-import { memo, yeet, provide, useMemo, useNoMemo } from '@use-gpu/live';
+import { memo, yeet, provide, useMemo, useNoMemo, getRenderProp } from '@use-gpu/live';
 import { toTensorArray, fillNumberArray } from '@use-gpu/core';
-import { getRenderFunc } from '@use-gpu/workbench';
 
 import { useDataContext, DataContext } from '../providers/data-provider';
 import { useRangeContext } from '../providers/range-provider';
@@ -65,7 +64,7 @@ export const Scale: LiveComponent<ScaleProps> = memo((props: ScaleProps) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [version, origin]);
 
-  const render = getRenderFunc(props);
+  const render = getRenderProp(props);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const tensors = useMemo(() => ({positions, values}), [positions, version]);

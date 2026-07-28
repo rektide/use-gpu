@@ -1,8 +1,9 @@
 import type { LC, LiveElement, PropsWithChildren, ArrowFunction } from '@use-gpu/live';
 
 import { memo, gather, unquote, useMemo, useRef, useResource, useState } from '@use-gpu/live';
+import { QueueReconciler } from '@use-gpu/frame';
+
 import { useDeviceContext } from '../providers/device-provider';
-import { QueueReconciler } from '../reconcilers/index';
 
 const {reconcile, quote} = QueueReconciler;
 

@@ -3,9 +3,8 @@ import type { VectorLike } from '@use-gpu/core';
 
 import { useProp } from '@use-gpu/traits/live';
 import { parseVec3 } from '@use-gpu/parse';
-import { useMemo } from '@use-gpu/live';
+import { useMemo, useRenderProp } from '@use-gpu/live';
 
-import { useRenderProp } from '../hooks/useRenderProp';
 import { OrbitCameraProps } from './orbit-camera';
 
 import { vec3 } from 'gl-matrix';

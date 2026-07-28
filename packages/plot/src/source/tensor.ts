@@ -1,7 +1,7 @@
 import type { LiveComponent, LiveElement } from '@use-gpu/live';
 import type { ElementType, TensorArray, VectorLike, Emitter, UniformType } from '@use-gpu/core';
 
-import { provide, yeet, memo, useOne, useMemo, useNoMemo } from '@use-gpu/live';
+import { provide, yeet, memo, useOne, useMemo, useNoMemo, getRenderProp } from '@use-gpu/live';
 import {
   seq,
   makeTensorArray,
@@ -14,8 +14,8 @@ import { shouldEqual, sameShallow } from '@use-gpu/traits/live';
 import {
   useTimeContext, useNoTimeContext,
   useAnimationFrame, useNoAnimationFrame,
-  useBufferedSize, getRenderFunc,
-} from '@use-gpu/workbench';
+} from '@use-gpu/frame';
+import { useBufferedSize } from '@use-gpu/workbench';
 
 import { useDataContext, DataContext } from '../providers/data-provider';
 import zipObject from 'lodash/zipObject.js';
@@ -127,7 +127,7 @@ export const Tensor: LiveComponent<TensorProps<unknown & (string | string[])>> =
     value = refresh();
   }
 
-  const render = getRenderFunc(props);
+  const render = getRenderProp(props);
 
   const dataContext = useDataContext();
 

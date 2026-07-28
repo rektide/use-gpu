@@ -2,14 +2,13 @@ import type { LiveComponent, LiveElement } from '@use-gpu/live';
 import type { TextureSource, LambdaSource, Lazy } from '@use-gpu/core';
 import type { ShaderSource, ShaderModule } from '@use-gpu/shader';
 
-import { useMemo } from '@use-gpu/live';
+import { useMemo, useRenderProp } from '@use-gpu/live';
 import { bundleToAttributes } from '@use-gpu/shader/wgsl';
 
 import { useShaderRefs } from '../hooks/useShaderRef';
 import { useLambdaSource } from '../hooks/useLambdaSource';
 import { getDerivedSource } from '../hooks/useDerivedSource';
 import { getShader } from '../hooks/useShader';
-import { useRenderProp } from '../hooks/useRenderProp';
 
 export type TextureShaderProps = {
   texture: TextureSource,

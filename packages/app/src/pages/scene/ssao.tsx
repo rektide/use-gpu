@@ -9,10 +9,12 @@ import {
   Loop, Pass, LinearRGB,
   GeometryData, PBRMaterial, ImageTexture, AmbientLight,
   OrbitCamera, Environment,
-  EaseToTarget,
-  DebugProvider, PrintLayer, PrintHelper, useKeyboardState,
+  DebugProvider, PrintLayer, PrintHelper,
   makeBoxGeometry, makePlaneGeometry, makeSphereGeometry,
 } from '@use-gpu/workbench';
+import {
+  EaseToTarget, useKeyboardState,
+} from '@use-gpu/frame';
 import {
   Cursor, OrbitControls,
 } from '@use-gpu/interact';

@@ -7,9 +7,12 @@ import {
   LinearRGB, Pass,
   OrbitCamera,
   DirectionalLight, PointLight, AmbientLight,
-  PBRMaterial, EaseToTarget,
+  PBRMaterial,
   GeometryData, makeSphereGeometry,
 } from '@use-gpu/workbench';
+import {
+  EaseToTarget
+} from '@use-gpu/frame';
 import {
   Cursor, OrbitControls,
 } from '@use-gpu/interact';

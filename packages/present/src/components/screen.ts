@@ -3,7 +3,8 @@ import type { ColorLike, TextureSource } from '@use-gpu/core';
 import type { ParsedEffect } from '../types';
 
 import { memo, useOne, useMemo } from '@use-gpu/live';
-import { useDraw, useShader, useCombinedTransform, useLayoutContext, usePipelineOptions, useShaderRef } from '@use-gpu/workbench';
+import { useDraw, useShader, useCombinedTransform, usePipelineOptions, useShaderRef } from '@use-gpu/workbench';
+import { useLayoutContext } from '@use-gpu/frame';
 import { getBundleKey } from '@use-gpu/shader/wgsl';
 
 import { usePresentTransition } from '../hooks';

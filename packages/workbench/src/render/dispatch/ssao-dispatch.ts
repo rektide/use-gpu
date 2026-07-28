@@ -3,9 +3,9 @@ import type { OffscreenTarget, UseGPURenderContext } from '@use-gpu/core';
 
 import { yeet, useMemo, useOne, useRef } from '@use-gpu/live';
 import { chainTo } from '@use-gpu/shader/wgsl';
+import { useKeyboardState, useMouseState } from '@use-gpu/frame';
 
 import { usePassContext } from '../../providers/pass-provider';
-import { useKeyboardState, useMouseState } from '../../providers/event-provider';
 
 import { useTextureAccess, useTextureUVToXY } from '../../hooks/useTextureAccess';
 import { useShader } from '../../hooks/useShader';

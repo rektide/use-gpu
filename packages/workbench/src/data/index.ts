@@ -1,6 +1,5 @@
 export * from './composite-geometry-data';
 export * from './data';
-export * from './fetch';
 export * from './geometry-data';
 export * from './image-cube-texture';
 export * from './image-texture';

@@ -5,6 +5,7 @@ import { makeArcLengthMap, velocityToBezierEase } from '@use-gpu/core';
 import { EaseNumber } from './ease/number';
 import { EaseAngle } from './ease/angle';
 import { EaseQuat } from './ease/quat';
+import { EaseMat3 } from './ease/mat3';
 import { EaseMat4 } from './ease/mat4';
 
 import { clone } from './ease/zip';
@@ -15,6 +16,7 @@ export const EaseTypes: Record<EaseType, EaseTypeImpl<any>> = {
   number: EaseNumber,
   angle: EaseAngle,
   quat: EaseQuat,
+  mat3: EaseMat3,
   mat4: EaseMat4,
 };
 

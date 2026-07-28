@@ -1,20 +1,18 @@
 import type { LiveComponent, PropsWithChildren, Ref } from '@use-gpu/live';
 import type { XYZ, ViewCuller, ViewUniforms } from '@use-gpu/core';
 import type { ShaderModule } from '@use-gpu/shader';
-import type { PointerEvent } from '../interact/event';
+import type { PointerEvent } from '@use-gpu/frame';
 import type { PassBinding } from '../pass/types';
 
 import { provide, makeContext, useContext, useNoContext, useMemo, useOne, useNoOne } from '@use-gpu/live';
 import { makeViewUniforms } from '@use-gpu/core';
+import { QueueReconciler, ViewFrameContext, useInspectable } from '@use-gpu/frame';
 
 import { useUniformBinding } from '../hooks/useUniformSource';
 import { useFrustumCuller } from '../hooks/useFrustumCuller';
 import { useFrustumPicker } from '../hooks/useFrustumPicker';
-import { ViewFrameContext } from '../providers/view-frame-provider';
-import { QueueReconciler } from '../reconcilers/index';
 
 import viewBindingWGSL, { ViewUniforms as ViewUniformsWGSL } from '@use-gpu/wgsl/use/view.wgsl';
-import { useInspectable } from '../hooks/useInspectable'
 
 const {signal} = QueueReconciler;
 

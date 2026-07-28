@@ -10,8 +10,11 @@ import {
   OrbitCamera,
   PrefilteredEnvMap, Environment,
   PointLight,
-  Animate, Suspense,
 } from '@use-gpu/workbench';
+import {
+  Animate,
+  Suspense,
+} from '@use-gpu/frame';
 import {
   Cursor,
   OrbitControls,
