@@ -80,7 +80,7 @@ export const FlatCamera: LiveComponent<FlatCameraProps> = (props) => {
       mat4.invert(rel, rel);
     }
 
-    return [layout, view, relative ? rel : null, ratio];
+    return [layout, view, relative ? rel : undefined, ratio];
   }, [scale, width, height, far, near, relative, pixelRatio]);
 
   const uniforms = useOne(makeViewUniforms);

@@ -133,6 +133,7 @@ export const EventProvider: LiveComponent<EventProviderProps> = memo((props: Eve
         if (typeof handler === 'object') {
           const res = handler.callback(e);
           if (res != null) {
+            if (typeof res[0] == 'number') return res;
             if (typeof res == 'number') return [handler.id, res];
             return [handler.id, 0];
           }
@@ -140,6 +141,7 @@ export const EventProvider: LiveComponent<EventProviderProps> = memo((props: Eve
         else if (handler) {
           const res = handler(e);
           if (res != null) {
+            if (typeof res[0] == 'number') return res;
             if (typeof res == 'number') return [res, 0];
             if (Array.isArray(res)) return res;
           }
