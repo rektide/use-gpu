@@ -4,15 +4,17 @@ export const DOM_EVENT_PROPS = [
   // Event
   'target',
 
-  // KeyboardEvent
+  // Modifiers
   'altKey',
-  'code',
   'ctrlKey',
-  'locale',
   'metaKey',
+  'shiftKey',
+
+  // KeyboardEvent
+  'code',
+  'locale',
   'location',
   'repeat',
-  'shiftKey',
   'which',
 
   // PointerEvent
@@ -28,17 +30,13 @@ export const DOM_EVENT_PROPS = [
   'width',
 
   // MouseEvent
-  'altKey',
-  'ctrlKey',
   'clientX',
   'clientY',
-  'metaKey',
   'pageX',
   'pageY',
   'relatedTarget',
   'screenX',
   'screenY',
-  'shiftKey',
 
   // UIEvent
   'detail',

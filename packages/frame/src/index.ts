@@ -3,6 +3,9 @@ export * from './animate/clock';
 export * from './animate/ease-to-target';
 export * from './animate/interpolate';
 
+export * from './event/dom-events';
+export * from './event/dom-props';
+
 export * from './hooks/useForceUpdate';
 export * from './hooks/useInspectable';
 
