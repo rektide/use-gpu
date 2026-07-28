@@ -3,7 +3,7 @@ import type { TensorArray } from '@use-gpu/core';
 
 import { yeet, provide, useMemo, useNoMemo, useOne, getRenderProp } from '@use-gpu/live';
 import { makeCopyPipe, toCPUDims } from '@use-gpu/core';
-import { parseAxes } from '@use-gpu/parse';
+import { parseAxes4 } from '@use-gpu/parse';
 
 import { useDataContext, DataContext } from '../providers/data-provider';
 import { toOrder } from '../util/swizzle';
@@ -32,7 +32,7 @@ export const Transpose: LiveComponent<TransposeProps> = (props) => {
   const data = tensor ?? dataContext[as];
   if (!data) return;
 
-  const swizzle = useOne(() => parseAxes(axes), axes);
+  const swizzle = useOne(() => parseAxes4(axes), axes);
 
   const value = useMemo(() => {
     const {array, size, dims} = data;

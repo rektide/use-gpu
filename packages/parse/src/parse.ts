@@ -400,8 +400,10 @@ export const parseWeight = makeParseMapOrValue({
   'extra-black': 900,
 }, 'normal');
 
-export const parseAxes   = makeParseBasis('xyzw');
-export const parseRange  = makeParseVec2(NO_RANGE);
+export const parseAxes2   = makeParseBasis('xy');
+export const parseAxes3   = makeParseBasis('xyz');
+export const parseAxes4   = makeParseBasis('xyzw');
+export const parseRange   = makeParseVec2(NO_RANGE);
 export const parseRanges2 = makeParseArray(NO_RANGES_2D, parseRange);
 export const parseRanges3 = makeParseArray(NO_RANGES_3D, parseRange);
 export const parseRanges4 = makeParseArray(NO_RANGES_4D, parseRange);

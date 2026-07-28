@@ -3,7 +3,7 @@ import type { Swizzle } from '../types';
 import type { TraitProps } from '@use-gpu/traits';
 
 import { combine, makeUseTrait, useProp } from '@use-gpu/traits/live';
-import { parseAxes } from '@use-gpu/parse';
+import { parseAxes4 } from '@use-gpu/parse';
 import { provide, useDouble, useOne, useMemo } from '@use-gpu/live';
 import { chainTo, swizzleTo } from '@use-gpu/shader/wgsl';
 import { QueueReconciler } from '@use-gpu/frame';
@@ -39,7 +39,7 @@ export const Spherical: LiveComponent<SphericalProps> = (props: SphericalProps) 
     children,
   } = props;
 
-  const on = useProp(props.on, parseAxes);
+  const on = useProp(props.on, parseAxes4);
   const {
     range: g, axes: a,
     position: p, scale: s, quaternion: q, rotation: r, matrix: m,

@@ -38,7 +38,7 @@ import {
   parseRange,
   parseRanges3,
   parseRanges4,
-  parseAxes,
+  parseAxes4,
   parseAxis,
   parseDomain,
   parsePointShape,
@@ -75,7 +75,7 @@ export const ArrowTrait = trait(
 
 export const AxesTrait = trait(
   {
-    axes:  parseAxes,
+    axes:  parseAxes4,
     range: parseRanges3,
   },
   {
@@ -85,7 +85,7 @@ export const AxesTrait = trait(
 
 export const Axes4DTrait = trait(
   {
-    axes:  parseAxes,
+    axes:  parseAxes4,
     range: parseRanges4,
   },
   {
@@ -124,7 +124,7 @@ export const FontTrait = trait(
 
 export const GridTrait = trait(
   {
-    axes:  parseAxes,
+    axes:  parseAxes4,
     range: optional(parseRanges4),
     zBias: optional(parseNumber),
   },

@@ -73,9 +73,9 @@ export const Cartesian: LiveComponent<CartesianProps> = (props: CartesianProps) 
 
   return [
     signal(),
-      provide(MatrixContext, combined,
-        provide(RangeContext, g,
-          provide(TransformContext, context, children ?? [])
+    provide(MatrixContext, combined,
+      provide(RangeContext, g,
+        provide(TransformContext, context, children ?? [])
       )
     )
   ];

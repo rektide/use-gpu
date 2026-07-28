@@ -1,5 +1,5 @@
 import { mat4 } from 'gl-matrix';
-import { parseAxes } from '@use-gpu/parse';
+import { parseAxes4 } from '@use-gpu/parse';
 import zipObject from 'lodash/zipObject.js';
 
 const AXES = ['x', 'y', 'z', 'w'];
@@ -27,7 +27,7 @@ const SWIZZLE_MATRICES = zipObject(SWIZZLES, SWIZZLES.map(makeSwizzleMatrix));
 export const swizzleMatrix = (m: mat4, swizzle: string) => mat4.copy(m, SWIZZLE_MATRICES[swizzle]);
 
 export const toBasis = (axes: string): string => {
-  return parseAxes(axes);
+  return parseAxes4(axes);
 };
 
 export const toOrder = (basis: string) => {
