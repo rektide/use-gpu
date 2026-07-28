@@ -5,14 +5,14 @@ import type { TraitProps } from '@use-gpu/traits';
 import { combine, makeUseTrait } from '@use-gpu/traits/live';
 import { use, provide, useDouble, useOne, useMemo } from '@use-gpu/live';
 import { chainTo, swizzleTo } from '@use-gpu/shader/wgsl';
-import { QueueReconciler } from '@use-gpu/frame';
+import { QueueReconciler, RangeContext } from '@use-gpu/frame';
 import {
   TransformContext,
   useShaderRef, useShader, useCombinedEpsilonTransform,
 } from '@use-gpu/workbench';
 
 import {
-  RangeContext, ScissorBox,
+  ScissorBox,
   composeTransform, swizzleMatrix, toBasis, toOrder, rotateBasis, invertBasis,
   AxesTrait, ObjectTrait,
 } from '@use-gpu/plot';

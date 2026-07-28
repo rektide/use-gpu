@@ -3,10 +3,9 @@ import type { TraitProps } from '@use-gpu/traits';
 
 import { combine, makeUseTrait } from '@use-gpu/traits/live';
 import { provide, useDouble, useOne, useMemo } from '@use-gpu/live';
-import { QueueReconciler } from '@use-gpu/frame';
+import { QueueReconciler, RangeContext } from '@use-gpu/frame';
 import { TransformContext, MatrixContext, useCombinedMatrixTransform } from '@use-gpu/workbench';
 
-import { RangeContext } from '../providers/range-provider';
 import { composeTransform } from '../util/compose';
 import { swizzleMatrix } from '../util/swizzle';
 import { mat4 } from 'gl-matrix';

@@ -10,7 +10,7 @@ import {
   uploadAggregateFromSchemaRefs,
   getAggregateSummary,
 } from '@use-gpu/core';
-import { useBufferedSize } from '../hooks/useBufferedSize';
+import { useBufferedSize } from '@use-gpu/frame';
 import { getInstancedAggregate, combineInstances } from '../hooks/useInstancedSources';
 import { getStructAggregate } from '../hooks/useStructSources';
 

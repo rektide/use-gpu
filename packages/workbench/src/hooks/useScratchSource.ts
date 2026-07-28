@@ -2,8 +2,8 @@ import type { StorageSource, UniformType } from '@use-gpu/core';
 
 import { useMemo, useNoMemo, incrementVersion } from '@use-gpu/live';
 import { makeDataBuffer, getUniformArraySize, UNIFORM_ARRAY_DIMS } from '@use-gpu/core';
+import { adjustBufferedSize } from '@use-gpu/frame';
 
-import { adjustSize } from './useBufferedSize';
 import { useDeviceContext, useNoDeviceContext } from '../providers/device-provider';
 
 const NO_OPTIONS: ScratchSourceOptions = {};
@@ -72,7 +72,7 @@ export const getScratchSource = (
   const allocate = (
     length: number,
   ) => {
-    const newAlloc = adjustSize(length, alloc);
+    const newAlloc = adjustBufferedSize(length, alloc);
 
     if (alloc !== newAlloc) {
       alloc = newAlloc;

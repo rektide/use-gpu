@@ -11,13 +11,13 @@ import {
   AmbientLight, DirectionalLight, PointLight,
 } from '@use-gpu/workbench';
 import {
-  Animate,
+  Animate, Tensor,
 } from '@use-gpu/frame';
 import {
   Cursor, OrbitControls,
 } from '@use-gpu/interact';
 import {
-  Plot, Stereographic4D, Transform4D, Tensor, Line,
+  Plot, Stereographic4D, Transform4D, Line,
 } from '@use-gpu/plot';
 
 import { HypersphereControls, HypersphereOptions } from '../../ui/hypersphere-controls';

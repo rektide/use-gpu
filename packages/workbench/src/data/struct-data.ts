@@ -6,11 +6,9 @@ import { useMemo, useNoMemo, useOne, useRenderProp } from '@use-gpu/live';
 import { bundleToAttribute } from '@use-gpu/shader/wgsl';
 import { incrementVersion } from '@use-gpu/live';
 import { makeUniformLayout, makeLayoutFiller, makeLayoutData, makeStorageBuffer, uploadBuffer } from '@use-gpu/core';
-import { QueueReconciler, useTimeContext, useNoTimeContext, useAnimationFrame, useNoAnimationFrame, useInspectable } from '@use-gpu/frame';
+import { QueueReconciler, useBufferedSize, useTimeContext, useNoTimeContext, useAnimationFrame, useNoAnimationFrame, useInspectable } from '@use-gpu/frame';
 
 import { useDeviceContext } from '../providers/device-provider';
-
-import { useBufferedSize } from '../hooks/useBufferedSize';
 
 const {signal} = QueueReconciler;
 

@@ -14,13 +14,13 @@ import {
   Environment, PBRMaterial, PrefilteredEnvMap,
 } from '@use-gpu/workbench';
 import {
-  Animate,
+  Animate, Sampler,
 } from '@use-gpu/frame';
 import {
   Cursor, OrbitControls,
 } from '@use-gpu/interact';
 import {
-  Plot, Polar, Axis, Grid, Sampler, ImplicitSurface, Point,
+  Plot, Polar, Axis, Grid, ImplicitSurface, Point,
 } from '@use-gpu/plot';
 import { wgsl } from '@use-gpu/shader/wgsl';
 import { SurfaceControls } from '../../ui/surface-controls';

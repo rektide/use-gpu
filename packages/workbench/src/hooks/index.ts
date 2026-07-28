@@ -1,7 +1,6 @@
 export * from './useAggregator';
 export * from './useApplyTransform';
 export * from './useBindGroupLayout';
-export * from './useBufferedSize';
 export * from './useCombinedTransform';
 export * from './useComputePipeline';
 export * from './useDataBinding';

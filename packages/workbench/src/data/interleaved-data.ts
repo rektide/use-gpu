@@ -10,11 +10,10 @@ import {
   uploadStorage,
   isUniformArrayType,
 } from '@use-gpu/core';
-import { QueueReconciler, useAnimationFrame, useNoAnimationFrame, useInspectable } from '@use-gpu/frame';
+import { QueueReconciler, useAnimationFrame, useNoAnimationFrame, useBufferedSize, useInspectable } from '@use-gpu/frame';
 
 import { useDeviceContext } from '../providers/device-provider';
 
-import { useBufferedSize } from '../hooks/useBufferedSize';
 import { useStructSources } from '../hooks/useStructSources';
 
 const {signal} = QueueReconciler;

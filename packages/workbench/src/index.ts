@@ -6,7 +6,6 @@ export * from './hooks/index';
 export * from './layers/index';
 export * from './light/index';
 export * from './helpers/index';
-export * from './interact/index';
 export * from './material/index';
 export * from './pass/index';
 export * from './primitives/index';

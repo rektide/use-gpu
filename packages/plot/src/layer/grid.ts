@@ -13,8 +13,7 @@ import {
   useTransformContext, useNoTransformContext,
   LineLayer,
 } from '@use-gpu/workbench';
-
-import { useRangeContext } from '../providers/range-provider';
+import { useRangeContext } from '@use-gpu/frame';
 
 import { vec4 } from 'gl-matrix';
 

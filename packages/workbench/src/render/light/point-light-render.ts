@@ -3,8 +3,8 @@ import type { LightKindProps } from './light-render';
 
 import { use, useCallback, useMemo, useOne, useRef } from '@use-gpu/live';
 import { alignSizeTo, uploadBuffer } from '@use-gpu/core';
+import { useBufferedSize } from '@use-gpu/frame';
 
-import { useBufferedSize } from '../../hooks/useBufferedSize';
 import { useShader } from '../../hooks/useShader';
 import { useRawSource } from '../../hooks/useRawSource';
 

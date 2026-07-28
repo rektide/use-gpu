@@ -8,13 +8,13 @@ import {
   OrbitCamera, FlatCamera,
 } from '@use-gpu/workbench';
 import {
-  Clock,
+  Clock, Tensor,
 } from '@use-gpu/frame';
 import {
   Cursor, OrbitControls,
 } from '@use-gpu/interact';
 import {
-  Plot, Line, Point, Label, Tensor, Transform,
+  Plot, Line, Point, Label, Transform,
 } from '@use-gpu/plot';
 import {
   UI, Layout, Absolute, Flex, Inline, Text,

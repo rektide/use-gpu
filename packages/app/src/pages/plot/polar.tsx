@@ -7,10 +7,10 @@ import {
   LinearRGB,
 } from '@use-gpu/workbench';
 import {
-  Animate,
+  Animate, Sampler,
 } from '@use-gpu/frame';
 import {
-  Plot, Polar, Axis, Grid, Label, Line, Sampler, Scale, Tick,
+  Plot, Polar, Axis, Grid, Label, Line, Scale, Tick,
 } from '@use-gpu/plot';
 
 import { InfoBox } from '../../ui/info-box';

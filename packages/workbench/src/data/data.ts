@@ -17,11 +17,10 @@ import {
   allocateSchema,
   schemaToEmitters,
 } from '@use-gpu/core';
-import { QueueReconciler, useAnimationFrame, useNoAnimationFrame, useInspectable } from '@use-gpu/frame';
+import { QueueReconciler, useAnimationFrame, useNoAnimationFrame, useBufferedSize, useInspectable } from '@use-gpu/frame';
 import { sizeToChunkCounts, toChunkCounts, toVertexCount } from '@use-gpu/parse';
 
 import { useAggregator } from '../hooks/useAggregator';
-import { useBufferedSize } from '../hooks/useBufferedSize';
 
 const {signal} = QueueReconciler;
 const NO_TENSOR: number[] = [];

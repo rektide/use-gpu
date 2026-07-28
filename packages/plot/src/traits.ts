@@ -47,8 +47,7 @@ import {
 } from '@use-gpu/parse';
 import { seq, isShaderBinding, toCPUDims, getUniformDims, formatToArchetype } from '@use-gpu/core';
 import { getArrowSegments, getFaceSegments, getFaceSegmentsConcave, getLineSegments } from '@use-gpu/workbench';
-
-import { useDataContext } from './providers/data-provider';
+import { useDataContext } from '@use-gpu/frame';
 
 const bindable = <A, B>(parse: (t: A) => B) => (t: A | ShaderSource) => isShaderBinding(t) ? undefined : parse(t as A);
 

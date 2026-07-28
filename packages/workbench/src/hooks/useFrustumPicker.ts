@@ -2,9 +2,9 @@ import type { Ref } from '@use-gpu/live';
 import type { XYZ } from '@use-gpu/core';
 
 import { useCallback } from '@use-gpu/live';
-import { mat4, vec3 } from 'gl-matrix';
+import { PointerEvent } from '@use-gpu/frame';
 
-import { PointerEvent } from '../interact/event';
+import { mat4, vec3 } from 'gl-matrix';
 
 export const useFrustumPicker = (inverseProjectionViewMatrixRef: Ref<mat4>) =>
   useCallback((event: PointerEvent) => {

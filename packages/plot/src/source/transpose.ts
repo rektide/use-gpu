@@ -4,8 +4,8 @@ import type { TensorArray } from '@use-gpu/core';
 import { yeet, provide, useMemo, useNoMemo, useOne, getRenderProp } from '@use-gpu/live';
 import { makeCopyPipe, toCPUDims } from '@use-gpu/core';
 import { parseAxes4 } from '@use-gpu/parse';
+import { useDataContext, DataContext } from '@use-gpu/frame';
 
-import { useDataContext, DataContext } from '../providers/data-provider';
 import { toOrder } from '../util/swizzle';
 
 // eslint-disable-next-line @typescript-eslint/no-non-null-assertion

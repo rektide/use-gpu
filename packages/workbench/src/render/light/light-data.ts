@@ -9,12 +9,11 @@ import {
   makeStorageBuffer, uploadBuffer, uploadBufferRange,
   makeAtlas, makeTexture, seq,
 } from '@use-gpu/core';
-import { QueueReconciler } from '@use-gpu/frame';
+import { QueueReconciler, useBufferedSize } from '@use-gpu/frame';
 import { mixBits53 } from '@use-gpu/state';
 import { bundleToAttribute } from '@use-gpu/shader/wgsl';
 
 import { useDeviceContext } from '../../providers/device-provider';
-import { useBufferedSize } from '../../hooks/useBufferedSize';
 
 import { Light as WGSLLight } from '@use-gpu/wgsl/use/types.wgsl';
 

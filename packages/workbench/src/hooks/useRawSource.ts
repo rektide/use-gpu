@@ -2,9 +2,9 @@ import type { StorageSource, UniformType, TensorArray, TypedArray } from '@use-g
 
 import { useOne, useMemo, useVersion, useNoOne, useNoMemo, useNoVersion, incrementVersion } from '@use-gpu/live';
 import { makeDataBuffer, uploadBuffer, UNIFORM_ARRAY_DIMS } from '@use-gpu/core';
+import { useBufferedSize, useNoBufferedSize } from '@use-gpu/frame';
 
 import { useDeviceContext, useNoDeviceContext } from '../providers/device-provider';
-import { useBufferedSize, useNoBufferedSize } from './useBufferedSize';
 
 const NO_OPTIONS: RawSourceOptions = {};
 const NO_SIZE: number[] = [];

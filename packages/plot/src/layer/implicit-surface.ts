@@ -7,7 +7,7 @@ import { makeUseTrait, shouldEqual, sameShallow } from '@use-gpu/traits/live';
 import { useRawTensorSource, useNoRawTensorSource, DualContourLayer } from '@use-gpu/workbench';
 import { useInspectHoverable } from '@use-gpu/frame';
 
-import { useRangeContext, useNoRangeContext } from '../providers/range-provider';
+import { useRangeContext, useNoRangeContext } from '@use-gpu/frame';
 import { ImplicitSurfaceTraits } from '../traits';
 
 const useTraits = makeUseTrait(ImplicitSurfaceTraits);

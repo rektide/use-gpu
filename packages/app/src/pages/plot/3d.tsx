@@ -11,7 +11,10 @@ import {
   Cursor, OrbitControls,
 } from '@use-gpu/interact';
 import {
-  Plot, Point, Line, Tensor, Transform,
+  Tensor,
+} from '@use-gpu/frame';
+import {
+  Plot, Point, Line, Transform,
 } from '@use-gpu/plot';
 import { vec3 } from 'gl-matrix';
 import { seq } from '@use-gpu/core';

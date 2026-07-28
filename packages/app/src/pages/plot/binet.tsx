@@ -11,10 +11,13 @@ import {
   AmbientLight, DirectionalLight, PointLight,
 } from '@use-gpu/workbench';
 import {
+  Tensor,
+} from '@use-gpu/frame';
+import {
   Cursor, OrbitControls,
 } from '@use-gpu/interact';
 import {
-  Plot, Cartesian, Transform4D, Tensor, Line, Surface, Axis, Label, ScissorBox,
+  Plot, Cartesian, Transform4D, Line, Surface, Axis, Label, ScissorBox,
 } from '@use-gpu/plot';
 
 import { BinetControls, BinetOptions } from '../../ui/binet-controls';

@@ -10,13 +10,13 @@ import {
   LinearRGB,
 } from '@use-gpu/workbench';
 import {
-  Animate,
+  Animate, Sampler,
 } from '@use-gpu/frame';
 import {
   Cursor, OrbitControls,
 } from '@use-gpu/interact';
 import {
-  Plot, Cartesian, Axis, Grid, Label, Line, Sampler, Scale, ScissorBox, Surface, Tick, Transpose,
+  Plot, Cartesian, Axis, Grid, Label, Line, Scale, ScissorBox, Surface, Tick, Transpose,
 } from '@use-gpu/plot';
 import { vec3 } from 'gl-matrix';
 

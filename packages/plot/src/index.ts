@@ -1,8 +1,5 @@
 export * from './plot';
 
-export * from './providers/data-provider';
-export * from './providers/range-provider';
-
 export * from './layer/axis';
 export * from './layer/grid';
 export * from './layer/surface';
@@ -19,8 +16,9 @@ export * from './shape/line';
 export * from './shape/point';
 export * from './shape/polygon';
 
-export * from './source/tensor';
-export * from './source/sampler';
+export * from './source/tensor'; // deprecated stubs
+export * from './source/sampler'; // deprecated stubs
+
 export * from './source/scale';
 export * from './source/transpose';
 

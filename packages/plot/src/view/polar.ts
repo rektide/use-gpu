@@ -5,13 +5,12 @@ import type { TraitProps } from '@use-gpu/traits';
 import { combine, makeUseTrait } from '@use-gpu/traits/live';
 import { provide, useDouble, useOne, useMemo } from '@use-gpu/live';
 import { swizzleTo, chainTo } from '@use-gpu/shader/wgsl';
-import { QueueReconciler } from '@use-gpu/frame';
+import { QueueReconciler, RangeContext } from '@use-gpu/frame';
 import {
   MatrixContext, TransformContext,
   useShaderRef, useShader, useCombinedEpsilonTransform,
 } from '@use-gpu/workbench';
 
-import { RangeContext } from '../providers/range-provider';
 import { composeTransform } from '../util/compose';
 import { recenterAxis } from '../util/axis';
 import { swizzleMatrix, toBasis, invertBasis } from '../util/swizzle';

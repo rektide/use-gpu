@@ -6,9 +6,7 @@ import { makeUseTrait, combine, trait, shouldEqual, sameShallow } from '@use-gpu
 import { parsePosition } from '@use-gpu/parse';
 import { memo, yeet, provide, useMemo, useNoMemo, getRenderProp } from '@use-gpu/live';
 import { toTensorArray, fillNumberArray } from '@use-gpu/core';
-
-import { useDataContext, DataContext } from '../providers/data-provider';
-import { useRangeContext } from '../providers/range-provider';
+import { useDataContext, DataContext, useRangeContext } from '@use-gpu/frame';
 
 import { logarithmic, linear } from '../util/domain';
 

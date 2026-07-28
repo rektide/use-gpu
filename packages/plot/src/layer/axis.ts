@@ -8,8 +8,8 @@ import {
   LineLayer, ArrowLayer, useArrowSegmentsSource,
 } from '@use-gpu/workbench';
 import { parsePosition, parseIntegerPositive } from '@use-gpu/parse';
+import { useRangeContext } from '@use-gpu/frame';
 
-import { useRangeContext } from '../providers/range-provider';
 import { vec4 } from 'gl-matrix';
 
 import {

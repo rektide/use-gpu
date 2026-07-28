@@ -5,7 +5,7 @@ import { provide, useMemo, useOne } from '@use-gpu/live';
 import { chainTo } from '@use-gpu/shader/wgsl';
 import { ScissorContext, ScissorMode, useCombinedMatrix, useCombinedScissor, useShader, useShaderRef, useShaderRefs } from '@use-gpu/workbench';
 
-import { useRangeContext, useNoRangeContext } from '../providers/range-provider';
+import { useRangeContext, useNoRangeContext } from '@use-gpu/frame';
 
 import { getScissorBox } from '@use-gpu/wgsl/scissor/scissor-box.wgsl';
 import { getCartesianPosition } from '@use-gpu/wgsl/transform/cartesian.wgsl';

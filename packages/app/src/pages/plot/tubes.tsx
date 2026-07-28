@@ -11,13 +11,13 @@ import {
   GeometryData, makeSphereGeometry,
 } from '@use-gpu/workbench';
 import {
-  EaseToTarget
+  EaseToTarget, Tensor
 } from '@use-gpu/frame';
 import {
   Cursor, OrbitControls,
 } from '@use-gpu/interact';
 import {
-  Plot, Arrow, Transform, Tensor,
+  Plot, Arrow, Transform,
 } from '@use-gpu/plot';
 import {
   Mesh,

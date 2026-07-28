@@ -15,11 +15,10 @@ import {
   uploadBuffer, uploadBufferRange,
   toCPUDims, toGPUDims,
 } from '@use-gpu/core';
-import { QueueReconciler, useInspectable } from '@use-gpu/frame';
+import { QueueReconciler, useBufferedSize, useInspectable } from '@use-gpu/frame';
 
 import { useDeviceContext } from '../providers/device-provider';
 
-import { useBufferedSize } from '../hooks/useBufferedSize';
 import { getInstancedAggregate } from '../hooks/useInstancedSources';
 
 const {signal} = QueueReconciler;

@@ -17,10 +17,13 @@ import {
   OrbitControls, PanControls,
 } from '@use-gpu/interact';
 import {
+  Sampler,
+} from '@use-gpu/frame';
+import {
   UI, Layout, Block, Inline, Text, Flex, Embed, Element,
 } from '@use-gpu/layout';
 import {
-  Embedded, Axis, Grid, Scale, Tick, Point, Arrow, Sampler,
+  Embedded, Axis, Grid, Scale, Tick, Point, Arrow,
 } from '@use-gpu/plot';
 
 import { InfoBox } from '../../ui/info-box';

@@ -10,10 +10,9 @@ import {
   toCPUDims, toGPUDims,
   seq,
 } from '@use-gpu/core';
-import { QueueReconciler, useTimeContext, useNoTimeContext, useAnimationFrame, useNoAnimationFrame, useInspectable } from '@use-gpu/frame';
+import { QueueReconciler, useBufferedSize, useTimeContext, useNoTimeContext, useAnimationFrame, useNoAnimationFrame, useInspectable } from '@use-gpu/frame';
 
 import { DeviceContext } from '../providers/device-provider';
-import { useBufferedSize } from '../hooks/useBufferedSize';
 import { useSource, useNoSource } from '../hooks/useSource';
 import { getShader } from '../hooks/useShader';
 
