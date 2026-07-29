@@ -10,6 +10,7 @@
     "@use-gpu/core": "^0.20.0",
     "@use-gpu/layout": "^0.20.0",
     "@use-gpu/live": "^0.20.0",
+    "@use-gpu/frame": "^0.20.0",
     "@use-gpu/map": "^0.20.0",
     "@use-gpu/inspect": "^0.20.0",
     "@use-gpu/interact": "^0.20.0",

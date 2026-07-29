@@ -6,6 +6,7 @@
   "module": true,
   "license": "MIT",
   "dependencies": {
+    "@use-gpu/frame": "^0.20.0",
     "@use-gpu/workbench": "^0.20.0",
     "@use-gpu/plot": "^0.20.0"
   },

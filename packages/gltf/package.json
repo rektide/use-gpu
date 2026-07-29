@@ -11,6 +11,7 @@
     "@use-gpu/live": "^0.20.0",
     "@use-gpu/shader": "^0.20.0",
     "@use-gpu/state": "^0.20.0",
+    "@use-gpu/frame": "^0.20.0",
     "mikktspace": "^1.1.1"
   },
   "scripts": {

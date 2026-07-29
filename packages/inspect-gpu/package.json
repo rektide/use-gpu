@@ -19,6 +19,7 @@
     "@use-gpu/layout": "^0.20.0",
     "@use-gpu/shader": "^0.20.0",
     "@use-gpu/webgpu": "^0.20.0",
+    "@use-gpu/frame": "^0.20.0",
     "@use-gpu/workbench": "^0.20.0",
     "@use-gpu/wgsl": "^0.20.0",
     "codemirror": "^6.0.1",
