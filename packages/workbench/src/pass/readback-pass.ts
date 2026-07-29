@@ -1,46 +1,29 @@
 import type { LC, PropsWithChildren, LiveElement, ArrowFunction } from '@use-gpu/live';
-import type { CommandToBuffer } from '../pass';
 
 import { use, yeet, memo } from '@use-gpu/live';
 import { QueueReconciler, Await } from '@use-gpu/frame';
-
-import { useDeviceContext } from '../providers/device-provider';
+import { toArray } from './util';
 
 const {quote} = QueueReconciler;
 
 export type ReadbackPassProps = PropsWithChildren<{
   calls: {
-    post?: CommandToBuffer[],
     readback?: ArrowFunction[],
   },
 }>;
 
-const NO_OPS: any[] = [];
-const toArray = <T>(x?: T[]): T[] => Array.isArray(x) ? x : NO_OPS;
-
 /** Readback pass.
 
-Executes all post-compute calls and awaits promises for readback.
+Executes all readback calls and awaits promises for readback.
 */
 export const ReadbackPass: LC<ReadbackPassProps> = memo((props: ReadbackPassProps) => {
   const {
     calls,
   } = props;
 
-  const device = useDeviceContext();
-
-  const post     = toArray(calls['post']     as CommandToBuffer[]);
   const readback = toArray(calls['readback'] as ArrowFunction[]);
 
   return quote(yeet(() => {
-
-    const queue: GPUCommandBuffer[] = []
-    for (const f of post) {
-      const q = f();
-      if (Array.isArray(q)) queue.push(...q);
-      else if (q) queue.push(q);
-    }
-    device.queue.submit(queue);
 
     let deferred: Promise<LiveElement>[] | null = null;
     for (const f of readback) {

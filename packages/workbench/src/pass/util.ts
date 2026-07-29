@@ -58,6 +58,9 @@ const CALLS: Renderable[] = [];
 const ORDER: number[] = [];
 const DEPTHS: (number | boolean)[] = [];
 
+const NO_OPS: any[] = [];
+export const toArray = <T>(x?: T[]): T[] => Array.isArray(x) ? x : NO_OPS;
+
 export const drawToPass = (
   cull: Culler,
   renderables: Renderable[],

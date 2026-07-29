@@ -8,7 +8,7 @@ import { useDeviceContext } from '../providers/device-provider';
 import { usePassContext } from '../providers/pass-provider';
 
 import { useApplyPassBindGroup } from './bindings';
-import { getRenderPassDescriptor, drawToPass } from './util';
+import { getRenderPassDescriptor, drawToPass, toArray } from './util';
 
 const {quote} = QueueReconciler;
 
@@ -18,9 +18,6 @@ export type NormalPassProps = {
     normal: Renderable[],
   },
 };
-
-const NO_OPS: any[] = [];
-const toArray = <T>(x?: T[]): T[] => Array.isArray(x) ? x : NO_OPS;
 
 const label = "<NormalPass>";
 

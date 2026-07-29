@@ -1,8 +1,9 @@
 import type { LC, PropsWithChildren } from '@use-gpu/live';
 import type { AggregatedCalls } from '../pass/types';
 
-import { use, memo, multiGather, useOne } from '@use-gpu/live';
+import { use, memo, multiGather, useMemo } from '@use-gpu/live';
 
+import { PreCommandPass, PostCommandPass } from '../pass/command-pass';
 import { ComputePass } from '../pass/compute-pass';
 import { DispatchPass } from '../pass/dispatch-pass';
 import { ReadbackPass } from '../pass/readback-pass';
@@ -18,11 +19,16 @@ export const Compute: LC<ComputeProps> = memo((props: ComputeProps) => {
   } = props;
 
   const Resume = (calls: AggregatedCalls) =>
-    useOne(() => [
-      calls.dispatch ? use(DispatchPass, props) : null,
-      calls.pre || calls.compute ? use(ComputePass, {immediate, calls}) : null,
-      calls.post || calls.readback ? use(ReadbackPass, {calls}) : null,
-    ], calls);
+    useMemo(() => {
+      const props = {calls, immediate};
+      return [
+        calls.dispatch ? use(DispatchPass, props) : null,
+        calls.pre ? use(PreCommandPass, props) : null,
+        calls.computePre || calls.computePost ? use(ComputePass, props) : null,
+        calls.post ? use(PostCommandPass, props) : null,
+        calls.readback ? use(ReadbackPass, props) : null,
+      ];
+    }, [calls, immediate]);
 
   return (
     multiGather(children, Resume)

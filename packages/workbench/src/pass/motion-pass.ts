@@ -8,7 +8,7 @@ import { useDeviceContext } from '../providers/device-provider';
 import { usePassContext } from '../providers/pass-provider';
 
 import { useApplyPassBindGroup } from './bindings';
-import { getRenderPassDescriptor, drawToPass } from './util';
+import { getRenderPassDescriptor, drawToPass, toArray } from './util';
 
 import { MotionDispatch } from '../render/dispatch/motion-dispatch';
 
@@ -20,9 +20,6 @@ export type MotionPassProps = {
     motion: Renderable[],
   },
 };
-
-const NO_OPS: any[] = [];
-const toArray = <T>(x?: T[]): T[] => Array.isArray(x) ? x : NO_OPS;
 
 const label = "<MotionPass>";
 const LABEL = {label};
@@ -84,10 +81,6 @@ export const MotionPass: LC<MotionPassProps> = memo((props: PropsWithChildren<Mo
 
       const countGeometry = (v: number, t: number) => { vs += v; ts += t; };
 
-      /*
-      calls.forEach(({dispatch: f}) => f());
-      */
-
       {
         const commandEncoder = device.createCommandEncoder();
         renderContext.swap?.();
@@ -104,14 +97,6 @@ export const MotionPass: LC<MotionPassProps> = memo((props: PropsWithChildren<Mo
         const command = commandEncoder.finish();
         device.queue.submit([command]);
       }
-
-      /*
-      calls.forEach(({post: f}) => {
-        const c = f();
-        c && device.queue.submit([c]);
-      });
-      calls.forEach(({readback: f}) => f());
-      */
 
       inspected.render.vertices = vs;
       inspected.render.triangles = ts;

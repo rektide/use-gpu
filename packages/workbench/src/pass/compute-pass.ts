@@ -1,32 +1,28 @@
 import type { LC, PropsWithChildren } from '@use-gpu/live';
-import type { ComputeToPass, CommandToBuffer, ComputeCounter } from './types';
+import type { ComputeToPass, ComputeCounter } from './types';
 
 import { yeet, memo } from '@use-gpu/live';
 import { QueueReconciler, useInspectable } from '@use-gpu/frame';
 
+import { COMPUTE_PHASE_TAGS } from '../queue/dispatch';
 import { useDeviceContext } from '../providers/device-provider';
+import { toArray } from './util';
 
 const {quote} = QueueReconciler;
 
 export type ComputePassProps = PropsWithChildren<{
   calls: {
-    pre?: CommandToBuffer[],
-    compute?: ComputeToPass[],
+    computePre?: ComputeToPass[],
+    computePost?: ComputeToPass[],
   },
   immediate?: boolean,
 }>;
-
-const NO_OPS: any[] = [];
-const toArray = <T>(x?: T[]): T[] => Array.isArray(x) ? x : NO_OPS;
-
-const label = 'ComputePass';
-const LABEL = { label };
 
 /** Compute pass.
 
 Executes all compute calls. Can optionally run immediately instead of per-frame.
 */
-export const ComputePass: LC<ComputePassProps> = memo((props: ComputePassProps) => {
+export const makeComputePass = (phase?: 'pre' | 'post'): LC<ComputePassProps> => memo((props: ComputePassProps) => {
   const {
     immediate,
     calls,
@@ -36,8 +32,12 @@ export const ComputePass: LC<ComputePassProps> = memo((props: ComputePassProps) 
 
   const device = useDeviceContext();
 
-  const pres = toArray(calls['pre'] as CommandToBuffer[]);
-  const computes = toArray(calls['compute'] as ComputeToPass[]);
+  const computes = phase
+    ? (toArray(calls[COMPUTE_PHASE_TAGS[phase]]) as ComputeToPass[]) :
+    [
+      ...(toArray(calls.computePre as ComputeToPass[])),
+      ...(toArray(calls.computePost as ComputeToPass[])),
+    ];
 
   const inspected = inspect({
     render: {
@@ -46,18 +46,14 @@ export const ComputePass: LC<ComputePassProps> = memo((props: ComputePassProps) 
     },
   });
 
+  const label = (phase ? phase[0].toUpperCase() + phase.slice(1) : '') + 'ComputePass';
+  const LABEL = { label };
+
   const run = () => {
     let ws = 0;
     let ss = 0;
 
     const countDispatch = (w: number, s: number) => { ws += w; ss += s; };
-
-    const queue: GPUCommandBuffer[] = []
-    for (const f of pres) {
-      const q = f();
-      if (Array.isArray(q)) queue.push(...q);
-      else if (q) queue.push(q);
-    }
 
     if (computes.length) {
       const commandEncoder = device.createCommandEncoder(LABEL);
@@ -67,9 +63,8 @@ export const ComputePass: LC<ComputePassProps> = memo((props: ComputePassProps) 
       passEncoder.end();
 
       const command = commandEncoder.finish();
-      queue.push(command);
+      device.queue.submit([command]);
     }
-    device.queue.submit(queue);
 
     inspected.render.workgroups = ws;
     inspected.render.samples = ss;
@@ -79,4 +74,8 @@ export const ComputePass: LC<ComputePassProps> = memo((props: ComputePassProps) 
 
   return immediate ? run() : quote(yeet(run));
 
-}, 'ComputePass');
+}, (phase ? phase[0].toUpperCase() + phase.slice(1) : '') + 'ComputePass');
+
+export const PreComputePass = makeComputePass('pre');
+export const PostComputePass = makeComputePass('post');
+export const ComputePass = makeComputePass();

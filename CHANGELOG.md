@@ -1,6 +1,7 @@
 0.21.0-dev
 - `@use-gpu/frame`: New package to group functionality independent of WebGPU (animate, emitters, queue, providers, reconcilers)
 - `@use-gpu/live`: Made `useRenderProp` a built-in hook
+- `@use-gpu/workbench`: Add `pre` / `post` phase to `<RenderDispatch>`
 
 0.20.0
 - `@use-gpu/layout`: Add pointer events to scrollbars

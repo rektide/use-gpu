@@ -21,7 +21,7 @@ import { useCopyDepth } from '../render/copy/value-copy';
 import { SHADOW_FORMAT, SHADOW_PAGE } from '../render/light/light-data';
 
 import { useDynamicViewBinding, useApplyPassBindGroup } from './bindings';
-import { drawToPass } from './util';
+import { drawToPass, toArray } from './util';
 
 import { getDepthQuadsToHemiSample } from '@use-gpu/wgsl/render/sample/depth-quads-to-hemi.wgsl';
 
@@ -36,9 +36,6 @@ export type ShadowHemiPassProps = PropsWithChildren<{
   descriptors: GPURenderPassDescriptor[],
   texture: TextureSource,
 }>;
-
-const NO_OPS: any[] = [];
-const toArray = <T>(x?: T[]): T[] => Array.isArray(x) ? x : NO_OPS;
 
 const label = 'ShadowHemiPass';
 const LABEL = { label };

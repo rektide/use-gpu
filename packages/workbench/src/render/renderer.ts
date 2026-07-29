@@ -7,7 +7,8 @@ import { QueueReconciler } from '@use-gpu/frame';
 import { PassContext, VariantContext, VariantContextProps } from '../providers/pass-provider';
 import { PassReconciler } from '../reconcilers/index';
 
-import { RenderComputePass } from '../pass/render-compute-pass';
+import { PreRenderComputePass, PostRenderComputePass } from '../pass/render-compute-pass';
+import { PreCommandPass, PostCommandPass } from '../pass/command-pass';
 import { DispatchPass } from '../pass/dispatch-pass';
 import { ReadbackPass } from '../pass/readback-pass';
 
@@ -67,9 +68,12 @@ export const Renderer: LC<RendererProps> = memo((props: RendererProps) => {
 
       return [
         calls.dispatch ? use(DispatchPass, props) : null,
-        calls.pre || calls.compute ? use(RenderComputePass, props) : null,
+        calls.pre ? use(PreCommandPass, props) : null,
+        calls.computePre ? use(PreRenderComputePass, props) : null,
         ...passes.map(element => extend(element, props)),
-        calls.post || calls.readback ? use(ReadbackPass, props) : null,
+        calls.computePost ? use(PostRenderComputePass, props) : null,
+        calls.post ? use(PostCommandPass, props) : null,
+        calls.readback ? use(ReadbackPass, props) : null,
       ];
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [callsOrSuspend, passes]);

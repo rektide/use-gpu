@@ -71,8 +71,8 @@ export const FlatCamera: LiveComponent<FlatCameraProps> = (props) => {
     }
 
     const layout = [left, top, right, bottom] as Rectangle;
-    const view = makeOrthogonalMatrix(0, w, h, 0, 0, 1);
-    const rel = makeOrthogonalMatrix(-a, a, -1, 1, near, far);
+    const view = makeOrthogonalMatrix(0, w, h, 0, near, far);
+    const rel = makeOrthogonalMatrix(-a, a, -1, 1, -1, 1);
 
     if (relative) {
       mat4.invert(rel, rel);

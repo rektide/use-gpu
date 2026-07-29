@@ -150,7 +150,8 @@ export type AggregatedCalls = {
 
   dispatch?: ArrowFunction[],
   pre?: CommandToBuffer[],
-  compute?: ComputeToPass[],
+  computePre?: ComputeToPass[],
+
   opaque?: Renderable[],
   transparent?: Renderable[],
   debug?: Renderable[],
@@ -158,6 +159,8 @@ export type AggregatedCalls = {
   stencil?: Renderable[],
   light?: Renderable[],
   shadow?: Renderable[],
+
+  computePost?: ComputeToPass[],
   post?: CommandToBuffer[],
   readback?: ArrowFunction[],
 };

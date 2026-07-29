@@ -17,7 +17,6 @@ import { usePipelineLayout } from '../hooks/usePipelineLayout';
 
 import { useDeviceContext } from '../providers/device-provider';
 
-
 export type DispatchProps = {
   size?: Lazy<number[] | VectorLike>,
   group?: Lazy<number[] | VectorLike>,
@@ -36,9 +35,15 @@ export type DispatchProps = {
   shouldDispatch?: () => boolean | number | null | undefined,
   onDispatch?: () => void,
 
+  phase?: 'pre' | 'post',
   defines?: Record<string, any>,
   label?: string,
 };
+
+export const COMPUTE_PHASE_TAGS = {
+  pre: 'computePre',
+  post: 'computePost',
+} as Record<'pre' | 'post', 'computePre' | 'computePost'>;
 
 const NO_SIZE = [1];
 const NO_CALL: Record<string, ArrowFunction> = {};
@@ -78,6 +83,7 @@ export const dispatch = (props: DispatchProps) => {
     pipelineKey,
     customLayouts,
 
+    phase = 'pre',
     defines: propDefines,
     shouldDispatch,
     onDispatch,
@@ -211,7 +217,7 @@ export const dispatch = (props: DispatchProps) => {
 
   if (shouldDispatch) {
     return {
-      compute: (passEncoder: GPUComputePassEncoder, countDispatch: (d: number) => void) => {
+      [COMPUTE_PHASE_TAGS[phase]]: (passEncoder: GPUComputePassEncoder, countDispatch: (d: number) => void) => {
         const d = shouldDispatch();
         if (d === false) return;
         if (typeof d === 'number') {
@@ -224,5 +230,5 @@ export const dispatch = (props: DispatchProps) => {
     };
   }
 
-  return {compute};
+  return {[COMPUTE_PHASE_TAGS[phase]]: compute};
 };

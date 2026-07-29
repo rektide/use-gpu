@@ -10,7 +10,7 @@ import { usePassContext } from '../providers/pass-provider';
 import { useRenderContext } from '../providers/render-provider';
 
 import { useApplyPassBindGroup } from './bindings';
-import { getRenderPassDescriptor, drawToPass } from './util';
+import { getRenderPassDescriptor, drawToPass, toArray } from './util';
 
 const {quote} = QueueReconciler;
 
@@ -29,9 +29,6 @@ export type ColorPassProps = PropsWithChildren<{
 
 const label = 'ColorPass';
 const LABEL = { label };
-
-const NO_OPS: any[] = [];
-const toArray = <T>(x?: T[]): T[] => Array.isArray(x) ? x : NO_OPS;
 
 /** Color render pass.
 

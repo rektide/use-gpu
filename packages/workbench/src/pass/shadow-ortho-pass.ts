@@ -14,7 +14,7 @@ import { useCopyDepth } from '../render/copy/value-copy';
 import { SHADOW_PAGE } from '../render/light/light-data';
 
 import { useDynamicViewBinding, useApplyPassBindGroup } from './bindings';
-import { drawToPass } from './util';
+import { drawToPass, toArray } from './util';
 
 const {quote} = QueueReconciler;
 
@@ -26,9 +26,6 @@ export type ShadowOrthoPassProps = PropsWithChildren<{
   map: BoundLight,
   descriptors: GPURenderPassDescriptor[],
 }>;
-
-const NO_OPS: any[] = [];
-const toArray = <T>(x?: T[]): T[] => Array.isArray(x) ? x : NO_OPS;
 
 /** Orthographic shadow render pass.
 

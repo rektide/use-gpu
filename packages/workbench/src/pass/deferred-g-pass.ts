@@ -12,7 +12,7 @@ import { useTextureAccess, useTextureUVToXY } from '../hooks/useTextureAccess';
 
 import { useCopyDepth } from '../render/copy/value-copy';
 import { useApplyPassBindGroup } from './bindings';
-import { getRenderPassDescriptor, drawToPass } from './util';
+import { getRenderPassDescriptor, drawToPass, toArray } from './util';
 
 const {quote} = QueueReconciler;
 
@@ -23,9 +23,6 @@ export type DeferredGPassProps = PropsWithChildren<{
   },
   merge?: boolean,
 }>;
-
-const NO_OPS: any[] = [];
-const toArray = <T>(x?: T[]): T[] => Array.isArray(x) ? x : NO_OPS;
 
 const label = 'DeferredGPass';
 const LABEL = { label };

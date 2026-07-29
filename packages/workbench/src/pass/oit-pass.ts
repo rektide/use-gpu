@@ -12,7 +12,7 @@ import { useRenderContext } from '../providers/render-provider';
 import { usePassContext } from '../providers/pass-provider';
 
 import { useDynamicViewBinding, useApplyPassBindGroup } from '../pass/bindings';
-import { getRenderPassDescriptor, drawToPass } from './util';
+import { getRenderPassDescriptor, drawToPass, toArray } from './util';
 
 import { OITDispatch } from '../render/dispatch/oit-dispatch';
 import { vec2 } from 'gl-matrix';
@@ -35,8 +35,6 @@ export type OITPassProps = {
 };
 
 const label = 'OITPass';
-const NO_OPS: any[] = [];
-const toArray = <T>(x?: T[]): T[] => Array.isArray(x) ? x : NO_OPS;
 
 /** OIT render pass.
 */

@@ -11,7 +11,7 @@ import { useDeviceContext } from '../providers/device-provider';
 import { usePassContext } from '../providers/pass-provider';
 
 import { useDynamicViewBinding, useApplyPassBindGroup } from './bindings';
-import { getRenderPassDescriptor, drawToPass } from './util';
+import { getRenderPassDescriptor, drawToPass, toArray } from './util';
 
 const {quote} = QueueReconciler;
 
@@ -31,9 +31,6 @@ export type ColorCubePassProps = PropsWithChildren<{
 const label = 'ColorCubePass';
 const LABEL = { label };
 const τ = Math.PI * 2;
-
-const NO_OPS: any[] = [];
-const toArray = <T>(x?: T[]): T[] => Array.isArray(x) ? x : NO_OPS;
 
 /** Color cube render pass.
 
