@@ -1,6 +1,6 @@
 import type { CPUGeometry, VectorLike } from '@use-gpu/core';
 import { vec3 } from 'gl-matrix';
-import { lerp } from '@use-gpu/core';
+import { lerp } from '@use-gpu/math';
 import { patch } from '@use-gpu/state';
 import { forMeshTriangles, getMeshTriangle } from '@use-gpu/workbench';
 

@@ -11,9 +11,8 @@ import {
 
   copyRecursiveNumberArray,
   toCPUDims,
-  seq,
 } from '@use-gpu/core';
-
+import { seq } from '@use-gpu/math';
 import { toChunkCounts } from '@use-gpu/parse';
 
 import { cutPolygons, clipLines, clipPoints, clipPolygons, classifyRings } from './tesselate';

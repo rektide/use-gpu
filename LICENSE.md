@@ -1,6 +1,6 @@
 Live/Use.GPU - MIT+NMLA
 
-Copyright (c) 2021-2022 Steven Wittens
+Copyright (c) 2021-2026 Steven Wittens
 https://acko.net/
 
 Permission is hereby granted, free of charge, to any person

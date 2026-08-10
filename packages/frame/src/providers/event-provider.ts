@@ -1,7 +1,8 @@
 import type { LiveComponent, LiveElement, ArrowFunction } from '@use-gpu/live';
 
 import { use, yeet, memo, provide, unquote, multiGather, makeContext, useCallback, useContext, useNoContext, useMemo, useOne, useResource, useNoResource, useRef, useState } from '@use-gpu/live';
-import { seq, proxy, makeIdAllocator } from '@use-gpu/core';
+import { seq } from '@use-gpu/math';
+import { proxy, makeIdAllocator } from '@use-gpu/core';
 import { EventHandler, EventBinding, MouseState, WheelState, KeyboardState, PickRef, PointerCaptureAPI, PointerLockAPI } from '../event/types';
 import { EventReconciler } from '../reconcilers';
 

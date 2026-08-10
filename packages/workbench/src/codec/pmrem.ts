@@ -3,7 +3,8 @@ import type { TextureSource, TextureTarget } from '@use-gpu/core';
 import type { ShaderSource, ShaderModule } from '@use-gpu/shader';
 
 import { memo, gather, yeet, use, useMemo, useOne, useHooks, useNoHooks, getRenderProp } from '@use-gpu/live';
-import { makeAtlas, clamp, lerp } from '@use-gpu/core';
+import { lerp, clamp } from '@use-gpu/math';
+import { makeAtlas } from '@use-gpu/core';
 import { Queue, Suspense, useInspectable } from '@use-gpu/frame';
 
 import { DebugAtlas } from '../text/debug-atlas';

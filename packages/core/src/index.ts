@@ -13,7 +13,6 @@ export * from './cube';
 export * from './data';
 export * from './debug';
 export * from './depth';
-export * from './ease';
 export * from './float16';
 export * from './id';
 export * from './lazy';

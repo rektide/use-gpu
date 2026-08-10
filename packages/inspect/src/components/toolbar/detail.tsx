@@ -1,8 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import { styled as _styled } from '@stitches/react';
+import { clamp } from '@use-gpu/math';
 
 const styled: any = _styled;
-const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
 
 export type DetailProps = {
   value: number,

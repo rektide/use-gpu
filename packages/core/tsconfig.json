@@ -1,6 +1,7 @@
 {
   "extends": "../../tsconfig.pkg.json",
   "references": [
+    { "path": "../math" },
     { "path": "../state" }
   ],
   "compilerOptions": {

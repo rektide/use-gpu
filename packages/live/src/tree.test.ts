@@ -1,4 +1,5 @@
 import type { LiveFiber, Task } from './types';
+import { seq } from '@use-gpu/math';
 import {
   use, keyed, detach, provide, capture, gather, yeet, reconcileTo, quoteTo, unquote,
   PROVIDE,
@@ -7,8 +8,6 @@ import {
 import { memoArgs, useState, useContext, useCapture } from './hooks';
 import { renderSync } from './tree';
 import { formatTree } from './debug';
-
-const seq = (n: number, s: number = 0, d: number = 1): number[] => Array.from({ length: n }).map((_, i: number) => s + d * i);
 
 it("mounts", () => {
 

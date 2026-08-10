@@ -2,7 +2,7 @@ import type { LC, PropsWithChildren } from '@use-gpu/live';
 import type { ColorLike } from '@use-gpu/core';
 import type { SlideInfo, ResolvedSlide } from '../types';
 
-import { clamp } from '@use-gpu/core';
+import { clamp } from '@use-gpu/math';
 import { gather, provide, use, useMemo, useOne, useRef, useState } from '@use-gpu/live';
 import { parseColor } from '@use-gpu/parse';
 import { useProp } from '@use-gpu/traits/live';

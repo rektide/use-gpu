@@ -1,5 +1,6 @@
 import type { Image } from './types';
-import { glyphToRGBA, INF, SDFStage, getSDFStage, isBlack, isWhite, isSolid, sqr } from './sdf';
+import { sqr } from '@use-gpu/math';
+import { glyphToRGBA, INF, SDFStage, getSDFStage, isBlack, isWhite, isSolid } from './sdf';
 
 // Convert grayscale or color glyph to SDF using subpixel distance transform
 export const glyphToESDT = (

@@ -3,7 +3,8 @@ import type { LightEnv, OverlayFlags, Renderable } from './types';
 import { mat4 } from 'gl-matrix';
 
 import { yeet, memo, useMemo, useOne } from '@use-gpu/live';
-import { getCubeFaceMatrix, reverseZ, seq, updateMipArrayTextureChain, updateViewProjection, updateViewSize } from '@use-gpu/core';
+import { seq } from '@use-gpu/math';
+import { getCubeFaceMatrix, reverseZ, updateMipArrayTextureChain, updateViewProjection, updateViewSize } from '@use-gpu/core';
 import { QueueReconciler, useInspectable } from '@use-gpu/frame';
 
 import { useRenderContext } from '../providers/render-provider';

@@ -1,5 +1,4 @@
 import { seq, dot } from './vector';
-import { clone } from './clone';
 
 // Fill an array of length n with all zeros except a single v at index i
 const select = (n: number, i = n - 1, v = 1) => seq(n).map(j => i == j ? v : 0);
@@ -182,19 +181,12 @@ const madRow = (a: number[], b: number[], s: number) => {
   for (let i = 0; i < length; ++i) a[i] += b[i] * s;
 }
 
-// Convert matrix into jordan normal form if possible
-export const inverse = (x: number[][]) => {
-
-
-  return x;
-}
-
 // Get determinant
 export const determinant = (x: number[][]) => {
   const [n, m] = dims(x);
   let offset = 0;
 
-  x = clone(x);
+  x = structuredClone(x);
 
   let det = 1;
 
@@ -238,7 +230,7 @@ export const jordanNormal = (x: number[][]) => {
   let offset = 0;
 
   // Don't modify argument
-  x = clone(x);
+  x = structuredClone(x);
 
   for (let i = 0; i < Math.min(n, m); ++i) {
     // Find next pivot element

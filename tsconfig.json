@@ -8,6 +8,7 @@
     ]
   },
   "references": [
+    { "path": "./packages/math" },
     { "path": "./packages/state" },
     { "path": "./packages/wgsl" },
     { "path": "./packages/live" },

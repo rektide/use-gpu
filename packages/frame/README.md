@@ -5,10 +5,10 @@ npm install --save @use-gpu/frame
 ```
 
 ```sh
-yarn add @use-gpu/gltf
+yarn add @use-gpu/frame
 ```
 
-**Docs**: https://usegpu.live/docs/reference-components-@use-gpu-gltf
+**Docs**: https://usegpu.live/docs/reference-components-@use-gpu-frame
 
 # Use.GPU - Frame abstraction
 

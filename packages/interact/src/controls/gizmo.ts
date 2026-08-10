@@ -2,7 +2,7 @@ import type { LC } from '@use-gpu/live';
 import type { VectorLike, XYZ, XYZW } from '@use-gpu/core';
 
 import { provide, use, useCallback, useMemo, useOne, useState } from '@use-gpu/live';
-import { seq, lerp } from '@use-gpu/core';
+import { seq, lerp } from '@use-gpu/math';
 
 import { AxisHelper, MatrixContext, TransformContext, useCombinedMatrixTransform } from '@use-gpu/workbench';
 import { Plot, Line, Arrow, Polygon, Point } from '@use-gpu/plot';

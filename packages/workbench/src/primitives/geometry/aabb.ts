@@ -1,5 +1,6 @@
 import type { CPUGeometry } from '@use-gpu/core';
-import { lerp, makeNumberWriter } from '@use-gpu/core';
+import { lerp } from '@use-gpu/math';
+import { makeNumberWriter } from '@use-gpu/core';
 
 type AABBGeometryProps = {
   min?: [number, number] | [number, number, number],

@@ -2,7 +2,8 @@ import type { StorageSource, UniformType } from '@use-gpu/core';
 
 import { useMemo, useOne, useResource } from '@use-gpu/live';
 
-import { seq, getUniformArraySize, getUniformArrayType } from '@use-gpu/core';
+import { seq } from '@use-gpu/math';
+import { getUniformArraySize, getUniformArrayType } from '@use-gpu/core';
 
 import { getScratchSource } from '../hooks/useScratchSource';
 import { useDeviceContext } from '../providers/device-provider';

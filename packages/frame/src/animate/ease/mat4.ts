@@ -1,5 +1,5 @@
 import type { EaseTypeImpl } from '../types';
-import { sqr } from '@use-gpu/core';
+import { sqr } from '@use-gpu/math';
 import { for2 } from './zip';
 import { vec3, quat, mat4 } from 'gl-matrix';
 

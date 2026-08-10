@@ -1,16 +1,6 @@
-const { min, max, pow, ceil, log2, sqrt, cbrt, acos, cos, abs } = Math;
+import { π, τ, cub, clamp, clerp, lerp, sqr } from './math';
 
-export const π = Math.PI;
-export const τ = 2*π;
-
-export const clamp = (x: number, a: number, b: number) => max(a, Math.min(b, x));
-
-export const sqr = (x: number) => x * x;
-export const lerp = (a: number, b: number, t: number) => a * (1 - t) + b * t;
-export const clerp = (a: number, b: number, t: number) => {
-  const d = (((b - a + π) / τ) % 1) * τ - π;
-  return lerp(a, a + d, t);
-};
+const { abs, acos, cbrt, ceil, cos, log2, min, max, pow, sign, sqrt } = Math;
 
 // Cubic bezier 1D
 export const cubicBezier = (t: number, a: number, b: number, c: number, d: number) =>
@@ -22,28 +12,17 @@ export const cubicBezierDt = (t: number, a: number, b: number, c: number, d: num
   b * ((9*t - 12)*t + 3) +
   c * (6 - 9*t) * t +
   d * 3*sqr(t);
+  
+// Cubic bezier 1D 2nd derivative
+export const cubicBezierDt2 = (t: number, a: number, b: number, c: number, d: number) =>
+  a * (3*2*(1 - t)) +
+  b * (18*t - 12) +
+  c * (6 - 18*t) +
+  d * 3*2*t;
 
 // Cubic bezier 1D (a=0 d=1)
 export const cubicBezier01 = (t: number, b: number, c: number) =>
   (3 * b) * t * sqr(1 - t) + ((3 * c) * (1 - t) + t) * sqr(t);
-
-// Invert monotonous cubic bezier (a=0 d=1) (newton-raphson)
-export const cubicBezierInverse01NR = (v: number, b: number, c: number) => {
-  const n = 4;
-  let t = v;
-
-  for (let i = 0; i < n; ++i) {
-    const _1_t = 1 - t;
-    const t2 = sqr(t);
-    const _3t = 3 * t;
-    const ft = 3 * b * sqr(_1_t) * t + (3 * c * (_1_t) + t) * t2;
-    const dft = 3 * (b * ((_3t - 4)*t + 1) + c * (2 - _3t) * t + t2);
-    if (!dft) break;
-    t = t - (ft - v) / dft;
-  }
-
-  return t;
-};
 
 // Invert monotonous cubic bezier (a=0 d=1) (analytic)
 export const cubicBezierInverse01 = (v: number, b: number, c: number) => {
@@ -55,7 +34,7 @@ export const cubicBezierInverse01 = (v: number, b: number, c: number) => {
   const d = (3/4) * (b - c + (1/3));
   if (abs(d) < 1e-5) {
     if (abs(s) < 1e-5) return v;
-    return quadraticSolve(s, y) * .5 + .5;
+    return solveQuadraticBezier(s, y) * .5 + .5;
   }
 
   // Construct cubic basis
@@ -73,18 +52,18 @@ export const cubicBezierInverse01 = (v: number, b: number, c: number) => {
   const p = (d - d2 + (-1/3) * s2) * id2;
   const q = (((-2/27) * s2 + (1/3) * (d - d2) + d2) * s - y * d2) * (id2 * id);
 
-  return (cubicSolve(p, q, s, d) + o) * .5 + .5;
+  return (solveDepressedCubicBezier(p, q, s, d) + o) * .5 + .5;
 };
 
 // Helper for quadratic inverse (d=0)
-const quadraticSolve = (s: number, y: number) => {
+const solveQuadraticBezier = (s: number, y: number) => {
   const d = 1 - 4 * s * (y - s);
   const v = (1 - sqrt(d)) / (2*s);
   return v;
 };
 
-// Helper for cubic inverse, solve deflated cubic p/q using s/d to pick roots
-const cubicSolve = (p: number, q: number, s: number, d: number) => {
+// Helper for cubic inverse, solve depressed cubic p/q using s/d to pick roots
+const solveDepressedCubicBezier = (p: number, q: number, s: number, d: number) => {
   const p_3 = p / 3;
   const q_2 = q / 2;
 
@@ -97,8 +76,8 @@ const cubicSolve = (p: number, q: number, s: number, d: number) => {
     else return 0;
   }
   else if (ds > 0) {
-    // Vieta's substitution. Pick -sqrt() for better precision.
-    const w = -q_2 - sqrt(ds);
+    // Vieta's substitution. Pick matching sign for better precision.
+    const w = -q_2 - sqrt(ds) * sign(q);
     const cw = cbrt(w);
     return cw - p_3 / cw;
   }

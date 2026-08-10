@@ -2,7 +2,7 @@ import type { Rectangle, XYZW } from '@use-gpu/core';
 import type { ParsedEffect } from './types';
 import { SLIDE_EFFECTS } from './traits';
 
-import { clamp, lerp } from '@use-gpu/core';
+import { clamp, lerp } from '@use-gpu/math';
 import { useContext, useMemo, useOne, useRef, useFiber } from '@use-gpu/live';
 import { bundleToAttributes } from '@use-gpu/shader/wgsl';
 import { useSource, useShader, useShaderRef } from '@use-gpu/workbench';

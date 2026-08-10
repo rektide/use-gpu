@@ -2,7 +2,8 @@ import type { LiveComponent, LiveElement, PropsWithChildren } from '@use-gpu/liv
 import type { ColorSpace, TextureSource, TextureTarget } from '@use-gpu/core';
 
 import { provide, yeet, fence, useContext, useMemo, getRenderProp } from '@use-gpu/live';
-import { seq, getTextureSampleType, makeStorageTexture } from '@use-gpu/core';
+import { seq } from '@use-gpu/math';
+import { getTextureSampleType, makeStorageTexture } from '@use-gpu/core';
 import { useInspectable } from '@use-gpu/frame';
 
 import { PRESENTATION_FORMAT, COLOR_SPACE } from '../constants';

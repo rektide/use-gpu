@@ -118,6 +118,7 @@
     }
   },
   "workspaces": [
+    "packages/math",
     "packages/state",
     "packages/wgsl",
     "packages/live",

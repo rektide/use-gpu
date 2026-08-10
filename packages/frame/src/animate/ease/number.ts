@@ -1,5 +1,5 @@
 import type { EaseTypeImpl, Lerpable } from '../types';
-import { catmullRomWeightedDual, cubicBezier, lerp, sampleToCubicBezier, sqr } from '@use-gpu/core';
+import { catmullRomWeightedDual, cubicBezier, lerp, sampleToCubicBezier, sqr } from '@use-gpu/math';
 import { clone, for2, for4, zip2, zip4 } from './zip';
 
 export const EaseNumber: EaseTypeImpl<Lerpable> = {

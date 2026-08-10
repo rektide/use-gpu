@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.pkg.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "baseUrl": "src",
+    "outDir": "../../build/ts",
+    "tsBuildInfoFile": "./tsconfig.tsbuildinfo"
+  },
+  "include": ["src/**/*.ts", "types.ts"]
+}

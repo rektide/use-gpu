@@ -2,8 +2,9 @@ import type { LiveComponent, LiveElement } from '@use-gpu/live';
 import type { ElementType, TensorArray, VectorLike, Emit, Emitter, UniformType } from '@use-gpu/core';
 
 import { provide, yeet, deprecated, memo, useOne, useMemo, useNoMemo, getRenderProp } from '@use-gpu/live';
+import { seq } from '@use-gpu/math';
 import {
-  seq, makeTensorArray, emitMultiArray, makeNumberWriter, makeNumberInterleavedWriter, updateTensor,
+  makeTensorArray, emitMultiArray, makeNumberWriter, makeNumberInterleavedWriter, updateTensor,
 } from '@use-gpu/core';
 import { parseAxis, parseVec4 } from '@use-gpu/parse';
 import { optional, useProp, shouldEqual, sameShallow } from '@use-gpu/traits/live';

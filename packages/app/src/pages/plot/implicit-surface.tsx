@@ -3,7 +3,7 @@ import type { Emit, TextureSource, LambdaSource, TensorArray, Time } from '@use-
 import type { ShaderSource } from '@use-gpu/shader';
 
 import React, { Gather } from '@use-gpu/live';
-import { lerp } from '@use-gpu/core';
+import { lerp } from '@use-gpu/math';
 import { vec3 } from 'gl-matrix';
 
 import {

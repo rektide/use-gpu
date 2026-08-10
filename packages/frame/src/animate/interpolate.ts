@@ -1,6 +1,6 @@
 import type { AutoKeyframe, EaseType, EaseTypeImpl, Keyframe, Lerpable } from './types';
 
-import { makeArcLengthMap, velocityToBezierEase } from '@use-gpu/core';
+import { makeArcLengthMap, velocityToBezierEase } from '@use-gpu/math';
 
 import { EaseNumber } from './ease/number';
 import { EaseAngle } from './ease/angle';

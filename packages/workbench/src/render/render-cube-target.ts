@@ -12,8 +12,8 @@ import {
   makeDepthStencilState,
   makeDepthStencilAttachments,
   getDefaultBlendMode,
-  seq,
 } from '@use-gpu/core';
+import { seq } from '@use-gpu/math';
 import { useInspectable } from '@use-gpu/frame';
 
 import { PRESENTATION_FORMAT, DEPTH_STENCIL_FORMAT, COLOR_SPACE, EMPTY_COLOR } from '../constants';

@@ -2,7 +2,7 @@ import type { LC, PropsWithChildren } from '@use-gpu/live';
 import type { VectorLikes } from '@use-gpu/core';
 
 import React from '@use-gpu/live';
-import { π, seq } from '@use-gpu/core';
+import { π, seq } from '@use-gpu/math';
 import { quat, vec2, mat4 } from 'gl-matrix';
 
 import { Animate, EaseTypes, automaticKeyframes } from '@use-gpu/frame';

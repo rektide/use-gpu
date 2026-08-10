@@ -1,4 +1,6 @@
 import type { Image } from './types';
+import { seq, sqr } from '@use-gpu/math';
+
 import { glyphToEDT } from './sdf-edt';
 import { glyphToESDT } from './sdf-esdt';
 import { fill } from './fill';
@@ -60,9 +62,6 @@ export const getSDFStage = (size: number) => {
 export const isBlack = (x: number) => !x;
 export const isWhite = (x: number) => x === 1;
 export const isSolid = (x: number) => !(x && 1-x);
-
-export const sqr = (x: number) => x * x;
-export const seq = (n: number, start: number = 0, step: number = 1) => Array.from({length: n}).map((_, i) => start + i * step);
 
 // Pad rectangle by size
 export const padRectangle = ([l, t, r, b]: Rectangle, pad: number) => [l - pad, t - pad, r + pad, b + pad] as Rectangle;

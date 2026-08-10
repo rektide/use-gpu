@@ -5,7 +5,8 @@ import type { PointerEvent, WheelEvent } from '@use-gpu/frame';
 import { useProp } from '@use-gpu/traits/live';
 import { parseVec3 } from '@use-gpu/parse';
 import { useContext, useCallback, useMemo, useHooks, useState, getRenderProp } from '@use-gpu/live';
-import { makeOrbitMatrix, clamp } from '@use-gpu/core';
+import { makeOrbitMatrix } from '@use-gpu/core';
+import { clamp } from '@use-gpu/math';
 import {
   useCanvasEvents,
   usePickingId,

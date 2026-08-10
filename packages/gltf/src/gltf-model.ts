@@ -3,8 +3,10 @@ import type { TypedArray } from '@use-gpu/core';
 import { GLTF, GLTFOptions, GLTFNodeData } from './types';
 
 import { use, memo, useMemo } from '@use-gpu/live';
+import { seq } from '@use-gpu/math';
+import { toArray } from '@use-gpu/core';
+
 import { GLTFNode } from './gltf-node';
-import { seq, toArray } from '@use-gpu/core';
 
 export type GLTFModelProps = GLTFOptions & {
   gltf: GLTF,

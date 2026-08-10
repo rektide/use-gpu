@@ -7,8 +7,9 @@ import { capture, yeet, makeCapture, useCallback, useCapture, useFiberId, useMem
 import {
   makeUniformLayout, makeLayoutData, makeLayoutFiller,
   makeStorageBuffer, uploadBuffer, uploadBufferRange,
-  makeAtlas, makeTexture, seq,
+  makeAtlas, makeTexture
 } from '@use-gpu/core';
+import { seq } from '@use-gpu/math';
 import { QueueReconciler, useBufferedSize } from '@use-gpu/frame';
 import { mixBits53 } from '@use-gpu/state';
 import { bundleToAttribute } from '@use-gpu/shader/wgsl';

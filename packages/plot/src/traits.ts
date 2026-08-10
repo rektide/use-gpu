@@ -45,7 +45,8 @@ import {
   toChunkCounts,
   makeParseEnum,
 } from '@use-gpu/parse';
-import { seq, isShaderBinding, toCPUDims, getUniformDims, formatToArchetype } from '@use-gpu/core';
+import { seq } from '@use-gpu/math';
+import { isShaderBinding, toCPUDims, getUniformDims, formatToArchetype } from '@use-gpu/core';
 import { getArrowSegments, getFaceSegments, getFaceSegmentsConcave, getLineSegments } from '@use-gpu/workbench';
 import { useDataContext } from '@use-gpu/frame';
 

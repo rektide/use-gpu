@@ -24,8 +24,8 @@ import {
   makeDepthStencilAttachment,
   makeTextureReadbackBuffer,
   TEXTURE_ARRAY_TYPES,
-  seq,
 } from '@use-gpu/core';
+import { seq } from '@use-gpu/math';
 import { QueueReconciler } from '@use-gpu/frame';
 
 const {quote} = QueueReconciler;

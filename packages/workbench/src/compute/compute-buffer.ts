@@ -1,7 +1,8 @@
 import type { LiveComponent, LiveElement, PropsWithChildren } from '@use-gpu/live';
 import type { StorageSource, StorageTarget, UniformType } from '@use-gpu/core';
 
-import { seq, getUniformArraySize, makeDataBuffer } from '@use-gpu/core';
+import { seq } from '@use-gpu/math';
+import { getUniformArraySize, makeDataBuffer } from '@use-gpu/core';
 import { provide, fence, yeet, useContext, useMemo, getRenderProp, incrementVersion } from '@use-gpu/live';
 import { RenderContext } from '../providers/render-provider';
 import { DeviceContext } from '../providers/device-provider';

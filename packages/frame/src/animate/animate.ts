@@ -1,8 +1,9 @@
 import type { LC, LiveElement } from '@use-gpu/live';
-import type { ArcLengthMap, VectorLike, VectorLikes } from '@use-gpu/core';
+import type { ArcLengthMap } from '@use-gpu/math';
+import type { VectorLike, VectorLikes } from '@use-gpu/core';
 import type { Ease, EaseType, Keyframe, Lerpable, LerpableRecord, Spline, Tracks, TrackTypes } from './types';
 
-import { bezierEase, clamp, makeArcLengthMap, queryArcLengthMap } from '@use-gpu/core';
+import { bezierEase, clamp, makeArcLengthMap, queryArcLengthMap } from '@use-gpu/math';
 import { extend, mutate, fence, useCallback, useDouble, useMemo, useOne, getRenderProp } from '@use-gpu/live';
 
 import { useTimeContext } from '../providers/time-provider';

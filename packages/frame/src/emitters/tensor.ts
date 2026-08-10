@@ -2,8 +2,8 @@ import type { LiveComponent, LiveElement } from '@use-gpu/live';
 import type { ElementType, TensorArray, VectorLike, Emitter, UniformType } from '@use-gpu/core';
 
 import { provide, yeet, memo, useOne, useMemo, useNoMemo, getRenderProp } from '@use-gpu/live';
+import { seq } from '@use-gpu/math';
 import {
-  seq,
   makeTensorArray,
   makeNumberReader, makeNumberWriter, makeNumberInterleavedWriter,
   emitArray, emitMultiArray,

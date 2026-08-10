@@ -8,8 +8,8 @@ import {
   makeStorageBuffer, uploadBuffer, UNIFORM_ARRAY_DIMS,
   getBoundingBox, toDataBounds,
   toCPUDims, toGPUDims,
-  seq,
 } from '@use-gpu/core';
+import { seq } from '@use-gpu/math';
 import { QueueReconciler, useBufferedSize, useTimeContext, useNoTimeContext, useAnimationFrame, useNoAnimationFrame, useInspectable } from '@use-gpu/frame';
 
 import { DeviceContext } from '../providers/device-provider';

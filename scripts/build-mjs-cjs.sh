@@ -84,6 +84,7 @@ ts-node ../../scripts/rename-mjs-cjs.ts
 # Finalize package.json
 
 cp README.md package.json ../../build/packages/$NPM_PACKAGE
+cp ../../LICENSE.md ../../build/packages/$NPM_PACKAGE
 
 ts-node ../../scripts/package-json-mjs-cjs.ts
 ts-node ../../scripts/package-json-version.ts

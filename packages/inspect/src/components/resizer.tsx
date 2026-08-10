@@ -1,4 +1,5 @@
 import React, { CSSProperties, FC, useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { clamp } from '@use-gpu/math';
 
 export type ResizerProps = {
   side: 'left' | 'right' | 'top' | 'bottom',
@@ -7,8 +8,6 @@ export type ResizerProps = {
   value: number,
   onChange: (value: number) => void,
 };
-
-const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
 
 const OUTER_STYLE: CSSProperties = {
   position: 'absolute',

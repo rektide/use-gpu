@@ -1,7 +1,7 @@
 import type { LiveComponent, LiveElement } from '@use-gpu/live';
 import type { PointerEvent, WheelEvent } from '@use-gpu/frame';
 
-import { lerp } from '@use-gpu/core';
+import { lerp } from '@use-gpu/math';
 import { useCallback, useContext, useHooks, useMemo, useOne, useRef, useState, getRenderProp } from '@use-gpu/live';
 
 import {

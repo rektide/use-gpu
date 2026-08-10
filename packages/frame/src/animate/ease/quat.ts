@@ -1,5 +1,5 @@
 import type { EaseTypeImpl } from '../types';
-import { catmullRomWeightedDual, cubicBezier, sampleToCubicBezier } from '@use-gpu/core';
+import { catmullRomWeightedDual, cubicBezier, sampleToCubicBezier } from '@use-gpu/math';
 import { quat } from 'gl-matrix';
 import { for4, zip4 } from './zip';
 
