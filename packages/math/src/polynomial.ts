@@ -2,7 +2,7 @@ import { π, τ, sqr, cub } from './math';
 
 const { abs, acos, cbrt, cos, sign, sqrt } = Math;
 
-// Solve a quadratic a*x^2 + b*x + c
+// Solve a quadratic a*x^2 + b*x + c = 0
 export const solveQuadratic = (a: number, b: number, c: number): number[] => {
   const d = b*b - 4*a*c;
   if (d < 0) return [];
@@ -23,7 +23,7 @@ export const solveCubic = (a: number, b: number, c: number, d: number): number[]
 };
 
 // Solve a depressed cubic t^3 + p*t + q = 0
-export const solveDepressedCubic = (p: number, q: number) => {
+export const solveDepressedCubic = (p: number, q: number): number[] => {
   const p_3 = p / 3;
   const q_2 = q / 2;
 
@@ -69,9 +69,8 @@ export const solveDepressedCubic = (p: number, q: number) => {
   }
 };
 
-// Solve a cubic a*x^4 + b*x^3 + c*x^2 + d*x + e = 0
+// Solve a quartic a*x^4 + b*x^3 + c*x^2 + d*x + e = 0
 export const solveQuartic = (a: number, b: number, c: number, d: number, e: number): number[] => {
-  
   const o = -b / (4 * a);
   const aa = -3 * sqr(b) / (8 * sqr(a)) + c / a;
   const bb = cub(b) / (8 * cub(a)) - b * c / (2 * sqr(a)) + d / a;
@@ -106,7 +105,7 @@ export const solveQuartic = (a: number, b: number, c: number, d: number, e: numb
 };
 
 // Solve a depressed quartic t^4 + a*t^2 + b*t + c = 0
-export const solveDepressedQuartic = (a: number, b: number, c: number) => {
+export const solveDepressedQuartic = (a: number, b: number, c: number): number[] => {
   const p = -sqr(a) / 12 - c;
   const q = -cub(a) / 108 + a * c / 3 - sqr(b) / 8;
 

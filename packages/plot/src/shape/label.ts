@@ -68,7 +68,7 @@ export const Label: LiveComponent<LabelProps> = memo((props) => {
 
   // Resolve label strings
   const resolvedFormatter = useMemo(() => formatter ?? ((x: number) => formatNumber(x, precision)), [formatter, precision]);
-  const resolvedLabels = labels != null ? (
+  const resolvedLabels = (label ?? labels) != null ? (
     useMemo(() => labels ?? [label], [labels, label])
   ) : (
     useMemo(() => values ? toArrayMap(values, resolvedFormatter) : [], [values, resolvedFormatter])

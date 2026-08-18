@@ -76,7 +76,7 @@ export const Grid: LiveComponent<GridProps> = memo((props) => {
   const parentRange = useRangeContext();
   const transform = auto ? useTransformContext() : useNoTransformContext();
 
-  const getGrid = (options: ScaleProps, detail: number, index: number, other: number) => {
+  const useGrid = (options: ScaleProps, detail: number, index: number, other: number) => {
     const main  = parseAxis(axes[index]);
     const cross = parseAxis(axes[other]);
 
@@ -150,8 +150,8 @@ export const Grid: LiveComponent<GridProps> = memo((props) => {
     return source;
   };
 
-  const firstPositions = getGrid(first as any, firstDetail, 0, 1);
-  const secondPositions = getGrid(second as any, secondDetail, 1, 0);
+  const firstPositions = useGrid(first as any, firstDetail, 0, 1);
+  const secondPositions = useGrid(second as any, secondDetail, 1, 0);
 
   // const firstLoop = loop || props.first?.loop;
   // const secondLoop = loop || props.second?.loop;

@@ -1,3 +1,5 @@
+export type XY = [number, number];
+
 const { max } = Math;
 
 export const π = Math.PI;
