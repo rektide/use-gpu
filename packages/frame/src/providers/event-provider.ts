@@ -221,6 +221,11 @@ export const EventProvider: LiveComponent<EventProviderProps> = memo((props: Eve
     const {hasCapture, endCapture} = pointerCapture;
     useHandler(subscribeEvent, 'pointerUp', () => setTimeout(endCapture));
 
+    const handleTouchMove = useCallback((e: any) => {
+      if (hasCapture()) e.preventDefault();
+    }, [hasCapture]);
+    useHandler(subscribeEvent, 'touchMove', handleTouchMove);
+
     for (const k in rest) {
       if (k.match(/^mouse/)) throw new Error("Mouse events are unsupported, use Pointer events instead.");
 

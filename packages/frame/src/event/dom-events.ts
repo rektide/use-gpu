@@ -143,7 +143,6 @@ export const DOMEvents: LiveComponent<DOMEventsProps> = memo((props: DOMEventsPr
   useHandler(subscribeEvent, 'pointerDown', pointerDown);
   useHandler(subscribeEvent, 'pointerMove', pointerMove);
   useHandler(subscribeEvent, 'pointerOut', pointerOut);
-  useHandler(subscribeEvent, 'touchMove', handlePreventDefault);
   useHandler(subscribeEvent, 'contextMenu', handlePreventDefault);
 
   return use(EventProvider, {...rest, subscribeEvent, pointerLock, children});
