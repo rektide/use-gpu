@@ -2,6 +2,10 @@
 let KEY = 0;
 const KEYS = new WeakMap<object, number>();
 
+// Internal type distinguishers
+let TYPE = 0;
+const nextType = () => (1 << (TYPE++ * 2)) - 1;
+
 /** Get new unique key */
 export const makeKey = (): number => ++KEY;
 
@@ -46,21 +50,33 @@ export const formatMurmur53 = (uint: number) => {
 /** Hash value and return a base64 string. */
 export const toHash = <T>(t: T) => formatMurmur53(toMurmur53(t));
 
+const TYPE_UNDEFINED = nextType();
+const TYPE_NULL = nextType();
+const TYPE_STRING = nextType();
+const TYPE_BIGINT = nextType();
+const TYPE_BOOLEAN = nextType();
+const TYPE_ARRAY = nextType();
+const TYPE_OBJECT = nextType();
+const TYPE_TYPED_ARRAY = nextType();
+const TYPE_SYMBOL = nextType();
+const TYPE_UNKNOWN = nextType();
+
 /** Hash value and return a uint53. */
 export const toMurmur53 = (s: any) => {
   if (typeof s === 'string') return getStringHash(s);
   if (typeof s === 'number') return getNumberHash(s);
+  if (typeof s === 'bigint') return getBigIntHash(s);
   if (typeof s === 'boolean') return getBooleanHash(s);
-  if (s === undefined) return scrambleBits53(mixBits53(HASH_KEY, 1));
-  if (s === null) return scrambleBits53(mixBits53(HASH_KEY, 2));
+  if (s === undefined) return scrambleBits53(mixBits53(HASH_KEY, TYPE_UNDEFINED));
+  if (s === null) return scrambleBits53(mixBits53(HASH_KEY, TYPE_NULL));
   if (Array.isArray(s)) return getArrayHash(s);
   if (isTypedArray(s)) return getTypedArrayHash(s);
   if (s) return getObjectHash(s);
 
-  return scrambleBits53(mixBits53(HASH_KEY, -1));
+  return scrambleBits53(mixBits53(HASH_KEY, TYPE_UNKNOWN));
 }
 
-const getStringHash  = (s: string) => stringToMurmur53(s, HASH_KEY + 15);
+const getStringHash  = (s: string) => stringToMurmur53(s, HASH_KEY + TYPE_STRING);
 
 const f64 = new Float64Array(1);
 const uint32 = new Uint32Array(f64.buffer);
@@ -73,10 +89,12 @@ const getNumberHashInner = (n: number) => {
   return k;
 }
 
-const getBooleanHash = (b: boolean) => scrambleBits53(mixBits53(HASH_KEY + 255, +b));
+const getBigIntHash = (n: bigint) => scrambleBits53(stringToMurmur53(n.toString(16), HASH_KEY + TYPE_BIGINT));
+
+const getBooleanHash = (b: boolean) => scrambleBits53(mixBits53(HASH_KEY + TYPE_BOOLEAN, +b));
 
 const getArrayHash = (t: any[]) => {
-  let h = mixBits53(HASH_KEY + 1023, 0);
+  let h = mixBits53(HASH_KEY + TYPE_ARRAY, 0);
   for (const v of t) {
     h = mixBits53(h, toMurmur53(v));
   }
@@ -85,7 +103,7 @@ const getArrayHash = (t: any[]) => {
 
 const getObjectHash = (t: Record<string, any>) => {
   let i = 0;
-  let h = mixBits53(HASH_KEY + 4095, 0);
+  let h = mixBits53(HASH_KEY + TYPE_OBJECT, 0);
   for (const k in t) {
     h = mixBits53(h, toMurmur53(k));
     h = mixBits53(h, toMurmur53(t[k]));
@@ -111,27 +129,23 @@ const isTypedArray = (() => {
   return (obj: any) => obj instanceof TypedArray;
 })();
 
-const getTypedArrayHash = (t: TypedArray) => {
-  let h = mixBits53(HASH_KEY + 16383, 0);
+const getTypedArrayHash = (() => {
+  const TypedArray = Object.getPrototypeOf(Uint8Array);
+  
+  return (t: TypedArray) => {
+    let h = mixBits53(HASH_KEY + TYPE_TYPED_ARRAY, 0);
 
-  if (
-    t instanceof Int8Array ||
-    t instanceof Uint8Array ||
-    t instanceof Int16Array ||
-    t instanceof Uint16Array ||
-    t instanceof Int32Array ||
-    t instanceof Uint32Array ||
-    t instanceof Uint8ClampedArray
-  ) {
-    h = integerArrayToMurmur53(t, h);
-  }
-  else {
-    const n = t.length;
-    for (let i = 0; i < n; ++i) h = mixBits53(h, getNumberHashInner(t[i]));
-  }
+    if (t instanceof TypedArray) {
+      h = integerArrayToMurmur53(t, h);
+    }
+    else {
+      const n = t.length;
+      for (let i = 0; i < n; ++i) h = mixBits53(h, getNumberHashInner(t[i]));
+    }
 
-  return scrambleBits53(h);
-}
+    return scrambleBits53(h);
+  };
+})();
 
 const integerArrayToMurmur53 = (list: number[] | TypedArray, seed: number = 0) => {
   const n = list.length;
@@ -224,8 +238,8 @@ const stringToMurmur53 = (s: string, seed: number = 0) => {
   return toUint53(a, b);
 }
 
-/** Hash an integer directly */
-export const hashBits53 = (x: number) => scrambleBits53(mixBits53(HASH_KEY + 65535, x));
+/** Hash an integer directly as a symbol */
+export const hashBits53 = (x: number) => scrambleBits53(mixBits53(HASH_KEY + TYPE_SYMBOL, x));
 
 /** Murmur3 32-bit hash mixing function */
 export const mixBits = (x: number, d: number) => {
@@ -302,4 +316,3 @@ export const scrambleBits53 = (x: number, n: number = 0) => {
 
   return toUint53(a, b);
 };
-

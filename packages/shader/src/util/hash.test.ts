@@ -52,6 +52,8 @@ describe('hash', () => {
       {g:0},
       {f:1},
       {g:1},
+      BigInt(0),
+      BigInt(1),
     ];
 
     const hashes = values.map(toHash);
