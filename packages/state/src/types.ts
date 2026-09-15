@@ -9,6 +9,7 @@ export type Update<T = any> = T
   | {$set: T}
   | {$merge: Merge<T>}
   | {$apply: (t: T) => T}
+  | {$apply: (t: T) => T, $revise: (t: T) => Update<T>}
   | {$patch: (t: T) => Update<T>}
   | {$nop: any}
   | {$delete: any}

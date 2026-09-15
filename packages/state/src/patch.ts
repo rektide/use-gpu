@@ -86,7 +86,8 @@ const value = {
 };
 
 const update = {
-  hello: {text: $apply(text => text + ' !!!') },
+  // Optional: provide a second callback to revise(...) custom updates
+  hello: {text: $apply(text => text + ' !!!', text => $set(text)) },
 };
 
 expect(patch(value, update)).toEqual({
@@ -95,7 +96,10 @@ expect(patch(value, update)).toEqual({
 });
 ```
 */
-export const $apply = <T>($apply: (t: T) => T) => ({$apply});
+export const $apply = <T>(
+  $apply: (t: T) => T,
+  $revise?: (t: T) => Update<T>,
+) => $revise ? {$apply, $revise} : {$apply};
 
 /** Apply a function that returns another patch to apply.
 
@@ -123,7 +127,8 @@ expect(patch(value, update)).toEqual({
 export const $patch = <T>($patch: (t: T) => Update<T>) => ({$patch});
 
 const $maybeSet = <T>(v: T): Update<T> => {
-  if (!v || typeof v !== 'object' || Array.isArray(v) || isTypedArray(v)) return v;
+  if (v === null || Array.isArray(v) || isTypedArray(v) || typeof v !== 'object') return v;
+  if (v === undefined) return $delete() as any;
   return $set(v) as any;
 };
 
@@ -153,6 +158,7 @@ export const patch = <T>(a: T, b: Update<T>): T => {
 const merge = <T>(a: T, b: Merge<T>): T => {
   if (typeof b === 'boolean') return b as any;
   if (typeof b === 'number') return b as any;
+  if (typeof b === 'bigint') return b as any;
   if (typeof b === 'string') return b as any;
   if (Array.isArray(b) || isTypedArray(b)) return b as any;
   if (b === null) return b as any;
@@ -220,7 +226,10 @@ export const revise = <T>(a: T, b: Update<T>): Update<T> => {
   if (b && typeof b === 'object') {
     if ('$nop' in b) return $nop();
     if ('$set' in b) return $maybeSet(a);
-    if ('$apply' in b) return diff(b.$apply(a), a);
+    if ('$apply' in b) {
+      if ('$revise' in b) return b.$revise(a);
+      else return diff(b.$apply(a), a);
+    }
     if ('$patch' in b) return revise(a, b.$patch(a));
     if ('$merge' in b) return pick(a, b.$merge);
     if ('$delete' in b) return $maybeSet(a);
@@ -231,9 +240,11 @@ export const revise = <T>(a: T, b: Update<T>): Update<T> => {
 const pick = <T>(a: T, b: Update<T>): Update<T> => {
   if (typeof a === 'boolean') return a as any;
   if (typeof a === 'number') return a as any;
+  if (typeof a === 'bigint') return a as any;
   if (typeof a === 'string') return a as any;
   if (a === null) return a as any;
   if (a === undefined) return $DELETE;
+  if (b === undefined) return undefined;
 
   if (Array.isArray(b) || isTypedArray(b) || b === null) return $maybeSet(a) as any;
 
@@ -285,6 +296,7 @@ export const diff = <T>(a: T, b: T): Update<T> => {
 
   if (typeof b === 'boolean') return b as any;
   if (typeof b === 'number') return b as any;
+  if (typeof b === 'bigint') return b as any;
   if (typeof b === 'string') return b as any;
   if (Array.isArray(b) || isTypedArray(b)) return b as any;
   if (b === null) return b as any;

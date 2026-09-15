@@ -7,8 +7,9 @@ import { makeTextureReadbackDataLayout } from './texture';
 type BufferArray = TypedArray | number[] | ArrayBuffer | number;
 
 export const isTypedArray = (() => {
-  const TypedArray = Object.getPrototypeOf(Uint8Array);
-  return (obj: any) => obj instanceof TypedArray;
+  const TypedArrayU8 = Object.getPrototypeOf(Uint8Array);
+  const TypedArrayF32 = Object.getPrototypeOf(Float32Array);
+  return (obj: any) => obj instanceof TypedArrayU8 || obj instanceof TypedArrayF32;
 })();
 
 export const getByteSize = (data: BufferArray): number => {

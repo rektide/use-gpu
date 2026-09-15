@@ -23,14 +23,6 @@ describe('hash', () => {
 
   it('hashes values', () => {
 
-    const u81 = new Uint8Array(3);
-    u81[0] = 1;
-    u81[1] = 0;
-
-    const u82 = new Uint8Array(3);
-    u82[0] = 1;
-    u82[1] = 2;
-
     const values = [
       undefined,
       null,
@@ -45,8 +37,14 @@ describe('hash', () => {
       [1],
       [1, 0],
       [1, 2],
-      u81,
-      u82,
+      [-1, 1, 0],
+      [-1.1, 1, 0],
+      [-2, 1, 0],
+      new Float32Array([-1, 1, 0]),
+      new Float32Array([-1.01, 1, 0]),
+      new Float32Array([-2, 1, 0]),
+      new Uint8Array([1, 0, 0]),
+      new Uint8Array([1, 2, 0]),
       {},
       {f:0},
       {g:0},

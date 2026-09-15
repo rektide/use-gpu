@@ -125,8 +125,9 @@ export type TypedArray =
   Float64Array;
 
 const isTypedArray = (() => {
-  const TypedArray = Object.getPrototypeOf(Uint8Array);
-  return (obj: any) => obj instanceof TypedArray;
+  const TypedArrayU8 = Object.getPrototypeOf(Uint8Array);
+  const TypedArrayF32 = Object.getPrototypeOf(Float32Array);
+  return (obj: any) => obj instanceof TypedArrayU8 || obj instanceof TypedArrayF32;
 })();
 
 const getTypedArrayHash = (() => {
@@ -135,7 +136,15 @@ const getTypedArrayHash = (() => {
   return (t: TypedArray) => {
     let h = mixBits53(HASH_KEY + TYPE_TYPED_ARRAY, 0);
 
-    if (t instanceof TypedArray) {
+    if (
+      t instanceof Int8Array ||
+      t instanceof Uint8Array ||
+      t instanceof Int16Array ||
+      t instanceof Uint16Array ||
+      t instanceof Int32Array ||
+      t instanceof Uint32Array ||
+      t instanceof Uint8ClampedArray
+    ) {
       h = integerArrayToMurmur53(t, h);
     }
     else {
