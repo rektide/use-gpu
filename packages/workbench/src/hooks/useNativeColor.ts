@@ -17,7 +17,7 @@ export const useNativeColorTexture = (
   texture?: ShaderSource,
   filter?: ShaderModule,
 ) => {
-  if (!texture || (texture as any).colorSpace == null || (texture as any).colorSpace === 'native') {
+  if (!filter && (!texture || (texture as any).colorSpace == null || (texture as any).colorSpace === 'native')) {
     useNoContext(RenderContext);
     useNoMemo();
     return texture;
