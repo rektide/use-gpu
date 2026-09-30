@@ -32,8 +32,8 @@ export type FPSControlsProps = {
   moveSpeed?: number,
 
   active?: boolean,
-  render?: (phi: number, theta: number, position: vec3) => LiveElement,
-  children?: (phi: number, theta: number, position: vec3) => LiveElement,
+  render?: (bearing: number, pitch: number, position: vec3) => LiveElement,
+  children?: (bearing: number, pitch: number, position: vec3) => LiveElement,
 };
 
 export const FPSControls: LiveComponent<FPSControlsProps> = (props) => {
