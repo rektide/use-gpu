@@ -8,12 +8,13 @@ import { useRenderContext } from '../providers/render-provider';
 export type ScreenshotProps = {
   once?: boolean,
   type?: string,
+  quality?: number,
   onBlob?: (blob: Blob) => void,
   onDataURL?: (dataUrl: string) => void,
 };
 
 export const Screenshot: LC<ScreenshotProps> = (props: ScreenshotProps) => {
-  const {once, type, onBlob, onDataURL} = props;
+  const {once, type, quality = 1, onBlob, onDataURL} = props;
 
   const renderContext = useRenderContext();
   const {source} = renderContext;
@@ -68,11 +69,11 @@ export const Screenshot: LC<ScreenshotProps> = (props: ScreenshotProps) => {
               canvas.toBlob((blob) => {
                 if (blob) onBlob(blob);
                 else throw new Error("Error creating image blob.");
-              }, type, 1);
+              }, type, quality);
             }
 
             if (onDataURL) {
-              onDataURL(canvas.toDataURL(type, 1));
+              onDataURL(canvas.toDataURL(type, quality));
             }
           }
 
