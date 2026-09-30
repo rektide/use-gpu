@@ -30,6 +30,7 @@ export default {
       outDir: path.resolve(__dirname, 'packages/glyph/pkg'),
       outName: "use_gpu_text",
       forceMode: "production",
+      extraArgs: "--target web",
     }),
     new DotenvPlugin({
       path: '.env.local',
