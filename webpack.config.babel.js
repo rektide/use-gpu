@@ -29,8 +29,7 @@ export default {
       crateDirectory: path.resolve(__dirname, 'rust/use-gpu-text'),
       outDir: path.resolve(__dirname, 'packages/glyph/pkg'),
       outName: "use_gpu_text",
-      forceMode: "production",
-      extraArgs: "--target web",
+      forceMode: "production"
     }),
     new DotenvPlugin({
       path: '.env.local',

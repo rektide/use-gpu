@@ -1,5 +1,6 @@
 import React from '@use-gpu/live';
 
+import { Canvas2DPlotPage } from './pages/2d-canvas/plot';
 import { DataPointCloudPage } from './pages/data/point-cloud';
 import { DataSolarSystemPage } from './pages/data/solar';
 import { DebugAtlasPage } from './pages/debug/atlas';
@@ -60,8 +61,8 @@ import { HomePage } from './pages/home';
 import { EmptyPage } from './pages/empty';
 
 export const makePages = () => [
-  {path: "/plot/2d",                     title: "Plot - 2D",                         element: <Plot2DPage />},
-  {path: "/plot/3d",                     title: "Plot - 3D",                         element: <Plot3DPage />},
+  {path: "/plot/2d",                     title: "Plot - 2D Shapes",                  element: <Plot2DPage />},
+  {path: "/plot/3d",                     title: "Plot - 3D Shapes",                  element: <Plot3DPage />},
   {path: "/plot/tubes",                  title: "Plot - Shaded Lines",               element: <PlotTubesPage />},
   {path: "/plot/picking",                title: "Plot - GPU Picking",                element: <PlotPickingPage />},
   {path: "/data/solar",                  title: "Data - Solar System",               element: <DataSolarSystemPage />},
@@ -111,6 +112,7 @@ export const makePages = () => [
   {path: "/mesh/projected-sampler",      title: "Raw Mesh - Projected Sampler",      element: <MeshProjectedSamplerPage />},
   {path: "/mesh/vertex-normals",         title: "Raw Mesh - Vertex Normals",         element: <MeshVertexNormalsPage />},
   {path: "/mesh/interleaved",            title: "Raw Mesh - Native Components",      element: <MeshInterleavedPage />},
+  {path: "/2d-canvas/plot",              title: "Canvas 2D - Plot",                  element: <Canvas2DPlotPage />},
   {path: "/debug/atlas",                 title: "Debug - Text Atlas",                element: <DebugAtlasPage />},
   {path: "/debug/axes",                  title: "Debug - Axes",                      element: <DebugAxesPage />},
   {path: "/debug/shadows",               title: "Debug - Shadows",                   element: <DebugShadowsPage />},

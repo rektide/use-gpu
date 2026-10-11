@@ -21,6 +21,8 @@
     { "path": "./packages/react" },
     { "path": "./packages/glyph" },
     { "path": "./packages/frame" },
+    { "path": "./packages/2d-canvas" },
+    { "path": "./packages/2d-plot" },
     { "path": "./packages/workbench" },
     { "path": "./packages/scene" },
     { "path": "./packages/webgpu" },
