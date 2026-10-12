@@ -22,20 +22,23 @@ export const useComputePipeline = (
   device: GPUDevice,
   shader: ComputeShader,
   layout?: GPUPipelineLayout,
+  key?: string | number,
   label?: string,
 ) => {
-  const memoKey = device;
+
+  // Memo key for pipeline bindings
+  const pipelineKey = key;
 
   return useMemo(() => {
     // Cache by unique device context
-    let cache = CACHE.get(memoKey);
+    let cache = CACHE.get(device);
     if (!cache) {
       DEBUG && console.log('compute pipeline cache created');
-      CACHE.set(memoKey, cache = makePipelineCache());
+      CACHE.set(device, cache = makePipelineCache());
     }
 
-    // Cache by shader structural hash + layout state
-    const key = shader.hash.toString() +'/'+ +!!layout;
+    // Cache by pipeline key and shader structural hash
+    const key = pipelineKey.toString() +'/' + shader.hash.toString();
 
     const cached = cache.get(key);
     if (cached) {
@@ -67,15 +70,19 @@ export const useComputePipeline = (
 
     return pipeline;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [device, shader.hash]);
+  }, [device, pipelineKey, shader.hash]);
 };
 
 export const useComputePipelineAsync = (
   device: GPUDevice,
   shader: ComputeShader,
   layout?: GPUPipelineLayout,
+  key?: string | number,
   label?: string,
 ) => {
+  // Memo key for pipeline bindings
+  const pipelineKey = key ?? '';
+
   const [resolved, setResolved] = useState<GPUComputePipeline | null>(null);
   const staleRef = useOne(() => ({current: null as string | null}));
 
@@ -92,8 +99,8 @@ export const useComputePipelineAsync = (
       PENDING.set(device, pending = new Map());
     }
 
-    // Cache by shader structural hash
-    const key = shader.hash.toString();
+    // Cache by pipeline key and shader structural hash
+    const key = pipelineKey.toString() +'/' + shader.hash.toString();
 
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
     const cached = cache!.get(key);
@@ -152,7 +159,7 @@ export const useComputePipelineAsync = (
 
     return null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [device, shader.hash]);
+  }, [device, pipelineKey, shader.hash]);
 
   DEBUG && console.log('async pipeline got', (immediate ?? resolved), 'stale =', staleRef.current, shader.hash, shader.hash);
   return [immediate ?? resolved, !!staleRef.current];

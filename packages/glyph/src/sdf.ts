@@ -1,5 +1,4 @@
 import type { Image } from './types';
-import { seq, sqr } from '@use-gpu/math';
 
 import { glyphToEDT } from './sdf-edt';
 import { glyphToESDT } from './sdf-esdt';

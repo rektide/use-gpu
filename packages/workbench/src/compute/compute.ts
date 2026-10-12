@@ -28,6 +28,7 @@ export const Compute: LC<ComputeProps> = memo((props: ComputeProps) => {
         calls.post ? use(PostCommandPass, props) : null,
         calls.readback ? use(ReadbackPass, props) : null,
       ];
+      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [calls, immediate]);
 
   return (

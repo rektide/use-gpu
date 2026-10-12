@@ -2,7 +2,7 @@ import type { LC, LiveElement, PropsWithChildren } from '@use-gpu/live';
 import type { Lazy, OffscreenTarget } from '@use-gpu/core';
 
 import React, { Gather, useMemo, useOne, useRef, useVersion } from '@use-gpu/live';
-import { resolve, seq } from '@use-gpu/core';
+import { seq } from '@use-gpu/core';
 import { vec3 } from 'gl-matrix';
 
 import {

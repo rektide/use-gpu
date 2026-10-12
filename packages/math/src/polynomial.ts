@@ -1,6 +1,6 @@
-import { π, τ, sqr, cub } from './math';
+import { π, sqr, cub } from './math';
 
-const { abs, acos, cbrt, cos, sign, sqrt } = Math;
+const { acos, cbrt, cos, sign, sqrt } = Math;
 
 // Solve a quadratic a*x^2 + b*x + c = 0
 export const solveQuadratic = (a: number, b: number, c: number): number[] => {

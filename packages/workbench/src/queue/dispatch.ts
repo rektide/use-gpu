@@ -2,7 +2,7 @@ import type { ArrowFunction, LC } from '@use-gpu/live';
 import type { StorageSource, Lazy, UniformAttribute, VectorLike, VolatileAllocation } from '@use-gpu/core';
 import type { ShaderModule } from '@use-gpu/shader';
 
-import { Ref, yeet, useMemo, useOne, SUSPEND } from '@use-gpu/live';
+import { Ref, yeet, useMemo, SUSPEND } from '@use-gpu/live';
 import { useInspectable, useSuspenseContext } from '@use-gpu/frame';
 
 import {
@@ -121,7 +121,7 @@ export const dispatch = (props: DispatchProps) => {
   const layout = usePipelineLayout(device, entries, globalLayout, customLayouts, label);
 
   // Compute pipeline
-  const [pipeline, isStale] = useComputePipelineAsync(device, module, layout, label);
+  const [pipeline, isStale] = useComputePipelineAsync(device, module, layout, pipelineKey, label);
   if (!pipeline) return suspense ? SUSPEND : NO_CALL;
   if (isStale) return SUSPEND;
 
@@ -140,12 +140,12 @@ export const dispatch = (props: DispatchProps) => {
   const force = !!volatiles.length;
   const storage = useMemo(() =>
     makeBoundUniforms(device, pipeline, fields, bindings, base, force),
-    [device, pipeline, fields, bindings, force]);
+    [device, pipeline, fields, bindings, base, force]);
 
   // Volatile storage
   const volatile = useMemo(() =>
     makeVolatileUniforms(device, pipeline, volatiles, base + 1),
-    [device, pipeline, volatiles]
+    [device, pipeline, volatiles, base]
   );
 
   const inspected = inspect({

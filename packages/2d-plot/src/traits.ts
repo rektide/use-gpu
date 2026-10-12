@@ -1,5 +1,4 @@
 import type { ArchetypeSchema, Ragged, TensorArray, TypedArray, UniformType, VectorLike, VectorLikes } from '@use-gpu/core';
-import type { ShaderSource } from '@use-gpu/shader';
 import type { Parser } from '@use-gpu/traits';
 
 import { useMemo, useOne } from '@use-gpu/live';
@@ -20,19 +19,13 @@ import {
   parseColorArrayLike,
   parseColorMultiArray,
   parseVec2,
-  parseVec4,
   parseVec2Array,
-  parseVec4Array,
-  parseVec2MultiArray,
   parseVec2MultiMultiArray,
   parseScalarArray,
   parseScalarArrayLike,
   parseMultiScalarArray,
   parsePosition,
   parsePositionArray,
-  parsePositionMultiMultiArray,
-  parseRotation,
-  parseQuaternion,
   parseScale,
   parseMatrix,
   parseSide,
@@ -42,14 +35,11 @@ import {
   parseWeight,
   parseRange,
   parseRanges2,
-  parseRanges3,
-  parseRanges4,
   parseAxes2,
   parseAxis,
   parseDomain,
   parsePointShape,
   toChunkCounts,
-  makeParseEnum,
 } from '@use-gpu/parse';
 
 import { useDataContext } from '@use-gpu/frame';
@@ -115,7 +105,7 @@ export const FontTrait = trait(
 export const GridTrait = trait(
   {
     axes:  parseAxes2,
-    range: optional(parseRanges4),
+    range: optional(parseRanges2),
   },
   {
     axes: 'xy',
@@ -361,21 +351,18 @@ export const DataTrait = (keys: string[], canonical: string = 'positions') => {
     props: object,
     parsed: {
       formats?: Record<string, string>,
-      sources?: Record<string, any>,
       tensor?: VectorLike,
       ragged?: Ragged,
     },
   ) => {
     const dataContext = useDataContext();
 
-    const [data, formats, sources] = useMemo(() => {
+    const [data, formats] = useMemo(() => {
       const data: Record<string, TypedArray> = {};
       const formats: Record<string, UniformType> = {};
-      const sources: Record<string, any> = {};
 
       let d = 0;
       let f = 0;
-      let s = 0;
 
       for (const k in dataContext) if (match.has(k)) {
         const {array, format, size, ragged} = dataContext[k];
@@ -400,14 +387,13 @@ export const DataTrait = (keys: string[], canonical: string = 'positions') => {
         }
       }
 
-      return [d ? data : undefined, f ? formats : undefined, s ? sources : undefined];
+      return [d ? data : undefined, f ? formats : undefined];
       // `parsed` is static
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [dataContext, props]);
 
     if (data) for (const k in data) (parsed as any)[k] = data[k];
     parsed.formats = useOne(() => formats, formats && formatToArchetype(formats));
-    parsed.sources = sources;
   };
 };
 

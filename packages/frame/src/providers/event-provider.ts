@@ -149,6 +149,7 @@ export const EventProvider: LiveComponent<EventProviderProps> = memo((props: Eve
         }
       }
       return pickPoint?.(e.x, e.y) ?? [0, 0];
+      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [pointerPick, pickPoint]);
 
     const annotateEvent = useCallback((e: any) => {

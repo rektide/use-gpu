@@ -55,7 +55,8 @@ export const InnerFace: LiveComponent<FaceProps> = (props) => {
     const dims = toCPUDims(getUniformDims(schema.positions.format));
 
     return {schema, attributes, dims};
-  }, [positions, color, colors, id, ids, formats, tensor]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [parsed, positions, color, colors, id, ids, formats, tensor]);
 
   if (!chunks || !positions) return;
 
@@ -209,7 +210,7 @@ export const InnerFace: LiveComponent<FaceProps> = (props) => {
       } : undefined,
       zIndex,
     }));
-  }, [renderContext, uniforms, attributes, chunks, groups, dims, hovered]);
+  }, [renderContext, uniforms, attributes, id, ids, chunks, groups, dims, zIndex, hovered]);
 };
 
 export const Face = memo(InnerFace, shouldEqual({

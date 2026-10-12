@@ -1,7 +1,7 @@
 import type { LiveComponent, PropsWithChildren } from '@use-gpu/live';
 import type { Rectangle } from '@use-gpu/core';
 
-import { use, provide, deprecated, useContext, useOne, useMemo, incrementVersion } from '@use-gpu/live';
+import { use, provide, useContext, useOne, useMemo, incrementVersion } from '@use-gpu/live';
 import { LayoutContext } from '@use-gpu/frame';
 
 import { RenderContext } from '../providers/render-provider';
@@ -40,7 +40,7 @@ export const Flat2DCamera: LiveComponent<Flat2DCameraProps> = (props) => {
     pixelRatio,
   } = useContext(RenderContext);
 
-  const [layout, viewM, relM, ratio, w, h] = useMemo(() => {
+  const [layout, relM, ratio] = useMemo(() => {
     const unit = scale != null ? height / pixelRatio / scale : 1;
     const ratio = unit * pixelRatio;
 
@@ -74,7 +74,7 @@ export const Flat2DCamera: LiveComponent<Flat2DCameraProps> = (props) => {
       mat3.invert(rel, rel);
     }
 
-    return [layout, view, rel, ratio, w, h];
+    return [layout, rel, ratio];
   }, [scale, width, height, relative, pixelRatio]);
 
   const uniforms = useOne(makeViewUniforms);
@@ -94,17 +94,6 @@ export const Flat2DCamera: LiveComponent<Flat2DCameraProps> = (props) => {
     mat3.multiply(m, pr, m);
     return m;
   }, [pixelRatio, relative, x, y, zoom]);
-
-  const viewHeight = Math.abs(layout[3] - layout[1]) / 2.0;
-
-  const {
-    viewMatrix,
-    projectionMatrix,
-    projectionViewMatrix,
-    inverseViewMatrix,
-    inverseProjectionViewMatrix,
-    viewPosition,
-  } = uniforms;
 
   updateViewProjection(uniforms, pannedM, relM);
   updateViewSize(uniforms, width, height, ratio, (relative ? 2 / height : 1) / zoom / pixelRatio, focus * zoom, 1);

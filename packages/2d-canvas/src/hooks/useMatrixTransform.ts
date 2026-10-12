@@ -1,12 +1,10 @@
 import type { DataBounds } from '@use-gpu/core';
-import type { TransformContextProps, TransformBounds, MatrixRefs } from '../providers/transform-provider';
+import type { TransformBounds } from '../providers/transform-provider';
 
-import { useCallback, useDouble, useMemo, useOne, useVersion, useNoCallback, useNoDouble, useNoOne, useNoVersion } from '@use-gpu/live';
+import { useCallback, useDouble, useOne, useVersion, useNoCallback, useNoDouble, useNoOne, useNoVersion } from '@use-gpu/live';
 import { useMatrixContext, useNoMatrixContext } from '../providers/matrix-provider';
 
 import { vec2, mat3 } from 'gl-matrix';
-
-const NO_MATRIX = mat3.create();
 
 const makeMat3 = () => mat3.create();
 

@@ -1,5 +1,5 @@
 import type { LC, PropsWithChildren } from '@use-gpu/live';
-import type { ComputeToPass, ComputeCounter } from './types';
+import type { ComputeToPass } from './types';
 
 import { yeet, memo } from '@use-gpu/live';
 import { QueueReconciler, useInspectable } from '@use-gpu/frame';

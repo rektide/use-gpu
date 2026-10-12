@@ -1,7 +1,7 @@
 import type { UseGPURenderContext } from '@use-gpu/core';
 import type { Ref } from '@use-gpu/live';
 import type { ShaderModule } from '@use-gpu/shader';
-import type { ComputeCounter, ComputeToPass, Culler, OverlayFlags, Renderable } from './types';
+import type { Culler, OverlayFlags, Renderable } from './types';
 
 import { getBundleName } from '@use-gpu/shader/wgsl';
 

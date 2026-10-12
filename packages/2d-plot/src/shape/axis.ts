@@ -61,6 +61,7 @@ export const Axis: LiveComponent<AxisProps> = memo((props) => {
     start[axis] = min;
     end[axis] = max;
     return [[start, end]];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [r[0], r[1], origin[0], origin[1], axis]);
 
   return useMemo(() => (
@@ -71,7 +72,7 @@ export const Axis: LiveComponent<AxisProps> = memo((props) => {
       ...flags,
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  ), [start, end, positions, ...Object.values(flags)]);
+  ), [start, end, positions, origin, r, ...Object.values(flags)]);
 }, shouldEqual({
   origin: sameShallow(),
   range: sameShallow(sameShallow()),

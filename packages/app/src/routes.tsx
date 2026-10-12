@@ -2,7 +2,7 @@ import React, { LiveElement } from '@use-gpu/live';
 
 import { AutoCanvas as AutoCanvas2D } from '@use-gpu/2d-canvas';
 import { AutoCanvas as AutoCanvasWebGPU } from '@use-gpu/webgpu';
-import { AutoCanvas, FPSCounter, WebGPU } from '@use-gpu/webgpu';
+import { WebGPU } from '@use-gpu/webgpu';
 import { HTML } from '@use-gpu/react';
 
 import { FALLBACK_MESSAGE } from './fallback';

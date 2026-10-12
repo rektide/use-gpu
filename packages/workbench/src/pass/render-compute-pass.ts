@@ -1,5 +1,5 @@
 import type { LC, PropsWithChildren } from '@use-gpu/live';
-import type { ComputeToPass, ComputeCounter, LightEnv } from './types';
+import type { ComputeToPass, LightEnv } from './types';
 
 import { yeet, memo } from '@use-gpu/live';
 import { QueueReconciler, useInspectable } from '@use-gpu/frame';
@@ -23,9 +23,6 @@ export type RenderComputePassProps = PropsWithChildren<{
   },
   immediate?: boolean,
 }>;
-
-const label = 'RenderComputePass';
-const LABEL = { label };
 
 /** Compute pass.
 

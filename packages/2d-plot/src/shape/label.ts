@@ -83,7 +83,8 @@ export const Label: LiveComponent<LabelProps> = memo((props) => {
     const count = tensor ? getTensorLength(tensor) : positions ? (attributes.positions?.length / dims) || 0 : 1;
 
     return {schema, attributes, dims, count};
-  }, [position, positions, color, colors, size, sizes, id, ids, lookup, lookups, formats, tensor]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [parsed, position, positions, color, colors, size, sizes, id, ids, lookup, lookups, formats, tensor]);
 
   if (!count || !(position || positions)) return;
 
@@ -166,7 +167,7 @@ export const Label: LiveComponent<LabelProps> = memo((props) => {
         const {projectionViewMatrix: {current: pvm}} = uniforms;
 
         const {current: matrix} = matrixRef;
-        const {position, positions, size, sizes, color, colors} = attributes;
+        const {position, positions, size, sizes, id, ids, lookup, lookups} = attributes;
 
         if (matrix) {
           mat3.copy(m, matrix);
@@ -224,7 +225,7 @@ export const Label: LiveComponent<LabelProps> = memo((props) => {
       } : undefined,
       zIndex,
     }));
-  }, [renderContext, uniforms, attributes, resolvedLabels, count, depth, placement, expand, hovered]);
+  }, [renderContext, uniforms, attributes, resolvedLabels, family, offset, style, weight, id, ids, count, dims, depth, zIndex, placement, expand, hovered]);
 }, shouldEqual({
   position: sameShallow(),
   color: sameShallow(),

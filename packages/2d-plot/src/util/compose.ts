@@ -3,7 +3,6 @@ import { vec2, mat3 } from 'gl-matrix';
 
 const makeComposeTransform = () => {
 
-  const m = mat3.create();
   const p = vec2.create();
   const s = vec2.create();
 

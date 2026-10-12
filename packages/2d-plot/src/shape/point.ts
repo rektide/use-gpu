@@ -22,7 +22,7 @@ const useTraits = makeUseTrait(PointTraits);
 
 export type PointProps = TraitProps<typeof PointTraits>;
 
-export const Point: LiveComponent<PointProps> = (props) => {
+export const Point: LiveComponent<PointProps> = memo((props: PointProps) => {
   const parsed = useTraits(props);
   const {
       position,
@@ -46,15 +46,16 @@ export const Point: LiveComponent<PointProps> = (props) => {
 
   const hovered = useInspectHoverable();
 
-  const {schema, attributes, dims, count} = useMemo(() => {
+  const {attributes, dims, count} = useMemo(() => {
     const schema = adjustSchema(POINT_SCHEMA, formats);
     const attributes = schemaToAttributes(schema, parsed as any);
 
     const dims = toCPUDims(getUniformDims(schema.positions.format));
     const count = tensor ? getTensorLength(tensor) : positions ? (attributes.positions?.length / dims) || 0 : 1;
 
-    return {schema, attributes, dims, count};
-  }, [position, positions, color, colors, size, sizes, id, ids, lookup, lookups, formats, tensor]);
+    return {attributes, dims, count};
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [parsed, position, positions, color, colors, size, sizes, id, ids, lookup, lookups, formats, tensor]);
 
   // eslint-disable-next-line no-debugger
   if (Number.isNaN(count)) debugger;
@@ -123,7 +124,7 @@ export const Point: LiveComponent<PointProps> = (props) => {
         }
       },
       pick: id || ids ? (xy: XY) => {
-        const {context, pixelRatio} = renderContext;
+        const {pixelRatio} = renderContext;
         const {projectionViewMatrix: {current: pvm}} = uniforms;
 
         const {position, positions, size, sizes, id, ids, lookup, lookups} = attributes;
@@ -157,5 +158,8 @@ export const Point: LiveComponent<PointProps> = (props) => {
       } : undefined,
       zIndex,
     }));
-  }, [renderContext, uniforms, attributes, count, depth, hovered]);
-};
+  }, [renderContext, uniforms, attributes, id, ids, count, dims, depth, zIndex, hovered]);
+}, shouldEqual({
+  position: sameShallow(),
+  color: sameShallow(),
+}), 'Point');

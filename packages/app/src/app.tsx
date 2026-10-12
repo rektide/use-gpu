@@ -1,6 +1,6 @@
 import type { LC } from '@use-gpu/live';
 
-import React, { hot, into, useMemo, useOne, useResource, useState } from '@use-gpu/live';
+import React, { hot, useMemo, useOne, useResource, useState } from '@use-gpu/live';
 import { FPSCounter } from '@use-gpu/webgpu';
 import { DebugProvider, FontLoader } from '@use-gpu/workbench';
 import { Router, Routes, useKeyboardState } from '@use-gpu/frame';
@@ -51,8 +51,6 @@ export const App: LC = hot(() => {
 
   // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
   const root = document.querySelector('#use-gpu')!;
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-  const inner = document.querySelector('#use-gpu .canvas')!;
 
   const fonts = useOne(() => [
     {
@@ -98,14 +96,14 @@ export const App: LC = hot(() => {
       <Routes routes={makePagePicker(root)} />
     </Router>
     <FPSToggle />
-  </>), [base, root]);
+  </>), [root]);
 
   // Swap between WebGPU and 2D canvas
   const canvasRouter = useMemo(() => (
     <Router base={base}>
       <Routes routes={makeCanvasRoutes(pageRouter)} morph />
     </Router>
-  ), [base, pageRouter]);
+  ), [pageRouter]);
 
   const inspect = useInspector();
 
@@ -113,7 +111,7 @@ export const App: LC = hot(() => {
     <FontLoader fonts={fonts}>
       {canvasRouter}
     </FontLoader>
-  ), [canvasRouter, inner]);
+  ), [fonts, canvasRouter]);
 
   return (
     <UseInspect

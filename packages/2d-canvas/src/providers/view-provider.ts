@@ -49,6 +49,7 @@ export type ViewContextProps = {
 };
 
 export type ViewProviderProps = PropsWithChildren<{
+  frame?: number,
   uniforms?: Record<string, Ref<any>>,
 }>;
 
@@ -56,8 +57,6 @@ export const ViewProvider: LiveComponent<ViewProviderProps> = (props: ViewProvid
   const {
     frame = 0,
     uniforms: maybeUniforms,
-    module,
-    type,
 
     children,
   } = props;
@@ -102,19 +101,17 @@ export const useViewUniforms = (
     vec2.transformMat3(vp, vp, ipvm);
 
     return vp;
-  });
+  }, [uniforms]);
 
   return {pick, uniforms};
 };
 
-export const updateViewProjection = (uniforms: ViewUniforms, projection?: mat3, view?: mat3, position?: vec4, nearFar?: vec2) => {
+export const updateViewProjection = (uniforms: ViewUniforms, projection?: mat3, view?: mat3, position?: vec4) => {
   const {
     viewMatrix,
-    viewNearFar,
     viewPosition,
     projectionMatrix,
     projectionViewMatrix,
-    projectionViewFrustum,
     inverseViewMatrix,
     inverseProjectionMatrix,
     inverseProjectionViewMatrix,

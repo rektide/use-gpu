@@ -1,7 +1,7 @@
 import type { LiveComponent, PropsWithChildren } from '@use-gpu/live';
 import type { CanvasRenderContext } from '../types/canvas';
 
-import { provide, use, wrap, yeet, useCallback, useContext, useMemo, useOne, useRef, incrementVersion } from '@use-gpu/live';
+import { provide, use, wrap, yeet, useMemo, useOne } from '@use-gpu/live';
 import { Queue, QueueReconciler, SyncLoop, LayoutContext, useInspectable } from '@use-gpu/frame';
 
 import { RenderContext } from '../providers/render-provider';

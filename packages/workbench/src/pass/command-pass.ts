@@ -1,8 +1,8 @@
 import type { LC, PropsWithChildren } from '@use-gpu/live';
-import type { CommandToBuffer, ComputeCounter } from './types';
+import type { CommandToBuffer } from './types';
 
 import { yeet, memo } from '@use-gpu/live';
-import { QueueReconciler, useInspectable } from '@use-gpu/frame';
+import { QueueReconciler } from '@use-gpu/frame';
 
 import { useDeviceContext } from '../providers/device-provider';
 import { toArray } from './util';
@@ -27,18 +27,11 @@ const makeCommandPass = (phase: 'pre' | 'post'): LC<CommandPassProps> => memo((p
     calls,
   } = props;
 
-  const inspect = useInspectable();
-
   const device = useDeviceContext();
 
   const commands = toArray(calls[phase] as CommandToBuffer[]);
 
   const run = () => {
-    let ws = 0;
-    let ss = 0;
-
-    const countDispatch = (w: number, s: number) => { ws += w; ss += s; };
-
     const queue: GPUCommandBuffer[] = []
     for (const f of commands) {
       const q = f();

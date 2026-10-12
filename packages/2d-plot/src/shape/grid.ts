@@ -1,11 +1,9 @@
 import type { LiveComponent } from '@use-gpu/live';
-import type { ShaderModule } from '@use-gpu/shader';
-import type { XY } from '@use-gpu/math';
 import type { TraitProps } from '@use-gpu/traits';
 
-import { makeUseTrait, optional, combine, trait, shouldEqual, sameShallow, useProp } from '@use-gpu/traits/live';
-import { parseBoolean, parseNumber, parseIntegerPositive, parseAxis, parsePosition } from '@use-gpu/parse';
-import { memo, use, fragment, useOne, useMemo } from '@use-gpu/live';
+import { makeUseTrait, combine, trait, shouldEqual, sameShallow } from '@use-gpu/traits/live';
+import { parseNumber, parseAxis, parsePosition } from '@use-gpu/parse';
+import { memo, use, fragment, useMemo } from '@use-gpu/live';
 import { useRangeContext } from '@use-gpu/frame';
 
 import { vec2 } from 'gl-matrix';
@@ -35,8 +33,6 @@ const Traits = combine(
 
 const useScaleTrait = makeUseTrait(ScaleTrait);
 const useTraits = makeUseTrait(Traits);
-
-const NO_POINT: XY = [0, 0];
 
 type ScaleProps = TraitProps<typeof ScaleTrait>;
 
@@ -74,7 +70,6 @@ export const Grid: LiveComponent<GridProps> = memo((props) => {
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [r[0], r[1], options]);
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     const lines = useMemo(() =>
       values.map(v => {
         const a = vec2.clone(origin);
@@ -84,7 +79,8 @@ export const Grid: LiveComponent<GridProps> = memo((props) => {
         b[cross] = r2[1];
         return [a, b];
       })
-    , [r[0], r[1], ...values as any]);
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    , [r[0], r[1], main, cross, r2, ...values as any]);
     return lines;
   };
 

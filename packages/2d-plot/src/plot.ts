@@ -1,7 +1,7 @@
 import type { LiveComponent, PropsWithChildren } from '@use-gpu/live';
 import type { Renderable } from './types/canvas';
 
-import { use, wrap, gather, yeet, unquote, useOne } from '@use-gpu/live';
+import { gather, yeet, unquote, useOne } from '@use-gpu/live';
 import { QueueReconciler, useCanvasEvents } from '@use-gpu/frame';
 import { useViewContext } from '@use-gpu/2d-canvas';
 
@@ -11,8 +11,6 @@ const { quote: quoteQ } = QueueReconciler;
 const { reconcile, quote } = LayerReconciler;
 
 export type PlotProps = PropsWithChildren<object>;
-
-const OPTIONS = {};
 
 export const Plot: LiveComponent<PlotProps> = (props) => {
   const {children} = props;

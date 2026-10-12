@@ -1,11 +1,10 @@
-import type { LiveComponent, PropsWithChildren, DeferredCall } from '@use-gpu/live';
+import type { LiveComponent, PropsWithChildren } from '@use-gpu/live';
 import type { TraitProps } from '@use-gpu/traits';
 
 import { combine, makeUseTrait } from '@use-gpu/traits/live';
 import { provide, useDouble, useOne, useMemo } from '@use-gpu/live';
-import { QueueReconciler } from '@use-gpu/frame';
 
-import { MatrixContext, useCombinedMatrix, useNoCombinedMatrix } from '@use-gpu/2d-canvas';
+import { MatrixContext, useCombinedMatrix } from '@use-gpu/2d-canvas';
 
 import { composeTransform } from '../util/compose';
 import { swizzleMatrix } from '../util/swizzle';
@@ -53,8 +52,6 @@ export const Transform: LiveComponent<TransformProps> = (props: TransformProps) 
 
     return matrix;
   }, [a, p, r, s, m, composed, swapMatrix]);
-
-  const isArray = Array.isArray(children);
 
   const combined = useCombinedMatrix(matrix);
   return provide(MatrixContext, combined, children);

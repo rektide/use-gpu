@@ -1,6 +1,6 @@
-import { π, τ, cub, clamp, clerp, lerp, sqr } from './math';
+import { π, clamp, sqr } from './math';
 
-const { abs, acos, cbrt, ceil, cos, log2, min, max, pow, sign, sqrt } = Math;
+const { abs, acos, cbrt, ceil, cos, log2, min, pow, sign, sqrt } = Math;
 
 // Cubic bezier 1D
 export const cubicBezier = (t: number, a: number, b: number, c: number, d: number) =>

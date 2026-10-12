@@ -3,7 +3,7 @@ import type { XY, ColorSpace, TextureSource } from '@use-gpu/core';
 
 import { use, yeet, gather, suspend, useMemo, useRenderProp, getRenderProp } from '@use-gpu/live';
 import { countMips, getTextureSampleType, makeDynamicTexture, uploadDataTexture, uploadExternalTexture, updateMipTextureChain } from '@use-gpu/core';
-import { Fetch, FetchAPIOptions, useInspectable, useSuspenseContext } from '@use-gpu/frame';
+import { FetchAPIOptions, useInspectable, useSuspenseContext } from '@use-gpu/frame';
 
 import { ImageLoader } from './image-loader';
 

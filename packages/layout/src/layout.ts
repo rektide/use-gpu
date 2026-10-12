@@ -231,7 +231,7 @@ export const Scroller = (pickers: any[], flip: [number, number], shift: [number,
         return;
       }
     }
-  }, [toXY, pickers, forceUpdate, beginCapture, id]);
+  }, [toXY, pickers, forceUpdate, beginCapture]);
 
   const pointerMove = useCallback((event: PointerEvent) => {
     const [x, y] = toXY(event);

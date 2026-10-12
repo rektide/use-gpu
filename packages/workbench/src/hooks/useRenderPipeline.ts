@@ -42,7 +42,7 @@ export const useRenderPipeline = (
       CACHE.set(device, cache = makePipelineCache());
     }
 
-    // Cache by shader structural hash
+    // Cache by pipeline key and shader structural hash
     const [vertex, fragment] = shader;
     const key = pipelineKey.toString() +'/'+ vertex.hash.toString() +'-'+ (fragment ? fragment.hash.toString() : 0);
 

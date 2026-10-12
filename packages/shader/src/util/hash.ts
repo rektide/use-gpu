@@ -131,8 +131,6 @@ const isTypedArray = (() => {
 })();
 
 const getTypedArrayHash = (() => {
-  const TypedArray = Object.getPrototypeOf(Uint8Array);
-  
   return (t: TypedArray) => {
     let h = mixBits53(HASH_KEY + TYPE_TYPED_ARRAY, 0);
 

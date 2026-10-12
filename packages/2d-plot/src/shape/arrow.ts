@@ -42,7 +42,6 @@ export const Arrow: LiveComponent<ArrowProps> = memo((props) => {
       lookup,
       lookups,
 
-      count,
       chunks,
       groups,
       loop,
@@ -55,21 +54,21 @@ export const Arrow: LiveComponent<ArrowProps> = memo((props) => {
       starts,
       ends,
 
-      schema: _,
       formats,
       tensor,
   } = parsed;
 
   const hovered = useInspectHoverable();
 
-  const {schema, attributes, dims} = useMemo(() => {
+  const {attributes, dims} = useMemo(() => {
     const schema = adjustSchema(ARROW_SCHEMA, formats);
     const attributes = schemaToAttributes(schema, parsed as any);
 
     const dims = toCPUDims(getUniformDims(schema.positions.format));
 
-    return {schema, attributes, dims};
-  }, [positions, color, colors, width, widths, id, ids, lookup, lookups, formats, tensor]);
+    return {attributes, dims};
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [parsed, positions, color, colors, size, sizes, width, widths, id, ids, lookup, lookups, formats, tensor]);
 
   if (!chunks || !positions) return;
 
@@ -105,7 +104,7 @@ export const Arrow: LiveComponent<ArrowProps> = memo((props) => {
         const {projectionViewMatrix: {current: pvm}} = uniforms;
 
         const {current: matrix} = matrixRef;
-        const {position, positions, size, sizes, color, colors} = attributes;
+        const {positions, size, sizes, width, widths, color, colors} = attributes;
 
         if (matrix) {
           mat3.multiply(m, pvm, matrix);
@@ -138,16 +137,17 @@ export const Arrow: LiveComponent<ArrowProps> = memo((props) => {
           context.strokeStyle = c;
           context.beginPath();
 
-          for (let i = 0; i < count; ++i) {
-            v1[0] = positions[ob];
-            v1[1] = positions[ob + 1];
+          for (let i = 0; i < count + +!!l; ++i) {
+            const wrap = (i === count ? count * dims : 0);
+            v1[0] = positions[ob - wrap];
+            v1[1] = positions[ob + 1 - wrap];
 
             vec2.transformMat3(v1, v1, m);
 
             // Start arrow + begin of line
             if (i === 0 && zs) {
-              v2[0] = positions[ob + 2];
-              v2[1] = positions[ob + 3];
+              v2[0] = positions[ob + dims];
+              v2[1] = positions[ob + dims + 1];
 
               vec2.transformMat3(v2, v2, m);
               vec2.sub(v3, v1, v2);
@@ -189,8 +189,8 @@ export const Arrow: LiveComponent<ArrowProps> = memo((props) => {
             }
             // End arrow + end of line
             else if (i === count - 1 && ze) {
-              v2[0] = positions[ob - 2];
-              v2[1] = positions[ob - 1];
+              v2[0] = positions[ob - dims];
+              v2[1] = positions[ob - dims + 1];
 
               vec2.transformMat3(v2, v2, m);
               vec2.sub(v3, v1, v2);
@@ -257,10 +257,10 @@ export const Arrow: LiveComponent<ArrowProps> = memo((props) => {
         if (dash) context.setLineDash([]);
       },
       pick: id || ids ? (xy: XY) => {
-        const {context, pixelRatio} = renderContext;
+        const {pixelRatio} = renderContext;
         const {projectionViewMatrix: {current: pvm}} = uniforms;
 
-        const {position, positions, width, widths, id, ids, lookup, lookups} = attributes;
+        const {positions, width, widths, id, ids, lookup, lookups} = attributes;
         const {current: inv} = invRef;
 
         const scale = depth ? 1 : getScaling(pvm) / pixelRatio;
@@ -319,7 +319,7 @@ export const Arrow: LiveComponent<ArrowProps> = memo((props) => {
       } : undefined,
       zIndex,
     }));
-  }, [renderContext, uniforms, attributes, chunks, groups, dims, depth, hovered]);
+  }, [renderContext, uniforms, attributes, chunks, groups, dims, dash, join, start, starts, end, ends, id, ids, loop, loops, depth, zIndex, hovered]);
 }, shouldEqual({
   color: sameShallow(),
 }), 'Arrow');
