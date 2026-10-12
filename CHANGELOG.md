@@ -1,4 +1,6 @@
-0.21.0-dev
+0.21.0
+- `@use-gpu/2d-canvas`: New package with a basic Canvas2D renderer
+- `@use-gpu/2d-plot`: New package with a Canvas2D version of `@use-gpu/plot`
 - `@use-gpu/frame`: New package to group functionality independent of WebGPU (animate, emitters, queue, providers, reconcilers)
 - `@use-gpu/live`: Made `useRenderProp` a built-in hook
 - `@use-gpu/math`: New package to group useful graphics math
