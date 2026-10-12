@@ -11,11 +11,12 @@ import { useMatrixContext, useRenderContext, useViewContext } from '@use-gpu/2d-
 import { LayerReconciler } from '../reconcilers';
 import { LINE_SCHEMA } from '../schemas';
 import { LineTraits } from '../traits';
-import { getScaling, highlightStroke } from '../util/shape';
+import { getScaling, highlightStroke, distanceToLine, projectOnLineRelative } from '../util/shape';
 
 import { vec2, mat3 } from 'gl-matrix';
 
 const {quote} = LayerReconciler;
+const {abs} = Math;
 
 const useTraits = makeUseTrait(LineTraits);
 
@@ -85,13 +86,16 @@ export const InnerLine: LiveComponent<LineProps> = (props) => {
     const m = mat3.create();
     const v = vec2.create();
 
+    const v1 = vec2.create();
+    const v2 = vec2.create();
+    
     return quote(yeet({
       draw: () => {
         const {context, pixelRatio} = renderContext;
         const {projectionViewMatrix: {current: pvm}} = uniforms;
 
         const {current: matrix} = matrixRef;
-        const {position, positions, size, sizes, color, colors} = attributes;
+        const {positions, width, widths, color, colors} = attributes;
 
         if (matrix) {
           mat3.multiply(m, pvm, matrix);
@@ -150,9 +154,70 @@ export const InnerLine: LiveComponent<LineProps> = (props) => {
 
         if (dash) context.setLineDash([]);
       },
+      pick: id || ids ? (xy: XY) => {
+        const {context, pixelRatio} = renderContext;
+        const {projectionViewMatrix: {current: pvm}} = uniforms;
+
+        const {position, positions, width, widths, id, ids, lookup, lookups} = attributes;
+        const {current: inv} = invRef;
+
+        const scale = depth ? 1 : getScaling(pvm) / pixelRatio;
+
+        vec2.copy(v, xy as vec2);
+
+        if (inv) {
+          vec2.transformMat3(v, v, inv);
+        }
+
+        const [x, y] = v;
+
+        let o1 = 0; // Data-point iterator
+        let ob = 0; // Channel iterator
+        let oc = 0; // Chunk iterator
+        let og = 0; // Group iterator
+
+        for (const count of chunks) {
+          const w2 = (widths ? widths[o1] : width) / 2;
+          const l = loops ? loops[og] : loop;
+
+          v2[0] = positions[ob];
+          v2[1] = positions[ob + 1];
+
+          for (let i = 1; i < count + +!!l; ++i) {
+            const wrap = (i === count ? count * dims : 0);
+            v1[0] = positions[ob + dims - wrap];
+            v1[1] = positions[ob + dims + 1 - wrap];
+
+            const d = abs(distanceToLine(x, y, v1[0], v1[1], v2[0], v2[1]));
+
+            if (d < w2 / scale) {
+              const f = projectOnLineRelative(x, y, v1[0], v1[1], v2[0], v2[1]);
+              if (f >= 0 && f <= 1) {
+                return [ids ? ids[o1] : id, lookups ? lookups[o1] : (lookup ?? o1)];
+              }
+            }
+
+            vec2.copy(v2, v1);
+
+            o1++;
+            ob += dims;
+          }
+          
+          if (!l) {
+            o1++;
+            ob += dims;
+          }
+
+          oc++;
+          if (!groups || groups[og] === oc) {
+            oc = 0;
+            og++;
+          }
+        }
+      } : undefined,
       zIndex,
     }));
-  }, [renderContext, uniforms, attributes, chunks, groups, depth, hovered]);
+  }, [renderContext, uniforms, attributes, chunks, groups, dims, depth, hovered]);
 };
 
 export const Line = memo(InnerLine, shouldEqual({

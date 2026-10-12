@@ -46,13 +46,13 @@ export const Plot2DPage: LC = () => {
                 color={'#3090ff'}
               />
 
-              {/* Single line / polyline */}
               <Point
                 positions={[[50, 250], [50, 280]]}
                 size={10}
                 color={'#30ff90'}
               />
 
+              {/* Single line / polyline */}
               <Line
                 positions={[[100, 50], [150, 150]]}
                 width={5}

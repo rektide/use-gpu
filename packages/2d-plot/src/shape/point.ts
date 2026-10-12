@@ -16,6 +16,7 @@ import { getScaling, highlightStroke } from '../util/shape';
 import { vec2, mat3 } from 'gl-matrix';
 
 const {quote} = LayerReconciler;
+const {PI, hypot} = Math;
 
 const useTraits = makeUseTrait(PointTraits);
 
@@ -94,7 +95,7 @@ export const Point: LiveComponent<PointProps> = (props) => {
           mat3.copy(m, pvm);
         }
 
-        const scale = depth ? getScaling(pvm) / pixelRatio : 1;
+        const scale = depth ? getScaling(pvm) : pixelRatio;
 
         let o1 = 0; // Data-point iterator
         let ob = 0; // Channel iterator
@@ -103,14 +104,14 @@ export const Point: LiveComponent<PointProps> = (props) => {
           v[0] = position ? position[0] : positions[ob];
           v[1] = position ? position[1] : positions[ob + 1];
 
-          const s = (sizes ? sizes[o1] : size) * pixelRatio / 2 * scale;
+          const s = (sizes ? sizes[o1] : size) / 2 * scale;
           const c = colors ? colors[o1] : color;
           
           vec2.transformMat3(v, v, m);
 
           context.fillStyle = c;
           context.beginPath();
-          context.arc(v[0], v[1], s, 0, Math.PI * 2);
+          context.arc(v[0], v[1], s, 0, PI * 2);
           context.fill();
 
           if (hovered) {
@@ -128,7 +129,7 @@ export const Point: LiveComponent<PointProps> = (props) => {
         const {position, positions, size, sizes, id, ids, lookup, lookups} = attributes;
         const {current: inv} = invRef;
 
-        const scale = depth ? 1 : getScaling(pvm);
+        const scale = depth ? 1 : getScaling(pvm) / pixelRatio;
 
         vec2.copy(v, xy as vec2);
 
@@ -143,10 +144,10 @@ export const Point: LiveComponent<PointProps> = (props) => {
           const x = position ? position[0] : positions[ob];
           const y = position ? position[1] : positions[ob + 1];
 
-          const s = (sizes ? sizes[o1] : size) * pixelRatio / 2;
-          const d = Math.hypot(x - v[0], y - v[1]);
+          const s2 = (sizes ? sizes[o1] : size) / 2;
+          const d = hypot(x - v[0], y - v[1]);
 
-          if (s / scale > d) {
+          if (d < s2 / scale) {
             return [ids ? ids[o1] : id, lookups ? lookups[o1] : (lookup ?? o1)];
           }
 
@@ -156,5 +157,5 @@ export const Point: LiveComponent<PointProps> = (props) => {
       } : undefined,
       zIndex,
     }));
-  }, [renderContext, uniforms, attributes, depth, hovered]);
+  }, [renderContext, uniforms, attributes, count, depth, hovered]);
 };

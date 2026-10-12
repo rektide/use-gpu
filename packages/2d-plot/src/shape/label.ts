@@ -89,19 +89,13 @@ export const Label: LiveComponent<LabelProps> = memo((props) => {
 
   // Transform
   const matrix = useMatrixContext();
-  const inv = useOne(() => {
-    if (!matrix) return matrix;
-    return mat3.invert(mat3.create(), matrix);
-  }, matrix);
 
   // Draw
   const renderContext = useRenderContext();
   const {uniforms} = useViewContext();
 
   const matrixRef = useRef(matrix);
-  const invRef = useRef(inv);
   matrixRef.current = matrix;
-  invRef.current = inv;
 
   return useMemo(() => {
     const m = mat3.create();
@@ -111,6 +105,9 @@ export const Label: LiveComponent<LabelProps> = memo((props) => {
       draw: () => {
         const {context, pixelRatio} = renderContext;
         const {projectionViewMatrix: {current: pvm}} = uniforms;
+
+        const {current: matrix} = matrixRef;
+        const {position, positions, size, sizes, color, colors} = attributes;
 
         if (matrix) {
           mat3.multiply(m, pvm, matrix);
@@ -164,9 +161,70 @@ export const Label: LiveComponent<LabelProps> = memo((props) => {
           ob += dims;
         }
       },
+      pick: id || ids ? (xy: XY) => {
+        const {context, pixelRatio} = renderContext;
+        const {projectionViewMatrix: {current: pvm}} = uniforms;
+
+        const {current: matrix} = matrixRef;
+        const {position, positions, size, sizes, color, colors} = attributes;
+
+        if (matrix) {
+          mat3.copy(m, matrix);
+        }
+        else {
+          mat3.identity(m);
+        }
+
+        const [x, y] = xy;
+
+        const scale = depth ? 1 : getScaling(pvm) / pixelRatio;
+
+        let o1 = 0;
+        let ob = 0;
+
+        context.textAlign = placement[0] < 0 ? 'right' : placement[0] > 0 ? 'left' : 'center';
+        context.textBaseline = placement[0] < 0 ? 'top' : placement[0] > 0 ? 'bottom' : 'middle';
+
+        for (let i = 0; i < count; ++i) {
+          v[0] = (position ?? positions)[ob];
+          v[1] = (position ?? positions)[ob + 1];
+
+          const s = sizes ? sizes[o1] : size;
+          const t = resolvedLabels[o1];
+
+          vec2.transformMat3(v, v, m);
+
+          v[0] += offset[0];
+          v[1] += offset[1];
+
+          context.font = `${style} ${weight} ${s}px ${family}`;
+
+          const {
+            actualBoundingBoxLeft,
+            actualBoundingBoxRight,
+            fontBoundingBoxAscent,
+            fontBoundingBoxDescent,
+          } = context.measureText(t, v[0], v[1]);
+
+          const dx = (v[0] - x) * scale;
+          const dy = (v[1] - y) * scale;
+
+          if (
+            dx >= -actualBoundingBoxLeft &&
+            dx <= actualBoundingBoxRight &&
+            dy >= -fontBoundingBoxAscent &&
+            dy <= fontBoundingBoxDescent
+          ) {
+            return [ids ? ids[o1] : id, lookups ? lookups[o1] : (lookup ?? o1)];
+          }
+
+          o1++;
+          ob += dims;
+        }
+      } : undefined,
       zIndex,
     }));
-  }, [renderContext, uniforms, attributes, depth, placement, expand, hovered]);
+  }, [renderContext, uniforms, attributes, resolvedLabels, count, depth, placement, expand, hovered]);
 }, shouldEqual({
   position: sameShallow(),
   color: sameShallow(),

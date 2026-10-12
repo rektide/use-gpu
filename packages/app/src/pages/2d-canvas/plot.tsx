@@ -5,7 +5,7 @@ import React from '@use-gpu/live';
 import { Flat2DCamera } from '@use-gpu/2d-canvas';
 import { Plot, Cartesian, Axis, Point, Line, Arrow, Face, Transform, Polygon, Label } from '@use-gpu/2d-plot';
 import { Animate } from '@use-gpu/frame';
-import { Cursor, Pick, PanControls } from '@use-gpu/interact';
+import { Cursor, PanControls } from '@use-gpu/interact';
 
 import { InfoBox } from '../../ui/info-box';
 
@@ -33,26 +33,20 @@ export const Canvas2DPlotPage: LC = () => {
             color={'#ffffff'}
           />
             
-          {/*
-          <Pick>{({id, hovered}) => <>
-            {hovered ? <Cursor cursor="pointer" /> : null}
-          </>}</Pick>
-          */}
-
-          {/* Multiple points */}
+        {/* Multiple points */}
           <Point
             positions={[[50, 100], [50, 130], [50, 160], [50, 190], [50, 220]]}
             size={10}
             color={'#3090ff'}
           />
 
-          {/* Single line / polyline */}
           <Point
             positions={[[50, 250], [50, 280]]}
             size={10}
             color={'#30ff90'}
           />
 
+        {/* Single line / polyline */}
           <Line
             positions={[[100, 50], [150, 150]]}
             width={5}
