@@ -1,8 +1,7 @@
 import type { LC } from '@use-gpu/live';
 
 import React, { hot, into, useMemo, useOne, useResource, useState } from '@use-gpu/live';
-import { HTML } from '@use-gpu/react';
-import { AutoCanvas, FPSCounter, WebGPU } from '@use-gpu/webgpu';
+import { FPSCounter } from '@use-gpu/webgpu';
 import { DebugProvider, FontLoader } from '@use-gpu/workbench';
 import { Router, Routes, useKeyboardState } from '@use-gpu/frame';
 
@@ -10,10 +9,8 @@ import { UseInspect } from '@use-gpu/inspect';
 import { inspectGPU } from '@use-gpu/inspect-gpu';
 import '@use-gpu/inspect/theme.css';
 
-import { makeRoutes } from './routes';
-import { makePicker } from './ui/page-picker';
-
-import { FALLBACK_MESSAGE } from './fallback';
+import { makeCanvasRoutes, makePageRoutes } from './routes';
+import { makePagePicker } from './ui/page-picker';
 
 import NOTO_SEQUENCES from './noto-emoji';
 
@@ -57,13 +54,6 @@ export const App: LC = hot(() => {
   // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
   const inner = document.querySelector('#use-gpu .canvas')!;
 
-  const router = useOne(() => (
-    <Router base={base}>
-      <Routes routes={makeRoutes()} morph />
-      <Routes routes={makePicker(root)} />
-    </Router>
-  ), root);
-
   const fonts = useOne(() => [
     {
       family: 'Lato',
@@ -101,24 +91,29 @@ export const App: LC = hot(() => {
     }
   ]);
 
+  // Swap between pages
+  const pageRouter = useMemo(() => (<>
+    <Router base={base}>
+      <Routes routes={makePageRoutes()} morph />
+      <Routes routes={makePagePicker(root)} />
+    </Router>
+    <FPSToggle />
+  </>), [base, root]);
+
+  // Swap between WebGPU and 2D canvas
+  const canvasRouter = useMemo(() => (
+    <Router base={base}>
+      <Routes routes={makeCanvasRoutes(pageRouter)} morph />
+    </Router>
+  ), [base, pageRouter]);
+
   const inspect = useInspector();
 
   const view = useMemo(() => (
-    <WebGPU
-      fallback={(error: Error) => <HTML container={inner}>{into(FALLBACK_MESSAGE(error))}</HTML>}
-    >
-      <AutoCanvas
-        autofocus
-        selector={'#use-gpu .canvas'}
-        samples={4}
-      >
-        <FontLoader fonts={fonts}>
-          {router}
-        </FontLoader>
-        <FPSToggle />
-      </AutoCanvas>
-    </WebGPU>
-  ), [fonts, router, inner]);
+    <FontLoader fonts={fonts}>
+      {canvasRouter}
+    </FontLoader>
+  ), [canvasRouter, inner]);
 
   return (
     <UseInspect

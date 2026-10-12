@@ -1,4 +1,11 @@
-import React from '@use-gpu/live';
+import React, { LiveElement } from '@use-gpu/live';
+
+import { AutoCanvas as AutoCanvas2D } from '@use-gpu/2d-canvas';
+import { AutoCanvas as AutoCanvasWebGPU } from '@use-gpu/webgpu';
+import { AutoCanvas, FPSCounter, WebGPU } from '@use-gpu/webgpu';
+import { HTML } from '@use-gpu/react';
+
+import { FALLBACK_MESSAGE } from './fallback';
 
 import { Canvas2DPlotPage } from './pages/2d-canvas/plot';
 import { DataPointCloudPage } from './pages/data/point-cloud';
@@ -112,7 +119,9 @@ export const makePages = () => [
   {path: "/mesh/projected-sampler",      title: "Raw Mesh - Projected Sampler",      element: <MeshProjectedSamplerPage />},
   {path: "/mesh/vertex-normals",         title: "Raw Mesh - Vertex Normals",         element: <MeshVertexNormalsPage />},
   {path: "/mesh/interleaved",            title: "Raw Mesh - Native Components",      element: <MeshInterleavedPage />},
+
   {path: "/2d-canvas/plot",              title: "Canvas 2D - Plot",                  element: <Canvas2DPlotPage />},
+
   {path: "/debug/atlas",                 title: "Debug - Text Atlas",                element: <DebugAtlasPage />},
   {path: "/debug/axes",                  title: "Debug - Axes",                      element: <DebugAxesPage />},
   {path: "/debug/shadows",               title: "Debug - Shadows",                   element: <DebugShadowsPage />},
@@ -121,7 +130,37 @@ export const makePages = () => [
   {path: "/", title: "Index", element: <HomePage container={document.querySelector('#use-gpu')} />},
 ];
 
-export const makeRoutes = () => ({
+export const makeCanvases = (children: LiveElement) => [
+  {path: "/2d-canvas", title: "Canvas 2D", element: (
+      <AutoCanvas2D
+        autofocus
+        selector={'#use-gpu .canvas'}
+        backgroundColor='#002000'
+      >
+        {children}
+      </AutoCanvas2D>
+    ),
+  },
+  {path: "*", title: "WebGPU", element: (
+      <WebGPU
+        fallback={(error: Error) => <HTML container={inner}>{into(FALLBACK_MESSAGE(error))}</HTML>}
+      >
+        <AutoCanvasWebGPU
+          autofocus
+          selector={'#use-gpu .canvas'}
+        >
+          {children}
+        </AutoCanvasWebGPU>
+      </WebGPU>
+    ),
+  },
+];
+
+export const makePageRoutes = () => ({
   ...makePages().reduce((out, {path, element}) => (out[path] = {element}, out), {} as Record<string, any>),
   "*": { element: <EmptyPage /> },
+});
+
+export const makeCanvasRoutes = (children: LiveElement) => ({
+  ...makeCanvases(children).reduce((out, {path, element}) => (out[path] = {element}, out), {} as Record<string, any>),
 });

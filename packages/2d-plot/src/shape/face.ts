@@ -81,8 +81,6 @@ export const InnerFace: LiveComponent<FaceProps> = (props) => {
     const m = mat3.create();
     const v = vec2.create();
     
-    console.log({chunks, groups, color, colors})
-
     return quote(yeet({
       draw: () => {
         const {context, pixelRatio} = renderContext;
@@ -121,6 +119,8 @@ export const InnerFace: LiveComponent<FaceProps> = (props) => {
             o1++;
             ob += dims;
           }
+
+          context.closePath();
 
           oc++;
           if (!groups || groups[og] === oc) {

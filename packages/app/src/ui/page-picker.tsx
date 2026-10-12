@@ -16,7 +16,7 @@ const STYLE = {
   zIndex: 100,
 };
 
-export const makePicker = (container: Element) => ({
+export const makePagePicker = (container: Element) => ({
   "/": { element: null, exact: true },
   "*": { element: use(PagePicker, container) },
 });
