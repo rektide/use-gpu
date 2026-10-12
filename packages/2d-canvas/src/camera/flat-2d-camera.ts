@@ -62,38 +62,13 @@ export const Flat2DCamera: LiveComponent<Flat2DCameraProps> = (props) => {
       bottom = h;
     }
 
-    const view = mat3.create();
-    const rel = mat3.create();
-
     const layout = [left, top, right, bottom] as Rectangle;
-    const v4 = makeOrthogonalMatrix(0, width, 0, height, 0, 1);
-
-    view[0] = v4[0];
-    view[1] = v4[1];
-    view[2] = v4[3];
-
-    view[3] = v4[4];
-    view[4] = v4[5];
-    view[5] = v4[7];
-
-    view[6] = v4[12];
-    view[7] = v4[13];
-    view[8] = v4[15];
-
+    const view = makeOrthogonalMatrix(0, w, 0, h);
+    const rel = mat3.create();
+    
     if (relative) {
-      const r4 = makeOrthogonalMatrix(-a, a, -1, 1, 0, 1);
-      rel[0] = r4[0];
-      rel[1] = r4[1];
-      rel[2] = r4[3];
-
-      rel[3] = r4[4];
-      rel[4] = r4[5];
-      rel[5] = r4[7];
-
-      rel[6] = r4[12];
-      rel[7] = r4[13];
-      rel[8] = r4[15];
-
+      const r = makeOrthogonalMatrix(-a, a, -1, 1);
+      mat3.copy(rel, r);
       mat3.invert(rel, rel);
       mat3.multiply(rel, rel, view);
       mat3.invert(rel, rel);
@@ -111,6 +86,12 @@ export const Flat2DCamera: LiveComponent<Flat2DCameraProps> = (props) => {
     mat3.scale(m, m, vec2.fromValues(zoom, zoom));
     mat3.translate(m, m, vec2.fromValues(x * r, y * r));
 
+    const pr = mat3.create();
+    pr[0] = pixelRatio;
+    pr[4] = pixelRatio;
+    pr[8] = 1;
+
+    mat3.multiply(m, pr, m);
     return m;
   }, [pixelRatio, relative, x, y, zoom]);
 

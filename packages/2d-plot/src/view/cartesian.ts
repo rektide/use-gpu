@@ -4,7 +4,7 @@ import type { TraitProps } from '@use-gpu/traits';
 import { combine, makeUseTrait } from '@use-gpu/traits/live';
 import { provide, useDouble, useOne, useMemo } from '@use-gpu/live';
 import { QueueReconciler, RangeContext } from '@use-gpu/frame';
-import { useMatrixContext, MatrixContext } from '@use-gpu/2d-canvas';
+import { useCombinedMatrix, MatrixContext } from '@use-gpu/2d-canvas';
 
 import { composeTransform } from '../util/compose';
 import { swizzleMatrix } from '../util/swizzle';

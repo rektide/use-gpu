@@ -38,7 +38,6 @@ export const SHAPE_SCHEMA = expandArrays({
   ids:        {format: 'u32', single: 'id'},
   lookups:    {format: 'u32', single: 'lookup'},
   colors:     {format: 'vec4<f32>', single: 'color'},
-  zBiases:    {format: 'f32', single: 'zBias'},
 });
 
 export const MATRIX_SCHEMA = expandArrays({

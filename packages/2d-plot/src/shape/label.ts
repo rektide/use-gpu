@@ -3,7 +3,7 @@ import type { LiveComponent } from '@use-gpu/live';
 import type { VectorLike } from '@use-gpu/core';
 import type { TraitProps } from '@use-gpu/traits';
 
-import { yeet, memo, useContext, useOne, useMemo } from '@use-gpu/live';
+import { yeet, memo, useMemo, useOne, useRef } from '@use-gpu/live';
 import { makeUseTrait, shouldEqual, sameShallow } from '@use-gpu/traits/live';
 import { adjustSchema, schemaToAttributes, toCPUDims, getUniformDims } from '@use-gpu/core';
 import { useInspectHoverable } from '@use-gpu/frame';
@@ -11,9 +11,9 @@ import { useMatrixContext, useRenderContext, useViewContext } from '@use-gpu/2d-
 
 import { LayerReconciler } from '../reconcilers';
 import { LABEL_SCHEMA } from '../schemas';
-import { PointTraits } from '../traits';
-import { formatNumber } from '../util/format';
 import { LabelTraits } from '../traits';
+import { getScaling } from '../util/shape';
+import { formatNumber } from '../util/format';
 
 import { vec2, mat3 } from 'gl-matrix';
 
@@ -38,6 +38,8 @@ export const Label: LiveComponent<LabelProps> = memo((props) => {
     colors,
     size,
     sizes,
+
+    depth,
     zIndex,
 
     label,
@@ -46,11 +48,10 @@ export const Label: LiveComponent<LabelProps> = memo((props) => {
     formatter,
     values,
 
-    // TODO: label picking
-    //id,
-    //ids,
-    //lookup,
-    //lookups,
+    id,
+    ids,
+    lookup,
+    lookups,
 
     tensor,
     formats,
@@ -74,11 +75,15 @@ export const Label: LiveComponent<LabelProps> = memo((props) => {
 
   const hovered = useInspectHoverable();
 
-  const schema = useOne(() => adjustSchema(LABEL_SCHEMA, formats), formats);
-  const attributes = schemaToAttributes(schema, parsed);
+  const {schema, attributes, dims, count} = useMemo(() => {
+    const schema = adjustSchema(LABEL_SCHEMA, formats);
+    const attributes = schemaToAttributes(schema, parsed as any);
 
-  const dims = toCPUDims(getUniformDims(schema.positions.format));
-  const count = tensor ? getTensorLength(tensor) : positions ? (attributes.positions?.length / dims) || 0 : 1;
+    const dims = toCPUDims(getUniformDims(schema.positions.format));
+    const count = tensor ? getTensorLength(tensor) : positions ? (attributes.positions?.length / dims) || 0 : 1;
+
+    return {schema, attributes, dims, count};
+  }, [position, positions, color, colors, size, sizes, id, ids, lookup, lookups, formats, tensor]);
 
   if (!count || !(position || positions)) return;
 
@@ -93,66 +98,75 @@ export const Label: LiveComponent<LabelProps> = memo((props) => {
   const renderContext = useRenderContext();
   const {uniforms} = useViewContext();
 
-  const m = mat3.create();
-  const v = vec2.create();
+  const matrixRef = useRef(matrix);
+  const invRef = useRef(inv);
+  matrixRef.current = matrix;
+  invRef.current = inv;
 
-  return quote(yeet({
-    draw: () => {
-      const {context, pixelRatio} = renderContext;
-      const {projectionViewMatrix: {current: pvm}} = uniforms;
+  return useMemo(() => {
+    const m = mat3.create();
+    const v = vec2.create();
 
-      if (matrix) {
-        mat3.multiply(m, pvm, matrix);
-      }
-      else {
-        mat3.copy(m, pvm);
-      }
+    return quote(yeet({
+      draw: () => {
+        const {context, pixelRatio} = renderContext;
+        const {projectionViewMatrix: {current: pvm}} = uniforms;
 
-      let o1 = 0;
-      let ob = 0;
-
-      context.textAlign = placement[0] < 0 ? 'right' : placement[0] > 0 ? 'left' : 'center';
-      context.textBaseline = placement[0] < 0 ? 'top' : placement[0] > 0 ? 'bottom' : 'middle';
-
-      for (let i = 0; i < count; ++i) {
-        v[0] = (position ?? positions)[ob];
-        v[1] = (position ?? positions)[ob + 1];
-
-        const s = (sizes ? sizes[o1] : size) * pixelRatio;
-        const c = colors ? colors[o1] : color;
-        const t = resolvedLabels[o1];
-
-        vec2.transformMat3(v, v, m);
-
-        v[0] += offset[0];
-        v[1] += offset[1];
-
-        context.font = `${style} ${weight} ${s}px ${family}`;
-        context.fillStyle = c;
-
-        if (expand) {
-          context.lineWidth = expand * pixelRatio;
-          context.strokeStyle = c;
-          context.strokeText(t, v[0], v[1]);
+        if (matrix) {
+          mat3.multiply(m, pvm, matrix);
         }
-        context.fillText(t, v[0], v[1]);
-
-        if (hovered) {
-          context.lineWidth = 7 * pixelRatio;
-          context.strokeStyle = '#000000';
-          context.strokeText(t, v[0], v[1]);
-
-          context.lineWidth = 4 * pixelRatio;
-          context.strokeStyle = '#ffffff';
-          context.strokeText(t, v[0], v[1]);
+        else {
+          mat3.copy(m, pvm);
         }
 
-        o1++;
-        ob += dims;
-      }
-    },
-    zIndex,
-  }));
+        const scale = depth ? getScaling(pvm) / pixelRatio : 1;
+
+        let o1 = 0;
+        let ob = 0;
+
+        context.textAlign = placement[0] < 0 ? 'right' : placement[0] > 0 ? 'left' : 'center';
+        context.textBaseline = placement[0] < 0 ? 'top' : placement[0] > 0 ? 'bottom' : 'middle';
+
+        for (let i = 0; i < count; ++i) {
+          v[0] = (position ?? positions)[ob];
+          v[1] = (position ?? positions)[ob + 1];
+
+          const s = (sizes ? sizes[o1] : size) * pixelRatio * scale;
+          const c = colors ? colors[o1] : color;
+          const t = resolvedLabels[o1];
+
+          vec2.transformMat3(v, v, m);
+
+          v[0] += offset[0];
+          v[1] += offset[1];
+
+          context.font = `${style} ${weight} ${s}px ${family}`;
+          context.fillStyle = c;
+
+          if (expand) {
+            context.lineWidth = expand * pixelRatio;
+            context.strokeStyle = c;
+            context.strokeText(t, v[0], v[1]);
+          }
+          context.fillText(t, v[0], v[1]);
+
+          if (hovered) {
+            context.lineWidth = 7 * pixelRatio;
+            context.strokeStyle = '#000000';
+            context.strokeText(t, v[0], v[1]);
+
+            context.lineWidth = 4 * pixelRatio;
+            context.strokeStyle = '#ffffff';
+            context.strokeText(t, v[0], v[1]);
+          }
+
+          o1++;
+          ob += dims;
+        }
+      },
+      zIndex,
+    }));
+  }, [renderContext, uniforms, attributes, depth, placement, expand, hovered]);
 }, shouldEqual({
   position: sameShallow(),
   color: sameShallow(),

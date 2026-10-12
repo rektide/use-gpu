@@ -23,7 +23,7 @@ const makeComposeTransform = () => {
 
     mat3.identity(transform);
     mat3.translate(transform, transform, p);
-    mat3.rotate(transform, transform, rotation || 0);
+    mat3.rotate(transform, transform, (rotation || 0) * Math.PI / 180);
     mat3.scale(transform, transform, s);
 
     if (matrix != null) mat3.multiply(transform, matrix as mat3, transform);

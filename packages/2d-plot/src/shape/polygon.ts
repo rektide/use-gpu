@@ -26,7 +26,7 @@ const Traits = combine(
 export type PolygonProps = TraitProps<typeof Traits> & {
   positions: VectorLike | VectorLikes | VectorLikes[] | VectorLikes[][],
 } & Pick<FaceProps,
-    'depth' | 'depths' |
+    'depth' |
     'id' | 'ids' |
     'lookup' | 'lookups'
   > &

@@ -4,13 +4,14 @@ import type { XY } from '@use-gpu/core';
 
 import { makeUseTrait, shouldEqual, sameShallow } from '@use-gpu/traits/live';
 import { adjustSchema, schemaToAttributes, toCPUDims, getUniformDims } from '@use-gpu/core';
-import { yeet, memo, useOne } from '@use-gpu/live';
+import { yeet, memo, useMemo, useOne, useRef } from '@use-gpu/live';
 import { useInspectHoverable } from '@use-gpu/frame';
 import { useMatrixContext, useRenderContext, useViewContext } from '@use-gpu/2d-canvas';
 
 import { LayerReconciler } from '../reconcilers';
 import { ARROW_SCHEMA } from '../schemas';
 import { ArrowTraits } from '../traits';
+import { getScaling, highlightStroke } from '../util/shape';
 
 import { vec2, mat3 } from 'gl-matrix';
 
@@ -36,11 +37,10 @@ export const Arrow: LiveComponent<ArrowProps> = memo((props) => {
       depths,
       zIndex,
 
-      // TODO: arrow picking
-      //id,
-      //ids,
-      //lookup,
-      //lookups,
+      id,
+      ids,
+      lookup,
+      lookups,
 
       count,
       chunks,
@@ -49,6 +49,10 @@ export const Arrow: LiveComponent<ArrowProps> = memo((props) => {
       loops,
 
       dash,
+      start,
+      end,
+      starts,
+      ends,
 
       schema: _,
       formats,
@@ -57,10 +61,14 @@ export const Arrow: LiveComponent<ArrowProps> = memo((props) => {
 
   const hovered = useInspectHoverable();
 
-  const schema = useOne(() => adjustSchema(ARROW_SCHEMA, formats), formats);
-  const attributes = schemaToAttributes(schema, parsed as any);
+  const {schema, attributes, dims} = useMemo(() => {
+    const schema = adjustSchema(ARROW_SCHEMA, formats);
+    const attributes = schemaToAttributes(schema, parsed as any);
 
-  const dims = toCPUDims(getUniformDims(schema.positions.format));
+    const dims = toCPUDims(getUniformDims(schema.positions.format));
+
+    return {schema, attributes, dims};
+  }, [positions, color, colors, width, widths, id, ids, lookup, lookups, formats, tensor]);
 
   if (!chunks || !positions) return;
 
@@ -75,111 +83,178 @@ export const Arrow: LiveComponent<ArrowProps> = memo((props) => {
   const renderContext = useRenderContext();
   const {uniforms} = useViewContext();
 
-  const m = mat3.create();
+  const matrixRef = useRef(matrix);
+  const invRef = useRef(inv);
+  matrixRef.current = matrix;
+  invRef.current = inv;
+  
+  return useMemo(() => {
+    const m = mat3.create();
 
-  const v1 = vec2.create();
-  const v2 = vec2.create();
-  const v3 = vec2.create();
-  const v4 = vec2.create();
-  const v5 = vec2.create();
+    const v1 = vec2.create();
+    const v2 = vec2.create();
+    const v3 = vec2.create();
+    const v4 = vec2.create();
+    const v5 = vec2.create();
 
-  return quote(yeet({
-    draw: () => {
-      const {context, pixelRatio} = renderContext;
-      const {projectionViewMatrix: {current: pvm}} = uniforms;
+    return quote(yeet({
+      draw: () => {
+        const {context, pixelRatio} = renderContext;
+        const {projectionViewMatrix: {current: pvm}} = uniforms;
 
-      if (matrix) {
-        mat3.multiply(m, pvm, matrix);
-      }
-      else {
-        mat3.copy(m, pvm);
-      }
+        const {current: matrix} = matrixRef;
+        const {position, positions, size, sizes, color, colors} = attributes;
 
-      let o1 = 0;
-      let ob = 0;
+        if (matrix) {
+          mat3.multiply(m, pvm, matrix);
+        }
+        else {
+          mat3.copy(m, pvm);
+        }
 
-      if (dash) context.setLineDash([...dash]);
+        const scale = depth ? getScaling(pvm) / pixelRatio : 1;
 
-      for (const count of chunks) {
-        const w = (widths ? widths[o1] : width) * pixelRatio;
-        const s = (sizes ? sizes[o1] : size) * w;
-        const c = colors ? colors[o1] : color;
+        let o1 = 0; // Data-point iterator
+        let ob = 0; // Channel iterator
+        let oc = 0; // Chunk iterator
+        let og = 0; // Group iterator
 
-        context.lineWidth = w;
-        context.strokeStyle = c;
-        context.beginPath();
+        if (dash) context.setLineDash([...dash]);
 
-        for (let i = 0; i < count; ++i) {
-          v1[0] = positions[ob];
-          v1[1] = positions[ob + 1];
+        for (const count of chunks) {
+          const w = (widths ? widths[o1] : width) * pixelRatio * scale;
+          const s = (sizes ? sizes[o1] : size) * w;
+          const c = colors ? colors[o1] : Array.isArray(color) ? color[og] : color;
 
-          const c = colors ? colors[o1] : color;
+          const l = loops ? loops[og] : loop;
+          const zs = starts ? starts[og] : start;
+          const ze = ends ? ends[og] : end;
 
-          vec2.transformMat3(v1, v1, m);
+          context.lineWidth = w;
+          context.strokeStyle = c;
+          context.beginPath();
 
-          if (i === count - 1) {
-            v2[0] = positions[ob - 2];
-            v2[1] = positions[ob - 1];
+          for (let i = 0; i < count; ++i) {
+            v1[0] = positions[ob];
+            v1[1] = positions[ob + 1];
 
-            vec2.transformMat3(v2, v2, m);
-            vec2.sub(v3, v1, v2);
+            vec2.transformMat3(v1, v1, m);
 
-            const l = vec2.length(v3);
-            if (l && s) {
-              vec2.lerp(v4, v1, v2, ARROW_ASPECT * s / l);
-              context.lineTo(v4[0], v4[1]);
-            }
+            // Start arrow + begin of line
+            if (i === 0 && zs) {
+              v2[0] = positions[ob + 2];
+              v2[1] = positions[ob + 3];
 
-            context.stroke();
+              vec2.transformMat3(v2, v2, m);
+              vec2.sub(v3, v1, v2);
 
-            if (hovered) {
-              context.lineWidth = 7 * pixelRatio;
-              context.strokeStyle = '#000000';
-              context.stroke();
+              const l = vec2.length(v3);
+              if (l && s) {
+                vec2.lerp(v4, v1, v2, ARROW_ASPECT * s / l);
+              }
 
-              context.lineWidth = 4 * pixelRatio;
-              context.strokeStyle = '#ffffff';
-              context.stroke();
-            }
+              if (l && size) {
+                vec2.normalize(v3, v3);
+                [v3[0], v3[1]] = [v3[1], -v3[0]];
+                vec2.scale(v3, v3, s / 2);
 
-            if (l && size) {
-              vec2.normalize(v3, v3);
-              [v3[0], v3[1]] = [v3[1], -v3[0]];
-              vec2.scale(v3, v3, s / 2);
+                context.fillStyle = c;
 
-              context.fillStyle = c;
+                context.beginPath();
+                context.moveTo(v1[0], v1[1]);
+                vec2.scaleAndAdd(v5, v4, v3, 1);
+                context.lineTo(v5[0], v5[1]);
+                vec2.scaleAndAdd(v5, v4, v3, -1);
+                context.lineTo(v5[0], v5[1]);
+                context.closePath();
+                
+                context.fill();
+              }
 
+              if (hovered) {
+                highlightStroke(context, pixelRatio);
+              }
+              
               context.beginPath();
-              context.moveTo(v1[0], v1[1]);
-              vec2.scaleAndAdd(v5, v4, v3, 1);
-              context.lineTo(v5[0], v5[1]);
-              vec2.scaleAndAdd(v5, v4, v3, -1);
-              context.lineTo(v5[0], v5[1]);
-              context.fill();
+              if (l && s) {
+                context.moveTo(v4[0], v4[1]);
+              }
+              else {
+                context.moveTo(v1[0], v1[1]);
+              }
             }
+            // End arrow + end of line
+            else if (i === count - 1 && ze) {
+              v2[0] = positions[ob - 2];
+              v2[1] = positions[ob - 1];
+
+              vec2.transformMat3(v2, v2, m);
+              vec2.sub(v3, v1, v2);
+
+              // Finish line with truncation
+              const l = vec2.length(v3);
+              if (l && s) {
+                vec2.lerp(v4, v1, v2, ARROW_ASPECT * s / l);
+                context.lineTo(v4[0], v4[1]);
+              }
+              else {
+                context.lineTo(v1[0], v1[1]);
+              }
+
+              context.stroke();
+              if (hovered) {
+                highlightStroke(context, pixelRatio);
+              }
+
+              // Add arrow
+              if (l && size) {
+                vec2.normalize(v3, v3);
+                [v3[0], v3[1]] = [v3[1], -v3[0]];
+                vec2.scale(v3, v3, s / 2);
+
+                context.fillStyle = c;
+
+                context.beginPath();
+                context.moveTo(v1[0], v1[1]);
+                vec2.scaleAndAdd(v5, v4, v3, 1);
+                context.lineTo(v5[0], v5[1]);
+                vec2.scaleAndAdd(v5, v4, v3, -1);
+                context.lineTo(v5[0], v5[1]);
+                context.closePath();
+
+                context.fill();
+              }
+            }
+            // End of line without arrow
+            else if (i === count - 1 && !ze) {
+              context.lineTo(v1[0], v1[1]);
+              context.stroke();
+            }
+            // Middle of line
+            else if (i) context.lineTo(v1[0], v1[1]);
+            // Begin of line
+            else context.moveTo(v1[0], v1[1]);
+
+            o1++;
+            ob += dims;
           }
-          else if (i) context.lineTo(v1[0], v1[1]);
-          else context.moveTo(v1[0], v1[1]);
 
-          o1++;
-          ob += dims;
+          if (hovered) {
+            highlightStroke(context, pixelRatio);
+          }
+
+          oc++;
+          if (!groups || groups[og] === oc) {
+            oc = 0;
+            og++;
+          }
         }
 
-        if (hovered) {
-          context.lineWidth = 7 * pixelRatio;
-          context.strokeStyle = '#000000';
-          context.stroke();
-
-          context.lineWidth = 4 * pixelRatio;
-          context.strokeStyle = '#ffffff';
-          context.stroke();
-        }
-      }
-
-      if (dash) context.setLineDash([]);
-    },
-    zIndex,
-  }));
+        if (dash) context.setLineDash([]);
+      },
+      zIndex,
+    }));
+  }, [renderContext, uniforms, attributes, chunks, groups, depth, hovered]);
 }, shouldEqual({
   color: sameShallow(),
 }), 'Arrow');

@@ -124,7 +124,8 @@ export const GridTrait = trait(
 
 export const LabelTrait = trait(
   {
-    size:   optional(parseNumber),
+    size:  optional(parseNumber),
+    depth: parseNumber,
     expand: parseNumber,
 
     family: optional(parseString),
@@ -133,6 +134,7 @@ export const LabelTrait = trait(
   },
   {
     size: 16,
+    depth: 0,
     expand: 0,
   },
 );
@@ -147,6 +149,11 @@ export const LabelsTrait = trait(
 export const LineTrait = trait(
   {
     width: optional(parseNumber),
+    depth: parseNumber,
+  },
+  {
+    width: 1,
+    depth: 0,
   },
 );
 
@@ -171,9 +178,11 @@ export const ObjectTrait = trait(
 export const PointTrait = trait(
   {
     size: parseNumber,
+    depth: parseNumber,
   },
   {
     size: 1,
+    depth: 0,
   },
 );
 
@@ -290,12 +299,12 @@ export const GenericColorsTrait = <
 
     const rgba = useMemo(() => {
       const co = applyOpacity(c as any, opacity);
-      return co != null ? toCSSColor(co) : undefined;
+      return co != null ? (co.length > 4 ? toCSSColors(co) : toCSSColor(co)) : undefined;
     }, [c, opacity]);
 
     const rgbas = useMemo(() => {
       const cos = applyOpacity(cs, opacity);
-      return cos != null ? toCSSColor(cos) : undefined;
+      return cos != null ? toCSSColors(cos) : undefined;
     }, [cs, opacity]);
 
     parsed.color = rgba;
@@ -332,10 +341,10 @@ const toCSSColors = <T extends VectorLike>(colors?: T): string[] | undefined => 
   const n = colors.length;
   for (let i = 0; i < n; i += 4) {
     out.push('#'
-      + toCSSChannel(color[i  ])
-      + toCSSChannel(color[i+1])
-      + toCSSChannel(color[i+2])
-      + toCSSChannel(color[i+3])
+      + toCSSChannel(colors[i  ])
+      + toCSSChannel(colors[i+1])
+      + toCSSChannel(colors[i+2])
+      + toCSSChannel(colors[i+3])
     );
   }
 
@@ -542,9 +551,12 @@ export const LineTraits = combine(
   trait({
     width: optional(parseScalarArrayLike),
     widths: optional(parseMultiScalarArray),
+    depth: parseNumber,
   }),
   CompositeVerticesTrait,
   DataTrait(['positions', 'colors', 'ids', 'lookups', 'widths']),
+  LoopTrait,
+  LoopsTrait,
   SegmentsTrait,
 
   ROPTrait,
@@ -559,9 +571,13 @@ export const ArrowTraits = combine(
     widths: optional(parseMultiScalarArray),
     size: optional(parseScalarArrayLike),
     sizes: optional(parseMultiScalarArray),
+    depth: parseNumber,
   }),
   CompositeVerticesTrait,
   DataTrait(['positions', 'colors', 'ids', 'lookups', 'widths', 'sizes']),
+  DirectedsTrait,
+  LoopTrait,
+  LoopsTrait,
   SegmentsTrait,
 
   ArrowTrait,

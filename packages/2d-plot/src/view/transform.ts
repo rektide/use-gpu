@@ -46,13 +46,13 @@ export const Transform: LiveComponent<TransformProps> = (props: TransformProps) 
     if (m) {
       mat3.multiply(matrix, m, matrix);
     }
-    if (p || r || q || s) {
-      composeTransform(composed, p, r, q, s);
+    if (p || r || s) {
+      composeTransform(composed, p, r, s);
       mat3.multiply(matrix, composed, matrix);
     }
 
     return matrix;
-  }, [a, p, r, q, s, m, composed, swapMatrix]);
+  }, [a, p, r, s, m, composed, swapMatrix]);
 
   const isArray = Array.isArray(children);
 
