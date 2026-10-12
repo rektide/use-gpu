@@ -1,5 +1,5 @@
 import type { LiveComponent, PropsWithChildren } from '@use-gpu/live';
-import type { CanvasRenderContext } from '../types/canvas';
+import type { CanvasRenderContext } from '../types';
 
 import { provide, use, wrap, yeet, useMemo, useOne } from '@use-gpu/live';
 import { Queue, QueueReconciler, SyncLoop, LayoutContext, useInspectable } from '@use-gpu/frame';
@@ -67,6 +67,8 @@ export const Canvas: LiveComponent<CanvasProps> = (props: CanvasProps) => {
           use(SyncLoop, {
             children: [
               quote(yeet(() => {
+                if (!context) return;
+
                 context.reset();
                 context.fillStyle = backgroundColor;
                 context.fillRect(0, 0, width, height);

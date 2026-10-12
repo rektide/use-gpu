@@ -1,11 +1,12 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import type { LiveComponent } from '@use-gpu/live';
+import type { XY } from '@use-gpu/math';
 import type { VectorLike } from '@use-gpu/core';
 import type { TraitProps } from '@use-gpu/traits';
 
 import { yeet, memo, useMemo, useOne, useRef } from '@use-gpu/live';
 import { makeUseTrait, shouldEqual, sameShallow } from '@use-gpu/traits/live';
-import { adjustSchema, schemaToAttributes, toCPUDims, getUniformDims } from '@use-gpu/core';
+import { adjustSchema, schemaToAttributes, toCPUDims, getTensorLength, getUniformDims } from '@use-gpu/core';
 import { useInspectHoverable } from '@use-gpu/frame';
 import { useMatrixContext, useRenderContext, useViewContext } from '@use-gpu/2d-canvas';
 
@@ -205,7 +206,7 @@ export const Label: LiveComponent<LabelProps> = memo((props) => {
             actualBoundingBoxRight,
             fontBoundingBoxAscent,
             fontBoundingBoxDescent,
-          } = context.measureText(t, v[0], v[1]);
+          } = context.measureText(t);
 
           const dx = (v[0] - x) * scale;
           const dy = (v[1] - y) * scale;

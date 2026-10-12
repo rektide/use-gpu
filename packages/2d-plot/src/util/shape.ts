@@ -1,3 +1,5 @@
+import { mat3 } from 'gl-matrix';
+
 const {hypot} = Math;
 
 export const getScaling = (m: mat3) => {

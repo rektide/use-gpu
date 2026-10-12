@@ -1,5 +1,5 @@
 import type { LiveComponent, PropsWithChildren } from '@use-gpu/live';
-import type { Renderable } from './types/canvas';
+import type { Renderable } from './types';
 
 import { gather, yeet, unquote, useOne } from '@use-gpu/live';
 import { QueueReconciler, useCanvasEvents } from '@use-gpu/frame';
@@ -31,7 +31,7 @@ export const Plot: LiveComponent<PlotProps> = (props) => {
 
             const draw = () => {
               for (const {draw} of draws) {
-                draw();
+                draw?.();
               }
             };
 

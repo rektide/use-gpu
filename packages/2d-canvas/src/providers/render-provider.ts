@@ -1,5 +1,6 @@
 import type { LiveContext } from '@use-gpu/live';
-import type { CanvasRenderContext } from '../types/canvas';
+import type { CanvasRenderContext } from '../types';
+
 import { useContext, useNoContext } from '@use-gpu/live';
 import { RenderContext as GenericRenderContext } from '@use-gpu/frame';
 

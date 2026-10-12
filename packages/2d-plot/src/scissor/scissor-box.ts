@@ -1,7 +1,9 @@
 import type { LC, PropsWithChildren } from '@use-gpu/live';
+import type { ColorLike, XY } from '@use-gpu/core';
+import type { Renderable } from '../types';
 
 import { seq } from '@use-gpu/math';
-import { yeet, unquote, useOne } from '@use-gpu/live';
+import { gather, yeet, unquote, useOne } from '@use-gpu/live';
 import { parseColor } from '@use-gpu/parse';
 import { optional, useProp } from '@use-gpu/traits/live';
 import { useInspectHoverable, useRangeContext, useNoRangeContext } from '@use-gpu/frame';
@@ -61,7 +63,7 @@ export const ScissorBox: LC<ScissorBoxProps> = (props: ScissorBoxProps) => {
 
             const draw = () => {
               for (const {draw} of draws) {
-                draw();
+                draw?.();
               }
             };
 
@@ -102,8 +104,8 @@ export const ScissorBox: LC<ScissorBoxProps> = (props: ScissorBoxProps) => {
                 if (c && width) {
                   traceBox(context, ul, ur, bl, br);
 
-                  context.lineStyle = c;
                   context.lineWidth = width;
+                  context.strokeStyle = c;
                   context.stroke();
                 }
                 

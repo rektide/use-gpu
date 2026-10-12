@@ -27,7 +27,7 @@ import {
   parsePosition,
   parsePositionArray,
   parseScale,
-  parseMatrix,
+  parseMatrix3,
   parseSide,
   parseJoin,
   parseBlending,
@@ -161,7 +161,7 @@ export const ObjectTrait = trait(
     position:   optional(parsePosition),
     scale:      optional(parseScale),
     rotation:   optional(parseNumber),
-    matrix:     optional(parseMatrix),
+    matrix:     optional(parseMatrix3),
   },
 );
 
@@ -278,7 +278,7 @@ export const GenericColorsTrait = <
       opacity?: number,
     },
     parsed: {
-      color?: string,
+      color?: string | string[],
       colors?: string[],
     },
   ) => {
@@ -448,7 +448,8 @@ export const SegmentsTrait = (
         const count = rest.reduce((a: number, b: number) => a * b, 1);
         return [seq(count).map(() => segment), null];
       }
-      if (!pos || props.segments) return [];
+      if (!pos) return [];
+
       const f = (parsed.formats?.position ?? 'vec4<f32>') as UniformType;
       return toChunkCounts(pos, toCPUDims(getUniformDims(f)));
     }
@@ -489,7 +490,8 @@ export const FacetedTrait = (
           return [chunks, groups];
         }
       }
-      if (!pos || props.segments || props.indices) return [];
+      if (!pos) return [];
+
       const f = (parsed.formats?.position ?? 'vec4<f32>') as UniformType;
       return toChunkCounts(pos, toCPUDims(getUniformDims(f)));
     }

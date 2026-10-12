@@ -166,7 +166,6 @@ export const Canvas2DPlotPage: LC = () => {
               width={10}
               color={"#3090ff"}
               end
-              flat
             />
           </Transform>
 
@@ -202,7 +201,6 @@ export const Canvas2DPlotPage: LC = () => {
             <Face
               positions={[[0, 0], [150, 0], [100, 50], [150, 100], [0, 100], [50, 50]]}
               color={"#823456"}
-              concave
             />
             <Line
               positions={[[0, 0], [150, 0], [100, 50], [150, 100], [0, 100], [50, 50]]}

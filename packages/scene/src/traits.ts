@@ -8,7 +8,7 @@ import {
   parseRotation,
   parseQuaternion,
   parseScale,
-  parseMatrix,
+  parseMatrix4,
   parseColorOpacity,
 } from '@use-gpu/parse';
 import { vec4 } from 'gl-matrix';
@@ -22,7 +22,7 @@ export const ObjectTrait = trait({
   scale:      optional(parseScale),
   quaternion: optional(parseQuaternion),
   rotation:   optional(parseRotation),
-  matrix:     optional(parseMatrix),
+  matrix:     optional(parseMatrix4),
   visible:    parseBoolean,
 }, {
   visible: true,

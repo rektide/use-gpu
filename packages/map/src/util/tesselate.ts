@@ -1,4 +1,5 @@
-type XY = [number, number];
+import type { XY } from '@use-gpu/math';
+
 type Field = ([x, y]: XY) => number;
 
 const lerp = (a: number, b: number, t: number) => a * (1 - t) + b * t;

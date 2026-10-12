@@ -11,4 +11,3 @@ export * from './providers/render-provider';
 export * from './providers/view-provider';
 
 export * from './types';
-

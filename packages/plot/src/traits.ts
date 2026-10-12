@@ -29,7 +29,7 @@ import {
   parseRotation,
   parseQuaternion,
   parseScale,
-  parseMatrix,
+  parseMatrix4,
   parseSide,
   parseJoin,
   parseBlending,
@@ -180,7 +180,7 @@ export const ObjectTrait = trait(
     scale:      optional(parseScale),
     quaternion: optional(parseQuaternion),
     rotation:   optional(parseRotation),
-    matrix:     optional(parseMatrix),
+    matrix:     optional(parseMatrix4),
   },
 );
 
@@ -190,7 +190,7 @@ export const Object4DTrait = trait(
     scale:           optional(parseVec4),
     leftQuaternion:  optional(parseQuaternion),
     rightQuaternion: optional(parseQuaternion),
-    matrix:          optional(parseMatrix),
+    matrix:          optional(parseMatrix4),
   },
 );
 

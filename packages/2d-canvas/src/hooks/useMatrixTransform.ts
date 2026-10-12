@@ -1,10 +1,11 @@
 import type { DataBounds } from '@use-gpu/core';
-import type { TransformBounds } from '../providers/transform-provider';
 
 import { useCallback, useDouble, useOne, useVersion, useNoCallback, useNoDouble, useNoOne, useNoVersion } from '@use-gpu/live';
 import { useMatrixContext, useNoMatrixContext } from '../providers/matrix-provider';
 
 import { vec2, mat3 } from 'gl-matrix';
+
+export type TransformBounds = (bounds: DataBounds) => DataBounds;
 
 const makeMat3 = () => mat3.create();
 
@@ -33,7 +34,7 @@ export const useNoCombinedMatrix = () => {
 };
 
 export const useMatrixBounds = (
-  matrix: mat4,
+  matrix: mat3,
 ): TransformBounds | null => {
   const refs = useOne(() => ({
     bounds: { center: vec2.create(), radius: 0, min: vec2.create(), max: vec2.create() } as DataBounds,
@@ -57,11 +58,11 @@ export const useMatrixBounds = (
     vec2.transformMat3(center as any, b.center as any, matrix);
     const r = bounds.radius = scale * b.radius;
 
-    vec3.set(min as vec2, -r, -r);
-    vec3.add(min as vec2, min as vec2, center as vec2);
+    vec2.set(min as vec2, -r, -r);
+    vec2.add(min as vec2, min as vec2, center as vec2);
 
-    vec3.set(max as vec2, r, r, r);
-    vec3.add(max as vec2, max as vec2, center as vec2);
+    vec2.set(max as vec2, r, r);
+    vec2.add(max as vec2, max as vec2, center as vec2);
 
     // Bounds checking is ephemeral so return same object every time
     return bounds;

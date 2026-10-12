@@ -1,4 +1,5 @@
 import type { DataBoundingBox, DataBounds, Lazy } from '@use-gpu/core';
+import type { XY } from '@use-gpu/math';
 
 export type Axis2 = 'x' | 'y';
 export type Swizzle = string;
@@ -22,12 +23,12 @@ export type DomainOptions = {
   nice: boolean,
 };
 
-export type Culler = (bounds: DataBoundingBox) => number | boolean;
-
 export type DrawCall = () => void;
 
+export type Picker = (xy: XY) => [number, number] | null | undefined;
+
 export type Renderable = {
-  draw: DrawCall,
+  draw?: DrawCall,
+  pick?: Picker,
   zIndex?: number,
-  bounds?: Lazy<DataBounds>,
 };

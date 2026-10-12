@@ -9,16 +9,11 @@ import { makeViewUniforms, updateViewProjection, updateViewSize, ViewProvider } 
 
 import { mat3, vec2 } from 'gl-matrix';
 
-const DEFAULT_FLAT_CAMERA = {
-  focus: 1,
-};
-
 export type Flat2DCameraProps = PropsWithChildren<{
   x?: number,
   y?: number,
   zoom?: number,
 
-  focus?: number,
   scale?: number | null,
   relative?: boolean,
 }>;
@@ -30,7 +25,6 @@ export const Flat2DCamera: LiveComponent<Flat2DCameraProps> = (props) => {
     zoom = 1,
     scale = null,
     relative = false,
-    focus = DEFAULT_FLAT_CAMERA.focus,
     children,
   } = props;
 
@@ -96,7 +90,7 @@ export const Flat2DCamera: LiveComponent<Flat2DCameraProps> = (props) => {
   }, [pixelRatio, relative, x, y, zoom]);
 
   updateViewProjection(uniforms, pannedM, relM);
-  updateViewSize(uniforms, width, height, ratio, (relative ? 2 / height : 1) / zoom / pixelRatio, focus * zoom, 1);
+  updateViewSize(uniforms, width, height, ratio, (relative ? 2 / height : 1) / zoom / pixelRatio);
 
   const frameRef = useOne(() => ({current: 0}));
   // eslint-disable-next-line react-hooks/exhaustive-deps

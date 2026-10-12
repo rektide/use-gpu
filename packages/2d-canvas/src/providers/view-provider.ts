@@ -106,7 +106,7 @@ export const useViewUniforms = (
   return {pick, uniforms};
 };
 
-export const updateViewProjection = (uniforms: ViewUniforms, projection?: mat3, view?: mat3, position?: vec4) => {
+export const updateViewProjection = (uniforms: ViewUniforms, projection?: mat3, view?: mat3, position?: vec2) => {
   const {
     viewMatrix,
     viewPosition,

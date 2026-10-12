@@ -3,13 +3,15 @@ import type {
   Blending, VectorLike, ArrayLike, ColorLike, ColorLikes, Side, VectorLikes,
 } from '@use-gpu/core';
 import type { Parser, Join, PointShape, Domain } from './types';
-import { mat4, vec4, vec3, vec2, quat } from 'gl-matrix';
+import { mat3, mat4, vec4, vec3, vec2, quat } from 'gl-matrix';
 import { toBooleanArray, toScalarArray, toVectorArray, toMultiVectorArray, toMultiScalarArray, toMultiMultiVectorArray } from './flatten';
 
 const NO_VEC2 = vec2.fromValues(0, 0);
 const NO_VEC3 = vec3.fromValues(0, 0, 0);
 const NO_VEC4 = vec4.fromValues(0, 0, 0, 0);
 const NO_QUAT = quat.create();
+
+const NO_MAT3 = mat3.create();
 const NO_MAT4 = mat4.create();
 
 const NO_POSITION = vec4.fromValues(0, 0, 0, 1);
@@ -102,6 +104,14 @@ export const makeParseVec3 = (defaults: vec3 = NO_VEC3) => (vec?: VectorLike): v
 export const makeParseVec4 = (defaults: vec4 = NO_VEC4) => (vec?: VectorLike): vec4 => {
   if (vec != null) {
     return vec4.fromValues(vec[0] ?? defaults[0], vec[1] ?? defaults[1], vec[2] ?? defaults[2], vec[3] ?? defaults[3]);
+  }
+  return defaults;
+};
+
+export const makeParseMat3 = (defaults: mat3 = NO_MAT3) => (matrix?: VectorLike): mat3 => {
+  if (matrix != null) {
+    // @ts-ignore
+    return mat3.fromValues(...matrix);
   }
   return defaults;
 };
@@ -364,7 +374,9 @@ export const parseVec4MultiMultiArray = makeParseMultiMultiVectorArray(4, 0, Flo
 
 export const parsePosition   = makeParseVec4(NO_POSITION);
 export const parseQuaternion = makeParseVec4(NO_QUAT);
-export const parseMatrix     = makeParseMat4();
+
+export const parseMatrix3    = makeParseMat3();
+export const parseMatrix4    = makeParseMat4();
 
 export const parsePositionArray = makeParseVectorArray(4, 1, Float32Array);
 export const parsePositionMultiArray = makeParseMultiVectorArray(4, 1, Float32Array);

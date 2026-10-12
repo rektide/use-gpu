@@ -122,7 +122,7 @@ export const Arrow: LiveComponent<ArrowProps> = memo((props) => {
 
         if (dash) context.setLineDash([...dash]);
 
-        context.lineJoin = join ?? 'bevel';
+        context.lineJoin = join === 'tangent' ? 'miter' : join ?? 'bevel';
 
         for (const count of chunks) {
           const w = (widths ? widths[o1] : width) * pixelRatio * scale;

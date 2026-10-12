@@ -3,7 +3,7 @@ import type { TraitProps } from '@use-gpu/traits/live';
 
 import { makeUseTrait, combine, trait, shouldEqual, sameShallow } from '@use-gpu/traits/live';
 import { memo, use, useMemo } from '@use-gpu/live';
-import { parseNumber, parsePosition, parseIntegerPositive } from '@use-gpu/parse';
+import { parseNumber, parseVec2, parseIntegerPositive } from '@use-gpu/parse';
 import { useRangeContext } from '@use-gpu/frame';
 
 import { Arrow } from './arrow';
@@ -29,7 +29,7 @@ const Traits = combine(
   ColorTrait,
   ROPTrait,
   trait({
-    origin: parsePosition,
+    origin: parseVec2,
     detail: parseIntegerPositive,
     id: parseNumber,
     lookup: parseNumber,

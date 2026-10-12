@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import type { LiveComponent } from '@use-gpu/live';
+import type { XY } from '@use-gpu/math';
 import type { TraitProps } from '@use-gpu/traits';
 
 import { makeUseTrait, shouldEqual, sameShallow } from '@use-gpu/traits/live';
@@ -33,11 +34,8 @@ export const InnerFace: LiveComponent<FaceProps> = (props) => {
       id,
       ids,
 
-      count,
-      indexed,
       chunks,
       groups,
-      concave,
 
       schema: _,
       formats,

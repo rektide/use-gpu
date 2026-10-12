@@ -1,4 +1,4 @@
-import React, { LiveElement } from '@use-gpu/live';
+import React, { LiveElement, into } from '@use-gpu/live';
 
 import { AutoCanvas as AutoCanvas2D } from '@use-gpu/2d-canvas';
 import { AutoCanvas as AutoCanvasWebGPU } from '@use-gpu/webgpu';
@@ -143,7 +143,7 @@ export const makeCanvases = (children: LiveElement) => [
   },
   {path: "*", title: "WebGPU", element: (
       <WebGPU
-        fallback={(error: Error) => <HTML container={inner}>{into(FALLBACK_MESSAGE(error))}</HTML>}
+        fallback={(error: Error) => <HTML container={document.querySelector('#use-gpu .canvas')!}>{into(FALLBACK_MESSAGE(error))}</HTML>}
       >
         <AutoCanvasWebGPU
           autofocus

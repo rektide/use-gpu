@@ -2,7 +2,7 @@ import type { LiveComponent } from '@use-gpu/live';
 import type { TraitProps } from '@use-gpu/traits';
 
 import { makeUseTrait, combine, trait, shouldEqual, sameShallow } from '@use-gpu/traits/live';
-import { parseNumber, parseAxis, parsePosition } from '@use-gpu/parse';
+import { parseNumber, parseAxis, parseVec2 } from '@use-gpu/parse';
 import { memo, use, fragment, useMemo } from '@use-gpu/live';
 import { useRangeContext } from '@use-gpu/frame';
 
@@ -25,7 +25,7 @@ const Traits = combine(
   LineTrait,
   ROPTrait,
   trait({
-    origin: parsePosition,
+    origin: parseVec2,
     id: parseNumber,
     lookup: parseNumber,
   }),

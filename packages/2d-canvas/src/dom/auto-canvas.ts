@@ -29,7 +29,7 @@ export type AutoCanvasProps = {
   selector?: string,
 
   /** Canvas background */
-  backgroundColor?: ColorLike,
+  backgroundColor?: string,
 
   /** Autofocus keyboard on canvas */
   autofocus?: boolean,

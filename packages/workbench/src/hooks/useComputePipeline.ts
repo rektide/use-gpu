@@ -27,7 +27,7 @@ export const useComputePipeline = (
 ) => {
 
   // Memo key for pipeline bindings
-  const pipelineKey = key;
+  const pipelineKey = key ?? '';
 
   return useMemo(() => {
     // Cache by unique device context
