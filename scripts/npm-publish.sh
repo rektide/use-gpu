@@ -1,5 +1,9 @@
 #!/bin/bash
 
+echo '▶︎▶︎ @use-gpu/2d-canvas';
+yarn publish --ignore-scripts --access public build/packages/2d-canvas
+echo '▶︎▶︎ @use-gpu/2d-plot';
+yarn publish --ignore-scripts --access public build/packages/2d-plot
 echo '▶︎▶︎ @use-gpu/core';
 yarn publish --ignore-scripts --access public build/packages/core
 echo '▶︎▶︎ @use-gpu/frame';

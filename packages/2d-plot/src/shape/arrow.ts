@@ -47,6 +47,7 @@ export const Arrow: LiveComponent<ArrowProps> = memo((props) => {
       groups,
       loop,
       loops,
+      join,
 
       dash,
       start,
@@ -120,6 +121,8 @@ export const Arrow: LiveComponent<ArrowProps> = memo((props) => {
         let og = 0; // Group iterator
 
         if (dash) context.setLineDash([...dash]);
+
+        context.lineJoin = join ?? 'bevel';
 
         for (const count of chunks) {
           const w = (widths ? widths[o1] : width) * pixelRatio * scale;

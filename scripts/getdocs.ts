@@ -16,6 +16,8 @@ try {
 }
 
 let packages = [
+  '2d-canvas',
+  '2d-plot',
   'core',
   'frame',
   'gltf',
