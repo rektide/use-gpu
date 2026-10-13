@@ -9,7 +9,9 @@
     "@use-gpu/math": "^0.20.0",
     "@use-gpu/core": "^0.20.0",
     "@use-gpu/live": "^0.20.0",
-    "@use-gpu/state": "^0.20.0"
+    "@use-gpu/parse": "^0.20.0",
+    "@use-gpu/state": "^0.20.0",
+    "@use-gpu/traits": "^0.20.0"
   },
   "scripts": {
     "build": "NPM_PACKAGE=frame ../../scripts/build-mjs-cjs.sh",
