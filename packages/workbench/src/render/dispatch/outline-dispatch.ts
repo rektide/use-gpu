@@ -84,12 +84,16 @@ export const OutlineDispatch: LiveComponent<OutlineDispatchProps> = (props: Outl
   const outerRadius = useShaderRef(outer * pixelRatio);
   const outlineColor = useShaderRef(color);
 
+  const hasFacets = !!facets;
+  const hasInner = !!inner;
+
   const defs = useMemo(() => ({
     DEPTH_RAMP: depthRamp,
     NORMAL_RAMP: normalRamp,
     MSAA_SAMPLES: msaaSamples,
-    HAS_FACET: !!facets,
-  }), [depthRamp, normalRamp, msaaSamples, facets]);
+    HAS_FACETS: hasFacets,
+    HAS_INNER: hasInner,
+  }), [depthRamp, normalRamp, msaaSamples, hasFacets, hasInner]);
 
   type Draw = (r: GPURenderPassEncoder) => void;
   let draw: Draw | null = null;
@@ -118,9 +122,9 @@ export const OutlineDispatch: LiveComponent<OutlineDispatchProps> = (props: Outl
     const getSample = useShader(getOutlineResolve, [
       loadEdge,
       targetSize,
+      outlineColor,
       innerRadius,
       outerRadius,
-      outlineColor,
     ]);
 
     const blendState = makeBlendState(blend);

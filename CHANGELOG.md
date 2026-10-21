@@ -5,6 +5,7 @@
 - `@use-gpu/live`: Made `useRenderProp` a built-in hook
 - `@use-gpu/math`: New package to group useful graphics math
 - `@use-gpu/workbench`: Add `pre` / `post` phase to `<RenderDispatch>`
+- `@use-gpu/workbench`: Fix `<OutlinePass>` so that `inner/outer: 0` works
 
 0.20.0
 - `@use-gpu/layout`: Add pointer events to scrollbars

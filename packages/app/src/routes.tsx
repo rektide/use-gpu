@@ -148,6 +148,7 @@ export const makeCanvases = (children: LiveElement) => [
         <AutoCanvasWebGPU
           autofocus
           selector={'#use-gpu .canvas'}
+          samples={4}
         >
           {children}
         </AutoCanvasWebGPU>
