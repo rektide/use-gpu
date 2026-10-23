@@ -1,4 +1,4 @@
-import { π, clamp, sqr } from './math';
+import { π, clamp, sqr } from './number';
 
 const { abs, acos, cbrt, ceil, cos, log2, min, pow, sign, sqrt } = Math;
 

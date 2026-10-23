@@ -5,7 +5,7 @@ export type GenericRenderContext = {
 };
 
 export type MouseButton = 'left' | 'middle' | 'right';
-export type KeyboardModifier = 'shift' | 'alt' | 'accel';
+export type KeyboardModifier = 'shift' | 'alt' | 'ctrl' | 'meta' | 'cmd';
 
 export type MouseState = {
   buttons: Record<MouseButton, boolean>,

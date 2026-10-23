@@ -1,19 +1,13 @@
-import { seq, dot } from './vector';
+import { sqr } from './number';
 
-// Fill an array of length n with all zeros except a single v at index i
-const select = (n: number, i = n - 1, v = 1) => seq(n).map(j => i == j ? v : 0);
+const { sqrt } = Math;
 
 // Get matrix dimensions
-export const dims = (m: number[][]) => [m.length, m[0].length];
-
-// Pretty printing for debugging
+const dims = (m: number[][]) => [m.length, m[0].length];
 const size = ([a, b]: number[]) => `${a}x${b}`;
-//const num = (x: number) => x == Math.round(x) ? (x|0) : (+x).toFixed(3);
-//const vec = (v: number[]) => `(${v.map(num).join(', ')})`;
-//const mat = (m: number[][]) => m.map(r => `[${r.map(num).join(', ')}]`).join("\n")+"\n";
 
 // Fill an NxM matrix using a given expression
-export const fill2d = (n: number, m: number, f: (i: number, j: number) => number = () => 0) => {
+const fill = (n: number, m: number, f: (i: number, j: number) => number = () => 0) => {
   const out = [];
   for (let j = 0; j < n; ++j) {
     const row = [];
@@ -26,41 +20,77 @@ export const fill2d = (n: number, m: number, f: (i: number, j: number) => number
 }
 
 // Identity matrix
-export const identity = (n: number) => fill2d(n, n, (i, j) => +(i == j));
+const identity = (n: number) => fill(n, n, (i, j) => +(i == j));
 
-// Multiply two matrices
-export const mul = (a: number[][], b: number[][]) => {
+// Add two matrices
+const add = (a: number[][], b: number[][]) => {
   const [na, ma] = dims(a);
   const [nb, mb] = dims(b);
-  if (ma != nb) {
+  if (ma !== mb || na !== nb) {
     console.error("Incompatible matrices", a, b, size(dims(a)), size(dims(b)));
-    throw "Matrix error";
+    throw new Error("Matrix error");
   }
-  return fill2d(na, mb, (i, j) => dot(a[j], b.map(r => r[i])));
+  return fill(na, ma, (i, j) => a[j][i] + b[j][i]);
+}
+
+// Subtract two matrices
+const sub = (a: number[][], b: number[][]) => {
+  const [na, ma] = dims(a);
+  const [nb, mb] = dims(b);
+  if (ma !== mb || na !== nb) {
+    console.error("Incompatible matrices", a, b, size(dims(a)), size(dims(b)));
+    throw new Error("Matrix error");
+  }
+  return fill(na, ma, (i, j) => a[j][i] - b[j][i]);
+}
+
+// Scale matrix by a scalar
+const muls = (a: number[][], s: number) => {
+  const [na, ma] = dims(a);
+  return fill(na, ma, (i, j) => a[j][i] * s);
+}
+
+// Multiply two matrices
+const mul = (a: number[][], b: number[][]) => {
+  const [na, ma] = dims(a);
+  const [nb, mb] = dims(b);
+  if (ma !== nb) {
+    console.error("Incompatible matrices", a, b, size(dims(a)), size(dims(b)));
+    throw new Error("Matrix error");
+  }
+  return fill(na, mb, (i, j) => {
+    let v = 0;
+    for (let k = 0; k < ma; ++k) v += a[j][k] * b[k][i];
+    return v;
+  });
 }
 
 // Multiply two matrices while transposing the second
-export const mulT = (a: number[][], b: number[][]) => {
+const tmul = (a: number[][], b: number[][]) => {
   const [na, ma] = dims(a);
-  const [mb, nb] = dims(b);
-  if (ma != nb) {
+  const [nb, mb] = dims(b);
+  if (ma !== mb) {
     console.error("Incompatible matrices", a, b, size(dims(a)), size(dims(b)));
-    throw "Matrix error";
+    throw new Error("Matrix error");
   }
-  return fill2d(na, mb, (i, j) => dot(a[j], b[i]));
+  return fill(na, nb, (i, j) => {
+    let v = 0;
+    for (let k = 0; k < ma; ++k) v += a[j][k] * b[i][k];
+    return v;
+  });
 }
 
 // Transpose a matrix
-export const transpose = (x: number[][]) => {
+const transpose = (x: number[][]) => {
   const [n, m] = dims(x);
-  return fill2d(m, n, (i, j) => x[i][j]);
+  return fill(m, n, (i, j) => x[i][j]);
 }
 
 // Concatenate two matrices horizontally
-export const concat = (a: number[][], b: number[] | number[][]) => {
+const concat = (a: number[][], b: number[] | number[][]) => {
   const [na] = dims(a);
   const nb = b.length;
-  if (na != nb) {
+  if (na !== nb) {
     console.error("Incompatible matrices", a, b, size(dims(a)), nb);
     throw "Matrix error";
   }
@@ -68,7 +98,7 @@ export const concat = (a: number[][], b: number[] | number[][]) => {
 }
 
 // Extract a submatrix from index (a,b) to (c,d) exclusive
-export const submatrix = (M: number[][], a: number, b: number, c: number, d: number) => {
+const slice = (M: number[][], a: number, b: number, c: number, d: number) => {
   const [n, m] = dims(M);
 
   a = Math.min(a, m);
@@ -80,86 +110,36 @@ export const submatrix = (M: number[][], a: number, b: number, c: number, d: num
   c = Math.max(a, Math.min(m, c < 0 ? m + c : c));
   d = Math.max(b, Math.min(n, d < 0 ? n + d : d));
 
-  return fill2d(d - b, c - a, (i, j) => M[j][i]);
+  return fill(d - b, c - a, (i, j) => M[j][i]);
 }
 
 // Get matrix rank
-export const rank = (A: number[][]) => {
+const rank = (A: number[][]) => {
   const G = jordanNormal(A);
-  return getDiagonalRank(G);
+  return diagonalRank(G);
 }
 
-// Solve linear system of equations A X = B
-export const solveLinear = (A: number[][], B: number[]) => {
-  // eslint-disable-next-line
-  let [n, m] = dims(A);
+// Calculate frobenius norm squared
+const norm2 = (x: number[][]) => {
+  const [n, m] = dims(x);
 
-  // Diagonalize system of equations
-  let G = jordanNormal(concat(A, B));
-
-  // Filter out zero rows
-  G = G.filter(row => row.filter(x=>x).length > 0);
-  n = G.length;
-
-  if (n > m) {
-    // Overdetermined, no solution
-    return null;
+  let v = 0;
+  for (let j = 0; j < m; ++j) {
+    for (let i = 0; i < n; ++i) {
+      v += sqr(x[j][i]);
+    }
   }
+  return v;
+};
 
-  if (!isJordanNormalDiagonal(G)) {
-    // Underdetermined, no solution
-    return null;
-  }
-
-  if (n == m) {
-    // Extract exact solution
-    const v = seq(m).map(i => G[i][m]);
-    return v;
-  }
-
-  return null;
-}
-
-// Use lagrange multipliers to minimize distance to P subject to A X = B
-export const lagrangeMinimumTo = (A: number[][], B: number[], P: number[]) => {
-  const [n, m] = dims(A);
-
-  const M = concat(A, fill2d(n, n));
-  const T = seq(m).map(i => [
-    ...select(m, i, 2), ...seq(n).map(j => -A[j][i]),
-  ]);
-
-  const AL = [...M, ...T];
-  const BL = [...B, ...P.map(v => 2*v)];
-
-  return [AL, BL];
-}
-
-// Solve overdetermined system with least squares
-export const leastSquares = (A: number[][], B: number[]) => {
-  const AT = transpose(A);
-
-  const ATA = mul(AT, A);
-  const ATB = mulT(AT, [B]);
-
-  return [ATA, ATB];
-}
-
-// Solve overdetermined system with least squares
-export const leastSquaresClosest = (A: number[][], B: number[], P: number[]) => {
-  const d = P.length;
-
-  const AP = A.concat(seq(d).map(i => select(d, i)));
-  const BP = B.concat(P);
-
-  return leastSquares(AP, BP);
-}
+// Calculate frobenius norm
+const norm = (x: number[][]) => sqrt(norm2(x));
 
 // Swap a later row to make (i,j) non-zero
 const swapZero = (x: number[][], i: number, j: number) => {
   const [n] = dims(x);
   for (let k = j + 1; k < n; ++k) {
-    if (x[k][i] != 0) {
+    if (x[k][i] !== 0) {
       [x[k], x[j]] = [x[j], x[k]];
       return true;
     }
@@ -182,7 +162,7 @@ const madRow = (a: number[], b: number[], s: number) => {
 }
 
 // Get determinant
-export const determinant = (x: number[][]) => {
+const determinant = (x: number[][]) => {
   const [n, m] = dims(x);
   let offset = 0;
 
@@ -215,7 +195,7 @@ export const determinant = (x: number[][]) => {
     det *= pivot;
 
     // Subtract from other rows
-    for (let j = 0; j < n; ++j) if (i != j) {
+    for (let j = 0; j < n; ++j) if (i !== j) {
       const pivot = x[j][i + offset];
       madRow(x[j], x[i], -pivot);
     }
@@ -225,7 +205,7 @@ export const determinant = (x: number[][]) => {
 }
 
 // Convert matrix into jordan normal form if possible
-export const jordanNormal = (x: number[][]) => {
+const jordanNormal = (x: number[][]) => {
   const [n, m] = dims(x);
   let offset = 0;
 
@@ -255,7 +235,7 @@ export const jordanNormal = (x: number[][]) => {
     scaleRow(x[i], 1 / pivot);
 
     // Subtract from other rows
-    for (let j = 0; j < n; ++j) if (i != j) {
+    for (let j = 0; j < n; ++j) if (i !== j) {
       const pivot = x[j][i + offset];
       madRow(x[j], x[i], -pivot);
     }
@@ -264,7 +244,7 @@ export const jordanNormal = (x: number[][]) => {
 }
 
 // Verify if matrix has uninterrupted non-zero diagonal
-export const getDiagonalRank = (x: number[][]) => {
+const diagonalRank = (x: number[][]) => {
   const [n, m] = dims(x);
   const l = Math.min(n, m);
 
@@ -275,13 +255,21 @@ export const getDiagonalRank = (x: number[][]) => {
   return i;
 }
 
-// Verify if matrix is jordan normal on the diagonal
-export const isJordanNormalDiagonal = (x: number[][]) => {
-  const [n, m] = dims(x);
-  const l = Math.min(n, m);
-
-  for (let i = 0; i < l; ++i) {
-    if (Math.abs(x[i][i] - 1) > 1e-2) return false;
-  }
-  return true;
-}
+export const Matrix = {
+  dims,
+  fill,
+  identity,
+  add,
+  sub,
+  mul,
+  muls,
+  tmul,
+  transpose,
+  concat,
+  slice,
+  rank,
+  norm,
+  norm2,
+  determinant,
+  jordanNormal,
+};

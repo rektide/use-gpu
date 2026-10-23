@@ -3,7 +3,7 @@
 - `@use-gpu/2d-plot`: New package with a Canvas2D version of `@use-gpu/plot`
 - `@use-gpu/frame`: New package to group functionality independent of WebGPU (animate, emitters, queue, providers, reconcilers)
 - `@use-gpu/live`: Made `useRenderProp` a built-in hook
-- `@use-gpu/math`: New package to group useful graphics math
+- `@use-gpu/math`: New package to group generic math
 - `@use-gpu/workbench`: Add `pre` / `post` phase to `<RenderDispatch>`
 - `@use-gpu/workbench`: Fix `<OutlinePass>` so that `inner/outer: 0` works
 

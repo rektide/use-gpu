@@ -3,7 +3,7 @@ import { useState } from '@use-gpu/live';
 import { PointerEvent, useEventEffect } from '@use-gpu/frame';
 import { useViewContext } from '@use-gpu/workbench';
 
-import { transformRay, lineToRay, intersectRays, intersectRayPlane } from '../util/intersect';
+import { transformRay, lineToRay, intersectRays, intersectRayPlane } from '../util/ray';
 import { mat4, vec3 } from 'gl-matrix';
 
 export const ORTHO_AXES_XYZ = [

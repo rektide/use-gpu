@@ -12,7 +12,7 @@ yarn add @use-gpu/interact
 
 # Use.GPU - Interaction components
 
-Camera controls, gizmos, keyboard/mouse/picking, etc.
+Camera controls, gizmos, keyboard/mouse/picking, ray intersections, etc.
 
 ## Colofon
 

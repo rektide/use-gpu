@@ -1,5 +1,5 @@
 import type { XYZ, XYZW } from '@use-gpu/core';
-import { solveLinear } from './matrix';
+import { solveLinearSystem } from '@use-gpu/math';
 import { mat4, vec3 } from 'gl-matrix';
 
 export const transformRay = (o: XYZ, r: XYZ, matrix: mat4) => {
@@ -19,10 +19,12 @@ export const rayToLine = (origin: XYZ, ray: XYZ) => {
   return [vec3.clone(origin) as XYZ, b];
 };
 
+// Intersect two rays (return closest points on both rays if they don't intersect)
 export const intersectRays = (
   origin1: XYZ, ray1: XYZ,
   origin2: XYZ, ray2: XYZ,
 ): [XYZ, XYZ] | null => {
+  // Least squares solve of (o1 + r1 * t1 = o2 + r2 * t2)
   const dO = vec3.sub(vec3.create(), origin2, origin1);
 
   const a1 = -vec3.dot(ray1, ray1);
@@ -36,7 +38,7 @@ export const intersectRays = (
   const A = [[a1, b1], [a2, b2]];
   const B = [-c1, -c2];
 
-  const s = solveLinear(A, B);
+  const s = solveLinearSystem(A, B);
   if (!s) return null;
 
   const [t1, t2] = s;
@@ -46,6 +48,7 @@ export const intersectRays = (
   return [p1, p2] as [XYZ, XYZ];
 };
 
+// Intersect ray with a plane defined as normal + offset
 export const intersectRayPlane = (
   origin: XYZ, ray: XYZ,
   plane: XYZW,
