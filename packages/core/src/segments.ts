@@ -240,51 +240,7 @@ export const generateConcaveIndices = (
   const gs = groups ?? chunks.map(() => 1);
   const g = gs.length;
 
-  // Convert XYZ to dominant 2D plane
   const scratch = [];
-
-  let axis = 0;
-  if (dims >= 3) {
-    const d = dims;
-
-    const p1 = vec3.create();
-    const p2 = vec3.create();
-    const p3 = vec3.create();
-    const normal = vec3.create();
-
-    const n = positions.length / d - 2;
-    for (let i = 0; i < n; ++i) {
-      const b = i * dims;
-
-      p1[0] = positions[b];
-      p1[1] = positions[b+1];
-      p1[2] = positions[b+2];
-      p2[0] = positions[b+d];
-      p2[1] = positions[b+d+1];
-      p2[2] = positions[b+d+2];
-      p3[0] = positions[b+d*2];
-      p3[1] = positions[b+d*2+1];
-      p3[2] = positions[b+d*2+2];
-
-      vec3.sub(p2, p2, p1);
-      vec3.sub(p3, p3, p1);
-      vec3.cross(normal, p2, p3);
-
-      if (vec3.length(normal) > 1e-3) break;
-    }
-
-    const nx = Math.abs(normal[0]);
-    const ny = Math.abs(normal[1]);
-    const nz = Math.abs(normal[2]);
-
-    const max = Math.max(nx, ny, nz);
-    if (max === ny) axis = 1;
-    else if (max === nx) axis = 2;
-  }
-  else if (dims <= 1) {
-    throw new Error("Cannot triangulate 1D data");
-  }
-
   const holes: number[] = [];
 
   // Each group 1 is boundary + N holes
@@ -299,6 +255,48 @@ export const generateConcaveIndices = (
       holes.push(n);
     }
     holes.pop();
+
+    // Convert XYZ to dominant 2D plane
+    let axis = 0;
+    if (dims >= 3) {
+      const d = dims;
+
+      const p1 = vec3.create();
+      const p2 = vec3.create();
+      const p3 = vec3.create();
+      const normal = vec3.create();
+
+      for (let i = 0; i < n; ++i) {
+        const f = baseVertex * dims + i;
+
+        p1[0] = positions[f];
+        p1[1] = positions[f+1];
+        p1[2] = positions[f+2];
+        p2[0] = positions[f+d];
+        p2[1] = positions[f+d+1];
+        p2[2] = positions[f+d+2];
+        p3[0] = positions[f+d*2];
+        p3[1] = positions[f+d*2+1];
+        p3[2] = positions[f+d*2+2];
+
+        vec3.sub(p2, p2, p1);
+        vec3.sub(p3, p3, p1);
+        vec3.cross(normal, p2, p3);
+
+        if (vec3.length(normal) > 1e-3) break;
+      }
+
+      const nx = Math.abs(normal[0]);
+      const ny = Math.abs(normal[1]);
+      const nz = Math.abs(normal[2]);
+
+      const max = Math.max(nx, ny, nz);
+      if (max === ny) axis = 1;
+      else if (max === nx) axis = 2;
+    }
+    else if (dims <= 1) {
+      throw new Error("Cannot triangulate 1D data");
+    }
 
     // Copy 2D positions into scratch buffer
     let o = 0;
