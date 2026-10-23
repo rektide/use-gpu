@@ -1,4 +1,3 @@
-import type { DataBoundingBox, DataBounds, Lazy } from '@use-gpu/core';
 import type { XY } from '@use-gpu/math';
 
 export type Axis2 = 'x' | 'y';

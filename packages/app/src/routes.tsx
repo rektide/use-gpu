@@ -143,6 +143,7 @@ export const makeCanvases = (children: LiveElement) => [
   },
   {path: "*", title: "WebGPU", element: (
       <WebGPU
+        // eslint-disable-next-line 
         fallback={(error: Error) => <HTML container={document.querySelector('#use-gpu .canvas')!}>{into(FALLBACK_MESSAGE(error))}</HTML>}
       >
         <AutoCanvasWebGPU

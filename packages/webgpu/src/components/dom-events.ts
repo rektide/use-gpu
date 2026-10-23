@@ -1,7 +1,7 @@
-import type { LiveComponent, PropsWithChildren } from '@use-gpu/live';
+import type { LiveComponent } from '@use-gpu/live';
 
 import { memo } from '@use-gpu/live';
-import { DOMEvents as GenericDOMEvents, DOMEventsProps, EventProvider, useRenderContext } from '@use-gpu/frame';
+import { DOMEvents as GenericDOMEvents, DOMEventsProps } from '@use-gpu/frame';
 import { usePickingContext } from '@use-gpu/workbench';
 
 export const DOMEvents: LiveComponent<DOMEventsProps> = memo((props: DOMEventsProps) => {
