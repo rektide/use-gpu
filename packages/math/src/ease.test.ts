@@ -1,5 +1,5 @@
 import type { XY } from './types';
-import { sqr } from './math';
+import { sqr } from './number';
 import {
   cubicBezier,
   cubicBezierInverse01,

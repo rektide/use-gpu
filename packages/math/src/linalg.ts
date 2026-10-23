@@ -2,7 +2,7 @@ import { Matrix } from './matrix';
 import { seq } from './number';
 
 const {abs, min} = Math;
-const {concat, dims, fill, jordanNormal, mul, tmul, transpose} = Matrix;
+const {concat, dims, fill, jordanNormal, mul, transpose} = Matrix;
 
 // Fill an array of length n with all zeros except a single v at index i
 const select = (n: number, i = n - 1, v = 1) => seq(n).map(j => i == j ? v : 0);
@@ -39,7 +39,7 @@ export const solveLinearSystem = (A: number[][], B: number[]) => {
 }
 
 // Use lagrange multipliers to minimize distance to P subject to A X = B
-export const lagrangeMinimumTo = (A: number[][], B: number[], P: number[]) => {
+export const lagrangeMinimumTo = (A: number[][], B: number[], P: number[]): [number[][], number[]] => {
   const [n, m] = dims(A);
 
   const M = concat(A, fill(n, n));
@@ -54,17 +54,17 @@ export const lagrangeMinimumTo = (A: number[][], B: number[], P: number[]) => {
 }
 
 // Reduce overdetermined system to least squares equivalent
-export const leastSquares = (A: number[][], B: number[]) => {
+export const leastSquares = (A: number[][], B: number[]): [number[][], number[]] => {
   const AT = transpose(A);
 
   const ATA = mul(AT, A);
-  const ATB = tmul(AT, [B]);
+  const ATB = mul([B], A)[0];
 
   return [ATA, ATB];
 }
 
 // Reduce overdetermined system to least squares equivalent with attractor P
-export const leastSquaresClosest = (A: number[][], B: number[], P: number[]) => {
+export const leastSquaresClosest = (A: number[][], B: number[], P: number[]): [number[][], number[]] => {
   const d = P.length;
 
   const AP = A.concat(seq(d).map(i => select(d, i)));

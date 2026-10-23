@@ -2,6 +2,20 @@ export type XY = [number, number];
 export type XYZ = [number, number, number];
 export type XYZW = [number, number, number, number];
 
+export type TypedArray =
+  Int8Array |
+  Uint8Array |
+  Int16Array |
+  Uint16Array |
+  Int32Array |
+  Uint32Array |
+  Uint8ClampedArray |
+  //Float16Array |
+  Float32Array |
+  Float64Array;
+
+export type VectorLike = TypedArray | number[];
+
 const { max, min } = Math;
 
 export const π = Math.PI;
