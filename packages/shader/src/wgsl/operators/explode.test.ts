@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { loadModule } from '../shader';
-import { bindBundle } from '../bind';
-import { linkBundle } from '../link';
-import { structType } from './struct';
-import { explode } from './explode';
+import { loadModule } from '../shader.ts';
+import { bindBundle } from '../bind.ts';
+import { linkBundle } from '../link.ts';
+import { structType } from './struct.ts';
+import { explode } from './explode.ts';
 
 describe('explode', () => {
 

@@ -1,2 +1,2 @@
-export * from './bundle';
-export * from './tree';
+export * from './bundle.ts';
+export * from './tree.ts';

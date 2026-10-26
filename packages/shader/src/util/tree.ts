@@ -1,5 +1,5 @@
-import { SyntaxNode, Tree } from '@lezer/common';
-import { CompressedNode } from '../types';
+import type { SyntaxNode, Tree } from '@lezer/common';
+import type { CompressedNode } from '../types.ts';
 
 // Gather all child nodes (may be implicit)
 export const getChildNodes = (node: SyntaxNode) => {

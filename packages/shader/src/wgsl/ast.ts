@@ -1,5 +1,5 @@
-import { SyntaxNode, TreeCursor, Tree } from '@lezer/common';
-import {
+import type { SyntaxNode, TreeCursor, Tree } from '@lezer/common';
+import type {
   AttributeRef,
   AttributesRef,
   CompressedNode,
@@ -20,14 +20,16 @@ import {
   SymbolTable,
   ShakeTable,
   ShakeOp,
-  RefFlags as RF,
-} from './types';
-import * as T from './grammar/wgsl.terms.js';
-import { WGSL_NATIVE_TYPES } from './constants';
-import { parseString } from '../util/bundle';
-import { getChildNodes, formatAST, makeASTEmitter, makeASTDecompressor } from '../util/tree';
-import { getTypeName, getAttributeName, getAttributeArgs } from './type';
-import uniq from 'lodash/uniq.js';
+} from './types.ts';
+import { RefFlags as RF } from './types.ts';
+
+import * as T from './grammar/wgsl.terms.ts';
+import { WGSL_NATIVE_TYPES } from './constants.ts';
+import { parseString } from '../util/bundle.ts';
+import { getChildNodes, formatAST, makeASTEmitter, makeASTDecompressor } from '../util/tree.ts';
+import { getTypeName, getAttributeName, getAttributeArgs } from './type.ts';
+
+const uniq = <T>(list: T[]) => [...new Set(list)];
 
 const NO_STRINGS = [] as string[];
 const NO_MEMBERS = [] as StructMemberRef[];

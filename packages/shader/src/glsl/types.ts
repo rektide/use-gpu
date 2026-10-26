@@ -7,11 +7,11 @@ import {
   DataBinding as DataBindingT,
   ImportRef,
   RefFlags,
-} from '../types';
+} from '../types.ts';
 
 export {
   RefFlags,
-} from '../types';
+} from '../types.ts';
 
 export type {
   CompressedNode,
@@ -23,7 +23,7 @@ export type {
   LambdaSource,
   TextureSource,
   VirtualRender,
-} from '../types';
+} from '../types.ts';
 
 export type ParsedModuleCache = ParsedModuleCacheT<SymbolTable>;
 export type ParsedBundle = ParsedBundleT<SymbolTable>;

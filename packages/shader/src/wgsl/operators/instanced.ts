@@ -1,6 +1,6 @@
-import { UniformAttribute } from '../../types';
-import { makeInstanceWith } from '../../util/operators/instanced';
-import { bundleToAttribute } from '../shader';
+import type { UniformAttribute } from '../../types.ts';
+import { makeInstanceWith } from '../../util/operators/instanced.ts';
+import { bundleToAttribute } from '../shader.ts';
 
 const arg = (x: number) => String.fromCharCode(97 + x);
 

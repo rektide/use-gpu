@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { GLSLModules } from './glsl.test.data';
-import { parseShader } from './shader';
-import { addASTSerializer } from '../test/snapshot';
+import { GLSLModules } from './glsl.test.data.ts';
+import { parseShader } from './shader.ts';
+import { addASTSerializer } from '../test/snapshot.ts';
 
 addASTSerializer(expect);
 

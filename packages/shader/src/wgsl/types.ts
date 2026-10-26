@@ -1,4 +1,4 @@
-import {
+import type {
   ParsedModuleCache as ParsedModuleCacheT,
   ParsedBundle as ParsedBundleT,
   ParsedModule as ParsedModuleT,
@@ -8,11 +8,11 @@ import {
   ImportRef,
   RefFlags,
   UniformAttribute,
-} from '../types';
+} from '../types.ts';
 
 export {
   RefFlags,
-} from '../types';
+} from '../types.ts';
 
 export type {
   CompressedNode,
@@ -25,7 +25,7 @@ export type {
   TextureSource,
   UniformAttribute,
   VirtualRender,
-} from '../types';
+} from '../types.ts';
 
 export type ParsedModuleCache = ParsedModuleCacheT<SymbolTable>;
 export type ParsedBundle = ParsedBundleT<SymbolTable>;

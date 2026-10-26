@@ -1,5 +1,6 @@
-import { makeCastTo, makeSwizzleTo, parseSwizzle, CastTo } from '../../util/operators/cast';
-import { bundleToAttribute } from '../shader';
+import type { CastTo } from '../../util/operators/cast.ts';
+import { makeCastTo, makeSwizzleTo, parseSwizzle } from '../../util/operators/cast.ts';
+import { bundleToAttribute } from '../shader.ts';
 
 const arg = (x: number) => String.fromCharCode(97 + x);
 

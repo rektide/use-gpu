@@ -3,12 +3,9 @@
   "version": "0.20.0",
   "main": "index.js",
   "author": "Steven Wittens <steven@acko.net>",
-  "module": true,
+  "xtype": "module",
   "license": "MIT",
   "private": true,
-  "dependencies": {
-    "@types/node": "^26.6.5"
-  },
   "devDependencies": {
     "@babel/cli": "^7.18.6",
     "@babel/core": "^7.18.6",
@@ -24,6 +21,7 @@
     "@types/earcut": "^2.1.4",
     "@types/lodash": "^4.14.176",
     "@types/lru-cache": "^5.1.1",
+    "@types/node": "^26.6.5",
     "@types/webpack": "^5.10.0",
     "@wasm-tool/wasm-pack-plugin": "^1.6.0",
     "@webgpu/types": "^0.1.44",
@@ -34,7 +32,6 @@
     "eslint-plugin-react": "^7.37.3",
     "eslint-plugin-react-hooks": "^5.1.0",
     "eslint-plugin-unused-imports": "^4.1.4",
-    "getdocs-ts": "^0.1.2",
     "magic-string": "^0.26.2",
     "node-fetch": "^3.2.10",
     "raw-loader": "^4.0.2",
@@ -44,7 +41,7 @@
     "style-loader": "^3.3.1",
     "terser-webpack-plugin": "^5.3.5",
     "ts-node": "^10.9.1",
-    "tsup": "^8.2.4",
+    "tsup": "^9.0.0",
     "typescript": "5.7",
     "typescript-eslint": "^8.19.1",
     "vite": "^8.3.5",
@@ -74,7 +71,7 @@
     "lint": "eslint packages",
     "types": "yarn wsrun run types",
     "coverage": "yarn wsrun run coverage",
-    "postinstall": "(cd packages/shader; yarn run build:bin); if [ \"$CI\" = true ]; then exit; fi; (cd packages/wgsl; yarn run build:ts; yarn run build:exports-ts); (cd packages/glyph; yarn run build:wasm); (cd packages/app; yarn run build:wgsl); (cp -n .env.local.example .env.local || true)",
+    "postinstall": "(cd packages/shader; yarn run build:bin); if [ \"$CI\" = true ]; then exit; fi; (cd packages/wgsl-loader; yarn run build); (cd packages/wgsl; yarn run build:ts; yarn run build:exports-ts); (cd packages/glyph; yarn run build:wasm); (cd packages/app; yarn run build:wgsl); (cp -n .env.local.example .env.local || true)",
     "rc": "./scripts/release-candidate.sh"
   },
   "workspaces": [
@@ -107,5 +104,6 @@
     "packages/inspect",
     "packages/inspect-gpu",
     "packages/app"
-  ]
+  ],
+  "dependencies": {}
 }

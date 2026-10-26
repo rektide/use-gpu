@@ -1,8 +1,8 @@
-import { defineConstants, defineEnables, loadModuleWithCache, DEFAULT_CACHE } from './shader';
-import { rewriteUsingAST } from './ast';
-import { makeLinker, makeLinkCode, makeLinkBundle, makeLinkModule } from '../util/link';
+import { defineConstants, defineEnables, loadModuleWithCache, DEFAULT_CACHE } from './shader.ts';
+import { rewriteUsingAST } from './ast.ts';
+import { makeLinker, makeLinkCode, makeLinkBundle, makeLinkModule } from '../util/link.ts';
 
-import { GLSL_VERSION } from './constants';
+import { GLSL_VERSION } from './constants.ts';
 
 // Override GLSL version/prefix
 let PREAMBLE = `#version ${GLSL_VERSION}`;

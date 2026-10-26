@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { linkCode, linkModule, linkBundle } from './glsl/link';
-import { loadModule } from './glsl/shader';
+import { linkCode, linkModule, linkBundle } from './glsl/link.ts';
+import { loadModule } from './glsl/shader.ts';
 
 const trim = (s: string) => s.replace(/(^\s+|\s+$)/g, '');
 

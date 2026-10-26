@@ -1,5 +1,6 @@
-import { Tree } from '@lezer/common';
-import { ParsedModule, CompressedNode, SymbolTableT, TranspileOptions, TranspileOutput } from '../types';
+import type { Tree } from '@lezer/common';
+import type { ParsedModule, CompressedNode, SymbolTableT, TranspileOptions, TranspileOutput } from '../types.ts';
+
 import MagicString from 'magic-string';
 
 export const makeTranspile = <T extends SymbolTableT = any>(

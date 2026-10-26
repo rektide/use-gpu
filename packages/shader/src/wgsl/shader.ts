@@ -1,19 +1,19 @@
-import { Tree } from '@lezer/common';
-import { ParsedModule, ShaderDefine } from './types';
+import type { Tree } from '@lezer/common';
+import type { ParsedModule, ShaderDefine } from './types.ts';
 
-import { makeLoadModule, makeLoadModuleWithCache } from '../util/shader';
-import { makeBundleToAttribute, makeBundleToAttributes, makeBundleToBindings, makeAttributeToFields } from '../util/bundle';
-import { makeTranspile } from '../util/transpile';
+import { makeLoadModule, makeLoadModuleWithCache } from '../util/shader.ts';
+import { makeBundleToAttribute, makeBundleToAttributes, makeBundleToBindings, makeAttributeToFields } from '../util/bundle.ts';
+import { makeTranspile } from '../util/transpile.ts';
 
-import { makeASTParser, compressAST, decompressAST } from './ast';
-import { toTypeSymbol, toTypeArgs } from './type';
-import { removeComments, removeWhiteSpace, renameLocals } from './minify';
-import { parser } from './grammar/wgsl.js';
+import { makeASTParser, compressAST, decompressAST } from './ast.ts';
+import { toTypeSymbol, toTypeArgs } from './type.ts';
+import { removeComments, removeWhiteSpace, renameLocals } from './minify.ts';
+import { parser } from './grammar/wgsl.ts';
 
 import LRU from 'lru-cache';
 import zip from 'lodash/zip.js';
 
-export { loadStaticModule, loadVirtualModule, bindEntryPoint } from '../util/shader';
+export { loadStaticModule, loadVirtualModule, bindEntryPoint } from '../util/shader.ts';
 
 /** LRU cache for parsed shader code */
 export const makeModuleCache = (options: Record<string, any> = {}) => new LRU<number, ParsedModule>({

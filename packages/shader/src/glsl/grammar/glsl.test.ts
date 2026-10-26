@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { parser } from './glsl';
-import { formatAST, formatASTNode } from '../../util/tree';
-import { addASTSerializer } from '../../test/snapshot';
+import { parser } from './glsl.ts';
+import { formatAST, formatASTNode } from '../../util/tree.ts';
+import { addASTSerializer } from '../../test/snapshot.ts';
 
 addASTSerializer(expect);
 

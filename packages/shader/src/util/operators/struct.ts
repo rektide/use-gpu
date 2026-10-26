@@ -1,7 +1,8 @@
-import { ParsedBundle, UniformAttribute, RefFlags as RF } from '../../types';
-import { loadVirtualModule } from '../shader';
-import { toMurmur53 } from '../hash';
-import { flattenFormat } from '../format';
+import type { ParsedBundle, UniformAttribute } from '../../types.ts';
+import { RefFlags as RF } from '../../types.ts';
+import { loadVirtualModule } from '../shader.ts';
+import { toMurmur53 } from '../hash.ts';
+import { flattenFormat } from '../format.ts';
 
 export type MakeStructDefinition = (
   name: string,

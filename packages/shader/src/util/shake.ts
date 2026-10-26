@@ -1,4 +1,4 @@
-import { ShakeOp } from '../types';
+import type { ShakeOp } from '../types.ts';
 
 // Resolve shake ops to preserve all code needed for the given exports
 export const resolveShakeOps = (

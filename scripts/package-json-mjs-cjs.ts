@@ -12,15 +12,17 @@ if (pkg == null) {
 const files = glob.sync(`../../build/packages/${pkg}/package.json`);
 for (const file of files) {
   let data = readFileSync(file).toString();
-  let json = JSON.parse(data);
+  const json = JSON.parse(data);
 
-  if (json.main === 'src/index.ts') {
+  const index = json.main.match(/^src\/([a-z_]+)/)?.[1] ?? 'index';
+
+  if (json.main === `src/${index}.ts`) {
 
     const mjs = file.replace(/\/package\.json$/, '/mjs');
     try {
       let stat = statSync(mjs);
-      json.main = './cjs/index.cjs';
-      json.module = './mjs/index.mjs';
+      json.main = `./cjs/${index}.cjs`;
+      json.module = `./mjs/${index}.mjs`;
 
       if (json.exports) {
         const convert = (value: string) => {

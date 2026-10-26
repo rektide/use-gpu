@@ -14,7 +14,7 @@ import {
 
   wgsl, f32, i32, u32,
   symbolDictionary,
-} from './shader';
+} from './shader.ts';
 
 import {
   bindBundle,
@@ -23,45 +23,45 @@ import {
   bindingToModule,
   sourceToModule,
   resolveBindings,
-} from './bind';
+} from './bind.ts';
 
 import {
   castTo,
   swizzleTo,
-} from './operators/cast';
+} from './operators/cast.ts';
 
 import {
   chainTo,
-} from './operators/chain';
+} from './operators/chain.ts';
 
 import {
   diffBy,
-} from './operators/diff';
+} from './operators/diff.ts';
 
 import {
   explode,
-} from './operators/explode';
+} from './operators/explode.ts';
 
 import {
   instanceWith,
-} from './operators/instanced';
+} from './operators/instanced.ts';
 
 import {
   structType,
-} from './operators/struct';
+} from './operators/struct.ts';
 
 import {
   linkBundle,
   linkModule,
   linkCode,
-} from './link';
+} from './link.ts';
 
 import {
   makeASTParser,
   compressAST,
   decompressAST,
   rewriteUsingAST,
-} from './ast';
+} from './ast.ts';
 
 import {
   getBundleEntry,
@@ -69,15 +69,15 @@ import {
   getBundleKey,
   getBundleLabel,
   getBundleName,
-} from '../util/bundle';
+} from '../util/bundle.ts';
 
 import {
   decompressString,
-} from '../util/tree';
+} from '../util/tree.ts';
 
-import { parser } from './highlight/wgsl';
+import { parser } from './highlight/wgsl.ts';
 
-export * from './types';
+export * from './types.ts';
 
 export {
   loadModule,
@@ -95,7 +95,7 @@ export {
 
   wgsl, f32, i32, u32,
   symbolDictionary,
-} from './shader';
+} from './shader.ts';
 
 export {
   bindBundle,
@@ -104,45 +104,45 @@ export {
   bindingToModule,
   sourceToModule,
   resolveBindings,
-} from './bind';
+} from './bind.ts';
 
 export {
   castTo,
   swizzleTo,
-} from './operators/cast';
+} from './operators/cast.ts';
 
 export {
   chainTo,
-} from './operators/chain';
+} from './operators/chain.ts';
 
 export {
   diffBy,
-} from './operators/diff';
+} from './operators/diff.ts';
 
 export {
   explode,
-} from './operators/explode';
+} from './operators/explode.ts';
 
 export {
   instanceWith,
-} from './operators/instanced';
+} from './operators/instanced.ts';
 
 export {
   structType,
-} from './operators/struct';
+} from './operators/struct.ts';
 
 export {
   linkBundle,
   linkModule,
   linkCode,
-} from './link';
+} from './link.ts';
 
 export {
   makeASTParser,
   compressAST,
   decompressAST,
   rewriteUsingAST,
-} from './ast';
+} from './ast.ts';
 
 export {
   getBundleEntry,
@@ -150,11 +150,11 @@ export {
   getBundleKey,
   getBundleLabel,
   getBundleName,
-} from '../util/bundle';
+} from '../util/bundle.ts';
 
 export {
   decompressString,
-} from '../util/tree';
+} from '../util/tree.ts';
 
 export const WGSLLinker = {
   loadModule,
@@ -209,8 +209,8 @@ export const WGSLLinker = {
   parser,
 };
 
-export { parser } from './highlight/wgsl';
+export { parser } from './highlight/wgsl.ts';
 
-export * from './types';
+export * from './types.ts';
 
 export default WGSLLinker;

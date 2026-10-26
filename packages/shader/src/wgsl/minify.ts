@@ -1,6 +1,6 @@
-import { makeASTParser } from './ast';
-import { parser } from './grammar/wgsl.js';
-import { parser as commentParser } from './highlight/wgsl';
+import { makeASTParser } from './ast.ts';
+import { parser } from './grammar/wgsl.ts';
+import { parser as commentParser } from './highlight/wgsl.ts';
 
 export const removeComments = (code: string) => {
   let out = '';

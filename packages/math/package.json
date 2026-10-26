@@ -3,7 +3,7 @@
   "version": "0.20.0",
   "main": "src/index.ts",
   "author": "Steven Wittens <steven@acko.net>",
-  "module": true,
+  "type": "module",
   "license": "MIT",
   "scripts": {
     "test": "vitest --watch",

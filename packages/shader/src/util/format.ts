@@ -1,6 +1,6 @@
-import type { ShaderModule, UniformFormat } from '../types';
-import { formatMurmur53 } from './hash';
-import { getBundleEntry, getBundleKey } from './bundle';
+import type { ShaderModule, UniformFormat } from '../types.ts';
+import { formatMurmur53 } from './hash.ts';
+import { getBundleEntry, getBundleKey } from './bundle.ts';
 
 export const flattenFormat = (format: UniformFormat, type?: ShaderModule): string => {
   if (type) return formatMurmur53(getBundleKey(type));

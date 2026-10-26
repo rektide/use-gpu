@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { toHash, toMurmur53 } from './hash';
-import uniq from 'lodash/uniq.js';
+import { toHash, toMurmur53 } from './hash.ts';
+
+const uniq = <T>(list: T[]) => [...new Set(list)];
 
 const add = (a: number, b: number) => ((a|0) + (b|0)) >>> 0;
 const rot = (a: number, b: number) => ((a << b) | (a >>> (32 - b))) >>> 0;

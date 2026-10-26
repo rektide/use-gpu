@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { loadModule } from '../shader';
-import { bindBundle } from '../bind';
-import { linkBundle } from '../link';
-import { instanceWith } from './instanced';
+import { loadModule } from '../shader.ts';
+import { bindBundle } from '../bind.ts';
+import { linkBundle } from '../link.ts';
+import { instanceWith } from './instanced.ts';
 
 describe('instanced', () => {
 

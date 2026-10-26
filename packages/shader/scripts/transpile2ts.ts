@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import path from 'path';
 import fs from 'fs';
-import glob from 'glob';
+import { globSync } from 'glob';
 import commandLineArgs from 'command-line-args';
 
 import { transpileWGSL } from '@use-gpu/shader/wgsl';
@@ -112,12 +112,14 @@ const writeToTarget = (target: string, data: string) => {
 };
 
 const exps: Record<string, any> = {};
-const base = BASE.length ? BASE.split('/').length : 0;
+const base = BASE.length ? BASE.replace(/^\.\//, '').split('/').length : 0;
 
 options.verbose && console.log('Glob', globs);
 
 for (const pattern of globs) {
-  const files = glob.sync(pattern);
+  const files = globSync(pattern);
+  files.sort((a, b) => a.localeCompare(b));
+
   for (const src of files) {
     const keys = src.split('/');
 

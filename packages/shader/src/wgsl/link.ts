@@ -1,9 +1,9 @@
-import { ShaderDefine } from '../types';
+import type { ShaderDefine } from '../types.ts';
 
-import { defineConstants, defineEnables, loadModuleWithCache, DEFAULT_CACHE } from './shader';
-import { rewriteUsingAST } from './ast';
-import { makeLinker, makeLinkCode, makeLinkBundle, makeLinkModule } from '../util/link';
-import { WGSL_NATIVE_TYPES } from './constants';
+import { defineConstants, defineEnables, loadModuleWithCache, DEFAULT_CACHE } from './shader.ts';
+import { rewriteUsingAST } from './ast.ts';
+import { makeLinker, makeLinkCode, makeLinkBundle, makeLinkModule } from '../util/link.ts';
+import { WGSL_NATIVE_TYPES } from './constants.ts';
 
 // No preamble
 const getPreambles = () => [];

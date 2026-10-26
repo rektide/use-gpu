@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { GLSLModules } from './glsl.test.data';
-import { linkCode, linkModule } from './link';
-import { loadModule, glsl } from './shader';
-import { addASTSerializer } from '../test/snapshot';
+import { GLSLModules } from './glsl.test.data.ts';
+import { linkCode, linkModule } from './link.ts';
+import { loadModule, glsl } from './shader.ts';
+import { addASTSerializer } from '../test/snapshot.ts';
+
 import mapValues from 'lodash/mapValues.js';
 
 const loadedModules = mapValues(GLSLModules, (v, k) => loadModule(v, k, k));

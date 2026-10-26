@@ -1,12 +1,12 @@
-import { ShaderModule, ShaderDefine, LambdaSource, StorageSource, TextureSource, DataBinding } from './types';
+import type { ShaderModule, ShaderDefine, LambdaSource, StorageSource, TextureSource, DataBinding } from './types.ts';
 
-import { makeBindingAccessors, makeUniformRender } from './gen';
-import { makeResolveBindings, getBindingArgument } from '../util/bind';
-import { VIRTUAL_BINDGROUP } from './constants';
+import { makeBindingAccessors, makeUniformRender } from './gen.ts';
+import { makeResolveBindings, getBindingArgument } from '../util/bind.ts';
+import { VIRTUAL_BINDGROUP } from './constants.ts';
 
-import { attributeToFields } from './shader';
+import { attributeToFields } from './shader.ts';
 
-export { bindBundle, bindModule } from '../util/bind';
+export { bindBundle, bindModule } from '../util/bind.ts';
 
 const getVirtualBindGroup = (
   defines?: Record<string, ShaderDefine>

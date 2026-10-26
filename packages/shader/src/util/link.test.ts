@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getGraphOrder } from './link';
+import { getGraphOrder } from './link.ts';
 
 describe("getGraphOrder", () => {
   const A = 'A';

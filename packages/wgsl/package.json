@@ -3,7 +3,7 @@
   "version": "0.20.0",
   "main": "src/index.ts",
   "author": "Steven Wittens <steven@acko.net>",
-  "module": true,
+  "type": "module",
   "license": "MIT",
   "scripts": {
     "test": "vitest --watch",
@@ -13,9 +13,9 @@
     "types:watch": "yarn run types -- --watch",
     "build": "yarn run build:ts; yarn run build:exports-ts; yarn run build:pkg; yarn run build:cjs; yarn run build:mjs; yarn run build:exports-js; yarn run build:ts-out",
     "build:pkg": "rm -rf ../../build/packages/wgsl 2>/dev/null; mkdir -p ../../build/packages/wgsl && cp README.md package.json ../../build/packages/wgsl; NPM_PACKAGE=wgsl ts-node ../../scripts/package-json-version.ts",
-    "build:ts": "../shader/bin/shader2ts.js --output ./src --basePath ./wgsl --importRoot @use-gpu/wgsl --input ./wgsl --types --exports --sourceMap",
-    "build:cjs": "../shader/bin/shader2ts.js --output ../../build/packages/wgsl/cjs --basePath ./wgsl --importRoot @use-gpu/wgsl --input ./wgsl --minify --typeDef --cjs --sourceMap",
-    "build:mjs": "../shader/bin/shader2ts.js --output ../../build/packages/wgsl/mjs --basePath ./wgsl --importRoot @use-gpu/wgsl --input ./wgsl --minify --typeDef --sourceMap",
+    "build:ts": "../shader/bin/shader2ts.mjs --output ./src --basePath ./wgsl --importRoot @use-gpu/wgsl --input ./wgsl --types --exports --sourceMap",
+    "build:cjs": "../shader/bin/shader2ts.mjs --output ../../build/packages/wgsl/cjs --basePath ./wgsl --importRoot @use-gpu/wgsl --input ./wgsl --minify --typeDef --cjs --sourceMap",
+    "build:mjs": "../shader/bin/shader2ts.mjs --output ../../build/packages/wgsl/mjs --basePath ./wgsl --importRoot @use-gpu/wgsl --input ./wgsl --minify --typeDef --sourceMap",
     "build:exports-ts": "ts-node --project ../../tsconfig.json scripts/exports-ts.ts",
     "build:exports-js": "ts-node --project ../../tsconfig.json scripts/exports-js.ts",
     "build:ts-out": "rm -rf ../../build/ts/wgsl 2>/dev/null; mkdir -p ../../build/ts/wgsl; cp -r ../../build/packages/wgsl/cjs ../../build/ts/wgsl/src",
@@ -34,7 +34,7 @@
   "devDependencies": {
     "@types/command-line-args": "^5.2.3",
     "command-line-args": "^6.0.0",
-    "glob": "^7.2.0",
+    "glob": "^13.0.0",
     "npm-watch": "^0.13.0"
   },
   "keywords": [

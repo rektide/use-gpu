@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
-import { bindBundle, bindingsToModules, resolveBindings } from './bind';
-import { loadModule } from './shader';
-import { linkBundle } from './link';
-import { addASTSerializer } from '../test/snapshot';
+import { bindBundle, bindingsToModules, resolveBindings } from './bind.ts';
+import { loadModule } from './shader.ts';
+import { linkBundle } from './link.ts';
+import { addASTSerializer } from '../test/snapshot.ts';
 
 const GPUShaderStage = {
   "VERTEX": 1,

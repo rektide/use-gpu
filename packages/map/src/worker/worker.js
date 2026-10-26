@@ -1,7 +1,7 @@
 import { expose } from 'comlink';
 import Protobuf from 'pbf';
 import { VectorTile } from '@mapbox/vector-tile';
-import { getMVTShapes, aggregateMVTShapes } from '../util/mvtile';
+import { getMVTShapes, aggregateMVTShapes } from '../util/mvtile.ts';
 
 const loadMVT = async (x, y, zoom, url, options, styles, locale, tesselate, flipY) => {
   const res = await fetch(url, options);

@@ -1,5 +1,5 @@
-import { makeDiffBy } from '../../util/operators/diff';
-import { bundleToAttribute } from '../shader';
+import { makeDiffBy } from '../../util/operators/diff.ts';
+import { bundleToAttribute } from '../shader.ts';
 
 const arg = (x: number) => String.fromCharCode(97 + x);
 

@@ -1,9 +1,9 @@
 import fs from 'fs';
 
 const BASE_GRAMMAR = './src/wgsl/grammar/wgsl.grammar';
-const BASE_TOKENS = './src/wgsl/grammar/tokens.js';
+const BASE_TOKENS = './src/wgsl/grammar/tokens.ts';
 const CONCRETE_GRAMMAR = './src/wgsl/highlight/wgsl.grammar';
-const CONCRETE_TOKENS = './src/wgsl/highlight/tokens.js';
+const CONCRETE_TOKENS = './src/wgsl/highlight/tokens.ts';
 
 try {
   fs.mkdirSync('./src/wgsl/highlight', {recursive: true});

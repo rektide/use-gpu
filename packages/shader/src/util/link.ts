@@ -1,10 +1,12 @@
-import { Tree } from '@lezer/common';
-import { ShaderModule, ParsedBundle, ParsedModule, ParsedModuleCache, ShaderDefine, ImportRef, RefFlags as RF } from '../types';
-import { VIRTUAL_BINDINGS } from '../constants';
+import type { Tree } from '@lezer/common';
+import type { ShaderModule, ParsedBundle, ParsedModule, ParsedModuleCache, ShaderDefine, ImportRef } from '../types.ts';
+import { RefFlags as RF } from '../types.ts';
+import { VIRTUAL_BINDINGS } from '../constants.ts';
 
-import { bindBundle, bindModule, toNamespace } from './bind';
-import { toBundle, getBundleKey, getBundleName } from './bundle';
-import { resolveShakeOps } from './shake';
+import { bindBundle, bindModule, toNamespace } from './bind.ts';
+import { toBundle, getBundleKey, getBundleName } from './bundle.ts';
+import { resolveShakeOps } from './shake.ts';
+
 import mapValues from 'lodash/mapValues.js';
 
 const DEBUG = false;

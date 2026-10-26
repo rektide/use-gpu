@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { WGSLModules } from './wgsl.test.data';
-import { linkCode, linkModule } from './link';
-import { loadModule, wgsl } from './shader';
-import { addASTSerializer } from '../test/snapshot';
+import { WGSLModules } from './wgsl.test.data.ts';
+import { linkCode, linkModule } from './link.ts';
+import { loadModule, wgsl } from './shader.ts';
+import { addASTSerializer } from '../test/snapshot.ts';
+
 import mapValues from 'lodash/mapValues.js';
 
 const loadedModules = mapValues(WGSLModules, (v, k) => loadModule(v, k, k));

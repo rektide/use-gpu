@@ -1,7 +1,7 @@
-import { Tree } from '@lezer/common';
-import { ASTParser, VirtualTable, SymbolTableT, ParsedBundle, ParsedModule, ParsedModuleCache, CompressedNode } from '../types';
-import { formatMurmur53, toMurmur53 } from './hash';
-import { PREFIX_VIRTUAL } from '../constants';
+import type { Tree } from '@lezer/common';
+import type { ASTParser, VirtualTable, SymbolTableT, ParsedBundle, ParsedModule, ParsedModuleCache, CompressedNode } from '../types.ts';
+import { formatMurmur53, toMurmur53 } from './hash.ts';
+import { PREFIX_VIRTUAL } from '../constants.ts';
 
 const EMPTY_LIST = [] as any[];
 const EMPTY_TABLE = {} as any;

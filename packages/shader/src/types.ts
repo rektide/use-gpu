@@ -1,4 +1,4 @@
-import { Tree } from '@lezer/common';
+import type { Tree } from '@lezer/common';
 import LRU from 'lru-cache';
 import MagicString from 'magic-string';
 
@@ -119,14 +119,16 @@ export type ModuleRef = {
   imports: ImportRef[],
 };
 
-export enum RefFlags {
-  Exported = 1,
-  External = 1 << 1,
-  Optional = 1 << 2,
-  Global   = 1 << 3,
-  Infer    = 1 << 4,
-  Binding  = 1 << 5,
-};
+export const RefFlags = {
+  Exported: 1,
+  External: 1 << 1,
+  Optional: 1 << 2,
+  Global:   1 << 3,
+  Infer:    1 << 4,
+  Binding:  1 << 5,
+} as const;
+ 
+export type RefFlags = (typeof RefFlags)[keyof typeof RefFlags];
 
 export type ShaderDefine = string | number | boolean | null | undefined;
 

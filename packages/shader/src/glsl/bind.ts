@@ -1,8 +1,8 @@
-import { ShaderModule, LambdaSource, StorageSource, TextureSource, DataBinding } from './types';
+import type { ShaderModule, LambdaSource, StorageSource, TextureSource, DataBinding } from './types.ts';
 
-import { makeBindingAccessors, makeUniformRender } from './gen';
-import { makeResolveBindings } from '../util/bind';
-import { VIRTUAL_BINDGROUP, VOLATILE_BINDGROUP } from './constants';
+import { makeBindingAccessors, makeUniformRender } from './gen.ts';
+import { makeResolveBindings } from '../util/bind.ts';
+import { VIRTUAL_BINDGROUP, VOLATILE_BINDGROUP } from './constants.ts';
 
 import { attributeToFields } from './shader';
 

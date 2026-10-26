@@ -1,5 +1,5 @@
 import { SyntaxNode, TreeCursor, Tree } from '@lezer/common';
-import {
+import type {
   CompressedNode,
   SymbolTable,
   ModuleRef,
@@ -15,13 +15,14 @@ import {
   QualifiedStructRef,
   ShakeTable,
   ShakeOp,
-  RefFlags as RF,
-} from './types';
-import * as T from './grammar/glsl.terms.js';
-import { GLSL_NATIVE_TYPES } from './constants';
-import { parseString } from '../util/bundle';
-import { getChildNodes, formatAST, makeASTEmitter, makeASTDecompressor } from '../util/tree';
-import uniq from 'lodash/uniq.js';
+} from './types.ts';
+import { RefFlags as RF } from './types.ts';
+import * as T from './grammar/glsl.terms.ts';
+import { GLSL_NATIVE_TYPES } from './constants.ts';
+import { parseString } from '../util/bundle.ts';
+import { getChildNodes, formatAST, makeASTEmitter, makeASTDecompressor } from '../util/tree.ts';
+
+const uniq = <T>(list: T[]) => [...new Set(list)];
 
 const IGNORE_IDENTIFIERS = new Set(['location', 'set', 'binding']);
 const AST_OPS = ["Shake", "Skip", "Identifier"];

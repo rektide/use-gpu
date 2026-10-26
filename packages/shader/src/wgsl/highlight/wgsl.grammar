@@ -3,8 +3,8 @@
 @detectDelim
 @top Program { unit }
 @skip { space | Comment }
-@external tokens untilEOLToken from "./tokens" { untilEOL }
-@external tokens untilCommentCloseToken from "./tokens" { untilCommentClose }
+@external tokens untilEOLToken from "./tokens.ts" { untilEOL }
+@external tokens untilCommentCloseToken from "./tokens.ts" { untilCommentClose }
 @precedence { unary }
 
 unit { globalDirective* globalDeclaration* }

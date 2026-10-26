@@ -1,4 +1,4 @@
-import { formatAST } from '../util/tree';
+import { formatAST } from '../util/tree.ts';
 
 export const addASTSerializer = (expect: any) => expect.addSnapshotSerializer({
   print(val: any) {

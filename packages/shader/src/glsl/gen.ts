@@ -1,10 +1,10 @@
-import { ShaderModule, DataBinding } from './types';
+import type { ShaderModule, DataBinding } from './types.ts';
 
-import { formatMurmur53, toMurmur53, getObjectKey, mixBits, scrambleBits } from '../util/hash';
-import { getBundleHash } from '../util/bundle';
-import { PREFIX_VIRTUAL } from '../constants';
-import { loadVirtualModule } from './shader';
-import { makeSwizzle } from './operators/cast';
+import { formatMurmur53, toMurmur53, getObjectKey, mixBits, scrambleBits } from '../util/hash.ts';
+import { getBundleHash } from '../util/bundle.ts';
+import { PREFIX_VIRTUAL } from '../constants.ts';
+import { loadVirtualModule } from './shader.ts';
+import { makeSwizzle } from './operators/cast.ts';
 
 const NO_SYMBOLS = [] as string[];
 const INT_ARG = ['int'];

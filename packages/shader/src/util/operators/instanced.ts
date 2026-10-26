@@ -1,9 +1,10 @@
-import { ShaderModule, ParsedBundle, UniformAttribute, RefFlags as RF } from '../../types';
-import { loadVirtualModule } from '../shader';
-import { toMurmur53, scrambleBits53, mixBits53 } from '../hash';
-import { toBundle, getBundleHash, getBundleKey } from '../bundle';
-import { formatFormat } from '../format';
-import { mergeBindings } from '../bind';
+import type { ShaderModule, ParsedBundle, UniformAttribute } from '../../types.ts';
+import { RefFlags as RF } from '../../types.ts';
+import { loadVirtualModule } from '../shader.ts';
+import { toMurmur53, scrambleBits53, mixBits53 } from '../hash.ts';
+import { toBundle, getBundleHash, getBundleKey } from '../bundle.ts';
+import { formatFormat } from '../format.ts';
+import { mergeBindings } from '../bind.ts';
 
 export type BundleToAttribute = (
   bundle: ShaderModule,

@@ -1,12 +1,13 @@
-import { ShaderModule, StorageSource, LambdaSource, UniformAttribute, DataBinding, ModuleRef, RefFlags as RF, VirtualRender } from './types';
+import type { ShaderModule, StorageSource, LambdaSource, UniformAttribute, DataBinding, ModuleRef, VirtualRender } from './types.ts';
+import { RefFlags as RF } from './types.ts';
 
-import { formatMurmur53, toMurmur53, getObjectKey, mixBits, scrambleBits } from '../util/hash';
-import { getBundleHash, getBundleEntry, getBundleName, toBundle, toModule } from '../util/bundle';
-import { getBindingArgument } from '../util/bind';
-import { loadVirtualModule, bundleToAttribute } from './shader';
-import { castTo, makeSwizzle } from './operators/cast';
-import { PREFIX_VIRTUAL } from '../constants';
-import { VIRTUAL_BINDGROUP, VOLATILE_BINDGROUP } from './constants';
+import { formatMurmur53, toMurmur53, getObjectKey, mixBits, scrambleBits } from '../util/hash.ts';
+import { getBundleHash, getBundleEntry, getBundleName, toBundle, toModule } from '../util/bundle.ts';
+import { getBindingArgument } from '../util/bind.ts';
+import { loadVirtualModule, bundleToAttribute } from './shader.ts';
+import { castTo, makeSwizzle } from './operators/cast.ts';
+import { PREFIX_VIRTUAL } from '../constants.ts';
+import { VIRTUAL_BINDGROUP, VOLATILE_BINDGROUP } from './constants.ts';
 
 const INT_PARAMS = [{name: 'index', type: {name: 'u32'}}];
 const INT_ARG = ['u32'];

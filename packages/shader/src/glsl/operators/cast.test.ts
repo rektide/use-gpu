@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { loadModule } from '../shader';
-import { linkBundle } from '../link';
-import { castTo, swizzleTo } from './cast';
+import { loadModule } from '../shader.ts';
+import { linkBundle } from '../link.ts';
+import { castTo, swizzleTo } from './cast.ts';
 
 describe('cast', () => {
 

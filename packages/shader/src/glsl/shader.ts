@@ -1,13 +1,13 @@
 import { Tree } from '@lezer/common';
-import { ParsedModule, ShaderDefine } from './types';
+import { ParsedModule, ShaderDefine } from './types.ts';
 
-import { makeLoadModule, makeLoadModuleWithCache } from '../util/shader';
-import { makeBundleToAttribute, makeBundleToAttributes, makeBundleToBindings, makeAttributeToFields } from '../util/bundle';
-import { makeTranspile } from '../util/transpile';
+import { makeLoadModule, makeLoadModuleWithCache } from '../util/shader.ts';
+import { makeBundleToAttribute, makeBundleToAttributes, makeBundleToBindings, makeAttributeToFields } from '../util/bundle.ts';
+import { makeTranspile } from '../util/transpile.ts';
 
-import { makeASTParser, compressAST, decompressAST } from './ast';
-import { toTypeSymbol, toTypeArgs } from './type';
-import { parser } from './grammar/glsl';
+import { makeASTParser, compressAST, decompressAST } from './ast.ts';
+import { toTypeSymbol, toTypeArgs } from './type.ts';
+import { parser } from './grammar/glsl.ts';
 import LRU from 'lru-cache';
 import zip from 'lodash/zip.js';
 

@@ -1,5 +1,5 @@
-import { makeChainTo } from '../../util/operators/chain';
-import { bundleToAttribute } from '../shader';
+import { makeChainTo } from '../../util/operators/chain.ts';
+import { bundleToAttribute } from '../shader.ts';
 
 const arg = (x: number) => String.fromCharCode(97 + x);
 

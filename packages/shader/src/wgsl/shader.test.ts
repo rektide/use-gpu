@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { transpileWGSL } from './shader';
+import { transpileWGSL } from './shader.ts';
 import { WGSLModules } from './wgsl.test.data.ts';
 
 describe('shader', () => {

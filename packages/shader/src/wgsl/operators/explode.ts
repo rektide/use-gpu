@@ -1,6 +1,6 @@
-import { UniformAttribute } from '../../types';
-import { makeExplode } from '../../util/operators/explode';
-import { bundleToAttribute } from '../shader';
+import type { UniformAttribute } from '../../types.ts';
+import { makeExplode } from '../../util/operators/explode.ts';
+import { bundleToAttribute } from '../shader.ts';
 
 export const makeExplodeAccessor = (
   ns: string,

@@ -1,11 +1,11 @@
-import { ParsedBundle, ParsedModule, ShaderModule, ShaderDefine, DataBinding, VirtualTable, SymbolTableT, UniformAttribute, VirtualRender } from '../types';
+import type { ParsedBundle, ParsedModule, ShaderModule, ShaderDefine, DataBinding, VirtualTable, SymbolTableT, UniformAttribute, VirtualRender } from '../types.ts';
 
-import { toMurmur53, scrambleBits53, mixBits53 } from '../util/hash';
-import { toBundle, toModule, getBundleName, getBundleHash, getBundleKey } from '../util/bundle';
-import { loadVirtualModule } from '../util/shader';
-import { VIRTUAL_BINDINGS } from '../constants';
+import { toMurmur53, scrambleBits53, mixBits53 } from '../util/hash.ts';
+import { toBundle, toModule, getBundleName, getBundleHash, getBundleKey } from '../util/bundle.ts';
+import { loadVirtualModule } from '../util/shader.ts';
+import { VIRTUAL_BINDINGS } from '../constants.ts';
 
-import { timed } from './timed';
+import { timed } from './timed.ts';
 
 const NO_SYMBOLS = [] as any[];
 const DEBUG = false;

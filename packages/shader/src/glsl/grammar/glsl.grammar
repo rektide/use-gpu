@@ -1,7 +1,7 @@
 @top Program { unit }
 @skip { space | comment }
-@external tokens untilEOLToken from "./tokens" { UntilEOL }
-@external tokens untilCommentCloseToken from "./tokens" { untilCommentClose }
+@external tokens untilEOLToken from "./tokens.ts" { UntilEOL }
+@external tokens untilCommentCloseToken from "./tokens.ts" { untilCommentClose }
 @precedence {
   else @right,
   if @right,

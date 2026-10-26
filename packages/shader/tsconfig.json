@@ -14,10 +14,5 @@
     "node_modules",
     "build"
   ],
-  "include": ["src/**/*.ts", "src/**/*.js", "glsl.ts", "wgsl.ts", "types.ts"],
-  "ts-node": {
-    "compilerOptions": {
-      "module": "commonjs"
-    }
-  }
+  "include": ["src/**/*.ts", "src/**/*.js"]
 }

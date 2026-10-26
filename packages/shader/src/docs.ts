@@ -1,5 +1,5 @@
 // Entry point for doc gen
-export * from './index';
-export * from './types';
-export * from './wgsl/index';
-export * from './wgsl/types';
+export * from './index.ts';
+export * from './types.ts';
+export * from './wgsl/index.ts';
+export * from './wgsl/types.ts';

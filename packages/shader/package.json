@@ -3,7 +3,7 @@
   "version": "0.20.0",
   "main": "src/index.ts",
   "author": "Steven Wittens <steven@acko.net>",
-  "module": true,
+  "type": "module",
   "license": "MIT",
   "exports": {
     ".": "./src/index.ts",
@@ -11,13 +11,14 @@
     "./wgsl": "./src/wgsl/index.ts"
   },
   "bin": {
-    "shader2ts": "./bin/shader2ts.js"
+    "shader2ts": "./bin/shader2ts.mjs"
   },
   "dependencies": {
-    "@lezer/generator": "^1.7.1",
+    "@lezer/generator": "^1.8.1",
     "@lezer/lr": "^1.4.2",
     "@types/command-line-args": "^5.2.3",
     "command-line-args": "^6.0.0",
+    "glob": "^13.0.0",
     "lodash": "^4.17.21",
     "lru-cache": "^6.0.0",
     "magic-string": "^0.30.11"
@@ -26,10 +27,10 @@
     "build": "yarn run build:grammar && yarn run build:bin && yarn run build:pkg",
     "build:pkg": "NPM_PACKAGE=shader ../../scripts/build-mjs-cjs.sh",
     "build:grammar": "yarn run build:grammar:glsl && yarn run build:grammar:wgsl && yarn run build:grammar:wgsl-highlight",
-    "build:grammar:glsl": "yarn run lezer-generator src/glsl/grammar/glsl.grammar -o src/glsl/grammar/glsl.js",
-    "build:grammar:wgsl": "yarn run lezer-generator src/wgsl/grammar/wgsl.grammar -o src/wgsl/grammar/wgsl.js",
-    "build:grammar:wgsl-highlight": "ts-node build.ts && yarn run lezer-generator src/wgsl/highlight/wgsl.grammar -o src/wgsl/highlight/wgsl.js",
-    "build:bin": "mkdir bin 2>/dev/null; (cd scripts && tsup && mv dist/transpile2ts.js ../bin/shader2ts.js && chmod +x ../bin/shader2ts.js)",
+    "build:grammar:glsl": "yarn run lezer-generator --typeScript src/glsl/grammar/glsl.grammar -o src/glsl/grammar/glsl.ts",
+    "build:grammar:wgsl": "yarn run lezer-generator --typeScript src/wgsl/grammar/wgsl.grammar -o src/wgsl/grammar/wgsl.ts",
+    "build:grammar:wgsl-highlight": "ts-node build.ts && yarn run lezer-generator --typeScript src/wgsl/highlight/wgsl.grammar -o src/wgsl/highlight/wgsl.ts",
+    "build:bin": "mkdir bin 2>/dev/null; (cd scripts && tsup && mv dist/transpile2ts.mjs ../bin/shader2ts.mjs && chmod +x ../bin/shader2ts.mjs)",
     "test": "vitest --watch",
     "lint": "eslint src",
     "coverage": "vitest --coverage",

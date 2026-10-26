@@ -1,5 +1,5 @@
-import { UniformAttribute } from '../../types';
-import { makeStructType } from '../../util/operators/struct';
+import type { UniformAttribute } from '../../types.ts';
+import { makeStructType } from '../../util/operators/struct.ts';
 
 export const makeStructDefinition = (
   name: string,

@@ -1,4 +1,4 @@
-import { FormatLike, TypeLike, ParameterLike } from '../types';
+import type { FormatLike, TypeLike, ParameterLike } from '../types.ts';
 
 const ARRAY_REGEXP = /^array<([^>]+)>$/;
 

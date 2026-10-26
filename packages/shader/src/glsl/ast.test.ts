@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { GLSLModules } from './glsl.test.data';
-import { parseShader } from './shader';
-import { makeASTParser, rewriteUsingAST, compressAST, decompressAST } from './ast';
-import { formatAST, hasErrorNode } from '../util/tree';
-import { resolveShakeOps } from '../util/shake';
-import { addASTSerializer } from '../test/snapshot';
+import { GLSLModules } from './glsl.test.data.ts';
+import { parseShader } from './shader.ts';
+import { makeASTParser, rewriteUsingAST, compressAST, decompressAST } from './ast.ts';
+import { formatAST, hasErrorNode } from '../util/tree.ts';
+import { resolveShakeOps } from '../util/shake.ts';
+import { addASTSerializer } from '../test/snapshot.ts';
 
 addASTSerializer(expect);
 
