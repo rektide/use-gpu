@@ -35,8 +35,7 @@
     { "path": "./packages/voxel" },
     { "path": "./packages/inspect" },
     { "path": "./packages/inspect-gpu" },
-    { "path": "./packages/app" },
-    { "path": "./scripts" },
+    { "path": "./packages/app" }
   ],
   "incremental": true,
   "exclude": [
