@@ -79,14 +79,14 @@ cp -r ../../build/cjs/$NPM_PACKAGE/src/* ../../build/packages/$NPM_PACKAGE/cjs/
 
 # Rename .js to .cjs / .mjs
 
-ts-node ../../scripts/rename-mjs-cjs.ts
+tsx ../../scripts/rename-mjs-cjs.ts
 
 # Finalize package.json
 
 cp README.md package.json ../../build/packages/$NPM_PACKAGE
 cp ../../LICENSE.md ../../build/packages/$NPM_PACKAGE
 
-ts-node ../../scripts/package-json-mjs-cjs.ts
-ts-node ../../scripts/package-json-version.ts
+tsx ../../scripts/package-json-mjs-cjs.ts
+tsx ../../scripts/package-json-version.ts
 
 echo "✅"

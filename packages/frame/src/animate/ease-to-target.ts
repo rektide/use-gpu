@@ -78,7 +78,7 @@ export const EaseToTarget: LC<EaseToTargetProps<Record<string, Numberish>>> = <T
 
   // But scalars can't be passed by reference, so track them
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const scalars = useMemo(() => zipObject(keys.filter(k => typeof target[k] === 'number')), keys);
+  const scalars = useMemo(() => zipObject(keys.filter(k => typeof target[k] === 'number')) as unknown as Record<string, number>, keys);
 
   // Pass new target by ref
   const targetRef = useRef(target);
@@ -132,10 +132,10 @@ export const EaseToTarget: LC<EaseToTargetProps<Record<string, Numberish>>> = <T
     if (!paused && !finished) useAnimationFrame();
     else useNoAnimationFrame();
 
-    if (render) return render(current);
+    if (render) return render(current as T);
     else if (typeof children === 'object') {
       const elements = swapElements();
-      for (const k in scalars) scalars[k] = current[k];
+      for (const k in scalars) scalars[k] = current[k] as number;
       mutate(elements, scalars);
       return elements;
     }

@@ -148,7 +148,8 @@ export const Animate: LC<AnimateProps<any>> = <T extends Lerpable | LerpableReco
   const [swapElements] = useDouble(() => children && !render ? extend(children, swapValues()) : null, [children, swapValues]);
 
   // But scalars can't be passed by reference, so track them
-  const scalars = zipObject(Object.keys(script).filter(k => typeof script[k][0].value === 'number'));
+  const keys = Object.keys(script);
+  const scalars = useMemo(() => zipObject(keys.filter(k => typeof script[k][0].value === 'number')) as unknown as Record<string, number>, keys);
 
   const Run = useCallback(() => {
     const {elapsed, delta, start} = useTimeContext();
@@ -178,7 +179,7 @@ export const Animate: LC<AnimateProps<any>> = <T extends Lerpable | LerpableReco
     if (render) return tracks ? render(values as T) : render(values[prop] as T);
     else if (typeof children === 'object') {
       const elements = swapElements();
-      for (const k in scalars) scalars[k] = values[k];
+      for (const k in scalars) scalars[k] = values[k] as number;
       mutate(elements, scalars);
       return elements;
     }

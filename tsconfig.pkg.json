@@ -19,6 +19,7 @@
     "paths": {},
     "rootDirs": [],
     "types": ["node", "@webgpu/types"],
+    "allowImportingTsExtensions": true,
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
     "skipLibCheck": true,

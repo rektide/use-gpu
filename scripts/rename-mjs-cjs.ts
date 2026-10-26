@@ -23,20 +23,22 @@ const map = (from: string, extFrom: string, extTo: string, callback: (s: string)
 };
 
 const processJSType = (prefix: string) => {
+  
+  const stripJSTS = (s: string) => s.replace(/(\.(js|ts|d\.ts))$/, '');
 
   const mapJs = (s: string) => {
-    s = s.replaceAll(/(require|import)\("(\.([^"]|\\.)+?)(?:\.js)?"\)/g, (...s: string[]) => shouldIgnore(s[2]) ? s[0] : `${s[1]}("${s[2]}.${prefix}js")`);
-    s = s.replaceAll(/(require|import)\('(\.([^']|\\.)+?)(?:\.js)?'\)/g, (...s: string[]) => shouldIgnore(s[2]) ? s[0] : `${s[1]}('${s[2]}.${prefix}js')`);
-    s = s.replaceAll(/((?:export|import)\s+(?:type\s+)?(?:\*(?:\s+as\s+[A-Za-z0-9_]+)?|[A-Za-z0-9_]+|{[^}]+})\s+from\s+)"(\.(?:[^"]|\\.)+?)(?:\.js)?"/g, (...s: string[]) => shouldIgnore(s[2]) ? s[0] : `${s[1]}"${s[2]}.${prefix}js"`);
-    s = s.replaceAll(/((?:export|import)\s+(?:type\s+)?(?:\*(?:\s+as\s+[A-Za-z0-9_]+)?|[A-Za-z0-9_]+|{[^}]+})\s+from\s+)'(\.(?:[^']|\\.)+?)(?:\.js)?'/g, (...s: string[]) => shouldIgnore(s[2]) ? s[0] : `${s[1]}'${s[2]}.${prefix}js'`);
+    s = s.replaceAll(/(require|import)\("(\.([^"]|\\.)+?)"\)/g, (...s: string[]) => shouldIgnore(s[2]) ? s[0] : `${s[1]}("${stripJSTS(s[2])}.${prefix}js")`);
+    s = s.replaceAll(/(require|import)\('(\.([^']|\\.)+?)'\)/g, (...s: string[]) => shouldIgnore(s[2]) ? s[0] : `${s[1]}('${stripJSTS(s[2])}.${prefix}js')`);
+    s = s.replaceAll(/((?:export|import)\s+(?:type\s+)?(?:\*(?:\s+as\s+[A-Za-z0-9_]+)?|[A-Za-z0-9_]+|{[^}]+})\s+from\s+)"(\.(?:[^"]|\\.)+?)"/g, (...s: string[]) => shouldIgnore(s[2]) ? s[0] : `${s[1]}"${stripJSTS(s[2])}.${prefix}js"`);
+    s = s.replaceAll(/((?:export|import)\s+(?:type\s+)?(?:\*(?:\s+as\s+[A-Za-z0-9_]+)?|[A-Za-z0-9_]+|{[^}]+})\s+from\s+)'(\.(?:[^']|\\.)+?)'/g, (...s: string[]) => shouldIgnore(s[2]) ? s[0] : `${s[1]}'${stripJSTS(s[2])}.${prefix}js'`);
     return s;
   };
 
   const mapDts = (s: string) => {
-    s = s.replaceAll(/(require|import)\("(\.([^"]|\\.)+?)(?:\.d\.ts)?"\)/g, (...s: string[]) => shouldIgnore(s[2]) ? s[0] : `${s[1]}("${s[2]}.d.${prefix}ts")`);
-    s = s.replaceAll(/(require|import)\('(\.([^']|\\.)+?)(?:\.d\.ts)?'\)/g, (...s: string[]) => shouldIgnore(s[2]) ? s[0] : `${s[1]}('${s[2]}.d.${prefix}ts')`);
-    s = s.replaceAll(/((?:export|import)\s+(?:type\s+)?(?:\*(?:\s+as\s+[A-Za-z0-9_]+)?|[A-Za-z0-9_]+|{[^}]+})\s+from\s+)"(\.(?:[^"]|\\.)+?)(?:\.d.ts)?"/g, (...s: string[]) => shouldIgnore(s[2]) ? s[0] : `${s[1]}"${s[2]}.d.${prefix}ts"`);
-    s = s.replaceAll(/((?:export|import)\s+(?:type\s+)?(?:\*(?:\s+as\s+[A-Za-z0-9_]+)?|[A-Za-z0-9_]+|{[^}]+})\s+from\s+)'(\.(?:[^']|\\.)+?)(?:\.d.ts)?'/g, (...s: string[]) => shouldIgnore(s[2]) ? s[0] : `${s[1]}'${s[2]}.d.${prefix}ts'`);
+    s = s.replaceAll(/(require|import)\("(\.([^"]|\\.)+?)"\)/g, (...s: string[]) => shouldIgnore(s[2]) ? s[0] : `${s[1]}("${stripJSTS(s[2])}.d.${prefix}ts")`);
+    s = s.replaceAll(/(require|import)\('(\.([^']|\\.)+?)'\)/g, (...s: string[]) => shouldIgnore(s[2]) ? s[0] : `${s[1]}('${stripJSTS(s[2])}.d.${prefix}ts')`);
+    s = s.replaceAll(/((?:export|import)\s+(?:type\s+)?(?:\*(?:\s+as\s+[A-Za-z0-9_]+)?|[A-Za-z0-9_]+|{[^}]+})\s+from\s+)"(\.(?:[^"]|\\.)+?)"/g, (...s: string[]) => shouldIgnore(s[2]) ? s[0] : `${s[1]}"${stripJSTS(s[2])}.d.${prefix}ts"`);
+    s = s.replaceAll(/((?:export|import)\s+(?:type\s+)?(?:\*(?:\s+as\s+[A-Za-z0-9_]+)?|[A-Za-z0-9_]+|{[^}]+})\s+from\s+)'(\.(?:[^']|\\.)+?)'/g, (...s: string[]) => shouldIgnore(s[2]) ? s[0] : `${s[1]}'${stripJSTS(s[2])}.d.${prefix}ts'`);
     return s;
   };
 

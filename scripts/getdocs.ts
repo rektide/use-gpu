@@ -1,7 +1,8 @@
 import {statSync, readFileSync, writeFileSync} from 'fs';
 import {dirname, basename, join} from 'path';
-import {gatherMany} from "./getdocs-ts";
 import glob from 'glob';
+
+import {gatherMany} from "./getdocs-ts.ts";
 
 const OUTPUT_FILE = './build/docs.json';
 

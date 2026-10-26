@@ -29,7 +29,7 @@
     "build:grammar": "yarn run build:grammar:glsl && yarn run build:grammar:wgsl && yarn run build:grammar:wgsl-highlight",
     "build:grammar:glsl": "yarn run lezer-generator --typeScript src/glsl/grammar/glsl.grammar -o src/glsl/grammar/glsl.ts",
     "build:grammar:wgsl": "yarn run lezer-generator --typeScript src/wgsl/grammar/wgsl.grammar -o src/wgsl/grammar/wgsl.ts",
-    "build:grammar:wgsl-highlight": "ts-node build.ts && yarn run lezer-generator --typeScript src/wgsl/highlight/wgsl.grammar -o src/wgsl/highlight/wgsl.ts",
+    "build:grammar:wgsl-highlight": "tsx build.ts && yarn run lezer-generator --typeScript src/wgsl/highlight/wgsl.grammar -o src/wgsl/highlight/wgsl.ts",
     "build:bin": "mkdir bin 2>/dev/null; (cd scripts && tsup && mv dist/transpile2ts.mjs ../bin/shader2ts.mjs && chmod +x ../bin/shader2ts.mjs)",
     "test": "vitest --watch",
     "lint": "eslint src",

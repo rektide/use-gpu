@@ -35,15 +35,15 @@
     { "path": "./packages/voxel" },
     { "path": "./packages/inspect" },
     { "path": "./packages/inspect-gpu" },
-    { "path": "./packages/app" }
+    { "path": "./packages/app" },
+    { "path": "./scripts" },
   ],
   "incremental": true,
-  "files": [],
   "exclude": [
     "babel.config.*",
     "*/coverage/*",
     "**/*.test.ts",
     "node_modules",
-    "build",
-  ],
+    "build"
+  ]
 }
