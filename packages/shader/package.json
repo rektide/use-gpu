@@ -14,6 +14,7 @@
     "shader2ts": "./bin/shader2ts.mjs"
   },
   "dependencies": {
+    "@lezer/common": "1.2.1",
     "@lezer/generator": "^1.8.1",
     "@lezer/lr": "^1.4.2",
     "@types/command-line-args": "^5.2.3",
