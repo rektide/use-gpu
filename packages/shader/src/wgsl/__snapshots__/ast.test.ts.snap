@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`ast filters out noisy comments 1`] = `
+exports[`ast > filters out noisy comments 1`] = `
 [
   {
     "at": 48,
@@ -88,7 +88,7 @@ exports[`ast filters out noisy comments 1`] = `
 ]
 `;
 
-exports[`ast gets geometry quad symbol table 1`] = `
+exports[`ast > gets geometry quad symbol table 1`] = `
 {
   "bindings": undefined,
   "declarations": [
@@ -224,7 +224,7 @@ exports[`ast gets geometry quad symbol table 1`] = `
 }
 `;
 
-exports[`ast gets inferred type from function declaration 1`] = `
+exports[`ast > gets inferred type from function declaration 1`] = `
 [
   {
     "alias": {
@@ -268,7 +268,7 @@ exports[`ast gets inferred type from function declaration 1`] = `
 ]
 `;
 
-exports[`ast gets linked var/const declarations 1`] = `
+exports[`ast > gets linked var/const declarations 1`] = `
 [
   {
     "at": 7,
@@ -317,7 +317,7 @@ exports[`ast gets linked var/const declarations 1`] = `
 ]
 `;
 
-exports[`ast gets quad vertex declarations 1`] = `
+exports[`ast > gets quad vertex declarations 1`] = `
 [
   {
     "at": 182,
@@ -452,7 +452,7 @@ exports[`ast gets quad vertex declarations 1`] = `
 ]
 `;
 
-exports[`ast gets quad vertex imports 1`] = `
+exports[`ast > gets quad vertex imports 1`] = `
 [
   {
     "at": 0,
@@ -506,7 +506,7 @@ exports[`ast gets quad vertex imports 1`] = `
 ]
 `;
 
-exports[`ast gets quad vertex symbol table 1`] = `
+exports[`ast > gets quad vertex symbol table 1`] = `
 {
   "bindings": undefined,
   "declarations": [
@@ -820,7 +820,7 @@ exports[`ast gets quad vertex symbol table 1`] = `
 }
 `;
 
-exports[`ast gets shake information for geometry/quad AST 1`] = `
+exports[`ast > gets shake information for geometry/quad AST 1`] = `
 [
   [
     0,
@@ -846,7 +846,7 @@ exports[`ast gets shake information for geometry/quad AST 1`] = `
 ]
 `;
 
-exports[`ast gets shake information for getQuadVertex AST 1`] = `
+exports[`ast > gets shake information for getQuadVertex AST 1`] = `
 [
   [
     182,
@@ -885,7 +885,7 @@ exports[`ast gets shake information for getQuadVertex AST 1`] = `
 ]
 `;
 
-exports[`ast gets shake information for use/types AST 1`] = `
+exports[`ast > gets shake information for use/types AST 1`] = `
 [
   [
     1,
@@ -902,7 +902,7 @@ exports[`ast gets shake information for use/types AST 1`] = `
 ]
 `;
 
-exports[`ast gets shake table 1`] = `
+exports[`ast > gets shake table 1`] = `
 [
   [
     7,
@@ -943,7 +943,7 @@ exports[`ast gets shake table 1`] = `
 ]
 `;
 
-exports[`ast gets solid fragment declarations 1`] = `
+exports[`ast > gets solid fragment declarations 1`] = `
 [
   {
     "at": 1,
@@ -1012,7 +1012,7 @@ exports[`ast gets solid fragment declarations 1`] = `
 ]
 `;
 
-exports[`ast gets symbol table 1`] = `
+exports[`ast > gets symbol table 1`] = `
 {
   "bindings": undefined,
   "declarations": [
@@ -1268,7 +1268,7 @@ exports[`ast gets symbol table 1`] = `
 }
 `;
 
-exports[`ast gets test declarations with array 1`] = `
+exports[`ast > gets test declarations with array 1`] = `
 [
   {
     "at": 0,
@@ -1290,7 +1290,7 @@ exports[`ast gets test declarations with array 1`] = `
 ]
 `;
 
-exports[`ast gets test empty function declaration 1`] = `
+exports[`ast > gets test empty function declaration 1`] = `
 [
   {
     "at": 7,
@@ -1310,14 +1310,14 @@ exports[`ast gets test empty function declaration 1`] = `
 ]
 `;
 
-exports[`ast gets test enables 1`] = `
+exports[`ast > gets test enables 1`] = `
 [
   "f16",
   "f64",
 ]
 `;
 
-exports[`ast gets test function declaration 1`] = `
+exports[`ast > gets test function declaration 1`] = `
 [
   {
     "at": 7,
@@ -1358,7 +1358,7 @@ exports[`ast gets test function declaration 1`] = `
 ]
 `;
 
-exports[`ast gets test imports 1`] = `
+exports[`ast > gets test imports 1`] = `
 [
   {
     "at": 0,
@@ -1413,7 +1413,7 @@ exports[`ast gets test imports 1`] = `
 ]
 `;
 
-exports[`ast gets test struct declaration 1`] = `
+exports[`ast > gets test struct declaration 1`] = `
 [
   {
     "at": 0,
@@ -1441,7 +1441,7 @@ exports[`ast gets test struct declaration 1`] = `
 ]
 `;
 
-exports[`ast gets test var/const declarations 1`] = `
+exports[`ast > gets test var/const declarations 1`] = `
 [
   {
     "at": 0,
@@ -1506,7 +1506,7 @@ exports[`ast gets test var/const declarations 1`] = `
 ]
 `;
 
-exports[`ast gets use types symbol table 1`] = `
+exports[`ast > gets use types symbol table 1`] = `
 {
   "bindings": undefined,
   "declarations": [
@@ -1657,7 +1657,7 @@ exports[`ast gets use types symbol table 1`] = `
 }
 `;
 
-exports[`ast gets use view declarations 1`] = `
+exports[`ast > gets use view declarations 1`] = `
 [
   {
     "at": 0,
@@ -1901,7 +1901,7 @@ exports[`ast gets use view declarations 1`] = `
 ]
 `;
 
-exports[`ast gets use view symbol table 1`] = `
+exports[`ast > gets use view symbol table 1`] = `
 {
   "bindings": [
     {
@@ -2427,7 +2427,7 @@ exports[`ast gets use view symbol table 1`] = `
 }
 `;
 
-exports[`ast parses around comment lines with @attributes 1`] = `
+exports[`ast > parses around comment lines with @attributes 1`] = `
 "
 //@optional @link fn toColorSpace(c: vec4<f32>) -> vec4<f32> { return c; }
 
@@ -2438,7 +2438,7 @@ struct VertexT {
     "
 `;
 
-exports[`ast parses comment function 1`] = `
+exports[`ast > parses comment function 1`] = `
 [
   {
     "at": 0,
@@ -2467,7 +2467,7 @@ exports[`ast parses comment function 1`] = `
 ]
 `;
 
-exports[`ast rewrites a lot of code using the compressed AST 1`] = `
+exports[`ast > rewrites a lot of code using the compressed AST 1`] = `
 [
   [
     1,
@@ -2567,7 +2567,7 @@ exports[`ast rewrites a lot of code using the compressed AST 1`] = `
 ]
 `;
 
-exports[`ast rewrites a lot of code using the compressed AST 2`] = `
+exports[`ast > rewrites a lot of code using the compressed AST 2`] = `
 {
   "__nodes": [
     [
@@ -2670,7 +2670,7 @@ exports[`ast rewrites a lot of code using the compressed AST 2`] = `
 }
 `;
 
-exports[`ast rewrites a lot of code using the compressed AST 3`] = `
+exports[`ast > rewrites a lot of code using the compressed AST 3`] = `
 "
 struct VertexOutput {
   @builtin position: vec4<f32>,
@@ -2697,7 +2697,7 @@ fn entryPoint(
     "
 `;
 
-exports[`ast rewrites code using the AST 1`] = `
+exports[`ast > rewrites code using the AST 1`] = `
 "
     fn _zz_getValue(index: i32) -> f32;
     fn entryPoint() -> vec3<f32> {
@@ -2709,7 +2709,7 @@ exports[`ast rewrites code using the AST 1`] = `
     "
 `;
 
-exports[`ast rewrites code using the compressed AST 1`] = `
+exports[`ast > rewrites code using the compressed AST 1`] = `
 [
   [
     0,
@@ -2739,7 +2739,7 @@ exports[`ast rewrites code using the compressed AST 1`] = `
 ]
 `;
 
-exports[`ast rewrites code using the compressed AST 2`] = `
+exports[`ast > rewrites code using the compressed AST 2`] = `
 {
   "__nodes": [
     [
@@ -2772,7 +2772,7 @@ exports[`ast rewrites code using the compressed AST 2`] = `
 }
 `;
 
-exports[`ast rewrites code with inferred types using the AST 1`] = `
+exports[`ast > rewrites code with inferred types using the AST 1`] = `
 "
     fn entryPoint() -> vec3<f32> {
       let x = 3.0;
@@ -2783,7 +2783,7 @@ exports[`ast rewrites code with inferred types using the AST 1`] = `
     "
 `;
 
-exports[`ast shakes simple program 1`] = `
+exports[`ast > shakes simple program 1`] = `
 [
   [
     0,
@@ -2808,7 +2808,7 @@ exports[`ast shakes simple program 1`] = `
 ]
 `;
 
-exports[`ast shakes simple program 2`] = `
+exports[`ast > shakes simple program 2`] = `
 "
 const x: f32 = 1.0;
 
@@ -2819,7 +2819,7 @@ fn getA() -> f32 {
 "
 `;
 
-exports[`ast shakes struct type args 1`] = `
+exports[`ast > shakes struct type args 1`] = `
 [
   [
     0,
@@ -2837,7 +2837,7 @@ exports[`ast shakes struct type args 1`] = `
 ]
 `;
 
-exports[`ast shakes struct type args 2`] = `
+exports[`ast > shakes struct type args 2`] = `
 "
 struct VertexOutput {
   @builtin(position) position: vec4f,
@@ -2847,7 +2847,7 @@ struct VertexOutput {
     "
 `;
 
-exports[`ast shakes use/view AST 1`] = `
+exports[`ast > shakes use/view AST 1`] = `
 [
   [
     0,
@@ -2925,7 +2925,7 @@ exports[`ast shakes use/view AST 1`] = `
 ]
 `;
 
-exports[`ast shakes use/view AST 2`] = `
+exports[`ast > shakes use/view AST 2`] = `
 "
 struct ViewUniforms {
   projectionMatrix: mat4x4<f32>,
@@ -2954,7 +2954,7 @@ fn worldToClip(position: vec4<f32>) -> vec4<f32> {
 "
 `;
 
-exports[`ast shakes use/view AST using compressed AST 1`] = `
+exports[`ast > shakes use/view AST using compressed AST 1`] = `
 [
   [
     0,

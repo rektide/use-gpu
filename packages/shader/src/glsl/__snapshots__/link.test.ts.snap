@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`link lifts recursive dependency 1`] = `
+exports[`link > lifts recursive dependency 1`] = `
 "#version 450
 //// @link getLifted _00_
 
@@ -27,7 +27,7 @@ exports[`link lifts recursive dependency 1`] = `
     "
 `;
 
-exports[`link links a global across a module 1`] = `
+exports[`link > links a global across a module 1`] = `
 "#version 450
 //// @link sub1 _00_
 
@@ -54,7 +54,7 @@ exports[`link links a global across a module 1`] = `
     "
 `;
 
-exports[`link links an external 1`] = `
+exports[`link > links an external 1`] = `
 "#version 450
 //// @link getColor _00_
 
@@ -73,7 +73,7 @@ exports[`link links an external 1`] = `
     "
 `;
 
-exports[`link links quad vertex 1`] = `
+exports[`link > links quad vertex 1`] = `
 "#version 450
 //// @link <inline code> _00_
 
@@ -190,7 +190,7 @@ _04_SolidVertex getQuadVertex(int vertexIndex, int instanceIndex) {
 }"
 `;
 
-exports[`link links same module twice with different entry point 1`] = `
+exports[`link > links same module twice with different entry point 1`] = `
 "#version 450
 //// @link sub _00_
 
@@ -213,7 +213,7 @@ exports[`link links same module twice with different entry point 1`] = `
     "
 `;
 
-exports[`link tree shakes around identifiers 1`] = `
+exports[`link > tree shakes around identifiers 1`] = `
 "#version 450
 //// @link sub _00_
 
@@ -233,7 +233,7 @@ exports[`link tree shakes around identifiers 1`] = `
     "
 `;
 
-exports[`link tree shakes around identifiers 2`] = `
+exports[`link > tree shakes around identifiers 2`] = `
 "#version 450
 //// @link sub _00_
 
@@ -253,7 +253,7 @@ exports[`link tree shakes around identifiers 2`] = `
     "
 `;
 
-exports[`link tree shakes constants 1`] = `
+exports[`link > tree shakes constants 1`] = `
 "#version 450
 //// @link sub _00_
 
@@ -273,7 +273,7 @@ exports[`link tree shakes constants 1`] = `
     "
 `;
 
-exports[`link tree shakes constants 2`] = `
+exports[`link > tree shakes constants 2`] = `
 "#version 450
 //// @link sub _00_
 

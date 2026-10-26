@@ -14,16 +14,11 @@
   },
   "scripts": {
     "build": "NPM_PACKAGE=react ../../scripts/build-mjs-cjs.sh",
-    "test": "MODULE_ENV=cjs jest --watch",
+    "test": "vitest --watch",
     "lint": "eslint src",
-    "coverage": "jest --collect-coverage",
+    "coverage": "vitest --coverage",
     "types": "tsc --noEmit",
     "types:watch": "yarn run types -- --watch"
-  },
-  "jest": {
-    "coveragePathIgnorePatterns": [
-      "debug.ts"
-    ]
   },
   "keywords": [
     "use-gpu",

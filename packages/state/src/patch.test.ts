@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import { patch, diff, revise, $set, $apply, $patch, $delete, getUpdateKeys } from './patch';
 
 describe('patch', () => {

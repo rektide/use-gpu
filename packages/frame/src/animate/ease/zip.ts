@@ -38,7 +38,7 @@ export const clone = (v: Lerpable) => {
   if (typeof v === 'number') return v;
   if (typeof vs[0] === 'number') return new Float32Array([...vs]);
   if (typeof vvs[0]?.[0] === 'number') return vvs.map(vs => new Float32Array([...vs]));
-  return JSON.parse(JSON.stringify(v));
+  return structuredClone(v);
 };
 
 export const for2 = <T extends Lerpable>(

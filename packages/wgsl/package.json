@@ -6,9 +6,9 @@
   "module": true,
   "license": "MIT",
   "scripts": {
-    "test": "MODULE_ENV=cjs jest --watch",
+    "test": "vitest --watch",
     "lint": "eslint src",
-    "coverage": "echo 'jest --collect-coverage' disabled",
+    "coverage": "vitest --coverage",
     "types": "tsc --noEmit",
     "types:watch": "yarn run types -- --watch",
     "build": "yarn run build:ts; yarn run build:exports-ts; yarn run build:pkg; yarn run build:cjs; yarn run build:mjs; yarn run build:exports-js; yarn run build:ts-out",

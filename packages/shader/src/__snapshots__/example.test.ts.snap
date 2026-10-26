@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`example linking links two GLSL shaders as modules using a prototype 1`] = `
+exports[`example linking > links two GLSL shaders as modules using a prototype 1`] = `
 "#version 450
 //// @link getColor _00_
 
@@ -18,7 +18,7 @@ void main() {
 }"
 `;
 
-exports[`example linking links two GLSL shaders from bundle using an import 1`] = `
+exports[`example linking > links two GLSL shaders from bundle using an import 1`] = `
 "#version 450
 //// @link getColor _00_
 
@@ -34,7 +34,7 @@ void main() {
 }"
 `;
 
-exports[`example linking links two GLSL shaders from source code using a prototype 1`] = `
+exports[`example linking > links two GLSL shaders from source code using a prototype 1`] = `
 "#version 450
 //// @link color _00_
 
@@ -52,7 +52,7 @@ void main() {
 }"
 `;
 
-exports[`example linking links two GLSL shaders from source code using an import 1`] = `
+exports[`example linking > links two GLSL shaders from source code using an import 1`] = `
 "#version 450
 //// @link color _00_
 
@@ -68,7 +68,7 @@ void main() {
 }"
 `;
 
-exports[`example linking readme example 1`] = `
+exports[`example linking > readme example 1`] = `
 "#version 450
 //// @link color _00_
 

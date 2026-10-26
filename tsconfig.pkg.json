@@ -18,7 +18,7 @@
     "baseUrl": "./",
     "paths": {},
     "rootDirs": [],
-    "types": ["node", "@webgpu/types", "jest"],
+    "types": ["node", "@webgpu/types"],
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
     "skipLibCheck": true,

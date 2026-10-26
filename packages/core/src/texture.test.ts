@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import { TEXTURE_STORAGE_TYPES, getTextureStorageType, getTextureFormatSize } from './constants';
 import { getUniformSize } from './uniform';
 

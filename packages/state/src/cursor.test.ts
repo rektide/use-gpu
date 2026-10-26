@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import { patch, $apply } from './patch';
 import { makeCursor } from './cursor';
 

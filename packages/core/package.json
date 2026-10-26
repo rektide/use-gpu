@@ -8,14 +8,15 @@
   "dependencies": {
     "@use-gpu/math": "^0.20.0",
     "@use-gpu/state": "^0.20.0",
+    "@vitest/coverage-v8": "^5.0.5",
     "earcut": "^2.2.4",
     "gl-matrix": "3.4.3",
     "lodash": "^4.17.21"
   },
   "scripts": {
-    "test": "MODULE_ENV=cjs jest --watch",
+    "test": "vitest --watch",
     "lint": "eslint src",
-    "coverage": "echo 'jest --collect-coverage' disabled",
+    "coverage": "vitest --coverage",
     "types": "tsc --noEmit",
     "types:watch": "yarn run types -- --watch",
     "build": "NPM_PACKAGE=core ../../scripts/build-mjs-cjs.sh"

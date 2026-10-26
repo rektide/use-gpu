@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import { GLSLModules } from './glsl.test.data';
 import { linkCode, linkModule } from './link';
 import { loadModule, glsl } from './shader';

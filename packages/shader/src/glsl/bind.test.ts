@@ -1,7 +1,16 @@
+import { describe, it, expect, vi } from 'vitest';
 import { bindBundle, bindingsToModules, resolveBindings } from './bind';
 import { loadModule } from './shader';
 import { linkBundle } from './link';
 import { addASTSerializer } from '../test/snapshot';
+
+const GPUShaderStage = {
+  "VERTEX": 1,
+  "FRAGMENT": 2,
+  "COMPUTE": 4
+};
+
+vi.stubGlobal('GPUShaderStage', GPUShaderStage);
 
 addASTSerializer(expect);
 

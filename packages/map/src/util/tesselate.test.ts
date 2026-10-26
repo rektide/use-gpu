@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import { cutPolygons, cutPolygon, cutRing, assembleCutRing, getRingArea, pointInRing } from './tesselate';
 
 describe("tesselate", () => {

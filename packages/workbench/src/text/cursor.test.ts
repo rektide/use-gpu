@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import { makeInlineCursor } from './cursor';
 
 describe('layout cursor', () => {

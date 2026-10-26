@@ -1,25 +1,25 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`captures values 1`] = `
+exports[`tree > captures values 1`] = `
 "<Root >
-  <Capture(undefined) displayName={undefined} capture={true} [<Fiber >,<Fiber >,…] (…) (0, _builtin.use)(Node, list)>
+  <Capture(undefined) displayName={undefined} capture={true} [<Fiber >,<Fiber >,…] (…) (0,__vite_ssr_import_2__.use)(Node, lis…>
     <Fiber >
     <Fiber >
     <Fiber >
-  <Resume(undefined) (…) (0, _builtin.use)(Node, list)>
+  <Resume(undefined) (…) (0,__vite_ssr_import_2__.use)(Node, lis…>
     <Node [1,2,…]>"
 `;
 
-exports[`gathers yeeted values 1`] = `
+exports[`tree > gathers yeeted values 1`] = `
 "<Root >
   <Yeet 1>
   <Value >
   <Yeet 3>
-<Resume(Root) (…) (0, _builtin.use)(Node, values)>
+<Resume(Root) (…) (0,__vite_ssr_import_2__.use)(Node, val…>
   <Node [1,2,…]>"
 `;
 
-exports[`render reordering 1`] = `
+exports[`tree > render reordering 1`] = `
 "<Root >
   <Provide(undefined) initialValue={-1} displayName={undefined} context={true} 0 <Memo() >>
     <Memo() >
@@ -28,7 +28,7 @@ exports[`render reordering 1`] = `
       <Node id={2}>"
 `;
 
-exports[`render reordering 2`] = `
+exports[`tree > render reordering 2`] = `
 "<Root >
   <Provide(undefined) initialValue={-1} displayName={undefined} context={true} 1 <Memo() >>
     <Memo() >
@@ -37,7 +37,7 @@ exports[`render reordering 2`] = `
       <Node id={0}>"
 `;
 
-exports[`renders quote/unquote pairs 1`] = `
+exports[`tree > renders quote/unquote pairs 1`] = `
 "<Root >
   <Reconcile displayName={Test} reconciler={true} reconcile={reconcile(…) reconcileTo(self, el)} quote={quote(…) quoteTo(self, el)} signal={signal(…) signalTo(self)} <First <Quote … …>>>
     <First <Quote displayName={…} reconciler={…} reconcile={…} quote={…} signal={…} <Second …>>>
@@ -60,7 +60,7 @@ exports[`renders quote/unquote pairs 1`] = `
   <Resolve(Test) >"
 `;
 
-exports[`renders quoted tree 1`] = `
+exports[`tree > renders quoted tree 1`] = `
 "<Root >
   <Reconcile displayName={Test} reconciler={true} reconcile={reconcile(…) reconcileTo(self, el)} quote={quote(…) quoteTo(self, el)} signal={signal(…) signalTo(self)} [<Node >,<Quote … …>,…]>
     <Node >
@@ -74,7 +74,7 @@ exports[`renders quoted tree 1`] = `
   <Resolve(Test) >"
 `;
 
-exports[`renders quoted/unquoted trees 1`] = `
+exports[`tree > renders quoted/unquoted trees 1`] = `
 "<Root >
   <Reconcile displayName={Test} reconciler={true} reconcile={reconcile(…) reconcileTo(self, el)} quote={quote(…) quoteTo(self, el)} signal={signal(…) signalTo(self)} <Quote displayName={…} reconciler={…} reconcile={…} quote={…} signal={…} <Second …>>>
     <Quote displayName={Test} reconciler={true} reconcile={reconcile(…) reconcileTo(self, el)} quote={quote(…) quoteTo(self, el)} signal={signal(…) signalTo(self)} <Second <Second …>>>
@@ -93,14 +93,14 @@ exports[`renders quoted/unquoted trees 1`] = `
   <Resolve(Test) >"
 `;
 
-exports[`yeets from capture 1`] = `
+exports[`tree > yeets from capture 1`] = `
 "<Root >
-  <Capture(undefined) displayName={undefined} capture={true} [f={YEET(…) {}} arg={1} key={undefined} by={1},f={…} arg={…} key={…} by={…},…,…] (…) (0, _builtin.yeet)(list)>
+  <Capture(undefined) displayName={undefined} capture={true} [f={YEET(…) {}} arg={1} key={undefined} by={1},f={…} arg={…} key={…} by={…},…,…] (…) (0,__vite_ssr_import_2__.yeet)(list)>
     <Yeet 1>
     <Yeet 2>
     <Fiber >
     <Fiber >
-  <Resume(undefined) (…) (0, _builtin.yeet)(list)>
-<Resume(Root) (…) (0, _builtin.use)(Node, values)>
+  <Resume(undefined) (…) (0,__vite_ssr_import_2__.yeet)(list)>
+<Resume(Root) (…) (0,__vite_ssr_import_2__.use)(Node, val…>
   <Node [1,2,…,…]>"
 `;

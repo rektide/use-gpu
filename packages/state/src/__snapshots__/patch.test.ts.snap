@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`patch diffs values 1`] = `
+exports[`patch > diffs values 1`] = `
 {
   "foo": {
     "a": {
@@ -22,7 +22,7 @@ exports[`patch diffs values 1`] = `
 }
 `;
 
-exports[`patch gets update keys 1`] = `
+exports[`patch > gets update keys 1`] = `
 [
   "d",
   "s",
@@ -34,7 +34,7 @@ exports[`patch gets update keys 1`] = `
 ]
 `;
 
-exports[`patch patches primitives 1`] = `
+exports[`patch > patches primitives 1`] = `
 {
   "foo": {
     "a": true,
@@ -49,7 +49,7 @@ exports[`patch patches primitives 1`] = `
 }
 `;
 
-exports[`patch patches with $ops 1`] = `
+exports[`patch > patches with $ops 1`] = `
 {
   "foo": {
     "d": true,
@@ -60,7 +60,7 @@ exports[`patch patches with $ops 1`] = `
 }
 `;
 
-exports[`patch revises diffs 1`] = `
+exports[`patch > revises diffs 1`] = `
 {
   "bar": {
     "obj": {

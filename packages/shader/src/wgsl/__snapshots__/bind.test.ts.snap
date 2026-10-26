@@ -1,8 +1,8 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`bind bind produces a bound bundle 1`] = `3402808970634535`;
+exports[`bind > bind produces a bound bundle 1`] = `3402808970634535`;
 
-exports[`bind binds an external 1`] = `
+exports[`bind > binds an external 1`] = `
 "const TEST = true;
 
 //// @link getColor _00_
@@ -20,7 +20,7 @@ fn getColor() -> vec4<f32> {
     "
 `;
 
-exports[`bind binds an external 2`] = `
+exports[`bind > binds an external 2`] = `
 "const TEST = true;
 
 //// @link getColor _00_
@@ -38,7 +38,7 @@ fn getColor() -> vec4<f32> {
     "
 `;
 
-exports[`bind binds an external 3`] = `
+exports[`bind > binds an external 3`] = `
 "const TEST = true;
 
 //// @link getColor _00_
@@ -65,7 +65,7 @@ fn _01_getColor() -> vec4<f32> {
     "
 `;
 
-exports[`bind links data bindings 1`] = `
+exports[`bind > links data bindings 1`] = `
 "//// @link @virtual _00_
 
 struct _VT_Type {
@@ -95,7 +95,7 @@ fn _01_getSize(a: i32) -> vec2<f32> {
     "
 `;
 
-exports[`bind makes deterministic links for data bindings 1`] = `
+exports[`bind > makes deterministic links for data bindings 1`] = `
 {
   "base": undefined,
   "code": "@access [getColor getSize] [e0vly3qd7p]",

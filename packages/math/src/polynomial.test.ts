@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import { solveCubic, solveQuartic } from './polynomial';
 
 const { abs } = Math;

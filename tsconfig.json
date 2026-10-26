@@ -1,7 +1,7 @@
 {
   "extends": "./tsconfig.pkg.json",
   "compilerOptions": {
-    "types": ["@webgpu/types", "jest", "node"],
+    "types": ["@webgpu/types", "node"],
     "typeRoots": [
        "./node_modules/@types",
        "./node_modules",
@@ -46,9 +46,4 @@
     "node_modules",
     "build",
   ],
-  "ts-node": {
-    "compilerOptions": {
-      "module": "commonjs"
-    }
-  },
 }

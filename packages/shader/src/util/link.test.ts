@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import { getGraphOrder } from './link';
 
 describe("getGraphOrder", () => {

@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`hash hashes values 1`] = `
+exports[`hash > hashes values 1`] = `
 [
   "a4ynag60kq",
   "ydi930zy6y",

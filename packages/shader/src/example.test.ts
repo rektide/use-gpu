@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import { linkCode, linkModule, linkBundle } from './glsl/link';
 import { loadModule } from './glsl/shader';
 

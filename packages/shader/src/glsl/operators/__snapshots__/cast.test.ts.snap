@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`cast casts 1`] = `
+exports[`cast > casts 1`] = `
 "#version 450
 //// @link code _00_
 
@@ -16,7 +16,7 @@ vec3 cast() {
 "
 `;
 
-exports[`cast casts and links 1`] = `
+exports[`cast > casts and links 1`] = `
 "#version 450
 //// @link code _00_
 
@@ -38,7 +38,7 @@ vec3 _01_cast() {
     "
 `;
 
-exports[`cast casts compact swizzle 1`] = `
+exports[`cast > casts compact swizzle 1`] = `
 "#version 450
 //// @link code _00_
 
@@ -54,7 +54,7 @@ vec4<f32> cast() {
 "
 `;
 
-exports[`cast casts complex swizzle 1`] = `
+exports[`cast > casts complex swizzle 1`] = `
 "#version 450
 //// @link code _00_
 
@@ -70,7 +70,7 @@ vec4<f32> cast() {
 "
 `;
 
-exports[`cast swizzles 1`] = `
+exports[`cast > swizzles 1`] = `
 "#version 450
 //// @link @swizzle
 

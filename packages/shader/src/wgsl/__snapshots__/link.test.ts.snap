@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`link hoists an enable directive 1`] = `
+exports[`link > hoists an enable directive 1`] = `
 "enable f16;
 //// @link getColor _00_
 
@@ -16,7 +16,7 @@ exports[`link hoists an enable directive 1`] = `
     "
 `;
 
-exports[`link lifts recursive dependency 1`] = `
+exports[`link > lifts recursive dependency 1`] = `
 "//// @link getLifted _00_
 
 
@@ -42,7 +42,7 @@ exports[`link lifts recursive dependency 1`] = `
     "
 `;
 
-exports[`link links a global across a module 1`] = `
+exports[`link > links a global across a module 1`] = `
 "//// @link sub1 _00_
 
 
@@ -67,7 +67,7 @@ exports[`link links a global across a module 1`] = `
     "
 `;
 
-exports[`link links a struct and field 1`] = `
+exports[`link > links a struct and field 1`] = `
 "//// @link sub1 _00_
 
 
@@ -83,7 +83,7 @@ exports[`link links a struct and field 1`] = `
     "
 `;
 
-exports[`link links an external 1`] = `
+exports[`link > links an external 1`] = `
 "//// @link getColor _00_
 
 
@@ -98,7 +98,7 @@ exports[`link links an external 1`] = `
     "
 `;
 
-exports[`link links quad vertex 1`] = `
+exports[`link > links quad vertex 1`] = `
 "//// @link <inline code> _00_
 
 
@@ -222,7 +222,7 @@ fn getQuadVertex(vertexIndex: i32, instanceIndex: i32) -> _04_SolidVertex {
 "
 `;
 
-exports[`link links same module twice with different entry point 1`] = `
+exports[`link > links same module twice with different entry point 1`] = `
 "//// @link sub _00_
 
 
@@ -242,7 +242,7 @@ exports[`link links same module twice with different entry point 1`] = `
     "
 `;
 
-exports[`link substitutes attributes 1`] = `
+exports[`link > substitutes attributes 1`] = `
 "//// @link getColor _00_
 
 
@@ -259,7 +259,7 @@ exports[`link substitutes attributes 1`] = `
     "
 `;
 
-exports[`link tree shakes around identifiers 1`] = `
+exports[`link > tree shakes around identifiers 1`] = `
 "//// @link sub _00_
 
 
@@ -276,7 +276,7 @@ fn _00_getPosition(index: i32) -> vec4<f32> { return vec4<f32>(_00_used(), 0.0, 
     "
 `;
 
-exports[`link tree shakes around identifiers 2`] = `
+exports[`link > tree shakes around identifiers 2`] = `
 "//// @link sub _00_
 
 
@@ -293,7 +293,7 @@ fn _00_getPosition(index: i32) -> vec4<f32> { return vec4<f32>(_00_used(), 0.0, 
     "
 `;
 
-exports[`link tree shakes constants 1`] = `
+exports[`link > tree shakes constants 1`] = `
 "//// @link sub _00_
 
 
@@ -311,7 +311,7 @@ fn _00_getColor() -> vec4<f32> {
     "
 `;
 
-exports[`link tree shakes constants 2`] = `
+exports[`link > tree shakes constants 2`] = `
 "//// @link sub _00_
 
 

@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`shader transpiles wgsl to CJS 1`] = `
+exports[`shader > transpiles wgsl to CJS 1`] = `
 "/* __WGSL_LOADER_GENERATED */
 const {decompressAST, decompressString, symbolDictionary, bindEntryPoint} = require("@use-gpu/shader/wgsl");
 const m0 = require("@use-gpu/wgsl/use/types.wgsl");
@@ -30,7 +30,7 @@ exports.getQuadVertex = getSymbol("getQuadVertex");
 "
 `;
 
-exports[`shader transpiles wgsl to CJS 2`] = `
+exports[`shader > transpiles wgsl to CJS 2`] = `
 "/* __WGSL_LOADER_GENERATED */
 const {decompressAST, decompressString, symbolDictionary, bindEntryPoint} = require("@use-gpu/shader/wgsl");
 const m0 = require("@use-gpu/wgsl/use/types.wgsl");
@@ -60,7 +60,7 @@ exports.getQuadVertex = getSymbol("getQuadVertex");
 "
 `;
 
-exports[`shader transpiles wgsl to ES 1`] = `
+exports[`shader > transpiles wgsl to ES 1`] = `
 "/* __WGSL_LOADER_GENERATED */
 import {decompressAST, decompressString, symbolDictionary, bindEntryPoint} from "@use-gpu/shader/wgsl";
 import m0 from "@use-gpu/wgsl/use/types.wgsl";
@@ -85,7 +85,7 @@ export const getQuadVertex = getSymbol("getQuadVertex");
 "
 `;
 
-exports[`shader transpiles wgsl to ES 2`] = `
+exports[`shader > transpiles wgsl to ES 2`] = `
 "/* __WGSL_LOADER_GENERATED */
 import {decompressAST, decompressString, symbolDictionary, bindEntryPoint} from "@use-gpu/shader/wgsl";
 import m0 from "@use-gpu/wgsl/use/types.wgsl";
@@ -110,7 +110,7 @@ export const getQuadVertex = getSymbol("getQuadVertex");
 "
 `;
 
-exports[`shader transpiles wgsl to ES with types 1`] = `
+exports[`shader > transpiles wgsl to ES with types 1`] = `
 "// @ts-nocheck
 /* __WGSL_LOADER_GENERATED */
 import {decompressAST, decompressString, symbolDictionary, bindEntryPoint, ParsedModule, ParsedBundle, SymbolTable} from "@use-gpu/shader/wgsl";
@@ -136,7 +136,7 @@ export const getQuadVertex = getSymbol("getQuadVertex");
 "
 `;
 
-exports[`shader transpiles wgsl to ES with types 2`] = `
+exports[`shader > transpiles wgsl to ES with types 2`] = `
 "// @ts-nocheck
 /* __WGSL_LOADER_GENERATED */
 import {decompressAST, decompressString, symbolDictionary, bindEntryPoint, ParsedModule, ParsedBundle, SymbolTable} from "@use-gpu/shader/wgsl";

@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import { loadModule } from '../shader';
 import { bindBundle } from '../bind';
 import { linkBundle } from '../link';

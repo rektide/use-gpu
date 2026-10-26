@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import { loadModule } from '../shader';
 import { linkBundle } from '../link';
 import { castTo, swizzleTo } from './cast';

@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`getGraphOrder gets graph order 1`] = `
+exports[`getGraphOrder > gets graph order 1`] = `
 [
   "E",
   "D",
@@ -10,7 +10,7 @@ exports[`getGraphOrder gets graph order 1`] = `
 ]
 `;
 
-exports[`getGraphOrder hoists inside graph 1`] = `
+exports[`getGraphOrder > hoists inside graph 1`] = `
 [
   "E",
   "F",
@@ -21,7 +21,7 @@ exports[`getGraphOrder hoists inside graph 1`] = `
 ]
 `;
 
-exports[`getGraphOrder hoists leaf in graph 1`] = `
+exports[`getGraphOrder > hoists leaf in graph 1`] = `
 [
   "F",
   "E",

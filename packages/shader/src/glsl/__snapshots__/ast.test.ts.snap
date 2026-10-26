@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`ast gets geometry quad symbol table 1`] = `
+exports[`ast > gets geometry quad symbol table 1`] = `
 {
   "declarations": [
     {
@@ -129,7 +129,7 @@ exports[`ast gets geometry quad symbol table 1`] = `
 }
 `;
 
-exports[`ast gets quad vertex declarations 1`] = `
+exports[`ast > gets quad vertex declarations 1`] = `
 [
   {
     "at": 175,
@@ -206,7 +206,7 @@ exports[`ast gets quad vertex declarations 1`] = `
 ]
 `;
 
-exports[`ast gets quad vertex functions 1`] = `
+exports[`ast > gets quad vertex functions 1`] = `
 [
   {
     "at": 274,
@@ -253,7 +253,7 @@ exports[`ast gets quad vertex functions 1`] = `
 ]
 `;
 
-exports[`ast gets quad vertex imports 1`] = `
+exports[`ast > gets quad vertex imports 1`] = `
 [
   {
     "at": 0,
@@ -307,7 +307,7 @@ exports[`ast gets quad vertex imports 1`] = `
 ]
 `;
 
-exports[`ast gets quad vertex symbol table 1`] = `
+exports[`ast > gets quad vertex symbol table 1`] = `
 {
   "declarations": [
     {
@@ -579,7 +579,7 @@ exports[`ast gets quad vertex symbol table 1`] = `
 }
 `;
 
-exports[`ast gets shake information for geometry/quad AST 1`] = `
+exports[`ast > gets shake information for geometry/quad AST 1`] = `
 [
   [
     0,
@@ -605,7 +605,7 @@ exports[`ast gets shake information for geometry/quad AST 1`] = `
 ]
 `;
 
-exports[`ast gets shake information for getQuadVertex AST 1`] = `
+exports[`ast > gets shake information for getQuadVertex AST 1`] = `
 [
   [
     175,
@@ -644,7 +644,7 @@ exports[`ast gets shake information for getQuadVertex AST 1`] = `
 ]
 `;
 
-exports[`ast gets shake information for use/types AST 1`] = `
+exports[`ast > gets shake information for use/types AST 1`] = `
 [
   [
     15,
@@ -661,7 +661,7 @@ exports[`ast gets shake information for use/types AST 1`] = `
 ]
 `;
 
-exports[`ast gets solid fragment declarations 1`] = `
+exports[`ast > gets solid fragment declarations 1`] = `
 [
   {
     "at": 54,
@@ -800,7 +800,7 @@ exports[`ast gets solid fragment declarations 1`] = `
 ]
 `;
 
-exports[`ast gets test declarations 1`] = `
+exports[`ast > gets test declarations 1`] = `
 [
   {
     "at": 7,
@@ -865,7 +865,7 @@ exports[`ast gets test declarations 1`] = `
 ]
 `;
 
-exports[`ast gets test declarations with array 1`] = `
+exports[`ast > gets test declarations with array 1`] = `
 [
   {
     "at": 7,
@@ -892,7 +892,7 @@ exports[`ast gets test declarations with array 1`] = `
 ]
 `;
 
-exports[`ast gets test declarations with qualified declaration 1`] = `
+exports[`ast > gets test declarations with qualified declaration 1`] = `
 [
   {
     "at": 7,
@@ -920,7 +920,7 @@ exports[`ast gets test declarations with qualified declaration 1`] = `
 ]
 `;
 
-exports[`ast gets use types symbol table 1`] = `
+exports[`ast > gets use types symbol table 1`] = `
 {
   "declarations": [
     {
@@ -1094,7 +1094,7 @@ exports[`ast gets use types symbol table 1`] = `
 }
 `;
 
-exports[`ast gets use view declarations 1`] = `
+exports[`ast > gets use view declarations 1`] = `
 [
   {
     "at": 15,
@@ -1167,7 +1167,7 @@ exports[`ast gets use view declarations 1`] = `
 ]
 `;
 
-exports[`ast gets use view symbol table 1`] = `
+exports[`ast > gets use view symbol table 1`] = `
 {
   "declarations": [
     {
@@ -1634,7 +1634,7 @@ exports[`ast gets use view symbol table 1`] = `
 }
 `;
 
-exports[`ast rewrites a lot of code using the compressed AST 1`] = `
+exports[`ast > rewrites a lot of code using the compressed AST 1`] = `
 [
   [
     1,
@@ -1739,7 +1739,7 @@ exports[`ast rewrites a lot of code using the compressed AST 1`] = `
 ]
 `;
 
-exports[`ast rewrites a lot of code using the compressed AST 2`] = `
+exports[`ast > rewrites a lot of code using the compressed AST 2`] = `
 {
   "__nodes": [
     [
@@ -1847,7 +1847,7 @@ exports[`ast rewrites a lot of code using the compressed AST 2`] = `
 }
 `;
 
-exports[`ast rewrites code using the AST 1`] = `
+exports[`ast > rewrites code using the AST 1`] = `
 "
     float _zz_getValue(int index);
     void entryPoint() {
@@ -1857,7 +1857,7 @@ exports[`ast rewrites code using the AST 1`] = `
     "
 `;
 
-exports[`ast rewrites code using the compressed AST 1`] = `
+exports[`ast > rewrites code using the compressed AST 1`] = `
 [
   [
     0,
@@ -1892,7 +1892,7 @@ exports[`ast rewrites code using the compressed AST 1`] = `
 ]
 `;
 
-exports[`ast rewrites code using the compressed AST 2`] = `
+exports[`ast > rewrites code using the compressed AST 2`] = `
 {
   "__nodes": [
     [
@@ -1930,7 +1930,7 @@ exports[`ast rewrites code using the compressed AST 2`] = `
 }
 `;
 
-exports[`ast shakes simple program 1`] = `
+exports[`ast > shakes simple program 1`] = `
 [
   [
     1,
@@ -1955,7 +1955,7 @@ exports[`ast shakes simple program 1`] = `
 ]
 `;
 
-exports[`ast shakes simple program 2`] = `
+exports[`ast > shakes simple program 2`] = `
 "
 const float x = 1.0;
 
@@ -1966,7 +1966,7 @@ float getA() {
 "
 `;
 
-exports[`ast shakes struct type args 1`] = `
+exports[`ast > shakes struct type args 1`] = `
 [
   [
     1,
@@ -1984,7 +1984,7 @@ exports[`ast shakes struct type args 1`] = `
 ]
 `;
 
-exports[`ast shakes struct type args 2`] = `
+exports[`ast > shakes struct type args 2`] = `
 "
 struct VertexOutput {
   vec4 position;
@@ -1994,7 +1994,7 @@ vec4 main(VertexOutput arg) { return arg.color; }
     "
 `;
 
-exports[`ast shakes use/view AST 1`] = `
+exports[`ast > shakes use/view AST 1`] = `
 [
   [
     15,
@@ -2059,7 +2059,7 @@ exports[`ast shakes use/view AST 1`] = `
 ]
 `;
 
-exports[`ast shakes use/view AST 2`] = `
+exports[`ast > shakes use/view AST 2`] = `
 "layout(set = VIEW_BINDGROUP, binding = VIEW_BINDING) uniform ViewUniforms {
   mat4 projectionMatrix;
   mat4 viewMatrix;
@@ -2085,7 +2085,7 @@ vec4 worldToClip(vec4 position) {
 "
 `;
 
-exports[`ast shakes use/view AST using compressed AST 1`] = `
+exports[`ast > shakes use/view AST using compressed AST 1`] = `
 [
   [
     15,

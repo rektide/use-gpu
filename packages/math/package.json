@@ -6,9 +6,9 @@
   "module": true,
   "license": "MIT",
   "scripts": {
-    "test": "MODULE_ENV=cjs jest --watch",
+    "test": "vitest --watch",
     "lint": "eslint src",
-    "coverage": "echo 'jest --collect-coverage' disabled",
+    "coverage": "vitest --coverage",
     "types": "tsc --noEmit",
     "types:watch": "yarn run types -- --watch",
     "build": "NPM_PACKAGE=math ../../scripts/build-mjs-cjs.sh"

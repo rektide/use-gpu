@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import { parser } from './glsl';
 import { formatAST, formatASTNode } from '../../util/tree';
 import { addASTSerializer } from '../../test/snapshot';

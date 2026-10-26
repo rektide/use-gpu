@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import { WGSLModules } from './wgsl.test.data';
 import { parseShader } from './shader';
 import { makeASTParser, rewriteUsingAST, compressAST, decompressAST } from './ast';

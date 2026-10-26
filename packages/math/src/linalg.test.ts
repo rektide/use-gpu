@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import { solveLinearSystem, leastSquares, leastSquaresClosest, lagrangeMinimumTo } from './linalg';
 import { Matrix } from './matrix';
 

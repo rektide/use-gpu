@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`bind binds an external 1`] = `
+exports[`bind > binds an external 1`] = `
 "#version 450
 #define TEST true
 
@@ -21,7 +21,7 @@ exports[`bind binds an external 1`] = `
     "
 `;
 
-exports[`bind binds an external 2`] = `
+exports[`bind > binds an external 2`] = `
 "#version 450
 #define TEST true
 
@@ -42,7 +42,7 @@ exports[`bind binds an external 2`] = `
     "
 `;
 
-exports[`bind binds an external 3`] = `
+exports[`bind > binds an external 3`] = `
 "#version 450
 #define TEST true
 
@@ -73,7 +73,7 @@ exports[`bind binds an external 3`] = `
     "
 `;
 
-exports[`bind links data bindings 1`] = `
+exports[`bind > links data bindings 1`] = `
 "#version 450
 //// @link @virtual _00_
 
@@ -108,7 +108,7 @@ vec2 _01_getSize(int index) {
     "
 `;
 
-exports[`bind makes deterministic links for data bindings 1`] = `
+exports[`bind > makes deterministic links for data bindings 1`] = `
 {
   "base": undefined,
   "code": "@access [getColor getSize] [karl83c2if]",

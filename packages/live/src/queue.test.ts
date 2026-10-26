@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import type { LiveFiber } from './types';
 import { makeFiberQueue } from './queue';
 

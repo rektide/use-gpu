@@ -1,12 +1,12 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`tesselate assembles U piece left 1`] = `
+exports[`tesselate > assembles U piece left 1`] = `
 [
   3750,
 ]
 `;
 
-exports[`tesselate assembles U piece left 2`] = `
+exports[`tesselate > assembles U piece left 2`] = `
 [
   [
     [
@@ -45,13 +45,13 @@ exports[`tesselate assembles U piece left 2`] = `
 ]
 `;
 
-exports[`tesselate assembles U piece right 1`] = `
+exports[`tesselate > assembles U piece right 1`] = `
 [
   -3750,
 ]
 `;
 
-exports[`tesselate assembles U piece right 2`] = `
+exports[`tesselate > assembles U piece right 2`] = `
 [
   [
     [
@@ -90,14 +90,14 @@ exports[`tesselate assembles U piece right 2`] = `
 ]
 `;
 
-exports[`tesselate assembles U pieces 1`] = `
+exports[`tesselate > assembles U pieces 1`] = `
 [
   1250,
   1250,
 ]
 `;
 
-exports[`tesselate assembles U pieces 2`] = `
+exports[`tesselate > assembles U pieces 2`] = `
 [
   [
     [
@@ -138,7 +138,7 @@ exports[`tesselate assembles U pieces 2`] = `
 ]
 `;
 
-exports[`tesselate assembles complex piece 1`] = `
+exports[`tesselate > assembles complex piece 1`] = `
 [
   935,
   4,
@@ -147,7 +147,7 @@ exports[`tesselate assembles complex piece 1`] = `
 ]
 `;
 
-exports[`tesselate assembles complex piece 2`] = `
+exports[`tesselate > assembles complex piece 2`] = `
 [
   [
     [
@@ -304,7 +304,7 @@ exports[`tesselate assembles complex piece 2`] = `
 ]
 `;
 
-exports[`tesselate assembles spiral piece 1`] = `
+exports[`tesselate > assembles spiral piece 1`] = `
 [
   950,
   450,
@@ -312,7 +312,7 @@ exports[`tesselate assembles spiral piece 1`] = `
 ]
 `;
 
-exports[`tesselate assembles spiral piece 2`] = `
+exports[`tesselate > assembles spiral piece 2`] = `
 [
   [
     [
@@ -403,7 +403,7 @@ exports[`tesselate assembles spiral piece 2`] = `
 ]
 `;
 
-exports[`tesselate cut polygon 1`] = `
+exports[`tesselate > cut polygon 1`] = `
 [
   [
     729,
@@ -411,7 +411,7 @@ exports[`tesselate cut polygon 1`] = `
 ]
 `;
 
-exports[`tesselate cut polygon 2`] = `
+exports[`tesselate > cut polygon 2`] = `
 [
   [
     [
@@ -452,7 +452,7 @@ exports[`tesselate cut polygon 2`] = `
 ]
 `;
 
-exports[`tesselate cut polygon beside hole 1`] = `
+exports[`tesselate > cut polygon beside hole 1`] = `
 [
   [
     1116,
@@ -463,7 +463,7 @@ exports[`tesselate cut polygon beside hole 1`] = `
 ]
 `;
 
-exports[`tesselate cut polygon beside hole 2`] = `
+exports[`tesselate > cut polygon beside hole 2`] = `
 [
   [
     [
@@ -542,7 +542,7 @@ exports[`tesselate cut polygon beside hole 2`] = `
 ]
 `;
 
-exports[`tesselate cuts U 1`] = `
+exports[`tesselate > cuts U 1`] = `
 [
   [
     [
@@ -583,7 +583,7 @@ exports[`tesselate cuts U 1`] = `
 ]
 `;
 
-exports[`tesselate cuts U left with multiple vertices on edge 1`] = `
+exports[`tesselate > cuts U left with multiple vertices on edge 1`] = `
 [
   [
     [
@@ -606,7 +606,7 @@ exports[`tesselate cuts U left with multiple vertices on edge 1`] = `
 ]
 `;
 
-exports[`tesselate cuts U right with multiple vertices on edge 1`] = `
+exports[`tesselate > cuts U right with multiple vertices on edge 1`] = `
 [
   [
     [
@@ -629,7 +629,7 @@ exports[`tesselate cuts U right with multiple vertices on edge 1`] = `
 ]
 `;
 
-exports[`tesselate cuts ring left 1`] = `
+exports[`tesselate > cuts ring left 1`] = `
 [
   [
     [
@@ -652,7 +652,7 @@ exports[`tesselate cuts ring left 1`] = `
 ]
 `;
 
-exports[`tesselate cuts ring on vertex left 1`] = `
+exports[`tesselate > cuts ring on vertex left 1`] = `
 [
   [
     [
@@ -675,7 +675,7 @@ exports[`tesselate cuts ring on vertex left 1`] = `
 ]
 `;
 
-exports[`tesselate cuts ring on vertex right 1`] = `
+exports[`tesselate > cuts ring on vertex right 1`] = `
 [
   [
     [
@@ -698,7 +698,7 @@ exports[`tesselate cuts ring on vertex right 1`] = `
 ]
 `;
 
-exports[`tesselate cuts ring right 1`] = `
+exports[`tesselate > cuts ring right 1`] = `
 [
   [
     [
@@ -721,7 +721,7 @@ exports[`tesselate cuts ring right 1`] = `
 ]
 `;
 
-exports[`tesselate does not insert duplicate vertices 1`] = `
+exports[`tesselate > does not insert duplicate vertices 1`] = `
 [
   [
     [
@@ -746,7 +746,7 @@ exports[`tesselate does not insert duplicate vertices 1`] = `
 ]
 `;
 
-exports[`tesselate does not insert duplicate vertices 2`] = `
+exports[`tesselate > does not insert duplicate vertices 2`] = `
 [
   [
     [

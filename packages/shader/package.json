@@ -30,20 +30,11 @@
     "build:grammar:wgsl": "yarn run lezer-generator src/wgsl/grammar/wgsl.grammar -o src/wgsl/grammar/wgsl.js",
     "build:grammar:wgsl-highlight": "ts-node build.ts && yarn run lezer-generator src/wgsl/highlight/wgsl.grammar -o src/wgsl/highlight/wgsl.js",
     "build:bin": "mkdir bin 2>/dev/null; (cd scripts && tsup && mv dist/transpile2ts.js ../bin/shader2ts.js && chmod +x ../bin/shader2ts.js)",
-    "test": "MODULE_ENV=cjs jest --watch",
+    "test": "vitest --watch",
     "lint": "eslint src",
-    "coverage": "echo 'jest --collect-coverage' disabled",
+    "coverage": "vitest --coverage",
     "types": "tsc --noEmit",
     "types:watch": "yarn run types -- --watch"
-  },
-  "jest": {
-    "globals": {
-      "GPUShaderStage": {
-        "VERTEX": 1,
-        "FRAGMENT": 2,
-        "COMPUTE": 4
-      }
-    }
   },
   "keywords": [
     "use-gpu",

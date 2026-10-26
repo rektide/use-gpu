@@ -28,9 +28,9 @@
     "build": "yarn run build:wgsl && yarn run build:pkg",
     "build:pkg": "NPM_PACKAGE=app ../../scripts/build-mjs-cjs.sh",
     "build:wgsl": "../shader/bin/shader2ts.js --noEmit --typeDef src",
-    "test": "MODULE_ENV=cjs jest --watch",
+    "test": "vitest --watch",
     "lint": "eslint src",
-    "coverage": "echo 'jest --collect-coverage' disabled",
+    "coverage": "vitest --coverage",
     "types": "tsc --noEmit",
     "types:watch": "yarn run types -- --watch"
   },

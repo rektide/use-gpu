@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import { WGSLModules } from './wgsl.test.data';
 import { linkCode, linkModule } from './link';
 import { loadModule, wgsl } from './shader';

@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import { transpileWGSL } from './shader';
 import { WGSLModules } from './wgsl.test.data.ts';
 

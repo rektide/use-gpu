@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import { toHash, toMurmur53 } from './hash';
 import uniq from 'lodash/uniq.js';
 

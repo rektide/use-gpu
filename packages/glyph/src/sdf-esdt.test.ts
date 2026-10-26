@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import { esdt1d, resolveSDF, glyphToESDT } from './sdf-esdt';
 
 describe('edt', () => {
