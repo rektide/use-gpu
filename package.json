@@ -71,7 +71,7 @@
     "lint": "eslint packages",
     "types": "yarn wsrun run types",
     "coverage": "yarn wsrun run coverage",
-    "postinstall": "(cd packages/shader; yarn run build:bin); (cd packages/wgsl-loader; yarn run build:bin); if [ \"$CI\" = true ]; then exit; fi; (cd packages/wgsl-loader; yarn run build); (cd packages/wgsl; yarn run build:ts; yarn run build:exports-ts); (cd packages/glyph; yarn run build:wasm); (cd packages/app; yarn run build:wgsl); (cp -n .env.local.example .env.local || true)",
+    "postinstall": "(cd packages/shader; yarn run build:bin); (cd packages/wgsl-loader; yarn run build); if [ \"$CI\" = true ]; then exit; fi; (cd packages/wgsl-loader; yarn run build); (cd packages/wgsl; yarn run build:ts; yarn run build:exports-ts); (cd packages/glyph; yarn run build:wasm); (cd packages/app; yarn run build:wgsl); (cp -n .env.local.example .env.local || true)",
     "rc": "./scripts/release-candidate.sh"
   },
   "workspaces": [
