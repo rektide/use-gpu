@@ -1,6 +1,6 @@
 {
   "name": "@use-gpu/react",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "main": "src/index.ts",
   "author": "Steven Wittens <steven@acko.net>",
   "type": "module",
@@ -10,7 +10,7 @@
     "react-dom": "*"
   },
   "dependencies": {
-    "@use-gpu/live": "^0.20.0"
+    "@use-gpu/live": "^0.21.0"
   },
   "scripts": {
     "build": "NPM_PACKAGE=react ../../scripts/build-mjs-cjs.sh",

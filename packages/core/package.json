@@ -1,13 +1,13 @@
 {
   "name": "@use-gpu/core",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "main": "src/index.ts",
   "author": "Steven Wittens <steven@acko.net>",
   "type": "module",
   "license": "MIT",
   "dependencies": {
-    "@use-gpu/math": "^0.20.0",
-    "@use-gpu/state": "^0.20.0",
+    "@use-gpu/math": "^0.21.0",
+    "@use-gpu/state": "^0.21.0",
     "earcut": "^2.2.4",
     "gl-matrix": "3.4.3",
     "lodash": "^4.17.21"

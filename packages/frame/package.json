@@ -1,17 +1,17 @@
 {
   "name": "@use-gpu/frame",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "main": "src/index.ts",
   "author": "Steven Wittens <steven@acko.net>",
   "type": "module",
   "license": "MIT",
   "dependencies": {
-    "@use-gpu/math": "^0.20.0",
-    "@use-gpu/core": "^0.20.0",
-    "@use-gpu/live": "^0.20.0",
-    "@use-gpu/parse": "^0.20.0",
-    "@use-gpu/state": "^0.20.0",
-    "@use-gpu/traits": "^0.20.0"
+    "@use-gpu/math": "^0.21.0",
+    "@use-gpu/core": "^0.21.0",
+    "@use-gpu/live": "^0.21.0",
+    "@use-gpu/parse": "^0.21.0",
+    "@use-gpu/state": "^0.21.0",
+    "@use-gpu/traits": "^0.21.0"
   },
   "scripts": {
     "build": "NPM_PACKAGE=frame ../../scripts/build-mjs-cjs.sh",
