@@ -1,16 +1,18 @@
 # @use-gpu/traits
 
+React/Live component traits for creating reusable `props` with robust and tolerant parsers
+
 ```sh
-npm install --save @use-gpu/text
+npm install --save @use-gpu/traits
 ```
 
 ```sh
-yarn add @use-gpu/text
+yarn add @use-gpu/traits
 ```
 
 **Docs**: https://usegpu.live/docs/reference-live-@use-gpu-traits
 
-# React/Live - Component Traits
+## Usage
 
 Solves the problem of adding the same props to many components, with sensible default handling.
 
@@ -77,7 +79,7 @@ Here, `parseColor` will parse CSS colors like `#123456` or `rgba(…)` and retur
 #### Traits
 
 ```tsx
-import { trait,  } from '@use-gpu/traits';
+import { trait, makeUseTrait } from '@use-gpu/traits';
 
 const ColorTrait = trait({
   color: parseColor,

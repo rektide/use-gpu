@@ -1,5 +1,7 @@
 # @use-gpu/gltf
 
+GLTF loader + node tree instantiator
+
 ```sh
 npm install --save @use-gpu/gltf
 ```
@@ -9,8 +11,6 @@ yarn add @use-gpu/gltf
 ```
 
 **Docs**: https://usegpu.live/docs/reference-components-@use-gpu-gltf
-
-# Use.GPU - GLTF loader + scene graph
 
 ## Colofon
 

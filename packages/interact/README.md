@@ -1,5 +1,7 @@
 # @use-gpu/interact
 
+Interaction components for Use.GPU. Camera controls, gizmos, keyboard/mouse/picking, ray intersections, etc.
+
 ```sh
 npm install --save @use-gpu/interact
 ```
@@ -9,10 +11,6 @@ yarn add @use-gpu/interact
 ```
 
 **Docs**: https://usegpu.live/docs/reference-components-@use-gpu-interact
-
-# Use.GPU - Interaction components
-
-Camera controls, gizmos, keyboard/mouse/picking, ray intersections, etc.
 
 ## Colofon
 

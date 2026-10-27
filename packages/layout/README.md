@@ -1,5 +1,7 @@
 # @use-gpu/layout
 
+2D HTML-like layout for Use.GPU with Absolute, Block, Flex, Inline, Overflow/Scroll components.
+
 ```sh
 npm install --save @use-gpu/layout
 ```
@@ -9,10 +11,6 @@ yarn add @use-gpu/layout
 ```
 
 **Docs**: https://usegpu.live/docs/reference-components-@use-gpu-layout
-
-# Use.GPU - 2D Layout 
-
-Absolute, Block, Flex, Inline, Overflow.
 
 ## Example
 

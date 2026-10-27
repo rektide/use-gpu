@@ -1,5 +1,7 @@
 # @use-gpu/2d-canvas
 
+Canvas 2D (no WebGPU required) renderer for Live
+
 ```sh
 npm install --save @use-gpu/2d-canvas
 ```
@@ -9,8 +11,6 @@ yarn add @use-gpu/2d-canvas
 ```
 
 **Docs**: https://usegpu.live/docs/reference-components-@use-gpu-2d-canvas
-
-# Use.GPU - Canvas 2D (No WebGPU)
 
 
 ## Colofon

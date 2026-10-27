@@ -1,5 +1,7 @@
 # @use-gpu/wgsl
 
+Use.GPU shader standard library
+
 ```sh
 npm install --save @use-gpu/wgsl
 ```
@@ -10,10 +12,9 @@ yarn add @use-gpu/wgsl
 
 **Docs**: https://usegpu.live/docs/reference-library-@use-gpu-wgsl
 
-# Use.GPU - Shader Standard Library
+## Summary
 
 Centralizes all core .wgsl files in 1 place to sidestep potential build issues.
-
 
 ## Colofon
 

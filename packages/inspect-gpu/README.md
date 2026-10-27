@@ -1,5 +1,7 @@
 # @use-gpu/inspect-gpu
 
+WebGPU Inspector for Use.GPU/Live-based apps
+
 ```sh
 npm install --save @use-gpu/inspect-gpu
 ```
@@ -10,7 +12,7 @@ yarn add @use-gpu/inspect-gpu
 
 **Docs**: https://usegpu.live/docs/reference-components-@use-gpu-inspect-gpu
 
-# Use.GPU - WebGPU Inspector
+## Usage
 
 Plugs into `@use-gpu/inspect`.
 

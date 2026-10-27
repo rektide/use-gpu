@@ -1,5 +1,7 @@
 # @use-gpu/present
 
+Keynote-like presentation system with a slide compositor
+
 ```sh
 npm install --save @use-gpu/present
 ```
@@ -9,9 +11,6 @@ yarn add @use-gpu/present
 ```
 
 **Docs**: https://usegpu.live/docs/reference-components-@use-gpu-present
-
-# Use.GPU - Presentation System
-
 
 ## Colofon
 

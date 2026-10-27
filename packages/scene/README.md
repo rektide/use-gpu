@@ -1,5 +1,7 @@
 # @use-gpu/scene
 
+3D scene tree for Use.GPU with nodes that have position/rotation/scale/matrix transforms
+
 ```sh
 npm install --save @use-gpu/scene
 ```
@@ -9,10 +11,6 @@ yarn add @use-gpu/scene
 ```
 
 **Docs**: https://usegpu.live/docs/reference-live-@use-gpu-scene
-
-# Use.GPU - Scene
-
-Implementation of a classic 3D scene with nodes that have position/rotation/scale/matrix transforms.
 
 Leaf nodes:
 - `<Mesh>` for rendering basic triangle meshes

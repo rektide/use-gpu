@@ -1,5 +1,7 @@
 # @use-gpu/live
 
+Reactive effect run-time that reimplements React and adds data-return paths back to parents
+
 ```sh
 npm install --save @use-gpu/live
 ```
@@ -10,7 +12,7 @@ yarn add @use-gpu/live
 
 **Docs**: https://usegpu.live/docs/reference-live-@use-gpu-live
 
-# Live - Reactive Effect Run-time
+## Summary
 
 Live is a **reimplementation of the React `<Component>` tree** and its hook system. It allows you to use popular reactive patterns to write code beyond UI widgets.
 

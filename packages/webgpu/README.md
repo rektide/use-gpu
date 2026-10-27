@@ -1,5 +1,7 @@
 # @use-gpu/webgpu
 
+DOM WebGPU + Canvas components for Use.GPU
+
 ```sh
 npm install --save @use-gpu/webgpu
 ```
@@ -9,9 +11,6 @@ yarn add @use-gpu/webgpu
 ```
 
 **Docs**: https://usegpu.live/docs/reference-components-@use-gpu-webgpu
-
-# Use.GPU - WebGPU / Canvas
-
 
 ## Colofon
 

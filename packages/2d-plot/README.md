@@ -1,5 +1,7 @@
 # @use-gpu/2d-plot
 
+Canvas 2D graphing and transforms for Live
+
 ```sh
 npm install --save @use-gpu/2d-plot
 ```
@@ -9,8 +11,6 @@ yarn add @use-gpu/2d-plot
 ```
 
 **Docs**: https://usegpu.live/docs/reference-components-@use-gpu-2d-plot
-
-# Use.GPU - (Canvas 2D) Graphing and Transforms
 
 
 ## Colofon

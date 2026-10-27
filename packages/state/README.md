@@ -1,5 +1,7 @@
 # @use-gpu/state
 
+React/Live state management helpers with built-in patching and diffing
+
 ```sh
 npm install --save @use-gpu/state
 ```
@@ -10,7 +12,7 @@ yarn add @use-gpu/state
 
 **Docs**: https://usegpu.live/docs/reference-live-@use-gpu-state
 
-# React/Live - State management helpers
+## Usage
 
 Manipulate JS state declaratively.
 

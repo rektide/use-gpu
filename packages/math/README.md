@@ -1,5 +1,7 @@
 # @use-gpu/math
 
+Generic math helpers/solvers for graphics-related apps
+
 ```sh
 npm install --save @use-gpu/math
 ```
@@ -9,8 +11,6 @@ yarn add @use-gpu/math
 ```
 
 **Docs**: https://usegpu.live/docs/reference-library-@use-gpu-math
-
-# Use.GPU - Math
 
 Pure math helpers in JS for:
 - Linear algebra solving

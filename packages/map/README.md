@@ -1,5 +1,7 @@
 # @use-gpu/map
 
+Maps and geography with Mapbox Vector Tile support
+
 ```sh
 npm install --save @use-gpu/map
 ```
@@ -9,9 +11,6 @@ yarn add @use-gpu/map
 ```
 
 **Docs**: https://usegpu.live/docs/reference-components-@use-gpu-map
-
-# Use.GPU - Maps and Geography
-
 
 ## Colofon
 

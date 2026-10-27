@@ -1,5 +1,7 @@
 # @use-gpu/voxel
 
+`.vox` loader and visualization layer for Use.GPU with a Teardown-like raymarcher
+
 ```sh
 npm install --save @use-gpu/voxel
 ```
@@ -9,8 +11,6 @@ yarn add @use-gpu/voxel
 ```
 
 **Docs**: https://usegpu.live/docs/reference-components-@use-gpu-voxel
-
-# Use.GPU - Voxel loader + layer
 
 ## Colofon
 

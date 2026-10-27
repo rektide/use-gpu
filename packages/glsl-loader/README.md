@@ -1,5 +1,7 @@
 # @use-gpu/glsl-loader
 
+GLSL (webpack / rollup / esbuild) loader for `@use-gpu/shader`
+
 ```sh
 npm install --save @use-gpu/glsl-loader
 ```
@@ -9,10 +11,6 @@ yarn add @use-gpu/glsl-loader
 ```
 
 **Docs**: https://usegpu.live/docs/reference-loader-@use-gpu-glsl-loader
-
-# Loader - GLSL (webpack / rollup / esbuild)
-
-This is a JS loader which enables easy use of `@use-gpu/shader`.
 
 ## Usage
 
@@ -73,7 +71,7 @@ You will get the same `ParsedBundle`, but with `entry` set to the imported symbo
 To allow shader imports to type check, use the `shader2ts` script from `@use-gpu/shader` to emit .d.ts files, e.g. for `src/`:
 
 ```
-./node_modules/@use-gpu/shader/bin/shader2ts.js --lang glsl --noEmit --typeDef src
+npx @use-gpu/shader --lang wgsl --noEmit --typeDef src
 ```
 
 ## Colofon

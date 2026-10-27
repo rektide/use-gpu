@@ -1,5 +1,7 @@
 # @use-gpu/wgsl-loader
 
+WGSL (webpack / rollup / esbuild) loader for `@use-gpu/shader`
+
 ```sh
 npm install --save @use-gpu/wgsl-loader
 ```
@@ -9,10 +11,6 @@ yarn add @use-gpu/wgsl-loader
 ```
 
 **Docs**: https://usegpu.live/docs/reference-loader-@use-gpu-wgsl-loader
-
-# Loader - WGSL (webpack / rollup / esbuild)
-
-This is a JS loader which enables easy use of `@use-gpu/shader`.
 
 ## Usage
 
