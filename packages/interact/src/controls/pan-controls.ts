@@ -306,7 +306,6 @@ export const PanControls: LiveComponent<PanControlsProps> = (props) => {
     }
 
     event.preventDefault();
-    event.stopPropagation();
 
     const {gestureX, gestureY} = event as PointerEvent;
 

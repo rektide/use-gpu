@@ -179,7 +179,6 @@ export const OrbitControls: LiveComponent<OrbitControlsProps> = (props) => {
     }
 
     event.preventDefault();
-    event.stopPropagation();
 
     const {gestureX, gestureY} = event as PointerEvent;
 
