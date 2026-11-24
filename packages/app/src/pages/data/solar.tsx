@@ -186,7 +186,8 @@ const Camera = ({children}: PropsWithChildren<object>) => (
         pitch={pitch}
         target={target}
         scale={1440}
-        far={1e6}
+        near={0.1}
+        far={2e5}
       >
         {children}
       </OrbitCamera>

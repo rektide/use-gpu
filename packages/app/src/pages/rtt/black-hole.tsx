@@ -50,7 +50,7 @@ export const RTTBlackHolePage: LC = () => {
 
             <Queue nested>
               <RenderToTexture target={renderCubeTarget}>
-                <CubeCamera position={[0, 0, 0]} far={1e6}>
+                <CubeCamera position={[0, 0, 0]} near={0.1} far={2e5}>
                   <Pass>
                     <Stars />
                   </Pass>
@@ -131,7 +131,8 @@ const Camera = ({children}: PropsWithChildren<object>) => (
         bearing={bearing}
         pitch={pitch}
         target={target}
-        far={1e6}
+        near={0.1}
+        far={2e5}
       >
         {children}
       </OrbitCamera>
