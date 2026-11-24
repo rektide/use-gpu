@@ -26,8 +26,9 @@ See `@use-gpu/parse` for useful parsers (e.g. colors).
 #### Example
 
 ```tsx
-import { trait, combine, TraitProps, makeUseTrait } from '@use-gpu/traits';
-import { parseNumber, parseBoolean, parseColor } from '@use-gpu/core';
+import type { TraitProps } from '@use-gpu/traits';
+import { trait, combine, makeUseTrait } from '@use-gpu/traits/live';
+import { parseNumber, parseBoolean, parseColor } from '@use-gpu/parse';
 
 // Define a mix-in of 3 props
 const StyleTrait = trait({
@@ -55,15 +56,15 @@ type ComponentProps = TraitProps<typeof traits>;
 const MyComponent = (props: ComponentProps) => {
   const {color, opacity} = useTraits(props);
 };
-
+```
 
 #### Parsers
 
 Parsers can be used on individual props with `useProp`:
 
 ```tsx
-import { parseColor } from '@use-gpu/core';
-import { useProp, optional } from '@use-gpu/traits';
+import { parseColor } from '@use-gpu/parse';
+import { useProp, optional } from '@use-gpu/traits/live';
 
 // Required prop: Color
 const value = useProp(props.value, parseColor);
@@ -79,7 +80,7 @@ Here, `parseColor` will parse CSS colors like `#123456` or `rgba(…)` and retur
 #### Traits
 
 ```tsx
-import { trait, makeUseTrait } from '@use-gpu/traits';
+import { trait, makeUseTrait } from '@use-gpu/traits/live';
 
 const ColorTrait = trait({
   color: parseColor,
