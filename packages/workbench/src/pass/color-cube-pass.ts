@@ -84,6 +84,9 @@ export const ColorCubePass: LC<ColorCubePassProps> = memo((props: ColorCubePassP
   updateViewProjection(uniforms, undefined, undefined, undefined, nearFar);
   updateViewSize(uniforms, width, height);
 
+  uniforms.viewPixelRatio.current = viewUniforms.viewPixelRatio.current;
+  uniforms.viewWorldScale.current = viewUniforms.viewWorldScale.current;
+
   const inspected = inspect({
     output: {
       sources: [renderContext.source, renderContext.depth],
