@@ -191,7 +191,7 @@ const merge = <T>(a: T, b: Merge<T>): T => {
       const obj: Record<string, any> = a as any;
 
       const out = {} as Record<string, any>;
-      for (const k in obj) {
+      for (const k in obj) if (Object.hasOwn(obj, k)) {
         if (Object.hasOwn(update, k)) {
           const v = patch(obj[k], update[k]);
           if (v !== undefined) out[k] = v;
@@ -269,7 +269,7 @@ const pick = <T>(a: T, b: Update<T>): Update<T> => {
     else {
       const aa: Record<string, any> = a as any;
 
-      for (const k in aa) {
+      for (const k in aa) if (Object.hasOwn(aa, k)) {
         if (Object.hasOwn(update, k)) {
           out[k] = revise(aa[k], update[k]);
         }
@@ -310,7 +310,7 @@ export const diff = <T>(a: T, b: T): Update<T> => {
     const aa: Record<string, any> = a as any;
 
     const out = {} as Record<string, any>;
-    for (const k in aa) {
+    for (const k in aa) if (Object.hasOwn(aa, k)) {
       if (Object.hasOwn(bb, k)) {
         const v = diff(aa[k], bb[k]);
         if (v !== undefined) out[k] = v;
@@ -319,7 +319,7 @@ export const diff = <T>(a: T, b: T): Update<T> => {
         out[k] = $DELETE;
       }
     }
-    for (const k in bb) if (!Object.hasOwn(aa, k)) {
+    for (const k in bb) if (Object.hasOwn(bb, k) && !Object.hasOwn(aa, k)) {
       const v = bb[k];
       out[k] = v && typeof v === 'object' && !Array.isArray(v) ? $set(v) : v;
     }
