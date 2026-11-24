@@ -32,6 +32,7 @@ import { InfoBox } from '../../ui/info-box';
 const CUBE_SAMPLER: Partial<GPUSamplerDescriptor> = { minFilter: 'linear', magFilter: 'linear' };
 
 export const RTTBlackHolePage: LC = () => {
+  const scale = window.innerHeight * window.devicePixelRatio;
 
   return (<>
     <InfoBox>Render a black hole using a sphere imposter with a raymarching shader, sampling the background as a cubemap.</InfoBox>
@@ -50,7 +51,7 @@ export const RTTBlackHolePage: LC = () => {
 
             <Queue nested>
               <RenderToTexture target={renderCubeTarget}>
-                <CubeCamera position={[0, 0, 0]} near={0.1} far={2e5}>
+                <CubeCamera position={[0, 0, 0]} near={0.1} far={2e5} scale={scale}>
                   <Pass>
                     <Stars />
                   </Pass>
