@@ -4,7 +4,7 @@ import type { ShadowMapLike } from './types';
 
 import { useProp } from '@use-gpu/traits/live';
 import { parseBoolean, parseColor, parseNumber, parsePosition, parseVec2, parseVec3 } from '@use-gpu/parse';
-import { memo, use, useMemo } from '@use-gpu/live';
+import { memo, use, useMemo, useOne } from '@use-gpu/live';
 
 import { useLightContext } from '../providers/light-provider';
 import { useMatrixContext } from '../providers/matrix-provider';
@@ -93,5 +93,7 @@ export const PointLight: LC<PointLightProps> = memo((props: PointLightProps) => 
 
   if (!props.debug) return null;
 
-  return use(PointHelper, { position, color });
+  const c = useOne(() => [color[0], color[1], color[2], 1], color);
+
+  return use(PointHelper, { position, color: c });
 }, 'PointLight');

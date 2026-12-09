@@ -4,7 +4,7 @@ import type { ShadowMapLike } from './types';
 
 import { optional, useProp } from '@use-gpu/traits/live';
 import { parseBoolean, parseColor, parseNumber, parsePosition, parseVec2, parseVec3 } from '@use-gpu/parse';
-import { memo, use, useMemo } from '@use-gpu/live';
+import { memo, use, useMemo, useOne } from '@use-gpu/live';
 
 import { useLightContext } from '../providers/light-provider';
 import { useMatrixContext } from '../providers/matrix-provider';
@@ -157,9 +157,11 @@ export const SpotLight: LC<SpotLightProps> = memo((props: SpotLightProps) => {
 
   if (!props.debug) return null;
 
+  const c = useOne(() => [color[0], color[1], color[2], 1], color);
+
   return [
-    use(PointHelper, { position, color }),
-    use(VectorHelper, { position, direction, color, length: far || 100 }),
-    use(ConeHelper, { position, direction, angle: fov, color, length: far || 100, radial: isHemi }),
+    use(PointHelper, { position, color: c }),
+    use(VectorHelper, { position, direction, color: c, length: far || 100 }),
+    use(ConeHelper, { position, direction, angle: fov, color: c, length: far || 100, radial: isHemi }),
   ];
 }, 'SpotLight');

@@ -136,14 +136,16 @@ export const DirectionalLight: LC<DirectionalLightProps> = memo((props: Directio
 
   if (!props.debug) return null;
 
+  const c = useOne(() => [color[0], color[1], color[2], 1], color);
+
   return [
-    use(PointHelper, { position, color }),
-    use(VectorHelper, { position, direction: normal, color, length: far || 100 }),
+    use(PointHelper, { position, color: c }),
+    use(VectorHelper, { position, direction: normal, color: c, length: far || 100 }),
     shadow ? use(AABBHelper, {
       into,
       min: [-1, -1, -1],
       max: [1, 1, 0],
-      color
+      color: c
     }) : null,
   ];
 }, 'DirectionalLight');
