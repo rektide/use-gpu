@@ -24,8 +24,8 @@ export const TreeTip = styled('div', {
 });
 
 export const TreeToggle = styled('div', {
-  position: 'relative',
-  zIndex: 1,
+  display: 'grid',
+  placeItems: 'center',
 });
 
 export const TreeLegend = styled('div', {
@@ -115,6 +115,18 @@ export const TreeRowOmittedChunk = styled('div', {
 const TreeRowInner = styled('div', {
   display: 'flex',
   height: '20px',
+});
+
+export const TreeRowLabel = styled('div', {
+  display: 'flex',
+  height: '20px',
+  gap: '4px',
+  alignItems: 'center',
+
+  '& svg': {
+    position: 'relative',
+    top: '1px',
+  },
 });
 
 const TreeRowOmittedInner = styled('div', {

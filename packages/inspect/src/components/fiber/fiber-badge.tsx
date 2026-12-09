@@ -5,6 +5,7 @@ import { formatNodeName } from '@use-gpu/live';
 import React, { forwardRef, useCallback } from 'react';
 import { usePingTracker } from '../../providers/ping-provider';
 import { Muted } from '../layout';
+import { TreeRowLabel } from '../tree/tree-layout';
 import { FiberTag, getFiberTags } from '../fiber/tag';
 import { IconRow, SVGAtom, SVGData, SVGHighlightElement, SVGYeet, SVGQuote, SVGDashboard, SVGViewOutput, SVGRaster, SVGCompute, SVGCamera } from '../svg';
 
@@ -126,7 +127,7 @@ export const FiberBadge = forwardRef<HTMLDivElement, FiberBadgeProps>(({
       {section ? <div className={"fiber-tree-background cover-parent " + className} /> : null}
       <div className={"fiber-tree-ping cover-parent " + className} />
       <div className={"fiber-tree-highlight cover-parent " + className} />
-      <div className={"fiber-tree-label " + className}>{label}<IconRow>{icons}</IconRow></div>
+      <TreeRowLabel className={"fiber-tree-label " + className}>{label}{icons}</TreeRowLabel>
     </div>
   );
 });

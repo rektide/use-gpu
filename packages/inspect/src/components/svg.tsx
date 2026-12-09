@@ -3,19 +3,10 @@ import React, { PropsWithChildren } from 'react';
 type IconRowProps = {
   height?: number,
   gap?: number,
-  top?: number | null,
 }
 
-export const IconItem = ({height = 16, gap = 2, top = null, children}: PropsWithChildren<IconRowProps>) => {
-  return <div style={{display: 'inline-block', height, position: 'relative', marginLeft: gap, marginRight: gap, top: top ?? (3/16 * height), verticalAlign: 'top'}}>{children}</div>;
-};
-
-export const IconRow = ({height = 16, gap = 4, children}: PropsWithChildren<IconRowProps>) => {
-  if (!children) return null;
-
-  const render = Array.isArray(children) ? children.flatMap((c, i) => [<span key={i.toString()} style={{paddingLeft: gap}} />, c]) : children;
-
-  return <div style={{display: 'inline-block', height, position: 'relative', top: 3/16 * height}}>{render}</div>;
+export const IconItem = ({height = 16, gap = 2, children}: PropsWithChildren<IconRowProps>) => {
+  return <div style={{display: 'inline-block', height, lineHeight: `${height}px`, position: 'relative', marginLeft: gap, marginRight: gap, verticalAlign: 'middle'}}>{children}</div>;
 };
 
 type SVGProps = {
@@ -24,8 +15,13 @@ type SVGProps = {
   size?: string | number,
 };
 
+const ICON_STYLE = {
+  display: 'block',
+  verticalAlign: 'middle',
+};
+
 export const SVGChevronDown = ({title = undefined, size = 16}: SVGProps) => (
-  <div title={title} style={{display: 'inline-block', width: size, height: 0, verticalAlign: 'top'}}>
+  <div title={title} style={{...ICON_STYLE, width: size, height: size}}>
     <svg version="1.1" id="Layer_1" x="0px" y="0px"
       style={{fill: 'currentColor'}}
       viewBox="0 0 16 16"
@@ -36,7 +32,7 @@ export const SVGChevronDown = ({title = undefined, size = 16}: SVGProps) => (
 );
 
 export const SVGChevronLeft = ({title = undefined, size = 16}: SVGProps) => (
-  <div title={title} style={{display: 'inline-block', width: size, height: 0, verticalAlign: 'top'}}>
+  <div title={title} style={{...ICON_STYLE, width: size, height: size}}>
     <svg version="1.1" id="Layer_1" x="0px" y="0px"
       style={{fill: 'currentColor'}}
       viewBox="0 0 16 16"
@@ -47,7 +43,7 @@ export const SVGChevronLeft = ({title = undefined, size = 16}: SVGProps) => (
 );
 
 export const SVGChevronRight = ({title = undefined, size = 16}: SVGProps) => (
-  <div title={title} style={{display: 'inline-block', width: size, height: 0, verticalAlign: 'top'}}>
+  <div title={title} style={{...ICON_STYLE, width: size, height: size}}>
     <svg version="1.1" id="Layer_1" x="0px" y="0px"
       style={{fill: 'currentColor'}}
       viewBox="0 0 16 16"
@@ -58,7 +54,7 @@ export const SVGChevronRight = ({title = undefined, size = 16}: SVGProps) => (
 );
 
 export const SVGNextOpen = ({title = undefined, size = 16}: SVGProps) => (
-  <div title={title} style={{display: 'inline-block', width: size, height: 0, verticalAlign: 'top'}}>
+  <div title={title} style={{...ICON_STYLE, width: size, height: size}}>
     <svg version="1.1" id="Layer_1" x="0px" y="0px"
       style={{fill: 'currentColor'}}
       viewBox="0 0 16 16"
@@ -70,7 +66,7 @@ export const SVGNextOpen = ({title = undefined, size = 16}: SVGProps) => (
 );
 
 export const SVGNextClosed = ({title = undefined, size = 16}: SVGProps) => (
-  <div title={title} style={{display: 'inline-block', width: size, height: 0, verticalAlign: 'top'}}>
+  <div title={title} style={{...ICON_STYLE, width: size, height: size}}>
     <svg version="1.1" id="Layer_1" x="0px" y="0px"
       style={{fill: 'currentColor'}}
       viewBox="0 0 16 16"
@@ -84,7 +80,7 @@ export const SVGNextClosed = ({title = undefined, size = 16}: SVGProps) => (
 );
 
 export const SVGNextFence = ({title = undefined, size = 16}: SVGProps) => (
-  <div title={title} style={{display: 'inline-block', width: size, height: 0, verticalAlign: 'top'}}>
+  <div title={title} style={{...ICON_STYLE, width: size, height: size}}>
     <svg version="1.1" id="Layer_1" x="0px" y="0px"
       style={{fill: 'currentColor'}}
       viewBox="0 0 16 16"
@@ -100,7 +96,7 @@ export const SVGNextFence = ({title = undefined, size = 16}: SVGProps) => (
 );
 
 export const SVGAtom = ({title = undefined, size = 16}: SVGProps) => (
-  <div title={title} style={{display: 'inline-block', width: size, height: 0, verticalAlign: 'top'}}>
+  <div title={title} style={{...ICON_STYLE, width: size, height: size}}>
     <svg version="1.1" id="Layer_1" x="0px" y="0px"
       style={{fill: 'currentColor'}}
       viewBox="0 0 16 16"
@@ -130,7 +126,7 @@ export const SVGAtom = ({title = undefined, size = 16}: SVGProps) => (
 );
 
 export const SVGInspect = ({title = undefined, size = 16}: SVGProps) => (
-  <div title={title} style={{display: 'inline-block', width: size, height: 0, verticalAlign: 'top'}}>
+  <div title={title} style={{...ICON_STYLE, width: size, height: size}}>
     <svg version="1.1" id="Layer_1" x="0px" y="0px"
       style={{fill: 'currentColor'}}
       viewBox="0 0 16 16"
@@ -146,7 +142,7 @@ export const SVGInspect = ({title = undefined, size = 16}: SVGProps) => (
 );
 
 export const SVGClose = ({title = undefined, size = 16}: SVGProps) => (
-  <div title={title} style={{display: 'inline-block', width: size, height: 0, verticalAlign: 'top'}}>
+  <div title={title} style={{...ICON_STYLE, width: size, height: size}}>
     <svg version="1.1" id="Layer_1" x="0px" y="0px"
       style={{fill: 'currentColor'}}
       viewBox="0 0 16 16"
@@ -160,7 +156,7 @@ export const SVGClose = ({title = undefined, size = 16}: SVGProps) => (
 );
 
 export const SVGYeet = ({title = undefined, size = 16}: SVGProps) => (
-  <div title={title} style={{display: 'inline-block', width: size, height: 0, verticalAlign: 'top'}}>
+  <div title={title} style={{...ICON_STYLE, width: size, height: size}}>
     <svg version="1.1" id="Layer_1" x="0px" y="0px"
       style={{fill: 'currentColor'}}
       viewBox="0 0 16 16"
@@ -177,7 +173,7 @@ export const SVGYeet = ({title = undefined, size = 16}: SVGProps) => (
 );
 
 export const SVGQuote = ({title = undefined, size = 16}: SVGProps) => (
-  <div title={title} style={{display: 'inline-block', width: size, height: 0, verticalAlign: 'top'}}>
+  <div title={title} style={{...ICON_STYLE, width: size, height: size}}>
     <svg version="1.1" id="Layer_1" x="0px" y="0px"
       style={{fill: 'currentColor'}}
       viewBox="0 0 16 16"
@@ -196,7 +192,7 @@ export const SVGQuote = ({title = undefined, size = 16}: SVGProps) => (
 );
 
 export const SVGDashboard = ({title = undefined, size = 16}: SVGProps) => (
-  <div title={title} style={{display: 'inline-block', width: size, height: 0, verticalAlign: 'top'}}>
+  <div title={title} style={{...ICON_STYLE, width: size, height: size}}>
     <svg version="1.1" id="Layer_1" x="0px" y="0px"
       style={{fill: 'currentColor'}}
       viewBox="0 0 16 16"
@@ -210,7 +206,7 @@ export const SVGDashboard = ({title = undefined, size = 16}: SVGProps) => (
 );
 
 export const SVGBuiltinElement = ({title = undefined, size = 16}: SVGProps) => (
-  <div title={title} style={{display: 'inline-block', width: size, height: 0, verticalAlign: 'top'}}>
+  <div title={title} style={{...ICON_STYLE, width: size, height: size}}>
     <svg version="1.1" id="Layer_1" x="0px" y="0px"
       style={{fill: 'currentColor'}}
       viewBox="0 0 16 16"
@@ -228,7 +224,7 @@ export const SVGBuiltinElement = ({title = undefined, size = 16}: SVGProps) => (
 );
 
 export const SVGHighlightElement = ({title = undefined, size = 16}: SVGProps) => (
-  <div title={title} style={{display: 'inline-block', width: size, height: 0, verticalAlign: 'top'}}>
+  <div title={title} style={{...ICON_STYLE, width: size, height: size}}>
     <svg version="1.1" id="Layer_1" x="0px" y="0px"
       style={{fill: 'currentColor'}}
       viewBox="0 0 16 16"
@@ -261,7 +257,7 @@ export const SVGHighlightElement = ({title = undefined, size = 16}: SVGProps) =>
 );
 
 export const SVGPickElement = ({title = undefined, size = 16}: SVGProps) => (
-  <div title={title} style={{display: 'inline-block', width: size, height: 0, verticalAlign: 'top'}}>
+  <div title={title} style={{...ICON_STYLE, width: size, height: size}}>
     <svg version="1.1" id="Layer_1" x="0px" y="0px"
       style={{fill: 'currentColor'}}
       viewBox="0 0 16 16"
@@ -281,7 +277,7 @@ export const SVGPickElement = ({title = undefined, size = 16}: SVGProps) => (
 );
 
 export const SVGRunCount = ({title = undefined, size = 16}: SVGProps) => (
-  <div title={title} style={{display: 'inline-block', width: size, height: 0, verticalAlign: 'top'}}>
+  <div title={title} style={{...ICON_STYLE, width: size, height: size}}>
     <svg version="1.1" id="Layer_1" x="0px" y="0px"
       style={{fill: 'currentColor'}}
       viewBox="0 0 16 16"
@@ -299,7 +295,7 @@ export const SVGRunCount = ({title = undefined, size = 16}: SVGProps) => (
 );
 
 export const SVGLayoutSide = ({title = undefined, size = 16}: SVGProps) => (
-  <div title={title} style={{display: 'inline-block', width: size, height: 0, verticalAlign: 'top'}}>
+  <div title={title} style={{...ICON_STYLE, width: size, height: size}}>
     <svg version="1.1" id="Layer_1" x="0px" y="0px"
       style={{fill: 'currentColor'}}
       viewBox="0 0 16 16"
@@ -318,7 +314,7 @@ export const SVGLayoutSide = ({title = undefined, size = 16}: SVGProps) => (
 );
 
 export const SVGLayoutFull = ({title = undefined, size = 16}: SVGProps) => (
-  <div title={title} style={{display: 'inline-block', width: size, height: 0, verticalAlign: 'top'}}>
+  <div title={title} style={{...ICON_STYLE, width: size, height: size}}>
     <svg version="1.1" id="Layer_1" x="0px" y="0px"
       style={{fill: 'currentColor'}}
       viewBox="0 0 16 16"
@@ -334,7 +330,7 @@ export const SVGLayoutFull = ({title = undefined, size = 16}: SVGProps) => (
 );
 
 export const SVGViewOutput = ({title = undefined, size = 16}: SVGProps) => (
-  <div title={title} style={{display: 'inline-block', width: size, height: 0, verticalAlign: 'top'}}>
+  <div title={title} style={{...ICON_STYLE, width: size, height: size}}>
     <svg version="1.1" id="Layer_1" x="0px" y="0px"
       style={{fill: 'currentColor'}}
       viewBox="0 0 16 16"
@@ -350,7 +346,7 @@ export const SVGViewOutput = ({title = undefined, size = 16}: SVGProps) => (
 );
 
 export const SVGRaster = ({title = undefined, size = 16}: SVGProps) => (
-  <div title={title} style={{display: 'inline-block', width: size, height: 0, verticalAlign: 'top'}}>
+  <div title={title} style={{...ICON_STYLE, width: size, height: size}}>
     <svg version="1.1" id="Layer_1" x="0px" y="0px"
       style={{fill: 'currentColor'}}
       viewBox="0 0 16 16"
@@ -364,7 +360,7 @@ export const SVGRaster = ({title = undefined, size = 16}: SVGProps) => (
 );
 
 export const SVGCompute = ({title = undefined, size = 16}: SVGProps) => (
-  <div title={title} style={{display: 'inline-block', width: size, height: 0, verticalAlign: 'top'}}>
+  <div title={title} style={{...ICON_STYLE, width: size, height: size}}>
     <svg version="1.1" id="Layer_1" x="0px" y="0px"
       style={{fill: 'currentColor'}}
       viewBox="0 0 16 16"
@@ -378,7 +374,7 @@ export const SVGCompute = ({title = undefined, size = 16}: SVGProps) => (
 );
 
 export const SVGCamera = ({title = undefined, size = 16}: SVGProps) => (
-  <div title={title} style={{display: 'inline-block', width: size, height: 0, verticalAlign: 'top'}}>
+  <div title={title} style={{...ICON_STYLE, width: size, height: size}}>
     <svg version="1.1" id="Layer_1" x="0px" y="0px"
       style={{fill: 'currentColor'}}
       viewBox="0 0 16 16"
@@ -389,7 +385,7 @@ export const SVGCamera = ({title = undefined, size = 16}: SVGProps) => (
 );
 
 export const SVGData = ({title = undefined, size = 16}: SVGProps) => (
-  <div title={title} style={{display: 'inline-block', width: size, height: 0, verticalAlign: 'top'}}>
+  <div title={title} style={{...ICON_STYLE, width: size, height: size}}>
     <svg version="1.1" id="Layer_1" x="0px" y="0px"
       style={{fill: 'currentColor'}}
       viewBox="0 0 16 16"
@@ -400,7 +396,7 @@ export const SVGData = ({title = undefined, size = 16}: SVGProps) => (
 );
 
 export const SVGOther = ({title = undefined, size = 16}: SVGProps) => (
-  <div title={title} style={{display: 'inline-block', width: size, height: 0, verticalAlign: 'top'}}>
+  <div title={title} style={{...ICON_STYLE, width: size, height: size}}>
     <svg version="1.1" id="Layer_1" x="0px" y="0px"
       style={{fill: 'currentColor'}}
       viewBox="0 0 16 16"
