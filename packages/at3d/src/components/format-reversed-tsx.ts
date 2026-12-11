@@ -43,7 +43,7 @@ function isVecEqual(a: readonly number[], b: readonly number[], eps = 1e-5): boo
   return true;
 }
 
-function fmtKeyframe(kf: Keyframe<number | readonly number[]>, precision: number): string {
+function fmtKeyframe(kf: Keyframe<number | number[]>, precision: number): string {
   const parts: string[] = [];
   if (kf.time !== undefined) parts.push(`time: ${fmtNum(kf.time, precision)}`);
   parts.push(`value: ${fmtVal(kf.value, precision)}`);
@@ -74,7 +74,7 @@ function fmtAnimateOpen(
   lines.push(`${indent}  tracks={{`);
   for (const [prop, kfs] of trackEntries) {
     lines.push(`${indent}    ${prop}: [`);
-    for (const kf of kfs as Keyframe<number | readonly number[]>[]) {
+    for (const kf of kfs as Keyframe<number | number[]>[]) {
       lines.push(`${indent}      ${fmtKeyframe(kf, precision)},`);
     }
     lines.push(`${indent}    ],`);
