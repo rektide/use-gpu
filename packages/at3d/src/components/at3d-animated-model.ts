@@ -33,6 +33,9 @@ export type {
 export type At3dAnimatedModelLoadedInfo = {
   clips: ReversibleAnimationClip[];
   activeClip: ReversibleAnimationClip | null;
+  activeLowered: LoweredClipAnimateProps | null;
+  activeClipIndex: number;
+  scene: ExtractedAnimatedGlbScene;
   nodeCount: number;
   primitiveCount: number;
 };
@@ -227,11 +230,14 @@ export const At3dAnimatedModel: LC<At3dAnimatedModelProps> = memo(
         onLoaded({
           clips: extracted.clips,
           activeClip,
+          activeLowered,
+          activeClipIndex: activeIndex,
+          scene: extracted,
           nodeCount: extracted.nodeCount,
           primitiveCount: extracted.primitiveCount,
         });
       }
-    }, [extracted, activeClip, onLoaded]);
+    }, [extracted, activeClip, activeLowered, activeIndex, onLoaded]);
 
     const sceneVersion = useVersion(extracted);
 
