@@ -27,12 +27,14 @@ export type At3dSceneProps = {
   models?: Record<AtUri, ResolvedModelAsset>;
   /** Fallback element shown while models load (or when no scene is provided). */
   fallback?: LiveElement;
+  /** Whether to inherit parent `<Node>` / `MatrixContext` transforms (default `true`). */
+  inherit?: boolean;
   /** Invoked whenever the normalized scene IR changes. */
   onNormalized?: (scene: NormalizedScene) => void;
 };
 
 export const At3dScene: LC<At3dSceneProps> = memo((props: At3dSceneProps) => {
-  const { bundle, scene, models, fallback = null, onNormalized } = props;
+  const { bundle, scene, models, fallback = null, inherit = true, onNormalized } = props;
 
   const sceneRecord = scene ?? bundle?.scene;
 
@@ -82,5 +84,5 @@ export const At3dScene: LC<At3dSceneProps> = memo((props: At3dSceneProps) => {
     );
   }
 
-  return use(Scene, { children });
+  return use(Scene, { inherit, children });
 }, 'At3dScene');
