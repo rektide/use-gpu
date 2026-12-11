@@ -6,6 +6,8 @@
   "type": "module",
   "license": "MIT",
   "dependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
     "@use-gpu/core": "^0.21.0",
     "@use-gpu/frame": "^0.21.0",
     "@use-gpu/gltf": "^0.21.0",
