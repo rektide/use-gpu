@@ -122,3 +122,17 @@ A running log of concrete capabilities we want in `use.gpu` discovered while bui
 - **What it enables:**
   - Rendering `plane` primitives (floors, walls, portals, backdrops) with standard backface culling (`side="front"`) and consistent lighting/shadow bias.
 - **Current workaround:** `<At3dPrimitive>` passes `side="both"` for `plane` shapes.
+
+---
+
+## 11. glTF 2.0 `animations[]` & `KHR_animation_pointer` playback bridged to `@use-gpu/frame` `<Animate>`
+
+- **Where:** `packages/gltf/src/types.ts`, `packages/gltf/src/parse.ts`, `packages/gltf/src/gltf-node.ts`, `packages/gltf/src/gltf-material.ts`
+- **Current behavior:** `@use-gpu/gltf` ignores glTF `animations[]` entirely (including `app.at3d.model#gltfData.animations` blobs), even though `@use-gpu/frame`'s `<Animate>` already implements multi-track `tracks` interpolation with `EaseQuat` (quaternion SLERP), `EaseNumber`, `linear`, `hold` (`STEP`), and cubic/bezier easing.
+- **The ask:**
+  - Parse glTF `animations[]` (`samplers` + `channels` targeting node `translation`, `rotation`, `scale`, and `KHR_animation_pointer` targets for material PBR factors & punctual lights).
+  - Lower decoded glTF animation channels directly into canonical `@use-gpu/frame` `<Animate>` wrappers around `<GLTFNode>` and `<GLTFMaterial>` (and conversely support a constrained, reversible Use.GPU `<Animate>` subset that exports cleanly to glTF `animations[]`).
+- **What it enables:**
+  - Playing animated glTF/GLB assets and `app.at3d.model#gltfData.animations` blobs natively in Use.GPU without an external animation runtime.
+  - Authoring canonical Use.GPU animations (e.g. spinning/breathing Triforce pieces, orbiting lights, or transitioning a material from dull black → glossy obsidian → glowing gold) and round-tripping them losslessly through glTF 2.0 `.glb` files.
+- **Current workaround:** Prototype the constrained reversible `<Animate>` ↔ glTF keyframe encoder/decoder inside `@use-gpu/at3d`.
