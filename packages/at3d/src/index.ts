@@ -5,3 +5,4 @@ export * from './scene';
 export * from './source';
 export * from './primitives';
 export * from './components';
+export * from './capture';
