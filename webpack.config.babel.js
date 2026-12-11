@@ -13,6 +13,10 @@ import { dirname } from 'path';
 const __filename = url.fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+const extraAssetDir = process.env.AT3D_ASSET_DIR
+  ? path.resolve(process.env.AT3D_ASSET_DIR)
+  : null;
+
 export default {
   mode: isDevelopment ? 'development' : 'production',
   entry: {
@@ -82,7 +86,9 @@ export default {
   devtool: isDevelopment ? 'eval-source-map' : false,
   devServer: {
     publicPath: '/dist/',
-    contentBase: path.join(__dirname, 'public'),
+    contentBase: extraAssetDir
+      ? [path.join(__dirname, 'public'), extraAssetDir]
+      : path.join(__dirname, 'public'),
     compress: true,
     port: 8777,
     historyApiFallback: true,
