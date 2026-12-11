@@ -7,6 +7,7 @@
   "license": "MIT",
   "private": true,
   "dependencies": {
+    "@use-gpu/at3d": "^0.21.0",
     "@use-gpu/core": "^0.21.0",
     "@use-gpu/layout": "^0.21.0",
     "@use-gpu/live": "^0.21.0",
