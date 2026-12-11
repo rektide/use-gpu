@@ -1,0 +1,181 @@
+{
+  "$type": "app.at3d.scene",
+  "name": "Triforce",
+  "description": "One golden triangle GLB model placed three times via shared modelRef (Power, Wisdom, Courage), surrounded by warm forest lighting.",
+  "objects": [
+    {
+      "name": "Power",
+      "modelRef": "at://did:plc:local/app.at3d.model/triforce-piece",
+      "transform": {
+        "position": [
+          0,
+          0.433013,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "name": "Wisdom",
+      "modelRef": "at://did:plc:local/app.at3d.model/triforce-piece",
+      "transform": {
+        "position": [
+          -0.5,
+          -0.433013,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "name": "Courage",
+      "modelRef": "at://did:plc:local/app.at3d.model/triforce-piece",
+      "transform": {
+        "position": [
+          0.5,
+          -0.433013,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  ],
+  "lights": [
+    {
+      "lightType": "ambient",
+      "color": "#263322",
+      "intensity": 0.35
+    },
+    {
+      "lightType": "directional",
+      "color": "#fff2c2",
+      "intensity": 1.8,
+      "transform": {
+        "position": [
+          4,
+          7,
+          5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "lightType": "point",
+      "color": "#ffcf56",
+      "intensity": 28,
+      "transform": {
+        "position": [
+          0,
+          0.3,
+          2.2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "lightType": "point",
+      "color": "#5ec98f",
+      "intensity": 12,
+      "transform": {
+        "position": [
+          -3.2,
+          -0.8,
+          -1.8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  ],
+  "bounds": {
+    "min": [
+      -1,
+      -0.8660254037844386,
+      -0.2
+    ],
+    "max": [
+      1,
+      0.8660254037844386,
+      0.2
+    ]
+  },
+  "spawnPoint": {
+    "position": [
+      0,
+      0.15,
+      4.4
+    ],
+    "rotation": [
+      0,
+      0,
+      0
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ]
+  },
+  "tags": [
+    "triforce",
+    "shared-model",
+    "fixture",
+    "usegpu"
+  ],
+  "license": "cc0",
+  "createdAt": "2026-12-11T05:00:00Z",
+  "updatedAt": "2026-12-11T05:00:00Z"
+}

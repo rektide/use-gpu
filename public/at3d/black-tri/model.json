@@ -1,0 +1,35 @@
+{
+  "$type": "app.at3d.model",
+  "name": "Black Triangle",
+  "description": "Thin obsidian triangle prism built via @use-gpu/at3d + glTF-Transform.",
+  "format": "gltf",
+  "data": {
+    "$type": "app.at3d.model#gltfData",
+    "model": {
+      "$type": "blob",
+      "ref": {
+        "$link": "blob-7e7e6bafd2e8f6dba14fc861b6e770b82e4da9a7c4e8826e52937eed593cb90a"
+      },
+      "mimeType": "model/gltf-binary",
+      "size": 1860
+    }
+  },
+  "metadata": {
+    "vertexCount": 24,
+    "triangleCount": 8,
+    "polyCount": 8,
+    "materialCount": 1,
+    "boundingBox": {
+      "x": 1.5,
+      "y": 1.299038052558899,
+      "z": 0.14000000059604645
+    }
+  },
+  "license": "cc0",
+  "tags": [
+    "triangle",
+    "obsidian"
+  ],
+  "createdAt": "2026-12-11T05:00:00Z",
+  "updatedAt": "2026-12-11T05:00:00Z"
+}
