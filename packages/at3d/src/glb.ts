@@ -114,13 +114,13 @@ const DEGENERATE_AREA2_SQ_EPS = 1e-18;
 const MAX_UINT16_GLTF_INDEX = 65534;
 
 type NormalizedPrimitiveGeometry = {
-  positions: Float32Array;
-  normals?: Float32Array;
-  tangents?: Float32Array;
-  uvs?: Float32Array;
-  colors?: Float32Array;
+  positions: Float32Array<ArrayBuffer>;
+  normals?: Float32Array<ArrayBuffer>;
+  tangents?: Float32Array<ArrayBuffer>;
+  uvs?: Float32Array<ArrayBuffer>;
+  colors?: Float32Array<ArrayBuffer>;
   colorComponents?: 3 | 4;
-  indices?: Uint16Array | Uint32Array;
+  indices?: Uint16Array<ArrayBuffer> | Uint32Array<ArrayBuffer>;
 };
 
 function resolvePositionLayout(prim: CapturedPrimitive): { stride: 3 | 4; vertexCount: number } {
@@ -199,7 +199,7 @@ function resolvePositionLayout(prim: CapturedPrimitive): { stride: 3 | 4; vertex
   return { stride: 3, vertexCount: vc3 };
 }
 
-function extractVec3(src: Float32Array, vertexCount: number, stride: 3 | 4): Float32Array {
+function extractVec3(src: Float32Array, vertexCount: number, stride: 3 | 4): Float32Array<ArrayBuffer> {
   if (stride === 3) {
     return new Float32Array(src);
   }
@@ -218,7 +218,7 @@ function extractNormalizedNormals(
   src: Float32Array,
   vertexCount: number,
   explicitStride?: 3 | 4,
-): Float32Array {
+): Float32Array<ArrayBuffer> {
   const stride = explicitStride ?? inferStride(src.length, vertexCount, [3, 4] as const, 'normals');
   const out = new Float32Array(vertexCount * 3);
   for (let i = 0; i < vertexCount; i++) {
@@ -238,7 +238,7 @@ function extractNormalizedNormals(
   return out;
 }
 
-function extractNormalizedTangents(src: Float32Array, vertexCount: number): Float32Array {
+function extractNormalizedTangents(src: Float32Array, vertexCount: number): Float32Array<ArrayBuffer> {
   if (src.length !== vertexCount * 4) {
     throw new RangeError(
       `tangents length (${src.length}) must equal vertexCount * 4 (${vertexCount * 4})`,
@@ -267,7 +267,7 @@ function extractVec2(
   src: Float32Array,
   vertexCount: number,
   explicitStride?: 2 | 4,
-): Float32Array {
+): Float32Array<ArrayBuffer> {
   const stride = explicitStride ?? inferStride(src.length, vertexCount, [2, 4] as const, 'uvs');
   if (stride === 2) {
     return new Float32Array(src);
@@ -286,7 +286,7 @@ function extractColors(
   src: Float32Array,
   vertexCount: number,
   explicitStride?: 3 | 4,
-): { data: Float32Array; components: 3 | 4 } {
+): { data: Float32Array<ArrayBuffer>; components: 3 | 4 } {
   const stride = explicitStride ?? inferStride(src.length, vertexCount, [3, 4] as const, 'colors');
   return { data: new Float32Array(src), components: stride };
 }
@@ -355,7 +355,7 @@ function isDegenerateTriangle(
   return cx * cx + cy * cy + cz * cz <= DEGENERATE_AREA2_SQ_EPS;
 }
 
-function packIndices(raw: number[], maxVertexIndex: number): Uint16Array | Uint32Array {
+function packIndices(raw: number[], maxVertexIndex: number): Uint16Array<ArrayBuffer> | Uint32Array<ArrayBuffer> {
   return maxVertexIndex <= MAX_UINT16_GLTF_INDEX ? new Uint16Array(raw) : new Uint32Array(raw);
 }
 
@@ -363,7 +363,7 @@ function compactAttribute(
   src: Float32Array,
   components: number,
   remapOrder: number[],
-): Float32Array {
+): Float32Array<ArrayBuffer> {
   const out = new Float32Array(remapOrder.length * components);
   for (let newIdx = 0; newIdx < remapOrder.length; newIdx++) {
     const oldOffset = remapOrder[newIdx] * components;
