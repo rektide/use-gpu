@@ -57,6 +57,7 @@ import { RTTCFDComputePage } from './pages/rtt/cfd-compute';
 import { RTTCFDTexturePage } from './pages/rtt/cfd-texture';
 import { RTTScreenshotPage } from './pages/rtt/screenshot';
 import { SceneAt3dPage } from './pages/scene/at3d';
+import { SceneAt3dBakePage } from './pages/scene/at3d-bake';
 import { SceneBasicPage } from './pages/scene/basic';
 import { SceneDeferredPage } from './pages/scene/deferred';
 import { ShaderDrostePage } from './pages/shader/droste';
@@ -95,6 +96,7 @@ export const makePages = () => [
   {path: "/map/webmercator",             title: "Map - WebMercator",                 element: <MapWebMercatorPage />},
   {path: "/map/quadtree",                title: "Map - QuadTree",                    element: <MapQuadTreePage />},
   {path: "/scene/at3d",                  title: "Scene - AT3D",                      element: <SceneAt3dPage />},
+  {path: "/scene/at3d-bake",             title: "Scene - AT3D GPU Bake",             element: <SceneAt3dBakePage />},
   {path: "/scene/basic",                 title: "Scene - Basic",                     element: <SceneBasicPage />},
   {path: "/scene/instances",             title: "Scene - Instances",                 element: <SceneInstancesPage />},
   {path: "/scene/shadow",                title: "Scene - Shadow",                    element: <SceneShadowPage />},
