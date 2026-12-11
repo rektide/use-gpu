@@ -26,12 +26,12 @@ import { Cursor, OrbitControls } from '@use-gpu/interact';
 import {
   At3dAnimatedModel,
   At3dScene,
+  formatReversedUseGpuTsx,
 } from '@use-gpu/at3d';
 
 import { InfoBox } from '../../ui/info-box';
 import {
   At3dViewerControls,
-  At3dViewerInspectTarget,
   At3dViewerStatus,
   At3dViewerUrlParams,
 } from '../../ui/at3d-viewer-controls';
@@ -359,7 +359,7 @@ export const SceneAt3dViewerPage: LC = () => {
   const [speed, setSpeed] = useState(initial.speed);
   const [orbitLight, setOrbitLight] = useState(initial.orbitLight);
   const [showReversedTsx, setShowReversedTsx] = useState(false);
-  const [inspectTarget, setInspectTarget] = useState<At3dViewerInspectTarget | null>(null);
+  const [reversedTsx, setReversedTsx] = useState<string | null>(null);
   const [status, setStatus] = useState<At3dViewerStatus | null>(() => {
     if (initial.source.kind === 'glb-url') {
       return { kind: 'loading', label: initial.source.label };
@@ -391,7 +391,7 @@ export const SceneAt3dViewerPage: LC = () => {
 
   const handleLoadUrls = useCallback((next: At3dViewerUrlParams) => {
     setError(null);
-    setInspectTarget(null);
+    setReversedTsx(null);
     setClipIndex(0);
     setClipNameOverride(undefined);
     setUrlParams(next);
@@ -417,7 +417,7 @@ export const SceneAt3dViewerPage: LC = () => {
 
   const handleLocalFiles = useCallback((files: File[]) => {
     setError(null);
-    setInspectTarget(null);
+    setReversedTsx(null);
     setClipIndex(0);
     setClipNameOverride(undefined);
     setStatus({
@@ -438,7 +438,7 @@ export const SceneAt3dViewerPage: LC = () => {
   const handleClearAsset = useCallback(() => {
     setError(null);
     setStatus(null);
-    setInspectTarget(null);
+    setReversedTsx(null);
     setShowReversedTsx(false);
     setSource({ kind: 'empty' });
     const cleared = { glbUrl: '', sceneUrl: '', modelUrl: '' };
@@ -487,7 +487,9 @@ export const SceneAt3dViewerPage: LC = () => {
   const handleAnimatedLoaded = useCallback(
     (info: At3dAnimatedModelLoadedInfo) => {
       setError(null);
-      setInspectTarget({ scene: info.scene, clipIndex: info.activeClipIndex });
+      setReversedTsx(
+        formatReversedUseGpuTsx(info.scene, { clipIndex: info.activeClipIndex }),
+      );
       setStatus({
         kind: 'glb',
         label: activeGlbLabel || info.scene.name,
@@ -506,7 +508,7 @@ export const SceneAt3dViewerPage: LC = () => {
 
   const handleAnimatedError = useCallback((err: Error) => {
     setStatus(null);
-    setInspectTarget(null);
+    setReversedTsx(null);
     setError(err.message);
   }, []);
 
@@ -533,7 +535,7 @@ export const SceneAt3dViewerPage: LC = () => {
         speed={speed}
         orbitLight={orbitLight}
         showReversedTsx={showReversedTsx}
-        inspectTarget={inspectTarget}
+        reversedTsx={reversedTsx}
         status={status}
         error={displayError}
         onLoadUrls={handleLoadUrls}

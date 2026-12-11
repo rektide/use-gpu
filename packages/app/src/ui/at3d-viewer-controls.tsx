@@ -1,15 +1,5 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { HTML } from '@use-gpu/react';
-import type { ExtractedAnimatedGlbScene } from '@use-gpu/at3d';
-
-const LazyReversedJsxDrawer = lazy(
-  () => import(/* webpackChunkName: "at3d-jsx-inspector" */ './at3d-reversed-jsx-drawer'),
-);
-
-export type At3dViewerInspectTarget = {
-  scene: ExtractedAnimatedGlbScene;
-  clipIndex: number;
-};
 
 export type At3dViewerUrlParams = {
   glbUrl: string;
@@ -52,7 +42,7 @@ export type At3dViewerControlsProps = {
   speed: number;
   orbitLight: boolean;
   showReversedTsx: boolean;
-  inspectTarget: At3dViewerInspectTarget | null;
+  reversedTsx: string | null;
   status: At3dViewerStatus | null;
   error: string | null;
   onLoadUrls: (params: At3dViewerUrlParams) => void;
@@ -120,7 +110,7 @@ const ViewerPanelBody = (props: At3dViewerControlsProps) => {
     speed,
     orbitLight,
     showReversedTsx,
-    inspectTarget,
+    reversedTsx,
     status,
     error,
     onLoadUrls,
@@ -140,6 +130,7 @@ const ViewerPanelBody = (props: At3dViewerControlsProps) => {
     Boolean(urlParams.glbUrl || urlParams.sceneUrl || urlParams.modelUrl),
   );
   const [dragActive, setDragActive] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     setGlbInput(urlParams.glbUrl);
@@ -190,6 +181,14 @@ const ViewerPanelBody = (props: At3dViewerControlsProps) => {
       glbUrl: glbInput.trim(),
       sceneUrl: sceneInput.trim(),
       modelUrl: modelInput.trim(),
+    });
+  };
+
+  const handleCopyTsx = () => {
+    if (!reversedTsx || !navigator.clipboard) return;
+    navigator.clipboard.writeText(reversedTsx).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
     });
   };
 
@@ -437,7 +436,7 @@ const ViewerPanelBody = (props: At3dViewerControlsProps) => {
           Orbiting golden light
         </label>
 
-        {inspectTarget && (
+        {reversedTsx && (
           <button
             type="button"
             onClick={onToggleReversedTsx}
@@ -532,28 +531,48 @@ const ViewerPanelBody = (props: At3dViewerControlsProps) => {
         )}
       </div>
 
-      {/* Dynamically loaded Reversed Use.GPU JSX code inspector */}
-      {showReversedTsx && inspectTarget && (
-        <Suspense
-          fallback={
-            <div
-              style={{
-                marginTop: 10,
-                paddingTop: 8,
-                borderTop: '1px solid rgba(255,255,255,0.14)',
-                color: '#94a3b8',
-                fontSize: 11,
-              }}
-            >
-              Loading Use.GPU JSX inspector…
-            </div>
-          }
+      {/* Reversed Use.GPU JSX code inspector */}
+      {showReversedTsx && reversedTsx && (
+        <div
+          style={{
+            marginTop: 10,
+            paddingTop: 8,
+            borderTop: '1px solid rgba(255,255,255,0.14)',
+          }}
         >
-          <LazyReversedJsxDrawer
-            scene={inspectTarget.scene}
-            clipIndex={inspectTarget.clipIndex}
-          />
-        </Suspense>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: 6,
+            }}
+          >
+            <span style={{ color: '#5eead4', fontSize: 11, fontWeight: 600 }}>
+              Reversed Use.GPU Live Tree (&lt;Animate&gt; + &lt;Node&gt; + &lt;PBRMaterial&gt;)
+            </span>
+            <button type="button" onClick={handleCopyTsx} style={BTN_STYLE}>
+              {copied ? 'Copied!' : 'Copy'}
+            </button>
+          </div>
+          <pre
+            style={{
+              margin: 0,
+              padding: 8,
+              maxHeight: 320,
+              overflow: 'auto',
+              background: 'rgba(2, 6, 23, 0.9)',
+              border: '1px solid rgba(255,255,255,0.12)',
+              borderRadius: 4,
+              fontSize: 10.5,
+              lineHeight: 1.4,
+              color: '#e2e8f0',
+              whiteSpace: 'pre',
+            }}
+          >
+            {reversedTsx}
+          </pre>
+        </div>
       )}
     </div>
   );
@@ -564,7 +583,7 @@ export const At3dViewerControls = (props: At3dViewerControlsProps) => {
   if (!target) return null;
 
   const panelStyle =
-    props.showReversedTsx && props.inspectTarget ? WIDE_PANEL_STYLE : PANEL_STYLE;
+    props.showReversedTsx && props.reversedTsx ? WIDE_PANEL_STYLE : PANEL_STYLE;
 
   return (
     <HTML container={target} style={panelStyle}>
