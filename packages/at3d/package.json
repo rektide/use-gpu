@@ -1,0 +1,37 @@
+{
+  "name": "@use-gpu/at3d",
+  "version": "0.21.0",
+  "main": "src/index.ts",
+  "author": "Steven Wittens <steven@acko.net>",
+  "type": "module",
+  "license": "MIT",
+  "dependencies": {
+    "@use-gpu/core": "^0.21.0",
+    "@use-gpu/frame": "^0.21.0",
+    "@use-gpu/gltf": "^0.21.0",
+    "@use-gpu/live": "^0.21.0",
+    "@use-gpu/math": "^0.21.0",
+    "@use-gpu/parse": "^0.21.0",
+    "@use-gpu/scene": "^0.21.0",
+    "@use-gpu/shader": "^0.21.0",
+    "@use-gpu/state": "^0.21.0",
+    "@use-gpu/workbench": "^0.21.0"
+  },
+  "scripts": {
+    "build": "NPM_PACKAGE=at3d ../../scripts/build-mjs-cjs.sh",
+    "test": "vitest --watch",
+    "lint": "eslint src",
+    "coverage": "vitest --coverage",
+    "types": "tsc --noEmit",
+    "types:watch": "yarn run types -- --watch"
+  },
+  "keywords": [
+    "use-gpu",
+    "use-gpu-components",
+    "atproto",
+    "at3d",
+    "gltf",
+    "glb"
+  ],
+  "sideEffects": false
+}

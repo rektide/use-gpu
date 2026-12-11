@@ -27,6 +27,7 @@
     { "path": "./packages/scene" },
     { "path": "./packages/webgpu" },
     { "path": "./packages/gltf" },
+    { "path": "./packages/at3d" },
     { "path": "./packages/map" },
     { "path": "./packages/layout" },
     { "path": "./packages/plot" },
