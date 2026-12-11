@@ -66,3 +66,59 @@ A running log of concrete capabilities we want in `use.gpu` discovered while bui
 - **The ask:** Break the circular project reference and deduplicate the workspace entry.
 - **What it enables:**
   - Single-command incremental `tsc -b` typechecking across the entire monorepo (including new packages like `@use-gpu/at3d`) without needing custom per-package build orchestration scripts.
+
+---
+
+## 6. Pure-CPU subpath exports in `@use-gpu/workbench` (decoupled from `@use-gpu/glyph` WASM)
+
+- **Where:** `packages/workbench/package.json`, `packages/workbench/src/index.ts`, `packages/glyph/src/api.ts`
+- **Current behavior:** Importing pure CPU geometry helpers (`makeBoxGeometry`, `makeSphereGeometry`, `makePlaneGeometry`) from `@use-gpu/workbench`'s root barrel eagerly imports `@use-gpu/glyph` (which expects compiled Rust WASM `../pkg/use_gpu_text.js`) and `.wgsl` shader modules.
+- **The ask:** Expose pure-CPU subpath exports (e.g. `@use-gpu/workbench/geometry`) or lazy-load `@use-gpu/glyph`'s WASM module.
+- **What it enables:**
+  - Running fast Node/Vitest unit tests on geometry/scene packages without building Rust WASM or mocking shaders.
+  - Smaller browser bundles via tree-shaking when apps only need geometry constructors or non-text workbench pieces.
+- **Current workaround:** Direct subpath/relative imports or self-contained geometry builders in tests.
+
+---
+
+## 7. Accept `ArrayBufferView` (`Uint8Array`) in `@use-gpu/gltf` `<GLTFData>`
+
+- **Where:** `packages/gltf/src/gltf-data.ts` (`data instanceof ArrayBuffer` check)
+- **Current behavior:** Passing a `Uint8Array` (including subviews from `@gltf-transform/core`, `WebIO.writeBinary`, or `fetch`/PDS blob streams) silently misses the `ArrayBuffer` branch and falls through to `{ json: data }`.
+- **The ask:** Accept `ArrayBuffer | ArrayBufferView` in `GLTFDataProps.data` and slice with `byteOffset` / `byteLength` internally.
+- **What it enables:**
+  - Zero-copy ingestion of `Uint8Array` `.glb` blobs returned by `@gltf-transform/core`, Web Streams, IndexedDB/OPFS caches, and ATProto PDS `getBlob` responses.
+- **Current workaround:** `toArrayBuffer(bytes)` helper in [packages/at3d/src/source.ts](../packages/at3d/src/source.ts) copies/slices to an exact-length `ArrayBuffer` before passing to `<GLTFData>`.
+
+---
+
+## 8. Honor glTF `alphaMode` and `alphaCutoff` in `@use-gpu/gltf`
+
+- **Where:** `packages/gltf/src/gltf-material.ts`
+- **Current behavior:** `alphaMode` and `alphaCutoff` handling is currently commented out, causing `BLEND` (transparent) and `MASK` (alpha-tested) glTF materials to render opaque.
+- **The ask:** Wire `alphaMode` (`OPAQUE` / `MASK` / `BLEND`) and `alphaCutoff` into `<PBRMaterial>` / `<FaceLayer>` pipeline options (`mode: 'transparent'`, `alphaToDiscard`, `blend`).
+- **What it enables:**
+  - Faithful rendering of glass, foliage, decals, and translucent sculptures imported from `app.at3d.model` `.glb` blobs or exported from Use.GPU scenes with translucent primitives.
+- **Current workaround:** Inline `<At3dPrimitive>` handles `opacity < 1` via `mode="transparent" blend="alpha" depthWrite={false}`; glTF transparency awaits upstream support.
+
+---
+
+## 9. Guard `<SpotLight>` `feather = 0` division by zero
+
+- **Where:** `packages/workbench/src/light/spot-light.ts` (`featherRamp = 1 / (cosFeather - cosFov)`)
+- **Current behavior:** With default `feather = 0`, `cosFeather === cosFov`, producing `Infinity` in `featherRamp`.
+- **The ask:** Clamp or guard `cosFeather - cosFov` against zero (e.g. small epsilon or hard-edge branch when `feather <= 0`).
+- **What it enables:**
+  - Predictable sharp-edged spotlights without downstream callers needing to know about an internal NaN/`Infinity` edge case.
+- **Current workaround:** `<At3dLight>` supplies a small positive `feather` when mapping `app.at3d.scene` spot lights.
+
+---
+
+## 10. Consistent front-face winding vs. normal in `makePlaneGeometry`
+
+- **Where:** `packages/workbench/src/primitives/geometry/plane.ts`
+- **Current behavior:** For `axes = 'xy'`, triangles wind clockwise (facing `-Z`) while emitting normal `(0, 0, +1)`, so front-face culling (`side="front"`) hides the lit side of the plane.
+- **The ask:** Align `makePlaneGeometry` triangle winding with the emitted normal direction (CCW outward).
+- **What it enables:**
+  - Rendering `plane` primitives (floors, walls, portals, backdrops) with standard backface culling (`side="front"`) and consistent lighting/shadow bias.
+- **Current workaround:** `<At3dPrimitive>` passes `side="both"` for `plane` shapes.
