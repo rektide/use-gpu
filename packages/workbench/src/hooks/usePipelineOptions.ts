@@ -11,6 +11,7 @@ export type PipelineOptions = {
   side: Side,
   shadow: boolean,
   scissor: any,
+  shadowScissor: boolean,
   depthWrite: boolean,
   depthTest: boolean,
   alphaToCoverage: boolean,
@@ -36,6 +37,7 @@ export const usePipelineOptions = (
   const {
     shadow = null,
     scissor = null,
+    shadowScissor = false,
     mode = 'opaque',
     topology = 'triangle-list',
     stripIndexFormat = undefined,
@@ -89,10 +91,11 @@ export const usePipelineOptions = (
   const defs = useMemo(() => ({
     HAS_ALPHA_TO_COVERAGE: alphaToCoverage && samples > 1,
     HAS_ALPHA_TO_DISCARD: alphaToDiscard,
+    HAS_SHADOW_SCISSOR: !!scissor && shadowScissor,
     HAS_SCISSOR: !!scissor,
     HAS_SHADOW: !!shadow,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [alphaToCoverage, alphaToDiscard, samples, !!scissor, !!shadow]);
+  }), [alphaToCoverage, alphaToDiscard, samples, !!scissor, !!shadow, shadowScissor]);
 
   return [pipeline, defs];
 };

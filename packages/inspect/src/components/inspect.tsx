@@ -272,9 +272,9 @@ export const Inspect: React.FC<InspectProps> = ({
     ) : null}
     {(close ?? true) ? (
       <InspectToggle onClick={toggleOpen}>
-        <Button style={{width: 58, height: 37}}>{open
-          ? <IconItem height={20} top={-2}><SVGClose size={20} /></IconItem>
-          : <IconItem height={20} top={-4}><SVGInspect size={24} /></IconItem>
+        <Button style={{width: 58, height: 37, paddingTop: 0, paddingBottom: 0}}>{open
+          ? <IconItem height={24}><SVGClose size={24} /></IconItem>
+          : <IconItem height={24}><SVGInspect size={24} /></IconItem>
         }</Button>
       </InspectToggle>
     ) : null}

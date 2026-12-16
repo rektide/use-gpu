@@ -35,7 +35,7 @@ export type RawFacesFlags = {
 }
   & Pick<PickingSource, 'id' | 'lookup'>
   & Pick<FacetSource, 'facet'>
-  & Pick<Partial<PipelineOptions>, 'mode' | 'side' | 'shadow' | 'depthTest' | 'depthWrite' | 'alphaToCoverage' | 'alphaToDiscard' | 'blend'>
+  & Pick<Partial<PipelineOptions>, 'mode' | 'side' | 'shadow' | 'shadowScissor' | 'depthTest' | 'depthWrite' | 'alphaToCoverage' | 'alphaToDiscard' | 'blend'>
 
 export type RawFacesProps = {
   position?: VectorLike,
@@ -81,6 +81,7 @@ export const RawFaces: LiveComponent<RawFacesProps> = memo((props: RawFacesProps
     flat = false,
     shaded = false,
     shadow = shaded,
+    shadowScissor = false,
     count = null,
 
     mode = 'opaque',
@@ -184,6 +185,7 @@ export const RawFaces: LiveComponent<RawFacesProps> = memo((props: RawFacesProps
     topology: 'triangle-list',
     side,
     shadow,
+    shadowScissor,
     scissor,
     alphaToCoverage,
     alphaToDiscard,

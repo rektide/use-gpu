@@ -1,3 +1,7 @@
+0.22.0
+- `@use-gpu/app`: Add frustum debugging example
+- `@use-gpu/workbench`: Add explicit `shadowScissor` flag to layers to scissor shadow casters
+
 0.21.0
 - `@use-gpu/2d-canvas`: New package with a basic Canvas2D renderer
 - `@use-gpu/2d-plot`: New package with a Canvas2D version of `@use-gpu/plot`

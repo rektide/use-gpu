@@ -72,7 +72,7 @@ export const ShadowRender: LiveComponent<ShadowRenderProps> = (props: ShadowRend
       getFragment,
       getDepth,
       getSurface,
-      getScissor: defines?.HAS_SCISSOR ? getScissorColor : null,
+      getScissor: defines?.HAS_SHADOW_SCISSOR ? getScissorColor : null,
     };
     const v = bindBundle(vertexShader, links);
     const f = bindBundle(fragmentShader, links);

@@ -32,7 +32,7 @@ export type PointLayerFlags = {
   hollow?: boolean,
   outline?: number,
   shaded?: boolean,
-} & Pick<Partial<PipelineOptions>, 'mode' | 'shadow' | 'depthTest' | 'depthWrite' | 'alphaToCoverage' | 'alphaToDiscard' | 'blend'>;
+} & Pick<Partial<PipelineOptions>, 'mode' | 'shadow' | 'shadowScissor' | 'depthTest' | 'depthWrite' | 'alphaToCoverage' | 'alphaToDiscard' | 'blend'>;
 
 export type PointLayerProps = {
   position?: VectorLike,

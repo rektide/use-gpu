@@ -6,7 +6,7 @@ import { vec3 } from 'gl-matrix';
 
 import {
   Pass, LinearRGB, LoadingSpinner, GeometryData,
-  AmbientLight, OrbitCamera, Environment,
+  AmbientLight, DirectionalLight, OrbitCamera, Environment,
   PBRMaterial,
 } from '@use-gpu/workbench';
 import {
@@ -22,6 +22,7 @@ import { useUpdateState } from '@use-gpu/state/live';
 import { mat4 } from 'gl-matrix';
 
 import { InfoBox } from '../../ui/info-box';
+import { ScissorControls } from '../../ui/scissor-controls';
 
 // @ts-ignore
 const isDevelopment = process.env.NODE_ENV === 'development';
@@ -42,6 +43,14 @@ const INITIAL_STATE = [
   ),
 ];
 
+const SHADOW_MAP_DIRECTIONAL = {
+  size: [1024, 1024],
+  span: [8, 8],
+  depth: [0, 20],
+  bias: [0, 1/1024, 1/64],
+  blur: 4,
+};
+
 export const SceneScissorPage: LC = () => {
 
   const model = base + 'gltf/Engine/Engine.glb';
@@ -53,24 +62,26 @@ export const SceneScissorPage: LC = () => {
   const [matrices, updateMatrices] = useUpdateState(() => INITIAL_STATE.map(m => mat4.clone(m)));
 
   const mesh = (
-    <Node position={[-2.5, -2, -1.5]}>
-      <PBRMaterial metalness={0.5} roughness={0.2} albedo={[1, 1, 1, .5]}>
-        <Gather
-          children={
-            <GLTFData url={model} fallback={<LoadingSpinner />}>{
-              (gltf: GLTF) => <GLTFGeometry gltf={gltf} />
-            }</GLTFData>
-          }
-          then={(geometries: CPUGeometry[]) => geometries.map(geometry => (
-            <GeometryData {...geometry}>{
-              (mesh: GPUGeometry) => (
-                <Mesh mesh={mesh} side="both" shaded />
-              )
-            }</GeometryData>
-          ))}
-        />
-      </PBRMaterial>
-    </Node>
+    <ScissorControls>{({shadowScissor}) =>
+      <Node position={[-2.5, -2, -1.5]}>
+        <PBRMaterial metalness={0.5} roughness={0.2} albedo={[1, 1, 1, .5]}>
+          <Gather
+            children={
+              <GLTFData url={model} fallback={<LoadingSpinner />}>{
+                (gltf: GLTF) => <GLTFGeometry gltf={gltf} />
+              }</GLTFData>
+            }
+            then={(geometries: CPUGeometry[]) => geometries.map(geometry => (
+              <GeometryData {...geometry}>{
+                (mesh: GPUGeometry) => (
+                  <Mesh mesh={mesh} side="both" shaded shadowScissor={shadowScissor} />
+                )
+              }</GeometryData>
+            ))}
+          />
+        </PBRMaterial>
+      </Node>
+    }</ScissorControls>
   );
 
   const view = (
@@ -80,11 +91,13 @@ export const SceneScissorPage: LC = () => {
 
         <Pass
           lights
+          shadows
           outline={outline}
           picking
         >
-          <AmbientLight intensity={0.1} />
-          <Environment preset="road" gain={2}>
+          <DirectionalLight position={[-5, 10, -7.5, 1]} color={[1, 1, 1, 1]} intensity={1.5} shadowMap={SHADOW_MAP_DIRECTIONAL} />
+
+          <Environment preset="road" gain={0.125}>
 
             <ScissorPlane matrix={matrices[0]} normal={[1, 0, 0]} channel={0}>
               <ScissorPlane matrix={matrices[1]} normal={[1, 0, 0]} channel={1}>

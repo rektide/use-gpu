@@ -207,6 +207,7 @@ export const PointTrait = trait(
 export const ROPTrait = trait(
   {
     alphaToCoverage: optional(parseBoolean),
+    alphaToDiscard:  optional(parseBoolean),
     blend:           optional(parseBlending),
     depthWrite:      optional(parseBoolean),
     depthTest:       optional(parseBoolean),
@@ -243,6 +244,7 @@ export const ShadedTrait = trait(
   {
     shaded: optional(parseBoolean),
     shadow: optional(parseBoolean),
+    shadowScissor: optional(parseBoolean),
   },
 );
 

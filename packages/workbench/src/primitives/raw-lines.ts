@@ -32,7 +32,7 @@ export type RawLinesFlags = {
   sides?: number,
   shaded?: boolean,
   join?: 'tangent' | 'miter' | 'round' | 'bevel',
-} & Pick<Partial<PipelineOptions>, 'mode' | 'shadow' | 'alphaToCoverage' | 'alphaToDiscard' | 'depthTest' | 'depthWrite' | 'blend'>;
+} & Pick<Partial<PipelineOptions>, 'mode' | 'shadow' | 'shadowScissor' | 'alphaToCoverage' | 'alphaToDiscard' | 'depthTest' | 'depthWrite' | 'blend'>;
 
 export type RawLinesProps = {
   position?: VectorLike,
@@ -95,6 +95,7 @@ export const RawLines: LiveComponent<RawLinesProps> = memo((props: RawLinesProps
     count = null,
     shaded = false,
     shadow = false,
+    shadowScissor = false,
 
     sides = 2,
     join,
@@ -186,6 +187,7 @@ export const RawLines: LiveComponent<RawLinesProps> = memo((props: RawLinesProps
     stripIndexFormat: 'uint16',
     side: 'both',
     shadow,
+    shadowScissor,
     scissor,
     alphaToCoverage,
     alphaToDiscard,

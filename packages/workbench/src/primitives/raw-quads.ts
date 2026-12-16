@@ -33,7 +33,7 @@ const POSITIONS: UniformAttribute = { format: 'vec4<f32>', name: 'getPosition' }
 export type RawQuadsFlags = {
   shaded?: boolean,
   join?: 'tangent' | 'miter' | 'round' | 'bevel',
-} & Pick<Partial<PipelineOptions>, 'mode' | 'shadow' | 'depthTest' | 'depthWrite' | 'alphaToCoverage' | 'alphaToDiscard' | 'blend'>;
+} & Pick<Partial<PipelineOptions>, 'mode' | 'shadow' | 'shadowScissor' | 'depthTest' | 'depthWrite' | 'alphaToCoverage' | 'alphaToDiscard' | 'blend'>;
 
 export type RawQuadsProps = {
   position?: VectorLike,
@@ -78,6 +78,7 @@ export const RawQuads: LiveComponent<RawQuadsProps> = memo((props: RawQuadsProps
     count = null,
     shaded = false,
     shadow = false,
+    shadowScissor = false,
   } = props;
 
   const vertexCount = 4;
@@ -160,6 +161,8 @@ export const RawQuads: LiveComponent<RawQuadsProps> = memo((props: RawQuadsProps
     stripIndexFormat: 'uint16',
     side: 'both',
     shadow,
+    shadowScissor,
+    scissor,
     alphaToCoverage,
     alphaToDiscard,
     depthTest,

@@ -36,7 +36,7 @@ export type RawArrowsFlags = {
   flat?: boolean,
   shaded?: boolean,
   detail?: number,
-} & Pick<Partial<PipelineOptions>, 'mode' | 'shadow' | 'alphaToCoverage' | 'alphaToDiscard' | 'depthTest' | 'depthWrite' | 'blend'>;
+} & Pick<Partial<PipelineOptions>, 'mode' | 'shadow' | 'shadowScissor' | 'alphaToCoverage' | 'alphaToDiscard' | 'depthTest' | 'depthWrite' | 'blend'>;
 
 export type RawArrowsProps = {
   anchor?: VectorLike,
@@ -81,6 +81,7 @@ export const RawArrows: LiveComponent<RawArrowsProps> = memo((props: RawArrowsPr
 
     shaded = false,
     shadow = false,
+    shadowScissor = false,
     flat = false,
     detail = 12,
     count = null,
@@ -167,6 +168,7 @@ export const RawArrows: LiveComponent<RawArrowsProps> = memo((props: RawArrowsPr
     topology: 'triangle-list',
     side: 'front',
     shadow,
+    shadowScissor,
     scissor,
     alphaToCoverage,
     alphaToDiscard,
