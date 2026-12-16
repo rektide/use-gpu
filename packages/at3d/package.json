@@ -2,6 +2,10 @@
   "name": "@use-gpu/at3d",
   "version": "0.21.0",
   "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./core": "./src/core.ts"
+  },
   "author": "Steven Wittens <steven@acko.net>",
   "type": "module",
   "license": "MIT",
@@ -17,6 +21,7 @@
     "@use-gpu/scene": "^0.21.0",
     "@use-gpu/shader": "^0.21.0",
     "@use-gpu/state": "^0.21.0",
+    "@use-gpu/wgsl": "^0.21.0",
     "@use-gpu/workbench": "^0.21.0"
   },
   "scripts": {
