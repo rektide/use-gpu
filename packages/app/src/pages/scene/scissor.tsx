@@ -95,9 +95,9 @@ export const SceneScissorPage: LC = () => {
           outline={outline}
           picking
         >
-          <DirectionalLight position={[-5, 10, -7.5, 1]} color={[1, 1, 1, 1]} intensity={1.5} shadowMap={SHADOW_MAP_DIRECTIONAL} />
+          <DirectionalLight position={[-5, 10, -7.5, 1]} color={[1, 1, 1, 1]} intensity={1.75} shadowMap={SHADOW_MAP_DIRECTIONAL} />
 
-          <Environment preset="road" gain={0.125}>
+          <Environment preset="road" gain={0.25}>
 
             <ScissorPlane matrix={matrices[0]} normal={[1, 0, 0]} channel={0}>
               <ScissorPlane matrix={matrices[1]} normal={[1, 0, 0]} channel={1}>
