@@ -95,7 +95,7 @@ export const InspectObject: FC<InspectObjectProps> = (props: InspectObjectProps)
     const expandable = (typeof object[k] === 'object' && object[k]) || code;
     const expanded = expandable && !!state[key];
 
-    const icon = <IconItem height={16} top={2}>{expanded !== false ? <SVGChevronDown /> : <SVGChevronRight />}</IconItem>;
+    const icon = <IconItem height={16}>{expanded !== false ? <SVGChevronDown /> : <SVGChevronRight />}</IconItem>;
     const prefix = expandable ? icon : '';
 
     const onPointerDown = expandable ? (e: any) => {

@@ -30,7 +30,7 @@ export const ToolbarOptions: FC<ToolbarOptionsProps> = (props: ToolbarOptionsPro
         onClick={() => setFullSize(!fullSize)}
         title={fullSize ? "Collapse to sidebar" : "Expand to full size"}
       >
-        <IconItem height={24} top={1}>{
+        <IconItem height={24}>{
           fullSize
           ? <SVGLayoutFull size={24} />
           : <SVGLayoutSide size={24} />
@@ -41,21 +41,21 @@ export const ToolbarOptions: FC<ToolbarOptionsProps> = (props: ToolbarOptionsPro
         onClick={() => setRunCounts(!runCounts)}
         title="Show run counts"
       >
-        <IconItem height={24} top={1}><SVGRunCount size={24} /></IconItem>
+        <IconItem height={24}><SVGRunCount size={24} /></IconItem>
       </SmallButton>
       <SmallButton
         className={builtins ? 'active' : ''}
         onClick={() => setBuiltins(!builtins)}
         title="Show built-in &lt;components&gt;"
       >
-        <IconItem height={24} top={1}><SVGBuiltinElement size={24} /></IconItem>
+        <IconItem height={24}><SVGBuiltinElement size={24} /></IconItem>
       </SmallButton>
       <SmallButton
         className={highlight ? 'active' : ''}
         onClick={() => setHighlight(!highlight)}
         title="Highlight objects in view"
       >
-        <IconItem height={24} top={1}><SVGHighlightElement size={24} /></IconItem>
+        <IconItem height={24}><SVGHighlightElement size={24} /></IconItem>
       </SmallButton>
       { toggleInspect ? (
         <SmallButton
@@ -63,7 +63,7 @@ export const ToolbarOptions: FC<ToolbarOptionsProps> = (props: ToolbarOptionsPro
           onClick={toggleInspect}
           title="Inspect layout"
         >
-          <IconItem height={24} top={1}><SVGPickElement size={24} /></IconItem>
+          <IconItem height={24}><SVGPickElement size={24} /></IconItem>
         </SmallButton>
       ) : null}
 

@@ -16,7 +16,7 @@ export const ToolbarNav: FC<ToolbarNavProps> = (props: ToolbarNavProps) => {
   const back = focusedState ? (
     <ToolbarPaddedRow>
       <InlineButton className="icon-left" onClick={() => focusFiber(null)}>
-        <IconItem top={0}><SVGChevronLeft /></IconItem> Back to root
+        <IconItem><SVGChevronLeft /></IconItem> Back to root
       </InlineButton>
     </ToolbarPaddedRow>
   ) : null;

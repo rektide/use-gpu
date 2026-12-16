@@ -61,44 +61,44 @@ export const FiberLegend: FC = () => {
         <TreeLegendGroup>
 
           <TreeLegendItem>
-            <IconItem gap={-5} top={-2}><SVGYeet /></IconItem>
+            <IconItem gap={-5}><SVGYeet /></IconItem>
             <span>Yeet</span>
           </TreeLegendItem>
 
           <TreeLegendItem>
-            <IconItem gap={-5} top={-2}><SVGQuote /></IconItem>
+            <IconItem gap={-5}><SVGQuote /></IconItem>
             <span>Quote</span>
           </TreeLegendItem>
 
           <TreeLegendItem>
-            <IconItem gap={-5} top={-2}><SVGDashboard /></IconItem>
+            <IconItem gap={-5}><SVGDashboard /></IconItem>
             <span>Layout</span>
           </TreeLegendItem>
 
           <TreeLegendItem>
-            <IconItem gap={-5} top={-2}><SVGAtom /></IconItem>
+            <IconItem gap={-5}><SVGAtom /></IconItem>
             <span>React</span>
           </TreeLegendItem>
         </TreeLegendGroup>
 
         <TreeLegendGroup>
           <TreeLegendItem>
-            <IconItem gap={-5} top={-2}><SVGHighlightElement /></IconItem>
+            <IconItem gap={-5}><SVGHighlightElement /></IconItem>
             <span>Highlight</span>
           </TreeLegendItem>
 
           <TreeLegendItem>
-            <IconItem gap={-5} top={-2}><SVGCompute /></IconItem>
+            <IconItem gap={-5}><SVGCompute /></IconItem>
             <span>Compute</span>
           </TreeLegendItem>
 
           <TreeLegendItem>
-            <IconItem gap={-5} top={-2}><SVGRaster /></IconItem>
+            <IconItem gap={-5}><SVGRaster /></IconItem>
             <span>Raster</span>
           </TreeLegendItem>
 
           <TreeLegendItem>
-            <IconItem gap={-5} top={-2}><SVGViewOutput /></IconItem>
+            <IconItem gap={-5}><SVGViewOutput /></IconItem>
             <span>Output</span>
           </TreeLegendItem>
         </TreeLegendGroup>

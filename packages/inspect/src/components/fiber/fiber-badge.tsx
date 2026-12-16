@@ -7,7 +7,7 @@ import { usePingTracker } from '../../providers/ping-provider';
 import { Muted } from '../layout';
 import { TreeRowLabel } from '../tree/tree-layout';
 import { FiberTag, getFiberTags } from '../fiber/tag';
-import { IconRow, SVGAtom, SVGData, SVGHighlightElement, SVGYeet, SVGQuote, SVGDashboard, SVGViewOutput, SVGRaster, SVGCompute, SVGCamera } from '../svg';
+import { SVGAtom, SVGData, SVGHighlightElement, SVGYeet, SVGQuote, SVGDashboard, SVGViewOutput, SVGRaster, SVGCompute, SVGCamera } from '../svg';
 
 export type FiberBadgeProps = {
   fiber: LiveFiber<any>,
