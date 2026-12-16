@@ -370,7 +370,7 @@ export class KHRAnimationPointer extends Extension {
         delete channelDef.target.node;
         channelDef.target.path = 'pointer' as GLTF.AnimationChannelTargetPath;
         channelDef.target.extensions = {
-          ...(channelDef.target.extensions ?? {}),
+          ...channelDef.target.extensions,
           [KHR_ANIMATION_POINTER]: { pointer },
         };
       }

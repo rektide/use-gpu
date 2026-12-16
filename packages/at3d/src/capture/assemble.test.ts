@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parseBinaryGLTF } from '../../../gltf/src/parse';
 import { buildGlb } from '../glb';
 import { createAt3dBundle, normalizeAt3dScene } from '../scene';
+import { toArrayBuffer } from '../source';
 import { assembleCapturedDraw, BAKE_VEC4_STRIDE, groupCapturedDraws } from './assemble';
 
 function writeShadedSurfaceVertex(
@@ -76,9 +77,7 @@ describe('assembleCapturedDraw', () => {
     const groups = groupCapturedDraws([assembled!]);
     expect(groups).toHaveLength(1);
     const built = await buildGlb(groups[0].meshes, { name: groups[0].name });
-    const parsed = parseBinaryGLTF(
-      built.glb.buffer.slice(built.glb.byteOffset, built.glb.byteOffset + built.glb.byteLength),
-    );
+    const parsed = parseBinaryGLTF(toArrayBuffer(built.glb));
     const json = parsed?.json as {
       materials: Array<{ pbrMetallicRoughness: { metallicFactor: number; roughnessFactor: number } }>;
     };

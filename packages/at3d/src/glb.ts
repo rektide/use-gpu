@@ -443,7 +443,7 @@ function normalizePrimitive(
     // spacer vertices do not pollute bounds or vertex counts.
     const oldToNew = new Int32Array(vertexCount).fill(-1);
     const remapOrder: number[] = [];
-    const remappedIndices = new Array<number>(triIndices.length);
+    const remappedIndices = Array.from<number>({ length: triIndices.length });
 
     for (let i = 0; i < triIndices.length; i++) {
       const oldIdx = triIndices[i];

@@ -22,15 +22,24 @@
     "@use-gpu/shader": "^0.21.0",
     "@use-gpu/state": "^0.21.0",
     "@use-gpu/wgsl": "^0.21.0",
-    "@use-gpu/workbench": "^0.21.0"
+    "@use-gpu/workbench": "^0.21.0",
+    "gl-matrix": "^3.4.4"
   },
   "scripts": {
     "build": "NPM_PACKAGE=at3d ../../scripts/build-mjs-cjs.sh",
-    "test": "vitest --watch",
-    "lint": "eslint src",
-    "coverage": "vitest --coverage",
-    "types": "tsc --noEmit",
-    "types:watch": "yarn run types -- --watch"
+    "check": "concurrently 'pnpm:check:*'",
+    "check:tsrs": "TSRS_FAST=1 tsrs --noEmit",
+    "check:lint": "TSRS_FAST=1 oxlint --type-aware src scripts",
+    "check:fmt": "oxfmt --check src scripts",
+    "fix": "concurrently 'pnpm:fix:*'",
+    "fix:fmt": "oxfmt src scripts",
+    "fix:lint": "oxlint --fix src scripts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "pnpm run check:lint",
+    "coverage": "vitest run --coverage",
+    "types": "pnpm run check:tsrs",
+    "types:watch": "tsrs --noEmit --watch"
   },
   "keywords": [
     "use-gpu",

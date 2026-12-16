@@ -435,6 +435,7 @@ function makeCaptureDrawVariant(
       use(Readback, {
         source: outData,
         shouldDispatch: shouldDispatchReadback,
+        // oxlint-disable-next-line unicorn/no-thenable -- Use.GPU Readback prop name
         then: onReadback,
       }),
     ];

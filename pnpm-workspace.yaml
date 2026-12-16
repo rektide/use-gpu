@@ -1,0 +1,8 @@
+packages:
+  - packages/*
+
+linkWorkspacePackages: true
+shamefullyHoist: true
+allowBuilds:
+  '@swc/core': true
+  esbuild: true

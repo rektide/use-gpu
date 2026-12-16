@@ -318,7 +318,7 @@ export const Sampler: LiveComponent<SamplerProps<unknown & (string | string[])>>
     value = refresh();
   }
 
-  const render = getRenderProp(props);
+  const render = getRenderProp<[any]>(props);
 
   const dataContext = useDataContext();
   const context = !render && children ? useMemo(

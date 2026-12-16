@@ -1,22 +1,23 @@
 {
-  "extends": "../../tsconfig.pkg.json",
-  "references": [
-    { "path": "../math" },
-    { "path": "../state" },
-    { "path": "../core" },
-    { "path": "../live" },
-    { "path": "../parse" },
-    { "path": "../shader" },
-    { "path": "../frame" },
-    { "path": "../workbench" },
-    { "path": "../scene" },
-    { "path": "../gltf" }
-  ],
   "compilerOptions": {
-    "rootDir": "..",
-    "baseUrl": "src",
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["@webgpu/types", "node"],
+    "strict": true,
+    "exactOptionalPropertyTypes": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "sourceMap": true,
     "outDir": "../../build/ts",
-    "tsBuildInfoFile": "./tsconfig.tsbuildinfo"
+    "rootDir": "..",
+    "isolatedModules": true,
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "jsx": "preserve"
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "types.ts"]
+  "include": ["src", "scripts"]
 }
