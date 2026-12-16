@@ -26,7 +26,10 @@
     "file-saver": "^2.0.5"
   },
   "scripts": {
-    "build": "yarn run build:wgsl && yarn run build:pkg",
+    "dev": "vite",
+    "preview": "vite preview",
+    "build:app": "vite build",
+    "build": "pnpm run build:wgsl && pnpm run build:pkg",
     "build:pkg": "NPM_PACKAGE=app ../../scripts/build-mjs-cjs.sh",
     "build:wgsl": "../shader/bin/shader2ts.mjs --noEmit --typeDef src",
     "test": "vitest --watch",

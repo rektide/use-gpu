@@ -123,7 +123,6 @@ export const App: LC = hot(() => {
       {view}
     </UseInspect>
   )
-  // @ts-ignore
-}, module);
+}, import.meta);
 
 App.displayName = 'App';

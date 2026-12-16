@@ -110,17 +110,17 @@
       position: relative;
       top: 3px;
     }
-    
+
     * {
       box-sizing: border-box;
     }
     body {
       font: 14px/20px Lato, sans-serif;
-    }    
+    }
     a, a:hover, a:visited, a:active {
       color: rgba(190, 210, 255, 1);
     }
-    
+
     button.round {
       border-radius: 16px;
       padding: 0 12px;
@@ -134,21 +134,15 @@
     }
     button.round:hover {
       background: #aaa;
-    } 
+    }
     button.round .m-icon {
       vertical-align: middle;
     }
-    
   </style>
   <body>
     <div id="use-gpu">
       <div class="canvas"></div>
     </div>
+    <script type="module" src="/src/index.tsx"></script>
   </body>
-  <script>
-    const s = document.createElement('script');
-    if (location.href.match(/\/demo/)) s.src = "/demo/dist/use.bundle.js";
-    else s.src = "/dist/use.bundle.js";
-    document.body.appendChild(s);
-  </script>
 </html>
