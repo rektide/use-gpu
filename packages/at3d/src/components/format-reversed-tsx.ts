@@ -5,17 +5,17 @@
  * mounted under the hood by `<At3dAnimatedModel>`.
  */
 
-import type { Keyframe } from '@use-gpu/frame';
+import type { Keyframe } from "@use-gpu/frame";
 import type {
   LoweredClipAnimateProps,
   UseGpuAnimateMaterialProps,
   UseGpuAnimateNodeProps,
-} from '../animation';
+} from "../animation";
 import type {
   ExtractedAnimatedGlbScene,
   ExtractedGlbNode,
   ExtractedGlbPrimitive,
-} from './animated-glb-extract';
+} from "./animated-glb-extract";
 
 export type FormatReversedTsxOptions = {
   /** Clip index to format (defaults to `0` when clips exist, `-1` for static). */
@@ -25,14 +25,14 @@ export type FormatReversedTsxOptions = {
 };
 
 function fmtNum(n: number, precision: number): string {
-  if (Object.is(n, -0) || Math.abs(n) < 1e-9) return '0';
+  if (Object.is(n, -0) || Math.abs(n) < 1e-9) return "0";
   const rounded = Number(n.toFixed(precision));
-  return Object.is(rounded, -0) ? '0' : String(rounded);
+  return Object.is(rounded, -0) ? "0" : String(rounded);
 }
 
 function fmtVal(value: number | readonly number[], precision: number): string {
-  if (typeof value === 'number') return fmtNum(value, precision);
-  return `[${value.map((v) => fmtNum(v, precision)).join(', ')}]`;
+  if (typeof value === "number") return fmtNum(value, precision);
+  return `[${value.map((v) => fmtNum(v, precision)).join(", ")}]`;
 }
 
 function isVecEqual(a: readonly number[], b: readonly number[], eps = 1e-5): boolean {
@@ -48,7 +48,7 @@ function fmtKeyframe(kf: Keyframe<number | number[]>, precision: number): string
   if (kf.time !== undefined) parts.push(`time: ${fmtNum(kf.time, precision)}`);
   parts.push(`value: ${fmtVal(kf.value, precision)}`);
   if (kf.ease !== undefined) parts.push(`ease: '${kf.ease}'`);
-  return `{ ${parts.join(', ')} }`;
+  return `{ ${parts.join(", ")} }`;
 }
 
 function fmtAnimateOpen(
@@ -58,17 +58,17 @@ function fmtAnimateOpen(
 ): string[] {
   const lines: string[] = [];
   const flags: string[] = [];
-  if (anim.loop) flags.push('loop');
-  if (anim.mirror) flags.push('mirror');
+  if (anim.loop) flags.push("loop");
+  if (anim.mirror) flags.push("mirror");
   flags.push(`ease="${anim.ease}"`);
   flags.push(`duration={${fmtNum(anim.duration, precision)}}`);
 
   const typeEntries = Object.entries(anim.types).filter(([, v]) => v != null);
   const trackEntries = Object.entries(anim.tracks).filter(([, kfs]) => kfs && kfs.length > 0);
 
-  lines.push(`${indent}<Animate ${flags.join(' ')}`);
+  lines.push(`${indent}<Animate ${flags.join(" ")}`);
   if (typeEntries.length > 0) {
-    const typesStr = typeEntries.map(([k, v]) => `${k}: '${v}'`).join(', ');
+    const typesStr = typeEntries.map(([k, v]) => `${k}: '${v}'`).join(", ");
     lines.push(`${indent}  types={{ ${typesStr} }}`);
   }
   lines.push(`${indent}  tracks={{`);
@@ -91,8 +91,7 @@ function formatPrimitive(
   precision: number,
 ): string[] {
   const lines: string[] = [];
-  const matAnim =
-    prim.materialName && lowered ? lowered.materials[prim.materialName] : undefined;
+  const matAnim = prim.materialName && lowered ? lowered.materials[prim.materialName] : undefined;
 
   const innerIndent = matAnim ? `${indent}  ` : indent;
   const { material, geometry, hasNormals, materialName } = prim;
@@ -101,7 +100,7 @@ function formatPrimitive(
     lines.push(...fmtAnimateOpen(matAnim, indent, precision));
   }
 
-  const matComment = materialName ? ` // material: ${materialName}` : '';
+  const matComment = materialName ? ` // material: ${materialName}` : "";
   lines.push(`${innerIndent}<PBRMaterial${matComment}`);
   lines.push(`${innerIndent}  albedo={${fmtVal(material.albedo, precision)}}`);
   lines.push(`${innerIndent}  roughness={${fmtNum(material.roughness, precision)}}`);
@@ -111,11 +110,11 @@ function formatPrimitive(
   }
   lines.push(`${innerIndent}>`);
 
-  const attrNames = Object.keys(geometry.attributes).join(', ');
-  const isTransparent = material.alphaMode === 'BLEND' || material.albedo[3] < 1;
-  const side = material.doubleSided || isTransparent ? 'both' : 'front';
+  const attrNames = Object.keys(geometry.attributes).join(", ");
+  const isTransparent = material.alphaMode === "BLEND" || material.albedo[3] < 1;
+  const side = material.doubleSided || isTransparent ? "both" : "front";
   lines.push(
-    `${innerIndent}  <GeometryData count={${geometry.count}} attributes={{ ${attrNames} }} render={(mesh) => <Mesh mesh={mesh} shaded${hasNormals ? '' : ' flat'} side="${side}" />} />`,
+    `${innerIndent}  <GeometryData count={${geometry.count}} attributes={{ ${attrNames} }} render={(mesh) => <Mesh mesh={mesh} shaded${hasNormals ? "" : " flat"} side="${side}" />} />`,
   );
 
   lines.push(`${innerIndent}</PBRMaterial>`);
@@ -152,8 +151,8 @@ function formatNode(
     nodeProps.push(`scale={${fmtVal(node.scale, precision)}}`);
   }
 
-  const nameComment = node.name ? ` {/* node: ${node.name} */}` : '';
-  const propSuffix = nodeProps.length > 0 ? ` ${nodeProps.join(' ')}` : '';
+  const nameComment = node.name ? ` {/* node: ${node.name} */}` : "";
+  const propSuffix = nodeProps.length > 0 ? ` ${nodeProps.join(" ")}` : "";
   lines.push(`${innerIndent}<Node${propSuffix}>${nameComment}`);
 
   for (const prim of node.meshPrimitives) {
@@ -184,7 +183,7 @@ export function formatReversedUseGpuTsx(
   const clipIdx = options.clipIndex ?? 0;
   const lowered =
     clipIdx >= 0 && clipIdx < scene.loweredClips.length
-      ? scene.loweredClips[clipIdx] ?? null
+      ? (scene.loweredClips[clipIdx] ?? null)
       : null;
 
   const lines: string[] = [];
@@ -196,10 +195,10 @@ export function formatReversedUseGpuTsx(
     lines.push(`// Reversed from static GLB scene "${scene.name}" (0 animation clips)`);
   }
 
-  lines.push('<Scene inherit>');
+  lines.push("<Scene inherit>");
   for (const node of scene.nodes) {
-    lines.push(...formatNode(node, lowered, '  ', precision));
+    lines.push(...formatNode(node, lowered, "  ", precision));
   }
-  lines.push('</Scene>');
-  return lines.join('\n');
+  lines.push("</Scene>");
+  return lines.join("\n");
 }

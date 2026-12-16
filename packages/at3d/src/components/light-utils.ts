@@ -5,8 +5,8 @@
  * can run without pulling in WebGPU / WGSL / Rust-WASM modules.
  */
 
-import { radiansToDegrees } from '../scene';
-import type { Vec3 } from '../types';
+import { radiansToDegrees } from "../scene";
+import type { Vec3 } from "../types";
 
 const EPS = 1e-15;
 

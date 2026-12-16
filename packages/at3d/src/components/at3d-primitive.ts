@@ -3,16 +3,16 @@
  * `<Node>` using `<PBRMaterial>`, `<GeometryData>`, and `<Mesh shaded />`.
  */
 
-import type { LC } from '@use-gpu/live';
-import type { GPUGeometry } from '@use-gpu/core';
+import type { LC } from "@use-gpu/live";
+import type { GPUGeometry } from "@use-gpu/core";
 
-import { memo, use, useCallback, useMemo, useOne } from '@use-gpu/live';
-import { parseColorOpacity } from '@use-gpu/parse';
-import { GeometryData, PBRMaterial } from '@use-gpu/workbench';
-import { Mesh, Node } from '@use-gpu/scene';
+import { memo, use, useCallback, useMemo, useOne } from "@use-gpu/live";
+import { parseColorOpacity } from "@use-gpu/parse";
+import { GeometryData, PBRMaterial } from "@use-gpu/workbench";
+import { Mesh, Node } from "@use-gpu/scene";
 
-import { makePrimitiveGeometry } from '../primitives';
-import type { NormalizedPrimitiveEntity } from '../types';
+import { makePrimitiveGeometry } from "../primitives";
+import type { NormalizedPrimitiveEntity } from "../types";
 
 export type At3dPrimitiveProps = {
   entity: NormalizedPrimitiveEntity;
@@ -29,7 +29,7 @@ export const At3dPrimitive: LC<At3dPrimitiveProps> = memo((props: At3dPrimitiveP
   );
 
   const isTransparent = material.opacity < 1;
-  const side = shape === 'plane' || isTransparent ? 'both' : 'front';
+  const side = shape === "plane" || isTransparent ? "both" : "front";
 
   const renderMesh = useCallback(
     (mesh: GPUGeometry) =>
@@ -37,7 +37,7 @@ export const At3dPrimitive: LC<At3dPrimitiveProps> = memo((props: At3dPrimitiveP
         mesh,
         shaded: true,
         side,
-        ...(isTransparent ? { mode: 'transparent', blend: 'alpha', depthWrite: false } : {}),
+        ...(isTransparent ? { mode: "transparent", blend: "alpha", depthWrite: false } : {}),
       }),
     [side, isTransparent],
   );
@@ -56,4 +56,4 @@ export const At3dPrimitive: LC<At3dPrimitiveProps> = memo((props: At3dPrimitiveP
       }),
     }),
   });
-}, 'At3dPrimitive');
+}, "At3dPrimitive");

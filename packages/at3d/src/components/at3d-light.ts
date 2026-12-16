@@ -4,25 +4,21 @@
  * `DomeLight`).
  */
 
-import type { LC } from '@use-gpu/live';
+import type { LC } from "@use-gpu/live";
 
-import { memo, use } from '@use-gpu/live';
+import { memo, use } from "@use-gpu/live";
 import {
   AmbientLight,
   DirectionalLight,
   DomeLight,
   PointLight,
   SpotLight,
-} from '@use-gpu/workbench';
+} from "@use-gpu/workbench";
 
-import type { NormalizedLightEntity } from '../types';
-import {
-  eulerRadToLightDirection,
-  hasNonZeroVec3,
-  radiansToFovDeg,
-} from './light-utils';
+import type { NormalizedLightEntity } from "../types";
+import { eulerRadToLightDirection, hasNonZeroVec3, radiansToFovDeg } from "./light-utils";
 
-export { eulerRadToLightDirection, radiansToFovDeg } from './light-utils';
+export { eulerRadToLightDirection, radiansToFovDeg } from "./light-utils";
 
 export type At3dLightProps = {
   light: NormalizedLightEntity;
@@ -34,20 +30,20 @@ export const At3dLight: LC<At3dLightProps> = memo((props: At3dLightProps) => {
   const { position, rotationRad } = transform;
 
   switch (lightType) {
-    case 'ambient':
+    case "ambient":
       return use(AmbientLight, {
         color,
         intensity,
       });
 
-    case 'point':
+    case "point":
       return use(PointLight, {
         position,
         color,
         intensity,
       });
 
-    case 'directional': {
+    case "directional": {
       const hasRotation = hasNonZeroVec3(rotationRad);
       const hasPosition = hasNonZeroVec3(position);
       const direction = hasRotation
@@ -64,7 +60,7 @@ export const At3dLight: LC<At3dLightProps> = memo((props: At3dLightProps) => {
       });
     }
 
-    case 'spot': {
+    case "spot": {
       const direction = eulerRadToLightDirection(rotationRad);
       const fov = radiansToFovDeg(angle);
       const feather = Math.min(5, fov / 4);
@@ -78,7 +74,7 @@ export const At3dLight: LC<At3dLightProps> = memo((props: At3dLightProps) => {
       });
     }
 
-    case 'hemisphere': {
+    case "hemisphere": {
       const direction = hasNonZeroVec3(rotationRad)
         ? eulerRadToLightDirection(rotationRad)
         : ([0, -1, 0] as [number, number, number]);
@@ -91,4 +87,4 @@ export const At3dLight: LC<At3dLightProps> = memo((props: At3dLightProps) => {
       });
     }
   }
-}, 'At3dLight');
+}, "At3dLight");

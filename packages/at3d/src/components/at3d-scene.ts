@@ -4,19 +4,19 @@
  * primitives, and glTF/GLB models.
  */
 
-import type { LC, LiveElement } from '@use-gpu/live';
+import type { LC, LiveElement } from "@use-gpu/live";
 
-import { keyed, memo, use, useMemo } from '@use-gpu/live';
-import { Node, Scene } from '@use-gpu/scene';
+import { keyed, memo, use, useMemo } from "@use-gpu/live";
+import { Node, Scene } from "@use-gpu/scene";
 
-import { normalizeAt3dScene } from '../scene';
-import { resolveBundleModel } from '../source';
-import type { ResolvedModelAsset } from '../source';
-import type { At3dBundle, At3dSceneRecord, AtUri, NormalizedScene } from '../types';
+import { normalizeAt3dScene } from "../scene";
+import { resolveBundleModel } from "../source";
+import type { ResolvedModelAsset } from "../source";
+import type { At3dBundle, At3dSceneRecord, AtUri, NormalizedScene } from "../types";
 
-import { At3dLight } from './at3d-light';
-import { At3dModel } from './at3d-model';
-import { At3dPrimitive } from './at3d-primitive';
+import { At3dLight } from "./at3d-light";
+import { At3dModel } from "./at3d-model";
+import { At3dPrimitive } from "./at3d-primitive";
 
 export type At3dSceneProps = {
   /** Self-contained in-memory `At3dBundle` (provides both scene and model blobs). */
@@ -60,7 +60,7 @@ export const At3dScene: LC<At3dSceneProps> = memo((props: At3dSceneProps) => {
   for (const entity of normalized.entities) {
     if (!entity.visible) continue;
 
-    if (entity.kind === 'primitive') {
+    if (entity.kind === "primitive") {
       children.push(keyed(At3dPrimitive, entity.id, { entity }));
       continue;
     }
@@ -85,4 +85,4 @@ export const At3dScene: LC<At3dSceneProps> = memo((props: At3dSceneProps) => {
   }
 
   return use(Scene, { inherit, children });
-}, 'At3dScene');
+}, "At3dScene");

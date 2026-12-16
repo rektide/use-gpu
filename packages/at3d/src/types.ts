@@ -18,7 +18,7 @@ export type Vec2 = [number, number];
 
 /** AT Protocol blob reference (DAG-JSON representation). */
 export type AtProtoBlobRef = {
-  $type: 'blob';
+  $type: "blob";
   ref: {
     $link: string;
   };
@@ -34,13 +34,13 @@ export type IsoDatetime = string;
 
 /** Known license values across `app.at3d.scene` and `app.at3d.model`. */
 export type At3dLicense =
-  | 'cc0'
-  | 'cc-by'
-  | 'cc-by-sa'
-  | 'cc-by-nc'
-  | 'cc-by-nc-sa'
-  | 'proprietary'
-  | 'game-specific'
+  | "cc0"
+  | "cc-by"
+  | "cc-by-sa"
+  | "cc-by-nc"
+  | "cc-by-nc-sa"
+  | "proprietary"
+  | "game-specific"
   | (string & {});
 
 // ---------------------------------------------------------------------------
@@ -57,13 +57,13 @@ export type At3dTransform = {
 };
 
 export type At3dPrimitiveShape =
-  | 'box'
-  | 'sphere'
-  | 'cylinder'
-  | 'cone'
-  | 'torus'
-  | 'capsule'
-  | 'plane';
+  | "box"
+  | "sphere"
+  | "cylinder"
+  | "cone"
+  | "torus"
+  | "capsule"
+  | "plane";
 
 export type At3dInlinePrimitive = {
   shape: At3dPrimitiveShape | (string & {});
@@ -77,7 +77,7 @@ export type At3dInlinePrimitive = {
   opacity?: number;
 };
 
-export type At3dObjectPhysics = 'static' | 'dynamic' | 'kinematic' | 'none' | (string & {});
+export type At3dObjectPhysics = "static" | "dynamic" | "kinematic" | "none" | (string & {});
 
 export type At3dSceneObject = {
   name?: string;
@@ -91,7 +91,7 @@ export type At3dSceneObject = {
   visible?: boolean;
 };
 
-export type At3dLightType = 'point' | 'spot' | 'directional' | 'ambient' | 'hemisphere';
+export type At3dLightType = "point" | "spot" | "directional" | "ambient" | "hemisphere";
 
 export type At3dSceneLight = {
   lightType: At3dLightType | (string & {});
@@ -106,7 +106,7 @@ export type At3dSceneLight = {
   angle?: number;
 };
 
-export type At3dSkyboxPreset = 'day' | 'night' | 'sunset' | 'dawn' | 'overcast' | 'space';
+export type At3dSkyboxPreset = "day" | "night" | "sunset" | "dawn" | "overcast" | "space";
 
 export type At3dSkyboxConfig = {
   preset?: At3dSkyboxPreset | (string & {});
@@ -152,7 +152,7 @@ export type At3dSceneBounds = {
 };
 
 export type At3dSceneRecord = {
-  $type?: 'app.at3d.scene';
+  $type?: "app.at3d.scene";
   name: string;
   description?: string;
   objects?: At3dSceneObject[];
@@ -180,43 +180,39 @@ export type At3dVec3Object = {
   z: number;
 };
 
-export type At3dModelFormat = 'gltf' | 'vrm' | 'splat' | 'external';
+export type At3dModelFormat = "gltf" | "vrm" | "splat" | "external";
 
 export type At3dGltfData = {
-  $type?: 'app.at3d.model#gltfData';
+  $type?: "app.at3d.model#gltfData";
   model: AtProtoBlobRef;
   animations?: AtProtoBlobRef;
   textures?: AtProtoBlobRef[];
 };
 
 export type At3dVrmData = {
-  $type?: 'app.at3d.model#vrmData';
+  $type?: "app.at3d.model#vrmData";
   model: AtProtoBlobRef;
-  vrmVersion?: '0.x' | '1.0' | (string & {});
+  vrmVersion?: "0.x" | "1.0" | (string & {});
 };
 
 export type At3dSplatData = {
-  $type?: 'app.at3d.model#splatData';
+  $type?: "app.at3d.model#splatData";
   model: AtProtoBlobRef;
-  splatFormat?: 'ply' | 'splat' | 'spz' | 'ksplat' | (string & {});
+  splatFormat?: "ply" | "splat" | "spz" | "ksplat" | (string & {});
   gaussianCount?: number;
 };
 
 export type At3dExternalData = {
-  $type?: 'app.at3d.model#externalData';
+  $type?: "app.at3d.model#externalData";
   uri: string;
   mimeType?: string;
   sha256?: string;
   fileSize?: number;
 };
 
-export type At3dModelData =
-  | At3dGltfData
-  | At3dVrmData
-  | At3dSplatData
-  | At3dExternalData;
+export type At3dModelData = At3dGltfData | At3dVrmData | At3dSplatData | At3dExternalData;
 
-export type At3dSkeletonType = 'mixamo' | 'vrm' | 'humanoid-generic' | 'custom' | (string & {});
+export type At3dSkeletonType = "mixamo" | "vrm" | "humanoid-generic" | "custom" | (string & {});
 
 export type At3dModelMetadata = {
   polyCount?: number;
@@ -231,7 +227,7 @@ export type At3dModelMetadata = {
 };
 
 export type At3dModelRecord = {
-  $type?: 'app.at3d.model';
+  $type?: "app.at3d.model";
   name: string;
   description?: string;
   format: At3dModelFormat | (string & {});
@@ -248,10 +244,10 @@ export type At3dModelRecord = {
 // app.at3d.avatar
 // ---------------------------------------------------------------------------
 
-export type At3dAvatarFormat = 'parametric' | 'gltf' | 'vrm';
+export type At3dAvatarFormat = "parametric" | "gltf" | "vrm";
 
 export type At3dParametricAppearance = {
-  $type?: 'app.at3d.avatar#parametricAppearance';
+  $type?: "app.at3d.avatar#parametricAppearance";
   system: string;
   skinColor?: number;
   hairColor?: number;
@@ -271,7 +267,7 @@ export type At3dParametricAppearance = {
 };
 
 export type At3dGltfAppearance = {
-  $type?: 'app.at3d.avatar#gltfAppearance';
+  $type?: "app.at3d.avatar#gltfAppearance";
   model: AtProtoBlobRef;
   animations?: AtProtoBlobRef;
   skeleton?: At3dSkeletonType;
@@ -279,9 +275,9 @@ export type At3dGltfAppearance = {
 };
 
 export type At3dVrmAppearance = {
-  $type?: 'app.at3d.avatar#vrmAppearance';
+  $type?: "app.at3d.avatar#vrmAppearance";
   model: AtProtoBlobRef;
-  vrmVersion?: '0.x' | '1.0' | (string & {});
+  vrmVersion?: "0.x" | "1.0" | (string & {});
 };
 
 export type At3dAvatarAppearance =
@@ -290,13 +286,13 @@ export type At3dAvatarAppearance =
   | At3dVrmAppearance;
 
 export type At3dLodVariant = {
-  quality: 'low' | 'medium' | 'high' | (string & {});
+  quality: "low" | "medium" | "high" | (string & {});
   model: AtProtoBlobRef;
   triangleCount?: number;
 };
 
 export type At3dAvatarRecord = {
-  $type?: 'app.at3d.avatar';
+  $type?: "app.at3d.avatar";
   name?: string;
   format: At3dAvatarFormat | (string & {});
   appearance: At3dAvatarAppearance;
@@ -327,7 +323,7 @@ export type NormalizedMaterial = {
 };
 
 export type NormalizedModelEntity = {
-  kind: 'model';
+  kind: "model";
   id: string;
   name?: string;
   modelRef: AtUri;
@@ -337,7 +333,7 @@ export type NormalizedModelEntity = {
 };
 
 export type NormalizedPrimitiveEntity = {
-  kind: 'primitive';
+  kind: "primitive";
   id: string;
   name?: string;
   shape: At3dPrimitiveShape;
@@ -350,7 +346,7 @@ export type NormalizedPrimitiveEntity = {
 export type NormalizedSceneEntity = NormalizedModelEntity | NormalizedPrimitiveEntity;
 
 export type NormalizedLightEntity = {
-  kind: 'light';
+  kind: "light";
   id: string;
   lightType: At3dLightType;
   color: string;
@@ -362,7 +358,7 @@ export type NormalizedLightEntity = {
   angle: number;
 };
 
-export type CompatibilitySeverity = 'info' | 'warning' | 'error';
+export type CompatibilitySeverity = "info" | "warning" | "error";
 
 export type CompatibilityIssue = {
   severity: CompatibilitySeverity;

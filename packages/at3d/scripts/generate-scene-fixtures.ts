@@ -8,14 +8,14 @@
  * Defaults to writing into `/home/rektide/r/scene/{black-tri,tri}`.
  */
 
-import { mkdir, writeFile } from 'node:fs/promises';
-import path from 'node:path';
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
 
-import { encodeAnimatedGlb, makeAxisSpinKeyframes } from '../src/animation';
-import type { ReversibleAnimationClip } from '../src/animation';
-import { buildGlb } from '../src/glb';
-import type { CapturedMaterial, CapturedMesh } from '../src/glb';
-import { createAt3dBundle } from '../src/scene';
+import { encodeAnimatedGlb, makeAxisSpinKeyframes } from "../src/animation";
+import type { ReversibleAnimationClip } from "../src/animation";
+import { buildGlb } from "../src/glb";
+import type { CapturedMaterial, CapturedMesh } from "../src/glb";
+import { createAt3dBundle } from "../src/scene";
 
 type Vec3 = [number, number, number];
 
@@ -125,21 +125,13 @@ function makeFlatBlackTriangleMesh(): CapturedMesh {
   const s = 1.4;
   const h = (Math.sqrt(3) / 2) * s;
   return {
-    name: 'FlatBlackTriangle',
+    name: "FlatBlackTriangle",
     primitives: [
       {
-        positions: new Float32Array([
-          -s / 2, -h / 2, 0,
-           s / 2, -h / 2, 0,
-           0,      h / 2, 0,
-        ]),
-        normals: new Float32Array([
-          0, 0, 1,
-          0, 0, 1,
-          0, 0, 1,
-        ]),
+        positions: new Float32Array([-s / 2, -h / 2, 0, s / 2, -h / 2, 0, 0, h / 2, 0]),
+        normals: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1]),
         material: {
-          name: 'MatteBlack',
+          name: "MatteBlack",
           baseColorFactor: [0, 0, 0, 1],
           metallicFactor: 0,
           roughnessFactor: 1,
@@ -151,20 +143,20 @@ function makeFlatBlackTriangleMesh(): CapturedMesh {
 }
 
 async function generateBlackTri(outRoot: string): Promise<void> {
-  const dir = path.join(outRoot, 'black-tri');
+  const dir = path.join(outRoot, "black-tri");
   await mkdir(dir, { recursive: true });
 
-  const timestamp = '2026-12-11T05:00:00Z';
+  const timestamp = "2026-12-11T05:00:00Z";
 
   // 1. Glossy obsidian beveled triangle (unmistakably black, catches rim light)
   const obsidianBuilt = await buildGlb(
     [
       makeTrianglePrismMesh({
-        name: 'BlackTriangle',
+        name: "BlackTriangle",
         sideLength: 1.5,
         depth: 0.14,
         material: {
-          name: 'Obsidian',
+          name: "Obsidian",
           baseColorFactor: [0.03, 0.03, 0.045, 1],
           metallicFactor: 0.65,
           roughnessFactor: 0.16,
@@ -172,49 +164,49 @@ async function generateBlackTri(outRoot: string): Promise<void> {
       }),
     ],
     {
-      name: 'BlackTriangle',
+      name: "BlackTriangle",
       optimize: { dedup: true, prune: true },
     },
   );
 
   // 2. Literal 1-triangle flat black minimal baseline
   const flatBuilt = await buildGlb([makeFlatBlackTriangleMesh()], {
-    name: 'FlatBlackTriangle',
+    name: "FlatBlackTriangle",
     optimize: { dedup: true, prune: true },
   });
 
   const bundle = await createAt3dBundle({
-    did: 'did:plc:local',
-    sceneRkey: 'black-tri',
-    name: 'The Infamous Black Triangle',
+    did: "did:plc:local",
+    sceneRkey: "black-tri",
+    name: "The Infamous Black Triangle",
     description:
-      'Minimal at3d milestone artifact: one obsidian triangle GLB referenced by an app.at3d.scene with subtle rim lighting.',
+      "Minimal at3d milestone artifact: one obsidian triangle GLB referenced by an app.at3d.scene with subtle rim lighting.",
     timestamp,
-    license: 'cc0',
-    tags: ['black-triangle', 'milestone', 'fixture', 'usegpu'],
+    license: "cc0",
+    tags: ["black-triangle", "milestone", "fixture", "usegpu"],
     models: [
       {
-        rkey: 'black-triangle',
-        name: 'Black Triangle',
-        description: 'Thin obsidian triangle prism built via @use-gpu/at3d + glTF-Transform.',
+        rkey: "black-triangle",
+        name: "Black Triangle",
+        description: "Thin obsidian triangle prism built via @use-gpu/at3d + glTF-Transform.",
         glb: obsidianBuilt.glb,
         metadata: obsidianBuilt.metadata,
-        license: 'cc0',
-        tags: ['triangle', 'obsidian'],
+        license: "cc0",
+        tags: ["triangle", "obsidian"],
         transform: { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
       },
     ],
     lights: [
-      { lightType: 'ambient', color: '#1a2030', intensity: 0.25 },
+      { lightType: "ambient", color: "#1a2030", intensity: 0.25 },
       {
-        lightType: 'directional',
-        color: '#dde8ff',
+        lightType: "directional",
+        color: "#dde8ff",
         intensity: 1.4,
         transform: { position: [3, 4, 3] },
       },
       {
-        lightType: 'point',
-        color: '#ffd280',
+        lightType: "point",
+        color: "#ffd280",
         intensity: 16,
         transform: { position: [-2.2, 1.4, 1.8] },
       },
@@ -228,22 +220,22 @@ async function generateBlackTri(outRoot: string): Promise<void> {
 
   // 3. Animated awakening triangle: dull black -> glossy obsidian -> glowing gold + slow Y-spin
   const awakeningClip: ReversibleAnimationClip = {
-    name: 'Awakening',
+    name: "Awakening",
     loop: true,
     mirror: true,
     nodeTracks: [
       {
-        targetNodeName: 'BlackTriangle',
-        prop: 'quaternion',
-        ease: 'linear',
+        targetNodeName: "BlackTriangle",
+        prop: "quaternion",
+        ease: "linear",
         keyframes: makeAxisSpinKeyframes([0, 1, 0], 6, 1, 4),
       },
     ],
     materialTracks: [
       {
-        targetMaterialName: 'AwakeningSurface',
-        prop: 'albedo',
-        ease: 'cosine',
+        targetMaterialName: "AwakeningSurface",
+        prop: "albedo",
+        ease: "cosine",
         keyframes: [
           { time: 0, value: [0.02, 0.02, 0.02, 1] },
           { time: 3, value: [0.04, 0.045, 0.07, 1] },
@@ -251,9 +243,9 @@ async function generateBlackTri(outRoot: string): Promise<void> {
         ],
       },
       {
-        targetMaterialName: 'AwakeningSurface',
-        prop: 'roughness',
-        ease: 'cosine',
+        targetMaterialName: "AwakeningSurface",
+        prop: "roughness",
+        ease: "cosine",
         keyframes: [
           { time: 0, value: 0.96 },
           { time: 3, value: 0.14 },
@@ -261,9 +253,9 @@ async function generateBlackTri(outRoot: string): Promise<void> {
         ],
       },
       {
-        targetMaterialName: 'AwakeningSurface',
-        prop: 'metalness',
-        ease: 'cosine',
+        targetMaterialName: "AwakeningSurface",
+        prop: "metalness",
+        ease: "cosine",
         keyframes: [
           { time: 0, value: 0.0 },
           { time: 3, value: 0.65 },
@@ -271,9 +263,9 @@ async function generateBlackTri(outRoot: string): Promise<void> {
         ],
       },
       {
-        targetMaterialName: 'AwakeningSurface',
-        prop: 'emissive',
-        ease: 'cosine',
+        targetMaterialName: "AwakeningSurface",
+        prop: "emissive",
+        ease: "cosine",
         keyframes: [
           { time: 0, value: [0, 0, 0] },
           { time: 3, value: [0.01, 0.01, 0.02] },
@@ -286,11 +278,11 @@ async function generateBlackTri(outRoot: string): Promise<void> {
   const awakeningBuilt = await encodeAnimatedGlb(
     [
       makeTrianglePrismMesh({
-        name: 'BlackTriangle',
+        name: "BlackTriangle",
         sideLength: 1.5,
         depth: 0.14,
         material: {
-          name: 'AwakeningSurface',
+          name: "AwakeningSurface",
           baseColorFactor: [0.02, 0.02, 0.02, 1],
           metallicFactor: 0.0,
           roughnessFactor: 0.96,
@@ -299,14 +291,14 @@ async function generateBlackTri(outRoot: string): Promise<void> {
       }),
     ],
     [awakeningClip],
-    { name: 'AwakeningBlackTriangle' },
+    { name: "AwakeningBlackTriangle" },
   );
 
-  await writeFile(path.join(dir, 'triangle.glb'), obsidianBuilt.glb);
-  await writeFile(path.join(dir, 'flat-black-triangle.glb'), flatBuilt.glb);
-  await writeFile(path.join(dir, 'awakening.glb'), awakeningBuilt.glb);
-  await writeFile(path.join(dir, 'model.json'), JSON.stringify(modelRecord, null, 2) + '\n');
-  await writeFile(path.join(dir, 'scene.json'), JSON.stringify(bundle.scene, null, 2) + '\n');
+  await writeFile(path.join(dir, "triangle.glb"), obsidianBuilt.glb);
+  await writeFile(path.join(dir, "flat-black-triangle.glb"), flatBuilt.glb);
+  await writeFile(path.join(dir, "awakening.glb"), awakeningBuilt.glb);
+  await writeFile(path.join(dir, "model.json"), JSON.stringify(modelRecord, null, 2) + "\n");
+  await writeFile(path.join(dir, "scene.json"), JSON.stringify(bundle.scene, null, 2) + "\n");
 
   const readme = `# Black Triangle (\`app.at3d.*\` baseline fixture)
 
@@ -324,7 +316,7 @@ The infamous "black triangle" — our minimal on-disk \`app.at3d.model\` + \`app
 
 Generated deterministically by \`~/src/usegpu-at3d/packages/at3d/scripts/generate-scene-fixtures.ts\`.
 `;
-  await writeFile(path.join(dir, 'README.md'), readme);
+  await writeFile(path.join(dir, "README.md"), readme);
 
   console.log(
     `Generated black-tri: triangle.glb (${obsidianBuilt.glb.byteLength} B), flat-black-triangle.glb (${flatBuilt.glb.byteLength} B), awakening.glb (${awakeningBuilt.glb.byteLength} B)`,
@@ -332,21 +324,21 @@ Generated deterministically by \`~/src/usegpu-at3d/packages/at3d/scripts/generat
 }
 
 async function generateTriforce(outRoot: string): Promise<void> {
-  const dir = path.join(outRoot, 'tri');
+  const dir = path.join(outRoot, "tri");
   await mkdir(dir, { recursive: true });
 
-  const timestamp = '2026-12-11T05:00:00Z';
+  const timestamp = "2026-12-11T05:00:00Z";
   const pieceSide = 1.0;
   const pieceHeight = (Math.sqrt(3) / 2) * pieceSide;
 
   const pieceBuilt = await buildGlb(
     [
       makeTrianglePrismMesh({
-        name: 'TriforcePiece',
+        name: "TriforcePiece",
         sideLength: pieceSide,
         depth: 0.22,
         material: {
-          name: 'TriforceGold',
+          name: "TriforceGold",
           baseColorFactor: [0.96, 0.77, 0.22, 1.0],
           metallicFactor: 0.92,
           roughnessFactor: 0.18,
@@ -355,7 +347,7 @@ async function generateTriforce(outRoot: string): Promise<void> {
       }),
     ],
     {
-      name: 'TriforcePiece',
+      name: "TriforcePiece",
       optimize: { dedup: true, prune: true },
     },
   );
@@ -363,24 +355,24 @@ async function generateTriforce(outRoot: string): Promise<void> {
   // Build base bundle with 1 model, then place that SAME modelRef 3 times
   // (Power top, Wisdom bottom-left, Courage bottom-right) to test shared modelRef reuse!
   const baseBundle = await createAt3dBundle({
-    did: 'did:plc:local',
-    sceneRkey: 'triforce',
-    name: 'Triforce',
+    did: "did:plc:local",
+    sceneRkey: "triforce",
+    name: "Triforce",
     description:
-      'One golden triangle GLB model placed three times via shared modelRef (Power, Wisdom, Courage), surrounded by warm forest lighting.',
+      "One golden triangle GLB model placed three times via shared modelRef (Power, Wisdom, Courage), surrounded by warm forest lighting.",
     timestamp,
-    license: 'cc0',
-    tags: ['triforce', 'shared-model', 'fixture', 'usegpu'],
+    license: "cc0",
+    tags: ["triforce", "shared-model", "fixture", "usegpu"],
     models: [
       {
-        rkey: 'triforce-piece',
-        name: 'Triforce Piece',
-        description: 'Single extruded golden equilateral triangle prism.',
+        rkey: "triforce-piece",
+        name: "Triforce Piece",
+        description: "Single extruded golden equilateral triangle prism.",
         glb: pieceBuilt.glb,
         metadata: pieceBuilt.metadata,
-        license: 'cc0',
-        tags: ['triangle', 'gold', 'triforce'],
-        objectName: 'Power',
+        license: "cc0",
+        tags: ["triangle", "gold", "triforce"],
+        objectName: "Power",
         transform: {
           position: [0, Number((pieceHeight / 2).toFixed(6)), 0],
           rotation: [0, 0, 0],
@@ -389,22 +381,22 @@ async function generateTriforce(outRoot: string): Promise<void> {
       },
     ],
     lights: [
-      { lightType: 'ambient', color: '#263322', intensity: 0.35 },
+      { lightType: "ambient", color: "#263322", intensity: 0.35 },
       {
-        lightType: 'directional',
-        color: '#fff2c2',
+        lightType: "directional",
+        color: "#fff2c2",
         intensity: 1.8,
         transform: { position: [4, 7, 5] },
       },
       {
-        lightType: 'point',
-        color: '#ffcf56',
+        lightType: "point",
+        color: "#ffcf56",
         intensity: 28,
         transform: { position: [0, 0.3, 2.2] },
       },
       {
-        lightType: 'point',
-        color: '#5ec98f',
+        lightType: "point",
+        color: "#5ec98f",
         intensity: 12,
         transform: { position: [-3.2, -0.8, -1.8] },
       },
@@ -425,7 +417,7 @@ async function generateTriforce(outRoot: string): Promise<void> {
     objects: [
       ...(baseBundle.scene.objects ?? []),
       {
-        name: 'Wisdom',
+        name: "Wisdom",
         modelRef: modelUri,
         transform: {
           position: [-pieceSide / 2, Number((-pieceHeight / 2).toFixed(6)), 0] as Vec3,
@@ -434,7 +426,7 @@ async function generateTriforce(outRoot: string): Promise<void> {
         },
       },
       {
-        name: 'Courage',
+        name: "Courage",
         modelRef: modelUri,
         transform: {
           position: [pieceSide / 2, Number((-pieceHeight / 2).toFixed(6)), 0] as Vec3,
@@ -447,7 +439,7 @@ async function generateTriforce(outRoot: string): Promise<void> {
 
   // Animated 3-node Triforce GLB: individual Y-axis 360° spins + breathing together/apart
   const goldMat: CapturedMaterial = {
-    name: 'TriforceGold',
+    name: "TriforceGold",
     baseColorFactor: [0.96, 0.77, 0.22, 1.0],
     metallicFactor: 0.92,
     roughnessFactor: 0.18,
@@ -460,20 +452,20 @@ async function generateTriforce(outRoot: string): Promise<void> {
 
   const spread = 0.45;
   const triforceClip: ReversibleAnimationClip = {
-    name: 'TriforceSpinAndBreathe',
+    name: "TriforceSpinAndBreathe",
     loop: true,
     nodeTracks: [
       // Power (top): spins +Y, drifts upward then returns
       {
-        targetNodeName: 'Power',
-        prop: 'quaternion',
-        ease: 'linear',
+        targetNodeName: "Power",
+        prop: "quaternion",
+        ease: "linear",
         keyframes: makeAxisSpinKeyframes([0, 1, 0], 4, 1, 4),
       },
       {
-        targetNodeName: 'Power',
-        prop: 'position',
-        ease: 'cosine',
+        targetNodeName: "Power",
+        prop: "position",
+        ease: "cosine",
         keyframes: [
           { time: 0, value: powerRest },
           { time: 2, value: [powerRest[0], powerRest[1] + spread, 0] },
@@ -482,15 +474,15 @@ async function generateTriforce(outRoot: string): Promise<void> {
       },
       // Wisdom (bottom-left): spins -Y, drifts down-left then returns
       {
-        targetNodeName: 'Wisdom',
-        prop: 'quaternion',
-        ease: 'linear',
+        targetNodeName: "Wisdom",
+        prop: "quaternion",
+        ease: "linear",
         keyframes: makeAxisSpinKeyframes([0, -1, 0], 4, 1, 4),
       },
       {
-        targetNodeName: 'Wisdom',
-        prop: 'position',
-        ease: 'cosine',
+        targetNodeName: "Wisdom",
+        prop: "position",
+        ease: "cosine",
         keyframes: [
           { time: 0, value: wisdomRest },
           { time: 2, value: [wisdomRest[0] - spread * 0.866, wisdomRest[1] - spread * 0.5, 0] },
@@ -499,15 +491,15 @@ async function generateTriforce(outRoot: string): Promise<void> {
       },
       // Courage (bottom-right): spins +Y, drifts down-right then returns
       {
-        targetNodeName: 'Courage',
-        prop: 'quaternion',
-        ease: 'linear',
+        targetNodeName: "Courage",
+        prop: "quaternion",
+        ease: "linear",
         keyframes: makeAxisSpinKeyframes([0, 1, 0], 4, 1, 4),
       },
       {
-        targetNodeName: 'Courage',
-        prop: 'position',
-        ease: 'cosine',
+        targetNodeName: "Courage",
+        prop: "position",
+        ease: "cosine",
         keyframes: [
           { time: 0, value: courageRest },
           { time: 2, value: [courageRest[0] + spread * 0.866, courageRest[1] - spread * 0.5, 0] },
@@ -517,9 +509,9 @@ async function generateTriforce(outRoot: string): Promise<void> {
     ],
     materialTracks: [
       {
-        targetMaterialName: 'TriforceGold',
-        prop: 'emissive',
-        ease: 'cosine',
+        targetMaterialName: "TriforceGold",
+        prop: "emissive",
+        ease: "cosine",
         keyframes: [
           { time: 0, value: [0.1, 0.06, 0.01] },
           { time: 2, value: [0.35, 0.24, 0.03] },
@@ -532,26 +524,41 @@ async function generateTriforce(outRoot: string): Promise<void> {
   const animatedBuilt = await encodeAnimatedGlb(
     [
       {
-        ...makeTrianglePrismMesh({ name: 'Power', sideLength: pieceSide, depth: 0.22, material: goldMat }),
+        ...makeTrianglePrismMesh({
+          name: "Power",
+          sideLength: pieceSide,
+          depth: 0.22,
+          material: goldMat,
+        }),
         translation: powerRest,
       },
       {
-        ...makeTrianglePrismMesh({ name: 'Wisdom', sideLength: pieceSide, depth: 0.22, material: goldMat }),
+        ...makeTrianglePrismMesh({
+          name: "Wisdom",
+          sideLength: pieceSide,
+          depth: 0.22,
+          material: goldMat,
+        }),
         translation: wisdomRest,
       },
       {
-        ...makeTrianglePrismMesh({ name: 'Courage', sideLength: pieceSide, depth: 0.22, material: goldMat }),
+        ...makeTrianglePrismMesh({
+          name: "Courage",
+          sideLength: pieceSide,
+          depth: 0.22,
+          material: goldMat,
+        }),
         translation: courageRest,
       },
     ],
     [triforceClip],
-    { name: 'TriforceAnimated' },
+    { name: "TriforceAnimated" },
   );
 
-  await writeFile(path.join(dir, 'triforce-piece.glb'), pieceBuilt.glb);
-  await writeFile(path.join(dir, 'triforce-animated.glb'), animatedBuilt.glb);
-  await writeFile(path.join(dir, 'model.json'), JSON.stringify(modelRecord, null, 2) + '\n');
-  await writeFile(path.join(dir, 'scene.json'), JSON.stringify(sceneRecord, null, 2) + '\n');
+  await writeFile(path.join(dir, "triforce-piece.glb"), pieceBuilt.glb);
+  await writeFile(path.join(dir, "triforce-animated.glb"), animatedBuilt.glb);
+  await writeFile(path.join(dir, "model.json"), JSON.stringify(modelRecord, null, 2) + "\n");
+  await writeFile(path.join(dir, "scene.json"), JSON.stringify(sceneRecord, null, 2) + "\n");
 
   const readme = `# Triforce (\`app.at3d.*\` shared-model & animation playground)
 
@@ -578,7 +585,7 @@ Experiments built around a single golden triangle model (\`triforce-piece.glb\`)
 
 Generated deterministically by \`~/src/usegpu-at3d/packages/at3d/scripts/generate-scene-fixtures.ts\`.
 `;
-  await writeFile(path.join(dir, 'README.md'), readme);
+  await writeFile(path.join(dir, "README.md"), readme);
 
   console.log(
     `Generated tri: triforce-piece.glb (${pieceBuilt.glb.byteLength} B), triforce-animated.glb (${animatedBuilt.glb.byteLength} B), 3x shared modelRef in scene.json`,
@@ -586,7 +593,7 @@ Generated deterministically by \`~/src/usegpu-at3d/packages/at3d/scripts/generat
 }
 
 async function main() {
-  const outRoot = process.argv[2] ?? '/home/rektide/r/scene';
+  const outRoot = process.argv[2] ?? "/home/rektide/r/scene";
   await generateBlackTri(outRoot);
   await generateTriforce(outRoot);
 }

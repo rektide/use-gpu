@@ -1,14 +1,14 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from "vitest";
 
 // `@use-gpu/workbench`'s root barrel re-exports `@use-gpu/glyph` (Rust WASM)
 // and `.wgsl` modules, which are unavailable in plain Node Vitest runs.
 // Redirect `@use-gpu/workbench` to the real pure-CPU geometry builders so all
 // 7 primitive shapes are tested against the actual Use.GPU implementations.
-vi.mock('@use-gpu/workbench', async () => {
+vi.mock("@use-gpu/workbench", async () => {
   const [{ makeBoxGeometry }, { makePlaneGeometry }, { makeSphereGeometry }] = await Promise.all([
-    import('../../workbench/src/primitives/geometry/box'),
-    import('../../workbench/src/primitives/geometry/plane'),
-    import('../../workbench/src/primitives/geometry/sphere'),
+    import("../../workbench/src/primitives/geometry/box"),
+    import("../../workbench/src/primitives/geometry/plane"),
+    import("../../workbench/src/primitives/geometry/sphere"),
   ]);
   return { makeBoxGeometry, makePlaneGeometry, makeSphereGeometry };
 });
@@ -19,22 +19,22 @@ import {
   makeCylinderGeometry,
   makePrimitiveGeometry,
   makeTorusGeometry,
-} from './primitives';
-import type { At3dPrimitiveShape } from './types';
+} from "./primitives";
+import type { At3dPrimitiveShape } from "./types";
 
 const ALL_SHAPES: At3dPrimitiveShape[] = [
-  'box',
-  'sphere',
-  'plane',
-  'cylinder',
-  'cone',
-  'torus',
-  'capsule',
+  "box",
+  "sphere",
+  "plane",
+  "cylinder",
+  "cone",
+  "torus",
+  "capsule",
 ];
 
-const CUSTOM_INDEXED_SHAPES: At3dPrimitiveShape[] = ['cylinder', 'cone', 'torus', 'capsule'];
+const CUSTOM_INDEXED_SHAPES: At3dPrimitiveShape[] = ["cylinder", "cone", "torus", "capsule"];
 
-describe('makePrimitiveGeometry', () => {
+describe("makePrimitiveGeometry", () => {
   for (const shape of ALL_SHAPES) {
     it(`builds valid CPUGeometry for "${shape}"`, () => {
       const geom = makePrimitiveGeometry(shape);
@@ -50,9 +50,9 @@ describe('makePrimitiveGeometry', () => {
       expect(normals).toBeInstanceOf(Float32Array);
       expect(uvs).toBeInstanceOf(Float32Array);
 
-      expect(geom.formats.positions).toBe('vec4<f32>');
-      expect(geom.formats.normals).toBe('vec4<f32>');
-      expect(geom.formats.uvs).toBe('vec4<f32>');
+      expect(geom.formats.positions).toBe("vec4<f32>");
+      expect(geom.formats.normals).toBe("vec4<f32>");
+      expect(geom.formats.uvs).toBe("vec4<f32>");
 
       expect(positions.length % 4).toBe(0);
       expect(normals.length).toBe(positions.length);
@@ -91,7 +91,7 @@ describe('makePrimitiveGeometry', () => {
       const indices = geom.attributes.indices as Uint16Array | undefined;
       if (indices) {
         expect(indices).toBeInstanceOf(Uint16Array);
-        expect(geom.formats.indices).toBe('u16');
+        expect(geom.formats.indices).toBe("u16");
         expect(indices.length).toBe(geom.count);
         for (let i = 0; i < indices.length; i++) {
           expect(indices[i]).toBeGreaterThanOrEqual(0);
@@ -143,7 +143,7 @@ describe('makePrimitiveGeometry', () => {
     });
   }
 
-  it('respects unit-scale bounds on custom primitive builders', () => {
+  it("respects unit-scale bounds on custom primitive builders", () => {
     const checkBounds = (
       positions: Float32Array,
       expectedMin: [number, number, number],

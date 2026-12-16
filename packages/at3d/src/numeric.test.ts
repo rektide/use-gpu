@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from "vitest";
 import {
   assertValidCborFloat,
   classifyCborNumber,
@@ -11,10 +11,10 @@ import {
   encodeVec3Object,
   isValidNumber,
   normalizeFiniteNumber,
-} from './numeric';
+} from "./numeric";
 
 describe('ATProto `number` proposal helpers (Bryan Newbold "But Does It Float?")', () => {
-  it('encodes and decodes finite numbers and normalizes -0 to 0', () => {
+  it("encodes and decodes finite numbers and normalizes -0 to 0", () => {
     expect(normalizeFiniteNumber(0)).toBe(0);
     expect(Object.is(normalizeFiniteNumber(-0), 0)).toBe(true);
     expect(normalizeFiniteNumber(1.5707963)).toBe(1.5707963);
@@ -25,33 +25,33 @@ describe('ATProto `number` proposal helpers (Bryan Newbold "But Does It Float?")
     expect(decodeNumber(-9.81)).toBe(-9.81);
   });
 
-  it('rejects non-finite numbers and non-number wire values', () => {
+  it("rejects non-finite numbers and non-number wire values", () => {
     expect(() => normalizeFiniteNumber(Number.NaN)).toThrow(RangeError);
     expect(() => normalizeFiniteNumber(Number.POSITIVE_INFINITY)).toThrow(RangeError);
     expect(() => normalizeFiniteNumber(Number.NEGATIVE_INFINITY)).toThrow(RangeError);
     expect(() => normalizeFiniteNumber(1.5, { maxDecimals: -1 })).toThrow(RangeError);
 
-    expect(() => decodeNumber('1.23')).toThrow(TypeError);
+    expect(() => decodeNumber("1.23")).toThrow(TypeError);
     expect(() => decodeNumber(Number.NaN)).toThrow(TypeError);
     expect(() => decodeNumber(null)).toThrow(TypeError);
-    expect(isValidNumber('1.23')).toBe(false);
+    expect(isValidNumber("1.23")).toBe(false);
     expect(isValidNumber(Number.POSITIVE_INFINITY)).toBe(false);
     expect(isValidNumber(1.23)).toBe(true);
   });
 
-  it('classifies CBOR int64 vs float64 and rejects whole-number CBOR floats', () => {
-    expect(classifyCborNumber(0)).toBe('int64');
-    expect(classifyCborNumber(123)).toBe('int64');
-    expect(classifyCborNumber(-42)).toBe('int64');
-    expect(classifyCborNumber(1.5)).toBe('float64');
-    expect(classifyCborNumber(-9.81)).toBe('float64');
+  it("classifies CBOR int64 vs float64 and rejects whole-number CBOR floats", () => {
+    expect(classifyCborNumber(0)).toBe("int64");
+    expect(classifyCborNumber(123)).toBe("int64");
+    expect(classifyCborNumber(-42)).toBe("int64");
+    expect(classifyCborNumber(1.5)).toBe("float64");
+    expect(classifyCborNumber(-9.81)).toBe("float64");
 
     expect(assertValidCborFloat(1.5)).toBe(1.5);
     expect(() => assertValidCborFloat(1.0)).toThrow(RangeError);
     expect(() => assertValidCborFloat(0)).toThrow(RangeError);
   });
 
-  it('encodes and decodes vec2, vec3, and {x, y, z} objects', () => {
+  it("encodes and decodes vec2, vec3, and {x, y, z} objects", () => {
     expect(encodeVec3([1, -2.5, -0])).toEqual([1, -2.5, 0]);
     expect(decodeVec3([1, -2.5, 0])).toEqual([1, -2.5, 0]);
     expect(() => decodeVec3([1, 2])).toThrow(TypeError);

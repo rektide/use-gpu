@@ -8,12 +8,12 @@
  * (`.glb`) ready for both `@use-gpu/gltf` and `app.at3d.model` blobs.
  */
 
-import { Accessor, Document, Logger, Primitive, VertexLayout, WebIO } from '@gltf-transform/core';
-import type { Material, Transform } from '@gltf-transform/core';
-import { dedup, getBounds, prune, weld } from '@gltf-transform/functions';
+import { Accessor, Document, Logger, Primitive, VertexLayout, WebIO } from "@gltf-transform/core";
+import type { Material, Transform } from "@gltf-transform/core";
+import { dedup, getBounds, prune, weld } from "@gltf-transform/functions";
 
-import { normalizeFiniteNumber } from './numeric';
-import type { At3dModelMetadata, Vec3 } from './types';
+import { normalizeFiniteNumber } from "./numeric";
+import type { At3dModelMetadata, Vec3 } from "./types";
 
 export type CapturedMaterial = {
   name?: string;
@@ -21,12 +21,12 @@ export type CapturedMaterial = {
   metallicFactor?: number;
   roughnessFactor?: number;
   emissiveFactor?: [number, number, number];
-  alphaMode?: 'OPAQUE' | 'MASK' | 'BLEND';
+  alphaMode?: "OPAQUE" | "MASK" | "BLEND";
   alphaCutoff?: number;
   doubleSided?: boolean;
 };
 
-export type CapturedTopology = 'triangle-list' | 'triangle-strip';
+export type CapturedTopology = "triangle-list" | "triangle-strip";
 
 export type CapturedPrimitive = {
   /** Vertex positions as tightly packed `vec3` or WebGPU stride-4 `vec4`. */
@@ -97,7 +97,7 @@ export type BuildGlbOptions = {
    * attribute) so generated GLBs load directly in `@use-gpu/gltf` `<GLTFData>`
    * without requiring interleaved `byteStride` support.
    */
-  vertexLayout?: 'separate' | 'interleaved';
+  vertexLayout?: "separate" | "interleaved";
 };
 
 export type BuiltGlbResult = {
@@ -192,14 +192,18 @@ function resolvePositionLayout(prim: CapturedPrimitive): { stride: 3 | 4; vertex
     if (nvc === vc3) return { stride: 3, vertexCount: vc3 };
   }
 
-  if (!prim.indices && (prim.topology ?? 'triangle-list') === 'triangle-list') {
+  if (!prim.indices && (prim.topology ?? "triangle-list") === "triangle-list") {
     if (vc3 % 3 !== 0 && vc4 % 3 === 0) return { stride: 4, vertexCount: vc4 };
   }
 
   return { stride: 3, vertexCount: vc3 };
 }
 
-function extractVec3(src: Float32Array, vertexCount: number, stride: 3 | 4): Float32Array<ArrayBuffer> {
+function extractVec3(
+  src: Float32Array,
+  vertexCount: number,
+  stride: 3 | 4,
+): Float32Array<ArrayBuffer> {
   if (stride === 3) {
     return new Float32Array(src);
   }
@@ -219,7 +223,7 @@ function extractNormalizedNormals(
   vertexCount: number,
   explicitStride?: 3 | 4,
 ): Float32Array<ArrayBuffer> {
-  const stride = explicitStride ?? inferStride(src.length, vertexCount, [3, 4] as const, 'normals');
+  const stride = explicitStride ?? inferStride(src.length, vertexCount, [3, 4] as const, "normals");
   const out = new Float32Array(vertexCount * 3);
   for (let i = 0; i < vertexCount; i++) {
     const s = i * stride;
@@ -238,7 +242,10 @@ function extractNormalizedNormals(
   return out;
 }
 
-function extractNormalizedTangents(src: Float32Array, vertexCount: number): Float32Array<ArrayBuffer> {
+function extractNormalizedTangents(
+  src: Float32Array,
+  vertexCount: number,
+): Float32Array<ArrayBuffer> {
   if (src.length !== vertexCount * 4) {
     throw new RangeError(
       `tangents length (${src.length}) must equal vertexCount * 4 (${vertexCount * 4})`,
@@ -268,7 +275,7 @@ function extractVec2(
   vertexCount: number,
   explicitStride?: 2 | 4,
 ): Float32Array<ArrayBuffer> {
-  const stride = explicitStride ?? inferStride(src.length, vertexCount, [2, 4] as const, 'uvs');
+  const stride = explicitStride ?? inferStride(src.length, vertexCount, [2, 4] as const, "uvs");
   if (stride === 2) {
     return new Float32Array(src);
   }
@@ -287,7 +294,7 @@ function extractColors(
   vertexCount: number,
   explicitStride?: 3 | 4,
 ): { data: Float32Array<ArrayBuffer>; components: 3 | 4 } {
-  const stride = explicitStride ?? inferStride(src.length, vertexCount, [3, 4] as const, 'colors');
+  const stride = explicitStride ?? inferStride(src.length, vertexCount, [3, 4] as const, "colors");
   return { data: new Float32Array(src), components: stride };
 }
 
@@ -301,7 +308,7 @@ function inferStride<S extends number>(
     if (length === vertexCount * s) return s;
   }
   throw new RangeError(
-    `${label} length (${length}) does not match vertexCount (${vertexCount}) for strides [${allowed.join(', ')}]`,
+    `${label} length (${length}) does not match vertexCount (${vertexCount}) for strides [${allowed.join(", ")}]`,
   );
 }
 
@@ -355,7 +362,10 @@ function isDegenerateTriangle(
   return cx * cx + cy * cy + cz * cz <= DEGENERATE_AREA2_SQ_EPS;
 }
 
-function packIndices(raw: number[], maxVertexIndex: number): Uint16Array<ArrayBuffer> | Uint32Array<ArrayBuffer> {
+function packIndices(
+  raw: number[],
+  maxVertexIndex: number,
+): Uint16Array<ArrayBuffer> | Uint32Array<ArrayBuffer> {
   return maxVertexIndex <= MAX_UINT16_GLTF_INDEX ? new Uint16Array(raw) : new Uint32Array(raw);
 }
 
@@ -394,7 +404,7 @@ function normalizePrimitive(
     ? extractColors(prim.colors, vertexCount, prim.colorStride)
     : undefined;
 
-  const topology = prim.topology ?? 'triangle-list';
+  const topology = prim.topology ?? "triangle-list";
 
   // Validate explicit index bounds up front.
   if (prim.indices) {
@@ -408,10 +418,10 @@ function normalizePrimitive(
   }
 
   // Case 1: Indexed or triangle-strip geometry -> always emits indexed triangle-list.
-  if (topology === 'triangle-strip' || prim.indices) {
+  if (topology === "triangle-strip" || prim.indices) {
     const triIndices: number[] = [];
 
-    if (topology === 'triangle-strip') {
+    if (topology === "triangle-strip") {
       const stripLen = prim.indices ? prim.indices.length : vertexCount;
       for (let i = 0; i + 2 < stripLen; i++) {
         const a = prim.indices ? prim.indices[i] : i;
@@ -457,9 +467,7 @@ function normalizePrimitive(
     }
 
     const needsCompaction = remapOrder.length !== vertexCount;
-    const outPositions = needsCompaction
-      ? compactAttribute(positions, 3, remapOrder)
-      : positions;
+    const outPositions = needsCompaction ? compactAttribute(positions, 3, remapOrder) : positions;
     const outNormals =
       normals && needsCompaction ? compactAttribute(normals, 3, remapOrder) : normals;
     const outTangents =
@@ -517,13 +525,15 @@ function normalizePrimitive(
     normals: normals ? compactAttribute(normals, 3, keptVertices) : undefined,
     tangents: tangents ? compactAttribute(tangents, 4, keptVertices) : undefined,
     uvs: uvs ? compactAttribute(uvs, 2, keptVertices) : undefined,
-    colors: colorInfo ? compactAttribute(colorInfo.data, colorInfo.components, keptVertices) : undefined,
+    colors: colorInfo
+      ? compactAttribute(colorInfo.data, colorInfo.components, keptVertices)
+      : undefined,
     colorComponents: colorInfo?.components,
   };
 }
 
 function createGltfMaterial(document: Document, mat: CapturedMaterial): Material {
-  const gltfMat = document.createMaterial(mat.name ?? '');
+  const gltfMat = document.createMaterial(mat.name ?? "");
   if (mat.baseColorFactor) gltfMat.setBaseColorFactor(mat.baseColorFactor);
   if (mat.metallicFactor !== undefined) gltfMat.setMetallicFactor(mat.metallicFactor);
   if (mat.roughnessFactor !== undefined) gltfMat.setRoughnessFactor(mat.roughnessFactor);
@@ -534,14 +544,16 @@ function createGltfMaterial(document: Document, mat: CapturedMaterial): Material
   return gltfMat;
 }
 
-function normalizeQuaternion(q: [number, number, number, number]): [number, number, number, number] {
+function normalizeQuaternion(
+  q: [number, number, number, number],
+): [number, number, number, number] {
   const lenSq = q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3];
   if (lenSq <= 0 || !Number.isFinite(lenSq)) return [0, 0, 0, 1];
   const inv = 1 / Math.sqrt(lenSq);
   return [q[0] * inv, q[1] * inv, q[2] * inv, q[3] * inv];
 }
 
-function resolveOptimizeTransforms(optimize: BuildGlbOptions['optimize']): Transform[] {
+function resolveOptimizeTransforms(optimize: BuildGlbOptions["optimize"]): Transform[] {
   if (optimize === false) return [];
 
   const opts: GlbOptimizeOptions =
@@ -570,14 +582,14 @@ export async function buildGlb(
 
   const document = new Document();
   document.setLogger(new Logger(Logger.Verbosity.WARN));
-  document.getRoot().getAsset().generator = options?.generator ?? '@use-gpu/at3d';
+  document.getRoot().getAsset().generator = options?.generator ?? "@use-gpu/at3d";
 
   const buffer = document.createBuffer();
-  const scene = document.createScene(options?.name ?? 'Scene');
+  const scene = document.createScene(options?.name ?? "Scene");
   document.getRoot().setDefaultScene(scene);
 
   for (const capturedMesh of meshes) {
-    const gltfMesh = document.createMesh(capturedMesh.name ?? '');
+    const gltfMesh = document.createMesh(capturedMesh.name ?? "");
     let primitiveCount = 0;
 
     for (const capturedPrim of capturedMesh.primitives) {
@@ -592,7 +604,7 @@ export async function buildGlb(
         .setType(Accessor.Type.VEC3)
         .setArray(geom.positions)
         .setBuffer(buffer);
-      gltfPrim.setAttribute('POSITION', posAccessor);
+      gltfPrim.setAttribute("POSITION", posAccessor);
 
       if (geom.normals) {
         const normAccessor = document
@@ -600,7 +612,7 @@ export async function buildGlb(
           .setType(Accessor.Type.VEC3)
           .setArray(geom.normals)
           .setBuffer(buffer);
-        gltfPrim.setAttribute('NORMAL', normAccessor);
+        gltfPrim.setAttribute("NORMAL", normAccessor);
       }
 
       if (geom.tangents) {
@@ -609,7 +621,7 @@ export async function buildGlb(
           .setType(Accessor.Type.VEC4)
           .setArray(geom.tangents)
           .setBuffer(buffer);
-        gltfPrim.setAttribute('TANGENT', tanAccessor);
+        gltfPrim.setAttribute("TANGENT", tanAccessor);
       }
 
       if (geom.uvs) {
@@ -618,7 +630,7 @@ export async function buildGlb(
           .setType(Accessor.Type.VEC2)
           .setArray(geom.uvs)
           .setBuffer(buffer);
-        gltfPrim.setAttribute('TEXCOORD_0', uvAccessor);
+        gltfPrim.setAttribute("TEXCOORD_0", uvAccessor);
       }
 
       if (geom.colors && geom.colorComponents) {
@@ -627,7 +639,7 @@ export async function buildGlb(
           .setType(geom.colorComponents === 4 ? Accessor.Type.VEC4 : Accessor.Type.VEC3)
           .setArray(geom.colors)
           .setBuffer(buffer);
-        gltfPrim.setAttribute('COLOR_0', colorAccessor);
+        gltfPrim.setAttribute("COLOR_0", colorAccessor);
       }
 
       if (geom.indices) {
@@ -652,7 +664,7 @@ export async function buildGlb(
       continue;
     }
 
-    const node = document.createNode(capturedMesh.name ?? '').setMesh(gltfMesh);
+    const node = document.createNode(capturedMesh.name ?? "").setMesh(gltfMesh);
     if (capturedMesh.translation) node.setTranslation(capturedMesh.translation);
     if (capturedMesh.rotation) node.setRotation(normalizeQuaternion(capturedMesh.rotation));
     if (capturedMesh.scale) node.setScale(capturedMesh.scale);
@@ -669,7 +681,7 @@ export async function buildGlb(
   let triangleCount = 0;
   for (const mesh of document.getRoot().listMeshes()) {
     for (const prim of mesh.listPrimitives()) {
-      const pos = prim.getAttribute('POSITION');
+      const pos = prim.getAttribute("POSITION");
       if (!pos) continue;
       vertexCount += pos.getCount();
       const idx = prim.getIndices();
@@ -683,10 +695,7 @@ export async function buildGlb(
   let max: Vec3 = [0, 0, 0];
   if (activeScene && vertexCount > 0) {
     const bbox = getBounds(activeScene);
-    if (
-      bbox.min.every((v) => Number.isFinite(v)) &&
-      bbox.max.every((v) => Number.isFinite(v))
-    ) {
+    if (bbox.min.every((v) => Number.isFinite(v)) && bbox.max.every((v) => Number.isFinite(v))) {
       min = [
         normalizeFiniteNumber(bbox.min[0]),
         normalizeFiniteNumber(bbox.min[1]),
@@ -700,7 +709,8 @@ export async function buildGlb(
     }
   }
 
-  const roundOpts = options?.maxDecimals !== undefined ? { maxDecimals: options.maxDecimals } : undefined;
+  const roundOpts =
+    options?.maxDecimals !== undefined ? { maxDecimals: options.maxDecimals } : undefined;
   const boundingBox = {
     x: normalizeFiniteNumber(max[0] - min[0], roundOpts),
     y: normalizeFiniteNumber(max[1] - min[1], roundOpts),
@@ -718,7 +728,7 @@ export async function buildGlb(
   };
 
   const io = new WebIO().setVertexLayout(
-    options?.vertexLayout === 'interleaved' ? VertexLayout.INTERLEAVED : VertexLayout.SEPARATE,
+    options?.vertexLayout === "interleaved" ? VertexLayout.INTERLEAVED : VertexLayout.SEPARATE,
   );
   const glb = await io.writeBinary(document);
 

@@ -14,8 +14,8 @@ import {
   encodeVec3,
   encodeVec3Object,
   normalizeFiniteNumber,
-} from './numeric';
-import type { NumberEncodeOptions } from './numeric';
+} from "./numeric";
+import type { NumberEncodeOptions } from "./numeric";
 import type {
   At3dBundle,
   At3dInlinePrimitive,
@@ -39,27 +39,27 @@ import type {
   NormalizedSceneEntity,
   NormalizedTransform,
   Vec3,
-} from './types';
+} from "./types";
 
 const RAD_TO_DEG = 180 / Math.PI;
 const DEG_TO_RAD = Math.PI / 180;
 
 export const KNOWN_PRIMITIVE_SHAPES: ReadonlySet<At3dPrimitiveShape> = new Set([
-  'box',
-  'sphere',
-  'cylinder',
-  'cone',
-  'torus',
-  'capsule',
-  'plane',
+  "box",
+  "sphere",
+  "cylinder",
+  "cone",
+  "torus",
+  "capsule",
+  "plane",
 ]);
 
 export const KNOWN_LIGHT_TYPES: ReadonlySet<At3dLightType> = new Set([
-  'point',
-  'spot',
-  'directional',
-  'ambient',
-  'hemisphere',
+  "point",
+  "spot",
+  "directional",
+  "ambient",
+  "hemisphere",
 ]);
 
 /** Convert radians (`app.at3d.scene` convention) to degrees (Use.GPU `composeTransform`). */
@@ -79,8 +79,7 @@ function normalizeTransform(transform: At3dTransform | undefined): NormalizedTra
     transform?.position !== undefined ? decodeVec3(transform.position) : [0, 0, 0];
   const rotationRad: Vec3 =
     transform?.rotation !== undefined ? decodeVec3(transform.rotation) : [0, 0, 0];
-  const scale: Vec3 =
-    transform?.scale !== undefined ? decodeVec3(transform.scale) : [1, 1, 1];
+  const scale: Vec3 = transform?.scale !== undefined ? decodeVec3(transform.scale) : [1, 1, 1];
 
   const rotationDeg: Vec3 = [
     radiansToDegrees(rotationRad[0]),
@@ -120,13 +119,13 @@ export function normalizeAt3dScene(record: At3dSceneRecord): NormalizedScene {
   for (let i = 0; i < rawObjects.length; i++) {
     const obj = rawObjects[i];
     const path = `objects[${i}]`;
-    const hasModelRef = typeof obj.modelRef === 'string' && obj.modelRef.length > 0;
+    const hasModelRef = typeof obj.modelRef === "string" && obj.modelRef.length > 0;
     const hasPrimitive = obj.primitive !== undefined && obj.primitive !== null;
 
     if (hasModelRef && hasPrimitive) {
       issues.push({
-        severity: 'error',
-        code: 'OBJECT_AMBIGUOUS_SOURCE',
+        severity: "error",
+        code: "OBJECT_AMBIGUOUS_SOURCE",
         path,
         message: `Scene object ${path} specifies both "modelRef" and inline "primitive"; these fields are mutually exclusive.`,
       });
@@ -135,8 +134,8 @@ export function normalizeAt3dScene(record: At3dSceneRecord): NormalizedScene {
 
     if (!hasModelRef && !hasPrimitive) {
       issues.push({
-        severity: 'error',
-        code: 'OBJECT_MISSING_SOURCE',
+        severity: "error",
+        code: "OBJECT_MISSING_SOURCE",
         path,
         message: `Scene object ${path} must specify either "modelRef" or inline "primitive".`,
       });
@@ -145,14 +144,14 @@ export function normalizeAt3dScene(record: At3dSceneRecord): NormalizedScene {
 
     const transform = normalizeTransform(obj.transform);
     const visible = obj.visible ?? true;
-    const physics: At3dObjectPhysics = obj.physics ?? 'none';
-    if (physics !== 'none') {
+    const physics: At3dObjectPhysics = obj.physics ?? "none";
+    if (physics !== "none") {
       hasObjectPhysics = true;
     }
 
     if (hasModelRef) {
       entities.push({
-        kind: 'model',
+        kind: "model",
         id: `object-${i}`,
         ...(obj.name !== undefined ? { name: obj.name } : {}),
         modelRef: obj.modelRef!,
@@ -166,8 +165,8 @@ export function normalizeAt3dScene(record: At3dSceneRecord): NormalizedScene {
     const prim = obj.primitive!;
     if (!isKnownPrimitiveShape(prim.shape)) {
       issues.push({
-        severity: 'warning',
-        code: 'UNKNOWN_PRIMITIVE_SHAPE',
+        severity: "warning",
+        code: "UNKNOWN_PRIMITIVE_SHAPE",
         path: `${path}.primitive.shape`,
         message: `Unknown inline primitive shape "${String(prim.shape)}" at ${path}; skipping object.`,
       });
@@ -175,12 +174,12 @@ export function normalizeAt3dScene(record: At3dSceneRecord): NormalizedScene {
     }
 
     entities.push({
-      kind: 'primitive',
+      kind: "primitive",
       id: `object-${i}`,
       ...(obj.name !== undefined ? { name: obj.name } : {}),
       shape: prim.shape,
       material: {
-        color: prim.color || '#ffffff',
+        color: prim.color || "#ffffff",
         roughness: prim.roughness !== undefined ? decodeNumber(prim.roughness) : 0.5,
         metalness: prim.metalness !== undefined ? decodeNumber(prim.metalness) : 0,
         opacity: prim.opacity !== undefined ? decodeNumber(prim.opacity) : 1,
@@ -198,8 +197,8 @@ export function normalizeAt3dScene(record: At3dSceneRecord): NormalizedScene {
 
     if (!isKnownLightType(light.lightType)) {
       issues.push({
-        severity: 'warning',
-        code: 'UNKNOWN_LIGHT_TYPE',
+        severity: "warning",
+        code: "UNKNOWN_LIGHT_TYPE",
         path: `${path}.lightType`,
         message: `Unknown light type "${String(light.lightType)}" at ${path}; skipping light.`,
       });
@@ -207,10 +206,10 @@ export function normalizeAt3dScene(record: At3dSceneRecord): NormalizedScene {
     }
 
     lights.push({
-      kind: 'light',
+      kind: "light",
       id: `light-${i}`,
       lightType: light.lightType,
-      color: light.color ?? '#ffffff',
+      color: light.color ?? "#ffffff",
       intensity: light.intensity !== undefined ? decodeNumber(light.intensity) : 1,
       transform: normalizeTransform(light.transform),
       castShadow: light.castShadow ?? false,
@@ -237,28 +236,28 @@ export function normalizeAt3dScene(record: At3dSceneRecord): NormalizedScene {
       collisionEnabled: record.physics.collisionEnabled ?? true,
     };
     issues.push({
-      severity: 'info',
-      code: 'RUNTIME_PHYSICS_PRESENT',
-      path: 'physics',
+      severity: "info",
+      code: "RUNTIME_PHYSICS_PRESENT",
+      path: "physics",
       message:
-        'Scene includes physics configuration, which is preserved in metadata but not simulated by the renderer.',
+        "Scene includes physics configuration, which is preserved in metadata but not simulated by the renderer.",
     });
   } else if (hasObjectPhysics) {
     issues.push({
-      severity: 'info',
-      code: 'RUNTIME_PHYSICS_PRESENT',
-      path: 'objects',
+      severity: "info",
+      code: "RUNTIME_PHYSICS_PRESENT",
+      path: "objects",
       message:
-        'One or more scene objects declare physics modes, which are preserved in metadata but not simulated by the renderer.',
+        "One or more scene objects declare physics modes, which are preserved in metadata but not simulated by the renderer.",
     });
   }
 
   const audioCount = record.audio?.length ?? 0;
   if (audioCount > 0) {
     issues.push({
-      severity: 'info',
-      code: 'RUNTIME_AUDIO_PRESENT',
-      path: 'audio',
+      severity: "info",
+      code: "RUNTIME_AUDIO_PRESENT",
+      path: "audio",
       message: `Scene includes ${audioCount} audio source(s), which are not played by the static geometry renderer.`,
     });
   }
@@ -266,9 +265,9 @@ export function normalizeAt3dScene(record: At3dSceneRecord): NormalizedScene {
   const portalCount = record.portals?.length ?? 0;
   if (portalCount > 0) {
     issues.push({
-      severity: 'info',
-      code: 'RUNTIME_PORTALS_PRESENT',
-      path: 'portals',
+      severity: "info",
+      code: "RUNTIME_PORTALS_PRESENT",
+      path: "portals",
       message: `Scene includes ${portalCount} portal(s), which are not activated by the static geometry renderer.`,
     });
   }
@@ -395,9 +394,9 @@ function sha256Pure(bytes: Uint8Array): Uint8Array {
 }
 
 function bytesToHex(bytes: Uint8Array): string {
-  let hex = '';
+  let hex = "";
   for (let i = 0; i < bytes.length; i++) {
-    hex += bytes[i].toString(16).padStart(2, '0');
+    hex += bytes[i].toString(16).padStart(2, "0");
   }
   return hex;
 }
@@ -408,7 +407,7 @@ export async function sha256Hex(bytes: Uint8Array): Promise<string> {
   if (subtle) {
     const copy = new Uint8Array(bytes.byteLength);
     copy.set(bytes);
-    const digest = await subtle.digest('SHA-256', copy.buffer);
+    const digest = await subtle.digest("SHA-256", copy.buffer);
     return bytesToHex(new Uint8Array(digest));
   }
   return bytesToHex(sha256Pure(bytes));
@@ -494,8 +493,8 @@ export type CreateAt3dBundleInput = {
 };
 
 function sanitizeRkey(raw: string): string {
-  const cleaned = raw.replace(/[^A-Za-z0-9._:~-]/g, '-');
-  return cleaned.length > 0 ? cleaned : 'record';
+  const cleaned = raw.replace(/[^A-Za-z0-9._:~-]/g, "-");
+  return cleaned.length > 0 ? cleaned : "record";
 }
 
 function encodeTransform(
@@ -525,8 +524,8 @@ function encodeModelMetadata(
  * `app.at3d.model` records, and binary `.glb` blobs.
  */
 export async function createAt3dBundle(input: CreateAt3dBundleInput): Promise<At3dBundle> {
-  const did = input.did ?? 'did:plc:local';
-  const sceneRkey = sanitizeRkey(input.sceneRkey ?? 'main');
+  const did = input.did ?? "did:plc:local";
+  const sceneRkey = sanitizeRkey(input.sceneRkey ?? "main");
   const sceneUri: AtUri = `at://${did}/app.at3d.scene/${sceneRkey}`;
   const encodeOpts = input.encodeOptions;
   const timestamp = input.timestamp ?? new Date().toISOString();
@@ -543,9 +542,9 @@ export async function createAt3dBundle(input: CreateAt3dBundleInput): Promise<At
     blobs[blobKey] = modelInput.glb;
 
     const blobRef: AtProtoBlobRef = {
-      $type: 'blob',
+      $type: "blob",
       ref: { $link: blobKey },
-      mimeType: 'model/gltf-binary',
+      mimeType: "model/gltf-binary",
       size: modelInput.glb.byteLength,
     };
 
@@ -553,12 +552,12 @@ export async function createAt3dBundle(input: CreateAt3dBundleInput): Promise<At
     const modelUri: AtUri = `at://${did}/app.at3d.model/${rkey}`;
 
     models[modelUri] = {
-      $type: 'app.at3d.model',
+      $type: "app.at3d.model",
       name: modelInput.name,
       ...(modelInput.description !== undefined ? { description: modelInput.description } : {}),
-      format: 'gltf',
+      format: "gltf",
       data: {
-        $type: 'app.at3d.model#gltfData',
+        $type: "app.at3d.model#gltfData",
         model: blobRef,
       },
       ...(modelInput.metadata
@@ -616,7 +615,7 @@ export async function createAt3dBundle(input: CreateAt3dBundleInput): Promise<At
   }));
 
   const scene: At3dSceneRecord = {
-    $type: 'app.at3d.scene',
+    $type: "app.at3d.scene",
     name: input.name,
     ...(input.description !== undefined ? { description: input.description } : {}),
     objects,

@@ -8,8 +8,8 @@
  * even when the source draw binds multiple vertex/instance storage buffers).
  */
 
-import { makeShaderBindings } from '@use-gpu/core';
-import type { ParsedBundle, ShaderModule } from '@use-gpu/shader';
+import { makeShaderBindings } from "@use-gpu/core";
+import type { ParsedBundle, ShaderModule } from "@use-gpu/shader";
 import {
   bindBundle,
   bindEntryPoint,
@@ -17,12 +17,12 @@ import {
   bundleToAttributes,
   getBundleEntry,
   loadModule,
-} from '@use-gpu/shader/wgsl';
+} from "@use-gpu/shader/wgsl";
 
-import typesModule from '@use-gpu/wgsl/use/types.wgsl';
-import viewModule from '@use-gpu/wgsl/use/view.wgsl';
+import typesModule from "@use-gpu/wgsl/use/types.wgsl";
+import viewModule from "@use-gpu/wgsl/use/view.wgsl";
 
-import type { BakeCaptureMode } from './assemble';
+import type { BakeCaptureMode } from "./assemble";
 
 const SHADED_SURFACE_WGSL = /* wgsl */ `
 use '@use-gpu/wgsl/use/types'::{ ShadedVertex, SurfaceFragment };
@@ -154,9 +154,9 @@ function makeBakeBundle(
   name: string,
   libs: Record<string, ParsedBundle>,
 ): ParsedBundle {
-  const mod = loadModule(code, name, 'main');
+  const mod = loadModule(code, name, "main");
   return {
-    module: bindEntryPoint(mod, 'main'),
+    module: bindEntryPoint(mod, "main"),
     libs,
   };
 }
@@ -168,8 +168,8 @@ let cachedSolidVertex: ParsedBundle | null = null;
 /** Compute shader that evaluates both `getVertex -> ShadedVertex` and `getSurface -> SurfaceFragment`. */
 export function getBakeShadedSurfaceShader(): ParsedBundle {
   if (!cachedShadedSurface) {
-    cachedShadedSurface = makeBakeBundle(SHADED_SURFACE_WGSL, 'at3d/bake-shaded-surface', {
-      '@use-gpu/wgsl/use/types': typesModule,
+    cachedShadedSurface = makeBakeBundle(SHADED_SURFACE_WGSL, "at3d/bake-shaded-surface", {
+      "@use-gpu/wgsl/use/types": typesModule,
     });
   }
   return cachedShadedSurface;
@@ -178,8 +178,8 @@ export function getBakeShadedSurfaceShader(): ParsedBundle {
 /** Compute shader that evaluates `getVertex -> ShadedVertex` only (fallback when surface uses fragment-only textureSample). */
 export function getBakeShadedVertexShader(): ParsedBundle {
   if (!cachedShadedVertex) {
-    cachedShadedVertex = makeBakeBundle(SHADED_VERTEX_WGSL, 'at3d/bake-shaded-vertex', {
-      '@use-gpu/wgsl/use/types': typesModule,
+    cachedShadedVertex = makeBakeBundle(SHADED_VERTEX_WGSL, "at3d/bake-shaded-vertex", {
+      "@use-gpu/wgsl/use/types": typesModule,
     });
   }
   return cachedShadedVertex;
@@ -188,9 +188,9 @@ export function getBakeShadedVertexShader(): ParsedBundle {
 /** Compute shader that evaluates `getVertex -> SolidVertex` and recovers world coords via `clipToWorld`. */
 export function getBakeSolidVertexShader(): ParsedBundle {
   if (!cachedSolidVertex) {
-    cachedSolidVertex = makeBakeBundle(SOLID_VERTEX_WGSL, 'at3d/bake-solid-vertex', {
-      '@use-gpu/wgsl/use/types': typesModule,
-      '@use-gpu/wgsl/use/view': viewModule,
+    cachedSolidVertex = makeBakeBundle(SOLID_VERTEX_WGSL, "at3d/bake-solid-vertex", {
+      "@use-gpu/wgsl/use/types": typesModule,
+      "@use-gpu/wgsl/use/view": viewModule,
     });
   }
   return cachedSolidVertex;
@@ -212,9 +212,7 @@ const FRAGMENT_ONLY_WGSL_RE =
  * reachable WGSL module calls fragment-only builtins (`textureSample`, `dpdx`,
  * `dpdy`, `fwidth`, etc.).
  */
-export function isComputeSafeSurface(
-  surface: ShaderModule | null | undefined,
-): boolean {
+export function isComputeSafeSurface(surface: ShaderModule | null | undefined): boolean {
   if (!surface) return false;
 
   const visited = new Set<unknown>();
@@ -222,7 +220,7 @@ export function isComputeSafeSurface(
 
   while (stack.length > 0) {
     const node = stack.pop();
-    if (!node || typeof node !== 'object' || visited.has(node)) continue;
+    if (!node || typeof node !== "object" || visited.has(node)) continue;
     visited.add(node);
 
     const obj = node as Record<string, any>;
@@ -233,7 +231,7 @@ export function isComputeSafeSurface(
     // Virtual module data bindings array
     if (Array.isArray(obj.bindings)) {
       for (const b of obj.bindings) {
-        if (b && typeof b === 'object') {
+        if (b && typeof b === "object") {
           if (b.texture != null) return false;
           stack.push(b);
         }
@@ -241,25 +239,25 @@ export function isComputeSafeSurface(
     }
 
     // Check WGSL code on ParsedModule / nested `module`
-    if (typeof obj.code === 'string' && FRAGMENT_ONLY_WGSL_RE.test(obj.code)) {
+    if (typeof obj.code === "string" && FRAGMENT_ONLY_WGSL_RE.test(obj.code)) {
       return false;
     }
-    if (obj.module && typeof obj.module === 'object') {
+    if (obj.module && typeof obj.module === "object") {
       stack.push(obj.module);
     }
 
     // Recurse into linked child modules & libraries
-    if (obj.links && typeof obj.links === 'object') {
+    if (obj.links && typeof obj.links === "object") {
       for (const child of Object.values(obj.links)) {
         if (child) stack.push(child);
       }
     }
-    if (obj.libs && typeof obj.libs === 'object') {
+    if (obj.libs && typeof obj.libs === "object") {
       for (const lib of Object.values(obj.libs)) {
         if (lib) stack.push(lib);
       }
     }
-    if (obj.virtual && typeof obj.virtual === 'object') {
+    if (obj.virtual && typeof obj.virtual === "object") {
       stack.push(obj.virtual);
     }
   }
@@ -273,8 +271,8 @@ export function isComputeSafeSurface(
  */
 export function getVertexReturnKind(
   getVertex: ShaderModule | null | undefined,
-): 'shaded' | 'solid' | 'unknown' {
-  if (!getVertex) return 'unknown';
+): "shaded" | "solid" | "unknown" {
+  if (!getVertex) return "unknown";
   try {
     const bundle = getVertex as ParsedBundle;
     const mod = (bundle as any).module ?? bundle;
@@ -282,10 +280,10 @@ export function getVertexReturnKind(
     const exportsList = mod?.table?.exports as Array<any> | undefined;
     const sym = exportsList?.find((e) => e?.func?.name === entry || e?.symbol === entry);
     const retType = sym?.func?.type;
-    const typeName = typeof retType === 'string' ? retType : retType?.name;
+    const typeName = typeof retType === "string" ? retType : retType?.name;
 
-    if (typeName === 'ShadedVertex') return 'shaded';
-    if (typeName === 'SolidVertex') return 'solid';
+    if (typeName === "ShadedVertex") return "shaded";
+    if (typeName === "SolidVertex") return "solid";
 
     // Handle wrapper bundles (e.g. `instanced.wgsl` forwarding `getVertex` with `@infer type T`)
     const linkedVertex = (bundle as any).links?.getVertex ?? (bundle as any).links?.getElement;
@@ -293,9 +291,9 @@ export function getVertexReturnKind(
       return getVertexReturnKind(linkedVertex);
     }
 
-    return 'unknown';
+    return "unknown";
   } catch {
-    return 'unknown';
+    return "unknown";
   }
 }
 
@@ -309,22 +307,22 @@ export function selectBakeMode(
 ): { mode: BakeCaptureMode | null; fallbackReason?: string } {
   const vertexKind = getVertexReturnKind(links.getVertex);
 
-  if (vertexKind === 'shaded') {
-    if (renderer === 'shaded' && links.getSurface) {
+  if (vertexKind === "shaded") {
+    if (renderer === "shaded" && links.getSurface) {
       if (isComputeSafeSurface(links.getSurface)) {
-        return { mode: 'shaded-surface' };
+        return { mode: "shaded-surface" };
       }
       return {
-        mode: 'shaded-vertex',
+        mode: "shaded-vertex",
         fallbackReason:
-          'Surface shader uses textureSample or fragment-only derivatives; captured vertex geometry/colors without textured surface evaluation.',
+          "Surface shader uses textureSample or fragment-only derivatives; captured vertex geometry/colors without textured surface evaluation.",
       };
     }
-    return { mode: 'shaded-vertex' };
+    return { mode: "shaded-vertex" };
   }
 
-  if (vertexKind === 'solid') {
-    return { mode: 'solid' };
+  if (vertexKind === "solid") {
+    return { mode: "solid" };
   }
 
   return { mode: null };
@@ -357,7 +355,7 @@ export function bindBakeShader(params: {
 }): ParsedBundle {
   const { mode, totalCount, vertexCount, getVertex, getSurface, outData, defines } = params;
 
-  if (mode === 'shaded-surface') {
+  if (mode === "shaded-surface") {
     if (!getSurface) {
       throw new Error('bindBakeShader("shaded-surface") requires getSurface');
     }
@@ -368,7 +366,7 @@ export function bindBakeShader(params: {
     );
   }
 
-  if (mode === 'shaded-vertex') {
+  if (mode === "shaded-vertex") {
     return bindShaderPositional(
       getBakeShadedVertexShader(),
       [totalCount, vertexCount, getVertex, outData],

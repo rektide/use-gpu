@@ -1,16 +1,16 @@
-import { describe, expect, it } from 'vitest';
-import { mat4, vec3 } from 'gl-matrix';
-import { composeTransform } from '../../../scene/src/lib/compose';
-import { radiansToDegrees } from '../scene';
-import type { Vec3 } from '../types';
-import { eulerRadToLightDirection, radiansToFovDeg } from './light-utils';
+import { describe, expect, it } from "vitest";
+import { mat4, vec3 } from "gl-matrix";
+import { composeTransform } from "../../../scene/src/lib/compose";
+import { radiansToDegrees } from "../scene";
+import type { Vec3 } from "../types";
+import { eulerRadToLightDirection, radiansToFovDeg } from "./light-utils";
 
-describe('eulerRadToLightDirection', () => {
-  it('points along -Z at identity rotation', () => {
+describe("eulerRadToLightDirection", () => {
+  it("points along -Z at identity rotation", () => {
     expect(eulerRadToLightDirection([0, 0, 0])).toEqual([0, 0, -1]);
   });
 
-  it('pitches straight down at rx = -PI/2 and up at rx = +PI/2', () => {
+  it("pitches straight down at rx = -PI/2 and up at rx = +PI/2", () => {
     const down = eulerRadToLightDirection([-Math.PI / 2, 0, 0]);
     expect(down[0]).toBeCloseTo(0, 10);
     expect(down[1]).toBeCloseTo(-1, 10);
@@ -22,7 +22,7 @@ describe('eulerRadToLightDirection', () => {
     expect(up[2]).toBeCloseTo(0, 10);
   });
 
-  it('yaws -Z around +Y and ignores Z roll', () => {
+  it("yaws -Z around +Y and ignores Z roll", () => {
     const left = eulerRadToLightDirection([0, Math.PI / 2, 0]);
     expect(left[0]).toBeCloseTo(-1, 10);
     expect(left[1]).toBeCloseTo(0, 10);
@@ -37,7 +37,7 @@ describe('eulerRadToLightDirection', () => {
     expect(rolled).toEqual([0, 0, -1]);
   });
 
-  it('matches Use.GPU composeTransform rotation of [0, 0, -1] for arbitrary Euler angles', () => {
+  it("matches Use.GPU composeTransform rotation of [0, 0, -1] for arbitrary Euler angles", () => {
     const cases: Vec3[] = [
       [-Math.PI / 4, 0, 0],
       [-Math.PI / 3, Math.PI / 4, 0],
@@ -53,7 +53,7 @@ describe('eulerRadToLightDirection', () => {
         radiansToDegrees(rotRad[2]),
       ]);
       const m = mat4.create();
-      composeTransform(m, null, rotDeg, null, null, null, 'xyz');
+      composeTransform(m, null, rotDeg, null, null, null, "xyz");
 
       const expected = vec3.transformMat4(vec3.create(), vec3.fromValues(0, 0, -1), m);
       const actual = eulerRadToLightDirection(rotRad);
@@ -66,8 +66,8 @@ describe('eulerRadToLightDirection', () => {
   });
 });
 
-describe('radiansToFovDeg', () => {
-  it('converts spot half-angle radians to full-cone FOV degrees clamped to [1, 180]', () => {
+describe("radiansToFovDeg", () => {
+  it("converts spot half-angle radians to full-cone FOV degrees clamped to [1, 180]", () => {
     expect(radiansToFovDeg(Math.PI / 4)).toBeCloseTo(90, 10);
     expect(radiansToFovDeg(Math.PI / 6)).toBeCloseTo(60, 10);
     expect(radiansToFovDeg(Math.PI / 2)).toBeCloseTo(180, 10);

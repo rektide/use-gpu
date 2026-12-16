@@ -12,9 +12,9 @@
  *   converts intercepted Use.GPU lights, and emits a portable `At3dBundle`.
  */
 
-import type { LC, PropsWithChildren } from '@use-gpu/live';
-import type { TypedArray } from '@use-gpu/core';
-import type { Light, VirtualDraw, VariantContextProps } from '@use-gpu/workbench';
+import type { LC, PropsWithChildren } from "@use-gpu/live";
+import type { TypedArray } from "@use-gpu/core";
+import type { Light, VirtualDraw, VariantContextProps } from "@use-gpu/workbench";
 
 import {
   memo,
@@ -27,9 +27,9 @@ import {
   useOne,
   useRef,
   useResource,
-} from '@use-gpu/live';
-import { resolve } from '@use-gpu/core';
-import { QueueReconciler } from '@use-gpu/frame';
+} from "@use-gpu/live";
+import { resolve } from "@use-gpu/core";
+import { QueueReconciler } from "@use-gpu/frame";
 import {
   LightContext,
   Readback,
@@ -39,19 +39,19 @@ import {
   useScratchSource,
   useShaderRef,
   useVariantContext,
-} from '@use-gpu/workbench';
+} from "@use-gpu/workbench";
 
-import { buildGlb } from '../glb';
-import type { BuildGlbOptions } from '../glb';
-import { createAt3dBundle } from '../scene';
-import type { BundleTransformInput } from '../scene';
-import type { At3dBundle, At3dLicense, At3dSkyboxConfig, Vec3 } from '../types';
+import { buildGlb } from "../glb";
+import type { BuildGlbOptions } from "../glb";
+import { createAt3dBundle } from "../scene";
+import type { BundleTransformInput } from "../scene";
+import type { At3dBundle, At3dLicense, At3dSkyboxConfig, Vec3 } from "../types";
 
-import { assembleCapturedDraw, BAKE_VEC4_STRIDE, groupCapturedDraws } from './assemble';
-import type { AssembledDraw, CaptureGroupMeta, RawCapturedDraw } from './assemble';
-import { bindBakeShader, selectBakeMode } from './bake-shader';
-import { CaptureGroupContext } from './at3d-object';
-import { convertUseGpuLights } from './lights';
+import { assembleCapturedDraw, BAKE_VEC4_STRIDE, groupCapturedDraws } from "./assemble";
+import type { AssembledDraw, CaptureGroupMeta, RawCapturedDraw } from "./assemble";
+import { bindBakeShader, selectBakeMode } from "./bake-shader";
+import { CaptureGroupContext } from "./at3d-object";
+import { convertUseGpuLights } from "./lights";
 
 const { signal } = QueueReconciler;
 
@@ -126,7 +126,7 @@ class CaptureSession {
   captureStartedAt = 0;
   activeDraws = new Set<number>();
   lights = new Map<number, Light>();
-  config: CaptureConfigSnapshot = { name: 'Captured Scene' };
+  config: CaptureConfigSnapshot = { name: "Captured Scene" };
 
   private resultsByCapture = new Map<number, Map<number, PendingDrawEntry>>();
   private finalizedCaptures = new Set<number>();
@@ -135,7 +135,7 @@ class CaptureSession {
   beginCapture(id: number): void {
     if (id <= 0 || id === this.captureId) return;
     this.captureId = id;
-    this.captureStartedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    this.captureStartedAt = typeof performance !== "undefined" ? performance.now() : Date.now();
     this.resultsByCapture.set(id, new Map());
   }
 
@@ -147,11 +147,7 @@ class CaptureSession {
     this.activeDraws.delete(id);
   }
 
-  recordDrawResult(
-    captureId: number,
-    drawId: number,
-    entry: PendingDrawEntry,
-  ): void {
+  recordDrawResult(captureId: number, drawId: number, entry: PendingDrawEntry): void {
     if (captureId <= 0 || this.finalizedCaptures.has(captureId)) return;
 
     let bucket = this.resultsByCapture.get(captureId);
@@ -170,10 +166,7 @@ class CaptureSession {
     }
   }
 
-  private async finalizeCapture(
-    captureId: number,
-    entries: PendingDrawEntry[],
-  ): Promise<void> {
+  private async finalizeCapture(captureId: number, entries: PendingDrawEntry[]): Promise<void> {
     const cfg = this.config;
     try {
       const warnings: At3dCaptureWarning[] = [];
@@ -246,7 +239,7 @@ class CaptureSession {
         lights: capturedLights,
       });
 
-      const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      const now = typeof performance !== "undefined" ? performance.now() : Date.now();
       cfg.onCaptured?.({
         bundle,
         stats: {
@@ -268,10 +261,10 @@ class CaptureSession {
 
   getVariantComponent(
     group: CaptureGroupMeta | null,
-    mode: 'shaded-surface' | 'shaded-vertex' | 'solid',
+    mode: "shaded-surface" | "shaded-vertex" | "solid",
     fallbackReason?: string,
   ): LC<VirtualDraw> {
-    const key = `${group ? `${group.rkey ?? ''}::${group.name}` : '__default__'}::${mode}::${fallbackReason ?? ''}`;
+    const key = `${group ? `${group.rkey ?? ""}::${group.name}` : "__default__"}::${mode}::${fallbackReason ?? ""}`;
     let component = this.variantCache.get(key);
     if (!component) {
       component = makeCaptureDrawVariant(this, group ?? undefined, mode, fallbackReason);
@@ -286,13 +279,15 @@ function getScratchFlags(): number {
   return usage ? usage.STORAGE | usage.COPY_SRC : 0;
 }
 
-function getPrimitiveState(pipeline: VirtualDraw['pipeline']): GPUPrimitiveState | undefined {
-  if (!pipeline || typeof pipeline !== 'object') return undefined;
-  const candidate = '$set' in pipeline ? (pipeline as { $set?: unknown }).$set : pipeline;
-  if (candidate && typeof candidate === 'object' && 'primitive' in candidate) {
+function getPrimitiveState(pipeline: VirtualDraw["pipeline"]): GPUPrimitiveState | undefined {
+  if (!pipeline || typeof pipeline !== "object") return undefined;
+  const candidate = "$set" in pipeline ? (pipeline as { $set?: unknown }).$set : pipeline;
+  if (candidate && typeof candidate === "object" && "primitive" in candidate) {
     const prim = (candidate as { primitive?: unknown }).primitive;
-    if (prim && typeof prim === 'object') {
-      return ('$set' in prim ? (prim as { $set?: GPUPrimitiveState }).$set : prim) as GPUPrimitiveState;
+    if (prim && typeof prim === "object") {
+      return (
+        "$set" in prim ? (prim as { $set?: GPUPrimitiveState }).$set : prim
+      ) as GPUPrimitiveState;
     }
   }
   return undefined;
@@ -301,7 +296,7 @@ function getPrimitiveState(pipeline: VirtualDraw['pipeline']): GPUPrimitiveState
 function makeCaptureDrawVariant(
   session: CaptureSession,
   group: CaptureGroupMeta | undefined,
-  mode: 'shaded-surface' | 'shaded-vertex' | 'solid',
+  mode: "shaded-surface" | "shaded-vertex" | "solid",
   fallbackReason?: string,
 ): LC<VirtualDraw> {
   return memo((props: VirtualDraw) => {
@@ -318,9 +313,9 @@ function makeCaptureDrawVariant(
 
     const vec4Stride = BAKE_VEC4_STRIDE[mode];
     const primitiveState = getPrimitiveState(pipeline);
-    const doubleSided = primitiveState?.cullMode === 'none';
+    const doubleSided = primitiveState?.cullMode === "none";
     const topology = primitiveState?.topology;
-    const capturedTopology = topology === 'triangle-strip' ? 'triangle-strip' : 'triangle-list';
+    const capturedTopology = topology === "triangle-strip" ? "triangle-strip" : "triangle-list";
 
     const scratchOptions = useOne(() => ({
       readWrite: true,
@@ -328,7 +323,7 @@ function makeCaptureDrawVariant(
       reserve: 64,
       flags: getScratchFlags(),
     }));
-    const [outData, allocateOutData] = useScratchSource('vec4<f32>', scratchOptions);
+    const [outData, allocateOutData] = useScratchSource("vec4<f32>", scratchOptions);
 
     const totalCountRef = useShaderRef(0);
     const vertexCountRef = useShaderRef(0);
@@ -346,7 +341,7 @@ function makeCaptureDrawVariant(
           totalCount: totalCountRef,
           vertexCount: vertexCountRef,
           getVertex: links.getVertex!,
-          getSurface: mode === 'shaded-surface' ? links.getSurface : null,
+          getSurface: mode === "shaded-surface" ? links.getSurface : null,
           outData,
         }),
       [totalCountRef, vertexCountRef, links.getVertex, links.getSurface, outData],
@@ -387,7 +382,7 @@ function makeCaptureDrawVariant(
         const { captureId, vertexCount, instanceCount } = snapshotRef.current;
         const warning: At3dCaptureWarning | undefined = fallbackReason
           ? {
-              code: 'CAPTURE_SURFACE_FALLBACK',
+              code: "CAPTURE_SURFACE_FALLBACK",
               ...(label ? { label } : {}),
               message: fallbackReason,
             }
@@ -426,7 +421,7 @@ function makeCaptureDrawVariant(
         shader: boundBakeShader,
         size: dispatchSize,
         group: [64],
-        phase: 'post',
+        phase: "post",
         shouldDispatch: shouldDispatchCompute,
         onDispatch,
         defines,
@@ -439,13 +434,13 @@ function makeCaptureDrawVariant(
         then: onReadback,
       }),
     ];
-  }, 'At3dCaptureDraw');
+  }, "At3dCaptureDraw");
 }
 
 export const At3dCapture: LC<At3dCaptureProps> = memo((props: At3dCaptureProps) => {
   const {
     captureId = 0,
-    name = 'Captured Use.GPU Scene',
+    name = "Captured Use.GPU Scene",
     description,
     did,
     sceneRkey,
@@ -491,7 +486,7 @@ export const At3dCapture: LC<At3dCaptureProps> = memo((props: At3dCaptureProps) 
 
       const topology = getPrimitiveState(virtualDraw.pipeline)?.topology;
       const isTriangleTopology =
-        topology == null || topology === 'triangle-list' || topology === 'triangle-strip';
+        topology == null || topology === "triangle-list" || topology === "triangle-strip";
       if (!isTriangleTopology || !virtualDraw.links?.getVertex) return parentResult;
 
       const selection = selectBakeMode(virtualDraw.links, virtualDraw.renderer);
@@ -531,4 +526,4 @@ export const At3dCapture: LC<At3dCaptureProps> = memo((props: At3dCaptureProps) 
   );
 
   return captureId > 0 ? [signal(), wrappedTree] : wrappedTree;
-}, 'At3dCapture');
+}, "At3dCapture");

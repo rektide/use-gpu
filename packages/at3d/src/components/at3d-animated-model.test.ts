@@ -1,12 +1,12 @@
 /// <reference types="@webgpu/types" />
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from "vitest";
 
-import { encodeAnimatedGlb, makeAxisSpinKeyframes } from '../animation';
-import type { ReversibleAnimationClip } from '../animation';
-import { buildGlb } from '../glb';
-import type { CapturedMaterial, CapturedMesh } from '../glb';
-import type { Vec3 } from '../types';
-import { extractAnimatedGlbScene } from './animated-glb-extract';
+import { encodeAnimatedGlb, makeAxisSpinKeyframes } from "../animation";
+import type { ReversibleAnimationClip } from "../animation";
+import { buildGlb } from "../glb";
+import type { CapturedMaterial, CapturedMesh } from "../glb";
+import type { Vec3 } from "../types";
+import { extractAnimatedGlbScene } from "./animated-glb-extract";
 
 function makeTrianglePrismMesh(params: {
   name: string;
@@ -82,25 +82,25 @@ function makeTrianglePrismMesh(params: {
   };
 }
 
-describe('extractAnimatedGlbScene', () => {
-  it('extracts an awakening GLB with CPUGeometry and KHR_animation_pointer material tracks', async () => {
+describe("extractAnimatedGlbScene", () => {
+  it("extracts an awakening GLB with CPUGeometry and KHR_animation_pointer material tracks", async () => {
     const awakeningClip: ReversibleAnimationClip = {
-      name: 'Awakening',
+      name: "Awakening",
       loop: true,
       mirror: true,
       nodeTracks: [
         {
-          targetNodeName: 'BlackTriangle',
-          prop: 'quaternion',
-          ease: 'linear',
+          targetNodeName: "BlackTriangle",
+          prop: "quaternion",
+          ease: "linear",
           keyframes: makeAxisSpinKeyframes([0, 1, 0], 6, 1, 4),
         },
       ],
       materialTracks: [
         {
-          targetMaterialName: 'AwakeningSurface',
-          prop: 'albedo',
-          ease: 'cosine',
+          targetMaterialName: "AwakeningSurface",
+          prop: "albedo",
+          ease: "cosine",
           keyframes: [
             { time: 0, value: [0.02, 0.02, 0.02, 1] },
             { time: 3, value: [0.04, 0.045, 0.07, 1] },
@@ -108,9 +108,9 @@ describe('extractAnimatedGlbScene', () => {
           ],
         },
         {
-          targetMaterialName: 'AwakeningSurface',
-          prop: 'roughness',
-          ease: 'cosine',
+          targetMaterialName: "AwakeningSurface",
+          prop: "roughness",
+          ease: "cosine",
           keyframes: [
             { time: 0, value: 0.96 },
             { time: 3, value: 0.14 },
@@ -118,9 +118,9 @@ describe('extractAnimatedGlbScene', () => {
           ],
         },
         {
-          targetMaterialName: 'AwakeningSurface',
-          prop: 'metalness',
-          ease: 'cosine',
+          targetMaterialName: "AwakeningSurface",
+          prop: "metalness",
+          ease: "cosine",
           keyframes: [
             { time: 0, value: 0.0 },
             { time: 3, value: 0.65 },
@@ -128,9 +128,9 @@ describe('extractAnimatedGlbScene', () => {
           ],
         },
         {
-          targetMaterialName: 'AwakeningSurface',
-          prop: 'emissive',
-          ease: 'cosine',
+          targetMaterialName: "AwakeningSurface",
+          prop: "emissive",
+          ease: "cosine",
           keyframes: [
             { time: 0, value: [0, 0, 0] },
             { time: 3, value: [0.01, 0.01, 0.02] },
@@ -143,11 +143,11 @@ describe('extractAnimatedGlbScene', () => {
     const built = await encodeAnimatedGlb(
       [
         makeTrianglePrismMesh({
-          name: 'BlackTriangle',
+          name: "BlackTriangle",
           sideLength: 1.5,
           depth: 0.14,
           material: {
-            name: 'AwakeningSurface',
+            name: "AwakeningSurface",
             baseColorFactor: [0.02, 0.02, 0.02, 1],
             metallicFactor: 0.0,
             roughnessFactor: 0.96,
@@ -156,7 +156,7 @@ describe('extractAnimatedGlbScene', () => {
         }),
       ],
       [awakeningClip],
-      { name: 'AwakeningBlackTriangle' },
+      { name: "AwakeningBlackTriangle" },
     );
 
     const scene = await extractAnimatedGlbScene(built.glb);
@@ -165,11 +165,11 @@ describe('extractAnimatedGlbScene', () => {
     expect(scene.nodes).toHaveLength(1);
 
     const node = scene.nodes[0];
-    expect(node.name).toBe('BlackTriangle');
+    expect(node.name).toBe("BlackTriangle");
     expect(node.meshPrimitives).toHaveLength(1);
 
     const prim = node.meshPrimitives[0];
-    expect(prim.materialName).toBe('AwakeningSurface');
+    expect(prim.materialName).toBe("AwakeningSurface");
     expect(prim.hasNormals).toBe(true);
     expect(prim.material.albedo[0]).toBeCloseTo(0.02, 5);
     expect(prim.material.albedo[3]).toBeCloseTo(1.0, 5);
@@ -180,9 +180,9 @@ describe('extractAnimatedGlbScene', () => {
     // Verify Use.GPU CPUGeometry vec4<f32> padding convention
     const { geometry } = prim;
     expect(geometry.count).toBe(24);
-    expect(geometry.formats.positions).toBe('vec4<f32>');
-    expect(geometry.formats.normals).toBe('vec4<f32>');
-    expect(geometry.formats.uvs).toBe('vec4<f32>');
+    expect(geometry.formats.positions).toBe("vec4<f32>");
+    expect(geometry.formats.normals).toBe("vec4<f32>");
+    expect(geometry.formats.uvs).toBe("vec4<f32>");
     expect(geometry.attributes.positions.length).toBe(24 * 4);
     expect(geometry.attributes.normals!.length).toBe(24 * 4);
     expect(geometry.attributes.uvs!.length).toBe(24 * 4);
@@ -198,7 +198,7 @@ describe('extractAnimatedGlbScene', () => {
     // Verify decoded animation clip & lowered <Animate> props
     expect(scene.clips).toHaveLength(1);
     const clip = scene.clips[0];
-    expect(clip.name).toBe('Awakening');
+    expect(clip.name).toBe("Awakening");
     expect(clip.loop).toBe(true);
     expect(clip.mirror).toBe(true);
     expect(clip.nodeTracks).toHaveLength(1);
@@ -206,21 +206,21 @@ describe('extractAnimatedGlbScene', () => {
 
     const lowered = scene.loweredClips[0];
     expect(lowered.duration).toBeCloseTo(6, 5);
-    expect(lowered.nodes['BlackTriangle']).toBeDefined();
-    expect(lowered.nodes['BlackTriangle'].types).toEqual({ quaternion: 'quat' });
-    expect(lowered.nodes['BlackTriangle'].ease).toBe('linear');
-    expect(lowered.nodes['BlackTriangle'].tracks.quaternion).toHaveLength(5);
+    expect(lowered.nodes["BlackTriangle"]).toBeDefined();
+    expect(lowered.nodes["BlackTriangle"].types).toEqual({ quaternion: "quat" });
+    expect(lowered.nodes["BlackTriangle"].ease).toBe("linear");
+    expect(lowered.nodes["BlackTriangle"].tracks.quaternion).toHaveLength(5);
 
-    const matAnim = lowered.materials['AwakeningSurface'];
+    const matAnim = lowered.materials["AwakeningSurface"];
     expect(matAnim).toBeDefined();
-    expect(matAnim.ease).toBe('cosine');
+    expect(matAnim.ease).toBe("cosine");
     expect(matAnim.loop).toBe(true);
     expect(matAnim.mirror).toBe(true);
     expect(matAnim.types).toEqual({
-      albedo: 'number',
-      roughness: 'number',
-      metalness: 'number',
-      emissive: 'number',
+      albedo: "number",
+      roughness: "number",
+      metalness: "number",
+      emissive: "number",
     });
     expect(matAnim.tracks.albedo).toHaveLength(3);
     expect(matAnim.tracks.roughness).toHaveLength(3);
@@ -228,11 +228,11 @@ describe('extractAnimatedGlbScene', () => {
     expect(matAnim.tracks.emissive).toHaveLength(3);
   });
 
-  it('extracts a 3-node animated Triforce GLB with individual spins and golden emissive pulse', async () => {
+  it("extracts a 3-node animated Triforce GLB with individual spins and golden emissive pulse", async () => {
     const pieceSide = 1.0;
     const pieceHeight = (Math.sqrt(3) / 2) * pieceSide;
     const goldMat: CapturedMaterial = {
-      name: 'TriforceGold',
+      name: "TriforceGold",
       baseColorFactor: [0.96, 0.77, 0.22, 1.0],
       metallicFactor: 0.92,
       roughnessFactor: 0.18,
@@ -245,19 +245,19 @@ describe('extractAnimatedGlbScene', () => {
     const spread = 0.45;
 
     const triforceClip: ReversibleAnimationClip = {
-      name: 'TriforceSpinAndBreathe',
+      name: "TriforceSpinAndBreathe",
       loop: true,
       nodeTracks: [
         {
-          targetNodeName: 'Power',
-          prop: 'quaternion',
-          ease: 'linear',
+          targetNodeName: "Power",
+          prop: "quaternion",
+          ease: "linear",
           keyframes: makeAxisSpinKeyframes([0, 1, 0], 4, 1, 4),
         },
         {
-          targetNodeName: 'Power',
-          prop: 'position',
-          ease: 'cosine',
+          targetNodeName: "Power",
+          prop: "position",
+          ease: "cosine",
           keyframes: [
             { time: 0, value: powerRest },
             { time: 2, value: [powerRest[0], powerRest[1] + spread, 0] },
@@ -265,15 +265,15 @@ describe('extractAnimatedGlbScene', () => {
           ],
         },
         {
-          targetNodeName: 'Wisdom',
-          prop: 'quaternion',
-          ease: 'linear',
+          targetNodeName: "Wisdom",
+          prop: "quaternion",
+          ease: "linear",
           keyframes: makeAxisSpinKeyframes([0, -1, 0], 4, 1, 4),
         },
         {
-          targetNodeName: 'Wisdom',
-          prop: 'position',
-          ease: 'cosine',
+          targetNodeName: "Wisdom",
+          prop: "position",
+          ease: "cosine",
           keyframes: [
             { time: 0, value: wisdomRest },
             { time: 2, value: [wisdomRest[0] - spread * 0.866, wisdomRest[1] - spread * 0.5, 0] },
@@ -281,15 +281,15 @@ describe('extractAnimatedGlbScene', () => {
           ],
         },
         {
-          targetNodeName: 'Courage',
-          prop: 'quaternion',
-          ease: 'linear',
+          targetNodeName: "Courage",
+          prop: "quaternion",
+          ease: "linear",
           keyframes: makeAxisSpinKeyframes([0, 1, 0], 4, 1, 4),
         },
         {
-          targetNodeName: 'Courage',
-          prop: 'position',
-          ease: 'cosine',
+          targetNodeName: "Courage",
+          prop: "position",
+          ease: "cosine",
           keyframes: [
             { time: 0, value: courageRest },
             { time: 2, value: [courageRest[0] + spread * 0.866, courageRest[1] - spread * 0.5, 0] },
@@ -299,9 +299,9 @@ describe('extractAnimatedGlbScene', () => {
       ],
       materialTracks: [
         {
-          targetMaterialName: 'TriforceGold',
-          prop: 'emissive',
-          ease: 'cosine',
+          targetMaterialName: "TriforceGold",
+          prop: "emissive",
+          ease: "cosine",
           keyframes: [
             { time: 0, value: [0.1, 0.06, 0.01] },
             { time: 2, value: [0.35, 0.24, 0.03] },
@@ -314,75 +314,90 @@ describe('extractAnimatedGlbScene', () => {
     const built = await encodeAnimatedGlb(
       [
         {
-          ...makeTrianglePrismMesh({ name: 'Power', sideLength: pieceSide, depth: 0.22, material: goldMat }),
+          ...makeTrianglePrismMesh({
+            name: "Power",
+            sideLength: pieceSide,
+            depth: 0.22,
+            material: goldMat,
+          }),
           translation: powerRest,
         },
         {
-          ...makeTrianglePrismMesh({ name: 'Wisdom', sideLength: pieceSide, depth: 0.22, material: goldMat }),
+          ...makeTrianglePrismMesh({
+            name: "Wisdom",
+            sideLength: pieceSide,
+            depth: 0.22,
+            material: goldMat,
+          }),
           translation: wisdomRest,
         },
         {
-          ...makeTrianglePrismMesh({ name: 'Courage', sideLength: pieceSide, depth: 0.22, material: goldMat }),
+          ...makeTrianglePrismMesh({
+            name: "Courage",
+            sideLength: pieceSide,
+            depth: 0.22,
+            material: goldMat,
+          }),
           translation: courageRest,
         },
       ],
       [triforceClip],
-      { name: 'TriforceAnimated' },
+      { name: "TriforceAnimated" },
     );
 
     const scene = await extractAnimatedGlbScene(built.glb);
     expect(scene.nodeCount).toBe(3);
     expect(scene.primitiveCount).toBe(3);
-    expect(scene.nodes.map((n) => n.name)).toEqual(['Power', 'Wisdom', 'Courage']);
+    expect(scene.nodes.map((n) => n.name)).toEqual(["Power", "Wisdom", "Courage"]);
 
     for (const node of scene.nodes) {
       expect(node.meshPrimitives).toHaveLength(1);
-      expect(node.meshPrimitives[0].materialName).toBe('TriforceGold');
+      expect(node.meshPrimitives[0].materialName).toBe("TriforceGold");
       expect(node.meshPrimitives[0].geometry.count).toBe(24);
     }
 
     expect(scene.clips).toHaveLength(1);
     const clip = scene.clips[0];
-    expect(clip.name).toBe('TriforceSpinAndBreathe');
+    expect(clip.name).toBe("TriforceSpinAndBreathe");
     expect(clip.loop).toBe(true);
     expect(clip.nodeTracks).toHaveLength(6);
     expect(clip.materialTracks).toHaveLength(1);
 
     const lowered = scene.loweredClips[0];
     expect(lowered.duration).toBeCloseTo(4, 5);
-    for (const name of ['Power', 'Wisdom', 'Courage']) {
+    for (const name of ["Power", "Wisdom", "Courage"]) {
       const nodeAnim = lowered.nodes[name];
       expect(nodeAnim).toBeDefined();
-      expect(nodeAnim.ease).toBe('linear');
+      expect(nodeAnim.ease).toBe("linear");
       expect(nodeAnim.loop).toBe(true);
-      expect(nodeAnim.types).toEqual({ quaternion: 'quat', position: 'number' });
+      expect(nodeAnim.types).toEqual({ quaternion: "quat", position: "number" });
       expect(nodeAnim.tracks.quaternion).toHaveLength(5);
       expect(nodeAnim.tracks.position).toHaveLength(3);
-      expect(nodeAnim.tracks.position![0].ease).toBe('cosine');
+      expect(nodeAnim.tracks.position![0].ease).toBe("cosine");
     }
 
-    const matAnim = lowered.materials['TriforceGold'];
+    const matAnim = lowered.materials["TriforceGold"];
     expect(matAnim).toBeDefined();
-    expect(matAnim.ease).toBe('cosine');
+    expect(matAnim.ease).toBe("cosine");
     expect(matAnim.tracks.emissive).toHaveLength(3);
   });
 
-  it('extracts static GLBs cleanly with 0 clips (supports arbitrary local GLB preview)', async () => {
+  it("extracts static GLBs cleanly with 0 clips (supports arbitrary local GLB preview)", async () => {
     const built = await buildGlb(
       [
         makeTrianglePrismMesh({
-          name: 'BlackTriangle',
+          name: "BlackTriangle",
           sideLength: 1.5,
           depth: 0.14,
           material: {
-            name: 'Obsidian',
+            name: "Obsidian",
             baseColorFactor: [0.03, 0.03, 0.045, 1],
             metallicFactor: 0.65,
             roughnessFactor: 0.16,
           },
         }),
       ],
-      { name: 'BlackTriangle', optimize: { dedup: true, prune: true } },
+      { name: "BlackTriangle", optimize: { dedup: true, prune: true } },
     );
 
     const scene = await extractAnimatedGlbScene(built.glb);
@@ -390,30 +405,20 @@ describe('extractAnimatedGlbScene', () => {
     expect(scene.primitiveCount).toBe(1);
     expect(scene.clips).toEqual([]);
     expect(scene.loweredClips).toEqual([]);
-    expect(scene.nodes[0].name).toBe('BlackTriangle');
-    expect(scene.nodes[0].meshPrimitives[0].materialName).toBe('Obsidian');
+    expect(scene.nodes[0].name).toBe("BlackTriangle");
+    expect(scene.nodes[0].meshPrimitives[0].materialName).toBe("Obsidian");
   });
 
-  it('extracts indexed geometry and COLOR_0 vertex colors into CPUGeometry', async () => {
+  it("extracts indexed geometry and COLOR_0 vertex colors into CPUGeometry", async () => {
     const built = await buildGlb([
       {
-        name: 'ColoredQuad',
+        name: "ColoredQuad",
         primitives: [
           {
-            positions: new Float32Array([
-              -1, -1, 0,
-               1, -1, 0,
-               1,  1, 0,
-              -1,  1, 0,
-            ]),
-            colors: new Float32Array([
-              1, 0, 0,
-              0, 1, 0,
-              0, 0, 1,
-              1, 1, 1,
-            ]),
+            positions: new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]),
+            colors: new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1]),
             indices: new Uint16Array([0, 1, 2, 0, 2, 3]),
-            material: { name: 'VertexLit', doubleSided: true },
+            material: { name: "VertexLit", doubleSided: true },
           },
         ],
       },
@@ -424,8 +429,8 @@ describe('extractAnimatedGlbScene', () => {
     expect(prim.hasNormals).toBe(false);
     expect(prim.material.doubleSided).toBe(true);
     expect(prim.geometry.count).toBe(6);
-    expect(prim.geometry.formats.indices).toBe('u16');
-    expect(prim.geometry.formats.colors).toBe('vec4<f32>');
+    expect(prim.geometry.formats.indices).toBe("u16");
+    expect(prim.geometry.formats.colors).toBe("vec4<f32>");
     expect(Array.from(prim.geometry.attributes.indices!)).toEqual([0, 1, 2, 0, 2, 3]);
     // RGB colors padded with alpha = 1
     expect(prim.geometry.attributes.colors![3]).toBe(1);

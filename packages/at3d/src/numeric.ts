@@ -13,18 +13,18 @@
  *   must reject float64 values that represent whole integers.
  */
 
-import type { At3dVec3Object, Vec2, Vec3 } from './types';
+import type { At3dVec3Object, Vec2, Vec3 } from "./types";
 
 export type NumberEncodeOptions = {
   /** Optional decimal rounding precision (e.g. `6` for millimeter/microradian hygiene). */
   maxDecimals?: number;
 };
 
-export type CborNumericKind = 'int64' | 'float64';
+export type CborNumericKind = "int64" | "float64";
 
 /** Normalize `-0` to `+0` and reject `NaN` / `±Infinity`. */
 export function normalizeFiniteNumber(value: number, options?: NumberEncodeOptions): number {
-  if (typeof value !== 'number' || !Number.isFinite(value)) {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
     throw new RangeError(`Expected finite number, got ${String(value)}`);
   }
   let out = value;
@@ -44,7 +44,7 @@ export function normalizeFiniteNumber(value: number, options?: NumberEncodeOptio
  * Rejects non-numbers, `NaN`, and `±Infinity`; normalizes `-0` to `0`.
  */
 export function decodeNumber(raw: unknown): number {
-  if (typeof raw !== 'number' || !Number.isFinite(raw)) {
+  if (typeof raw !== "number" || !Number.isFinite(raw)) {
     throw new TypeError(`Expected finite JSON number, got ${typeof raw}: ${String(raw)}`);
   }
   return Object.is(raw, -0) ? 0 : raw;
@@ -52,7 +52,7 @@ export function decodeNumber(raw: unknown): number {
 
 /** Type guard for finite JSON numbers. */
 export function isValidNumber(raw: unknown): raw is number {
-  return typeof raw === 'number' && Number.isFinite(raw);
+  return typeof raw === "number" && Number.isFinite(raw);
 }
 
 /**
@@ -62,7 +62,7 @@ export function isValidNumber(raw: unknown): raw is number {
  */
 export function classifyCborNumber(value: number): CborNumericKind {
   const n = normalizeFiniteNumber(value);
-  return Number.isSafeInteger(n) ? 'int64' : 'float64';
+  return Number.isSafeInteger(n) ? "int64" : "float64";
 }
 
 /**
@@ -104,14 +104,8 @@ export function decodeVec3(raw: unknown): Vec3 {
   return [decodeNumber(raw[0]), decodeNumber(raw[1]), decodeNumber(raw[2])];
 }
 
-export function encodeVec2(
-  vec: readonly [number, number],
-  options?: NumberEncodeOptions,
-): Vec2 {
-  return [
-    normalizeFiniteNumber(vec[0], options),
-    normalizeFiniteNumber(vec[1], options),
-  ];
+export function encodeVec2(vec: readonly [number, number], options?: NumberEncodeOptions): Vec2 {
+  return [normalizeFiniteNumber(vec[0], options), normalizeFiniteNumber(vec[1], options)];
 }
 
 export function decodeVec2(raw: unknown): Vec2 {
@@ -127,7 +121,7 @@ export function encodeVec3Object(
   vec: readonly [number, number, number] | At3dVec3Object,
   options?: NumberEncodeOptions,
 ): At3dVec3Object {
-  const [x, y, z] = 'x' in vec ? [vec.x, vec.y, vec.z] : vec;
+  const [x, y, z] = "x" in vec ? [vec.x, vec.y, vec.z] : vec;
   return {
     x: normalizeFiniteNumber(x, options),
     y: normalizeFiniteNumber(y, options),
@@ -136,7 +130,7 @@ export function encodeVec3Object(
 }
 
 export function decodeVec3Object(raw: unknown): Vec3 {
-  if (!raw || typeof raw !== 'object') {
+  if (!raw || typeof raw !== "object") {
     throw new TypeError(`Expected {x, y, z} object, got ${typeof raw}`);
   }
   const obj = raw as Record<string, unknown>;

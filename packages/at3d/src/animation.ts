@@ -17,7 +17,7 @@ import {
   PropertyType,
   VertexLayout,
   WebIO,
-} from '@gltf-transform/core';
+} from "@gltf-transform/core";
 import type {
   Buffer as GltfBuffer,
   GLTF,
@@ -28,20 +28,20 @@ import type {
   ReaderContext,
   Transform,
   WriterContext,
-} from '@gltf-transform/core';
-import { dedup, prune, weld } from '@gltf-transform/functions';
-import type { Keyframe } from '@use-gpu/frame';
+} from "@gltf-transform/core";
+import { dedup, prune, weld } from "@gltf-transform/functions";
+import type { Keyframe } from "@use-gpu/frame";
 
-import { buildGlb } from './glb';
-import type { BuildGlbOptions, BuiltGlbResult, CapturedMesh, GlbOptimizeOptions } from './glb';
-import type { Vec3 } from './types';
+import { buildGlb } from "./glb";
+import type { BuildGlbOptions, BuiltGlbResult, CapturedMesh, GlbOptimizeOptions } from "./glb";
+import type { Vec3 } from "./types";
 
 // ---------------------------------------------------------------------------
 // Constants & Constrained Reversible IR
 // ---------------------------------------------------------------------------
 
 /** Official Khronos glTF 2.0 extension name for JSON Pointer animation targets. */
-export const KHR_ANIMATION_POINTER = 'KHR_animation_pointer' as const;
+export const KHR_ANIMATION_POINTER = "KHR_animation_pointer" as const;
 
 /** Numeric 4-tuple (`[x, y, z, w]` quaternion or `[r, g, b, a]` linear color). */
 export type Vec4 = [number, number, number, number];
@@ -52,7 +52,7 @@ export type Vec4 = [number, number, number, number];
  * - `'hold'`   ↔ glTF `STEP`   (exact 1:1)
  * - `'cosine'` ↔ glTF `CUBICSPLINE` with zero in/out tangents + `extras.usegpu.ease = 'cosine'`
  */
-export type ReversibleEase = 'linear' | 'hold' | 'cosine';
+export type ReversibleEase = "linear" | "hold" | "cosine";
 
 /** Single keyframe sample in the constrained reversible IR. */
 export type ReversibleKeyframe<T> = {
@@ -61,52 +61,52 @@ export type ReversibleKeyframe<T> = {
   value: T;
 };
 
-export type NodeAnimationProp = 'position' | 'quaternion' | 'scale';
+export type NodeAnimationProp = "position" | "quaternion" | "scale";
 
 export type NodeAnimationTrack =
   | {
       targetNodeName: string;
-      prop: 'position';
+      prop: "position";
       ease: ReversibleEase;
       keyframes: ReversibleKeyframe<Vec3>[];
     }
   | {
       targetNodeName: string;
-      prop: 'quaternion';
+      prop: "quaternion";
       ease: ReversibleEase;
       keyframes: ReversibleKeyframe<Vec4>[];
     }
   | {
       targetNodeName: string;
-      prop: 'scale';
+      prop: "scale";
       ease: ReversibleEase;
       keyframes: ReversibleKeyframe<Vec3>[];
     };
 
-export type MaterialAnimationProp = 'albedo' | 'roughness' | 'metalness' | 'emissive';
+export type MaterialAnimationProp = "albedo" | "roughness" | "metalness" | "emissive";
 
 export type MaterialAnimationTrack =
   | {
       targetMaterialName: string;
-      prop: 'albedo';
+      prop: "albedo";
       ease: ReversibleEase;
       keyframes: ReversibleKeyframe<Vec4>[];
     }
   | {
       targetMaterialName: string;
-      prop: 'roughness';
+      prop: "roughness";
       ease: ReversibleEase;
       keyframes: ReversibleKeyframe<number>[];
     }
   | {
       targetMaterialName: string;
-      prop: 'metalness';
+      prop: "metalness";
       ease: ReversibleEase;
       keyframes: ReversibleKeyframe<number>[];
     }
   | {
       targetMaterialName: string;
-      prop: 'emissive';
+      prop: "emissive";
       ease: ReversibleEase;
       keyframes: ReversibleKeyframe<Vec3>[];
     };
@@ -130,9 +130,9 @@ export type UseGpuNodeTrackMap = Partial<{
 }>;
 
 export type UseGpuNodeTrackTypes = Partial<{
-  position: 'number';
-  quaternion: 'quat';
-  scale: 'number';
+  position: "number";
+  quaternion: "quat";
+  scale: "number";
 }>;
 
 export type UseGpuAnimateNodeProps = {
@@ -152,10 +152,10 @@ export type UseGpuMaterialTrackMap = Partial<{
 }>;
 
 export type UseGpuMaterialTrackTypes = Partial<{
-  albedo: 'number';
-  roughness: 'number';
-  metalness: 'number';
-  emissive: 'number';
+  albedo: "number";
+  roughness: "number";
+  metalness: "number";
+  emissive: "number";
 }>;
 
 export type UseGpuAnimateMaterialProps = {
@@ -184,34 +184,34 @@ export type DecodedAnimatedGlb = {
 // ---------------------------------------------------------------------------
 
 const NODE_PROP_TO_GLTF_PATH: Record<NodeAnimationProp, GLTF.AnimationChannelTargetPath> = {
-  position: 'translation',
-  quaternion: 'rotation',
-  scale: 'scale',
+  position: "translation",
+  quaternion: "rotation",
+  scale: "scale",
 };
 
 const GLTF_PATH_TO_NODE_PROP: Partial<Record<string, NodeAnimationProp>> = {
-  translation: 'position',
-  rotation: 'quaternion',
-  scale: 'scale',
+  translation: "position",
+  rotation: "quaternion",
+  scale: "scale",
 };
 
 const MATERIAL_PROP_TO_POINTER_SUFFIX: Record<MaterialAnimationProp, string> = {
-  albedo: 'pbrMetallicRoughness/baseColorFactor',
-  roughness: 'pbrMetallicRoughness/roughnessFactor',
-  metalness: 'pbrMetallicRoughness/metallicFactor',
-  emissive: 'emissiveFactor',
+  albedo: "pbrMetallicRoughness/baseColorFactor",
+  roughness: "pbrMetallicRoughness/roughnessFactor",
+  metalness: "pbrMetallicRoughness/metallicFactor",
+  emissive: "emissiveFactor",
 };
 
 const POINTER_SUFFIX_TO_MATERIAL_PROP: Record<string, MaterialAnimationProp> = {
-  'pbrMetallicRoughness/baseColorFactor': 'albedo',
-  'pbrMetallicRoughness/roughnessFactor': 'roughness',
-  'pbrMetallicRoughness/metallicFactor': 'metalness',
-  emissiveFactor: 'emissive',
+  "pbrMetallicRoughness/baseColorFactor": "albedo",
+  "pbrMetallicRoughness/roughnessFactor": "roughness",
+  "pbrMetallicRoughness/metallicFactor": "metalness",
+  emissiveFactor: "emissive",
 };
 
 const MATERIAL_POINTER_RE = /^\/materials\/(\d+)\/(.+)$/;
 
-const VALID_EASES = new Set<ReversibleEase>(['linear', 'hold', 'cosine']);
+const VALID_EASES = new Set<ReversibleEase>(["linear", "hold", "cosine"]);
 
 const ZERO_TANGENT_EPS = 1e-6;
 
@@ -236,7 +236,7 @@ interface IAnimationPointer extends IProperty {
 export class AnimationPointer extends ExtensionProperty<IAnimationPointer> {
   public static readonly EXTENSION_NAME = KHR_ANIMATION_POINTER;
   public readonly extensionName = KHR_ANIMATION_POINTER;
-  public readonly propertyType = 'AnimationPointer';
+  public readonly propertyType = "AnimationPointer";
   public readonly parentTypes = [PropertyType.ANIMATION_CHANNEL];
 
   protected init(): void {
@@ -245,34 +245,34 @@ export class AnimationPointer extends ExtensionProperty<IAnimationPointer> {
 
   protected getDefaults(): Nullable<IAnimationPointer> {
     return Object.assign(super.getDefaults(), {
-      pointer: '',
-      materialPath: '',
+      pointer: "",
+      materialPath: "",
       targetMaterial: null,
     });
   }
 
   public getPointer(): string {
-    return this.get('pointer');
+    return this.get("pointer");
   }
 
   public setPointer(pointer: string): this {
-    return this.set('pointer', pointer);
+    return this.set("pointer", pointer);
   }
 
   public getMaterialPath(): string {
-    return this.get('materialPath');
+    return this.get("materialPath");
   }
 
   public setMaterialPath(materialPath: string): this {
-    return this.set('materialPath', materialPath);
+    return this.set("materialPath", materialPath);
   }
 
   public getTargetMaterial(): Material | null {
-    return this.getRef('targetMaterial');
+    return this.getRef("targetMaterial");
   }
 
   public setTargetMaterial(material: Material | null): this {
-    return this.setRef('targetMaterial', material);
+    return this.setRef("targetMaterial", material);
   }
 }
 
@@ -289,7 +289,7 @@ export class KHRAnimationPointer extends Extension {
   public static readonly EXTENSION_NAME = KHR_ANIMATION_POINTER;
   public readonly extensionName = KHR_ANIMATION_POINTER;
 
-  public createPointer(name = ''): AnimationPointer {
+  public createPointer(name = ""): AnimationPointer {
     return new AnimationPointer(this.document.getGraph(), name);
   }
 
@@ -311,7 +311,7 @@ export class KHRAnimationPointer extends Extension {
         const extDef = channelDef.target.extensions?.[KHR_ANIMATION_POINTER] as
           | { pointer?: unknown }
           | undefined;
-        if (targetPath !== 'pointer' || !extDef || typeof extDef.pointer !== 'string') {
+        if (targetPath !== "pointer" || !extDef || typeof extDef.pointer !== "string") {
           continue;
         }
 
@@ -364,11 +364,11 @@ export class KHRAnimationPointer extends Extension {
         }
 
         if (!pointer) {
-          throw new Error('KHR_animation_pointer channel is missing a JSON pointer string');
+          throw new Error("KHR_animation_pointer channel is missing a JSON pointer string");
         }
 
         delete channelDef.target.node;
-        channelDef.target.path = 'pointer' as GLTF.AnimationChannelTargetPath;
+        channelDef.target.path = "pointer" as GLTF.AnimationChannelTargetPath;
         channelDef.target.extensions = {
           ...channelDef.target.extensions,
           [KHR_ANIMATION_POINTER]: { pointer },
@@ -384,11 +384,11 @@ export class KHRAnimationPointer extends Extension {
  * requested vertex buffer layout (defaults to `'separate'` for `@use-gpu/gltf`
  * compatibility).
  */
-export function createAnimatedGlbIO(vertexLayout: 'separate' | 'interleaved' = 'separate'): WebIO {
+export function createAnimatedGlbIO(vertexLayout: "separate" | "interleaved" = "separate"): WebIO {
   return new WebIO()
     .registerExtensions([KHRAnimationPointer])
     .setVertexLayout(
-      vertexLayout === 'interleaved' ? VertexLayout.INTERLEAVED : VertexLayout.SEPARATE,
+      vertexLayout === "interleaved" ? VertexLayout.INTERLEAVED : VertexLayout.SEPARATE,
     );
 }
 
@@ -400,7 +400,7 @@ function normalizeQuat(q: Vec4): Vec4 {
   const lenSq = q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3];
   if (!Number.isFinite(lenSq) || lenSq <= 0) {
     throw new RangeError(
-      `Quaternion keyframe must have positive finite length, got [${q.join(', ')}]`,
+      `Quaternion keyframe must have positive finite length, got [${q.join(", ")}]`,
     );
   }
   const inv = 1 / Math.sqrt(lenSq);
@@ -441,7 +441,7 @@ export function makeAxisSpinKeyframes(
 
   const axisLenSq = axis[0] * axis[0] + axis[1] * axis[1] + axis[2] * axis[2];
   if (!Number.isFinite(axisLenSq) || axisLenSq <= 0) {
-    throw new RangeError(`axis must be a non-zero finite vector, got [${axis.join(', ')}]`);
+    throw new RangeError(`axis must be a non-zero finite vector, got [${axis.join(", ")}]`);
   }
   const invLen = 1 / Math.sqrt(axisLenSq);
   const ax = axis[0] * invLen;
@@ -478,8 +478,14 @@ export function unrollMirroredClip(clip: ReversibleAnimationClip): ReversibleAni
   if (!clip.mirror) {
     return {
       ...clip,
-      nodeTracks: clip.nodeTracks.map((t) => ({ ...t, keyframes: t.keyframes.map(cloneKeyframe) })) as NodeAnimationTrack[],
-      materialTracks: clip.materialTracks.map((t) => ({ ...t, keyframes: t.keyframes.map(cloneKeyframe) })) as MaterialAnimationTrack[],
+      nodeTracks: clip.nodeTracks.map((t) => ({
+        ...t,
+        keyframes: t.keyframes.map(cloneKeyframe),
+      })) as NodeAnimationTrack[],
+      materialTracks: clip.materialTracks.map((t) => ({
+        ...t,
+        keyframes: t.keyframes.map(cloneKeyframe),
+      })) as MaterialAnimationTrack[],
     };
   }
 
@@ -525,7 +531,7 @@ function assertFiniteTuple(value: unknown, expectedLen: number, label: string): 
     throw new RangeError(`${label} must be a length-${expectedLen} numeric tuple`);
   }
   for (let i = 0; i < expectedLen; i++) {
-    if (typeof value[i] !== 'number' || !Number.isFinite(value[i])) {
+    if (typeof value[i] !== "number" || !Number.isFinite(value[i])) {
       throw new RangeError(`${label}[${i}] must be a finite number, got ${String(value[i])}`);
     }
   }
@@ -535,7 +541,7 @@ function validateKeyframes(
   keyframes: ReversibleKeyframe<unknown>[],
   ease: ReversibleEase,
   label: string,
-  valueKind: 'scalar' | 'vec3' | 'vec4' | 'quat',
+  valueKind: "scalar" | "vec3" | "vec4" | "quat",
 ): void {
   if (!VALID_EASES.has(ease)) {
     throw new RangeError(`${label}: unsupported ease "${String(ease)}"`);
@@ -547,7 +553,7 @@ function validateKeyframes(
   let prevTime = -Infinity;
   for (let i = 0; i < keyframes.length; i++) {
     const kf = keyframes[i];
-    if (typeof kf.time !== 'number' || !Number.isFinite(kf.time)) {
+    if (typeof kf.time !== "number" || !Number.isFinite(kf.time)) {
       throw new RangeError(`${label}[${i}].time must be a finite number, got ${String(kf.time)}`);
     }
     if (kf.time < 0) {
@@ -560,13 +566,13 @@ function validateKeyframes(
     }
     prevTime = kf.time;
 
-    if (valueKind === 'scalar') {
-      if (typeof kf.value !== 'number' || !Number.isFinite(kf.value)) {
+    if (valueKind === "scalar") {
+      if (typeof kf.value !== "number" || !Number.isFinite(kf.value)) {
         throw new RangeError(`${label}[${i}].value must be a finite number`);
       }
-    } else if (valueKind === 'vec3') {
+    } else if (valueKind === "vec3") {
       assertFiniteTuple(kf.value, 3, `${label}[${i}].value`);
-    } else if (valueKind === 'vec4') {
+    } else if (valueKind === "vec4") {
       assertFiniteTuple(kf.value, 4, `${label}[${i}].value`);
     } else {
       assertFiniteTuple(kf.value, 4, `${label}[${i}].value`);
@@ -584,7 +590,9 @@ export function validateAnimationClip(clip: ReversibleAnimationClip): void {
   const seenNodeChannels = new Set<string>();
   for (const track of clip.nodeTracks) {
     if (!track.targetNodeName) {
-      throw new RangeError(`Animation clip "${clip.name}": nodeTrack targetNodeName must be non-empty`);
+      throw new RangeError(
+        `Animation clip "${clip.name}": nodeTrack targetNodeName must be non-empty`,
+      );
     }
     const channelKey = `${track.targetNodeName}::${track.prop}`;
     if (seenNodeChannels.has(channelKey)) {
@@ -594,7 +602,7 @@ export function validateAnimationClip(clip: ReversibleAnimationClip): void {
     }
     seenNodeChannels.add(channelKey);
 
-    const kind = track.prop === 'quaternion' ? 'quat' : 'vec3';
+    const kind = track.prop === "quaternion" ? "quat" : "vec3";
     validateKeyframes(
       track.keyframes,
       track.ease,
@@ -618,12 +626,7 @@ export function validateAnimationClip(clip: ReversibleAnimationClip): void {
     }
     seenMatChannels.add(channelKey);
 
-    const kind =
-      track.prop === 'albedo'
-        ? 'vec4'
-        : track.prop === 'emissive'
-          ? 'vec3'
-          : 'scalar';
+    const kind = track.prop === "albedo" ? "vec4" : track.prop === "emissive" ? "vec3" : "scalar";
     validateKeyframes(
       track.keyframes,
       track.ease,
@@ -656,7 +659,7 @@ function packSampler(
   let outputArray: Float32Array<ArrayBuffer>;
   let interpolation: GLTF.AnimationSamplerInterpolation;
 
-  if (ease === 'cosine') {
+  if (ease === "cosine") {
     // glTF 2.0 CUBICSPLINE layout: [inTangent, value, outTangent] per keyframe.
     // Zero in/out tangents produce Hermite smoothstep (3u^2 - 2u^3) in external
     // viewers while `extras.usegpu.ease = 'cosine'` preserves exact round-trip.
@@ -672,16 +675,10 @@ function packSampler(
   } else {
     outputArray = new Float32Array(flatValues);
     interpolation =
-      ease === 'hold'
-        ? AnimationSampler.Interpolation.STEP
-        : AnimationSampler.Interpolation.LINEAR;
+      ease === "hold" ? AnimationSampler.Interpolation.STEP : AnimationSampler.Interpolation.LINEAR;
   }
 
-  const output = doc
-    .createAccessor()
-    .setType(accessorType)
-    .setArray(outputArray)
-    .setBuffer(buffer);
+  const output = doc.createAccessor().setType(accessorType).setArray(outputArray).setBuffer(buffer);
 
   const sampler = doc
     .createAnimationSampler()
@@ -689,8 +686,8 @@ function packSampler(
     .setOutput(output)
     .setInterpolation(interpolation);
 
-  if (ease === 'cosine') {
-    sampler.setExtras({ usegpu: { ease: 'cosine' } });
+  if (ease === "cosine") {
+    sampler.setExtras({ usegpu: { ease: "cosine" } });
   }
 
   return sampler;
@@ -734,7 +731,7 @@ function unpackSampler(
   const extras = sampler.getExtras() as { usegpu?: { ease?: unknown } } | undefined;
   const values: number[][] = [];
 
-  if (interpolation === 'LINEAR' || interpolation === 'STEP') {
+  if (interpolation === "LINEAR" || interpolation === "STEP") {
     if (output.getCount() !== count) {
       throw new RangeError(
         `${label}: output count (${output.getCount()}) does not match input count (${count})`,
@@ -746,20 +743,20 @@ function unpackSampler(
       values.push(elem);
     }
     return {
-      ease: interpolation === 'STEP' ? 'hold' : 'linear',
+      ease: interpolation === "STEP" ? "hold" : "linear",
       times,
       values,
     };
   }
 
-  if (interpolation === 'CUBICSPLINE') {
+  if (interpolation === "CUBICSPLINE") {
     if (output.getCount() !== count * 3) {
       throw new RangeError(
         `${label}: CUBICSPLINE output count (${output.getCount()}) must equal 3 * input count (${count * 3})`,
       );
     }
 
-    const taggedCosine = extras?.usegpu?.ease === 'cosine';
+    const taggedCosine = extras?.usegpu?.ease === "cosine";
     if (!taggedCosine) {
       // Only zero-tangent Hermite splines belong to the reversible cosine subset;
       // arbitrary non-zero tangents cannot round-trip without baking.
@@ -785,7 +782,7 @@ function unpackSampler(
       output.getElement(i * 3 + 1, elem);
       values.push(elem);
     }
-    return { ease: 'cosine', times, values };
+    return { ease: "cosine", times, values };
   }
 
   throw new Error(`${label}: unsupported glTF interpolation "${String(interpolation)}"`);
@@ -867,7 +864,7 @@ export function attachClipToDocument(doc: Document, clip: ReversibleAnimationCli
     let accessorType: GLTF.AccessorType;
     let componentCount: number;
 
-    if (track.prop === 'quaternion') {
+    if (track.prop === "quaternion") {
       accessorType = Accessor.Type.VEC4;
       componentCount = 4;
       for (const kf of track.keyframes) {
@@ -882,7 +879,15 @@ export function attachClipToDocument(doc: Document, clip: ReversibleAnimationCli
       }
     }
 
-    const sampler = packSampler(doc, buffer, track.ease, times, flatValues, accessorType, componentCount);
+    const sampler = packSampler(
+      doc,
+      buffer,
+      track.ease,
+      times,
+      flatValues,
+      accessorType,
+      componentCount,
+    );
     const channel = doc
       .createAnimationChannel()
       .setTargetNode(node)
@@ -902,13 +907,13 @@ export function attachClipToDocument(doc: Document, clip: ReversibleAnimationCli
       let accessorType: GLTF.AccessorType;
       let componentCount: number;
 
-      if (track.prop === 'albedo') {
+      if (track.prop === "albedo") {
         accessorType = Accessor.Type.VEC4;
         componentCount = 4;
         for (const kf of track.keyframes) {
           flatValues.push(kf.value[0], kf.value[1], kf.value[2], kf.value[3]);
         }
-      } else if (track.prop === 'emissive') {
+      } else if (track.prop === "emissive") {
         accessorType = Accessor.Type.VEC3;
         componentCount = 3;
         for (const kf of track.keyframes) {
@@ -922,7 +927,15 @@ export function attachClipToDocument(doc: Document, clip: ReversibleAnimationCli
         }
       }
 
-      const sampler = packSampler(doc, buffer, track.ease, times, flatValues, accessorType, componentCount);
+      const sampler = packSampler(
+        doc,
+        buffer,
+        track.ease,
+        times,
+        flatValues,
+        accessorType,
+        componentCount,
+      );
       const matSuffix = MATERIAL_PROP_TO_POINTER_SUFFIX[track.prop];
       const matIndex = doc.getRoot().listMaterials().indexOf(material);
       const pointerProp = pointerExt
@@ -933,7 +946,7 @@ export function attachClipToDocument(doc: Document, clip: ReversibleAnimationCli
 
       const channel = doc
         .createAnimationChannel()
-        .setTargetPath('pointer' as GLTF.AnimationChannelTargetPath)
+        .setTargetPath("pointer" as GLTF.AnimationChannelTargetPath)
         .setSampler(sampler)
         .setExtension(KHR_ANIMATION_POINTER, pointerProp);
 
@@ -955,9 +968,11 @@ export function decodeDocumentAnimations(doc: Document): ReversibleAnimationClip
 
   for (const animation of doc.getRoot().listAnimations()) {
     const name = animation.getName();
-    const extras = animation.getExtras() as { usegpu?: { loop?: unknown; mirror?: unknown } } | undefined;
-    const loop = typeof extras?.usegpu?.loop === 'boolean' ? extras.usegpu.loop : undefined;
-    const mirror = typeof extras?.usegpu?.mirror === 'boolean' ? extras.usegpu.mirror : undefined;
+    const extras = animation.getExtras() as
+      | { usegpu?: { loop?: unknown; mirror?: unknown } }
+      | undefined;
+    const loop = typeof extras?.usegpu?.loop === "boolean" ? extras.usegpu.loop : undefined;
+    const mirror = typeof extras?.usegpu?.mirror === "boolean" ? extras.usegpu.mirror : undefined;
 
     const nodeTracks: NodeAnimationTrack[] = [];
     const materialTracks: MaterialAnimationTrack[] = [];
@@ -971,7 +986,7 @@ export function decodeDocumentAnimations(doc: Document): ReversibleAnimationClip
       const targetPath = channel.getTargetPath() as string | null;
       const pointerExt = channel.getExtension<AnimationPointer>(KHR_ANIMATION_POINTER);
 
-      if (targetPath === 'pointer' || pointerExt) {
+      if (targetPath === "pointer" || pointerExt) {
         if (!pointerExt) {
           throw new Error(
             `Animation "${name}": encountered "pointer" channel without KHR_animation_pointer extension (register KHRAnimationPointer on WebIO)`,
@@ -1011,17 +1026,17 @@ export function decodeDocumentAnimations(doc: Document): ReversibleAnimationClip
           );
         }
 
-        const expectedComponents = matProp === 'albedo' ? 4 : matProp === 'emissive' ? 3 : 1;
+        const expectedComponents = matProp === "albedo" ? 4 : matProp === "emissive" ? 3 : 1;
         const unpacked = unpackSampler(
           sampler,
           expectedComponents,
           `Animation "${name}" material "${targetMaterialName}.${matProp}"`,
         );
 
-        if (matProp === 'albedo') {
+        if (matProp === "albedo") {
           materialTracks.push({
             targetMaterialName,
-            prop: 'albedo',
+            prop: "albedo",
             ease: unpacked.ease,
             keyframes: unpacked.times.map((time, i) => ({
               time,
@@ -1033,10 +1048,10 @@ export function decodeDocumentAnimations(doc: Document): ReversibleAnimationClip
               ] as Vec4,
             })),
           });
-        } else if (matProp === 'emissive') {
+        } else if (matProp === "emissive") {
           materialTracks.push({
             targetMaterialName,
-            prop: 'emissive',
+            prop: "emissive",
             ease: unpacked.ease,
             keyframes: unpacked.times.map((time, i) => ({
               time,
@@ -1078,17 +1093,17 @@ export function decodeDocumentAnimations(doc: Document): ReversibleAnimationClip
         throw new Error(`Animation "${name}": animated node for "${targetPath}" has no name`);
       }
 
-      const expectedComponents = nodeProp === 'quaternion' ? 4 : 3;
+      const expectedComponents = nodeProp === "quaternion" ? 4 : 3;
       const unpacked = unpackSampler(
         sampler,
         expectedComponents,
         `Animation "${name}" node "${targetNodeName}.${nodeProp}"`,
       );
 
-      if (nodeProp === 'quaternion') {
+      if (nodeProp === "quaternion") {
         nodeTracks.push({
           targetNodeName,
-          prop: 'quaternion',
+          prop: "quaternion",
           ease: unpacked.ease,
           keyframes: unpacked.times.map((time, i) => ({
             time,
@@ -1169,8 +1184,8 @@ function lowerTrackKeyframes<T extends number | Vec3 | Vec4>(
     const only = keyframes[0];
     const endTime = clipDuration > only.time ? clipDuration : only.time + 1e-6;
     return [
-      { time: only.time, value: cloneValue(only.value), ease: 'hold' },
-      { time: endTime, value: cloneValue(only.value), ease: 'hold' },
+      { time: only.time, value: cloneValue(only.value), ease: "hold" },
+      { time: endTime, value: cloneValue(only.value), ease: "hold" },
     ];
   }
 
@@ -1215,15 +1230,25 @@ export function clipToUseGpuAnimateProps(clip: ReversibleAnimationClip): Lowered
     const loweredTypes: UseGpuNodeTrackTypes = {};
 
     for (const track of tracks) {
-      if (track.prop === 'quaternion') {
-        loweredTracks.quaternion = lowerTrackKeyframes(track.keyframes, track.ease, groupEase, duration);
-        loweredTypes.quaternion = 'quat';
-      } else if (track.prop === 'position') {
-        loweredTracks.position = lowerTrackKeyframes(track.keyframes, track.ease, groupEase, duration);
-        loweredTypes.position = 'number';
+      if (track.prop === "quaternion") {
+        loweredTracks.quaternion = lowerTrackKeyframes(
+          track.keyframes,
+          track.ease,
+          groupEase,
+          duration,
+        );
+        loweredTypes.quaternion = "quat";
+      } else if (track.prop === "position") {
+        loweredTracks.position = lowerTrackKeyframes(
+          track.keyframes,
+          track.ease,
+          groupEase,
+          duration,
+        );
+        loweredTypes.position = "number";
       } else {
         loweredTracks.scale = lowerTrackKeyframes(track.keyframes, track.ease, groupEase, duration);
-        loweredTypes.scale = 'number';
+        loweredTypes.scale = "number";
       }
     }
 
@@ -1251,18 +1276,38 @@ export function clipToUseGpuAnimateProps(clip: ReversibleAnimationClip): Lowered
     const loweredTypes: UseGpuMaterialTrackTypes = {};
 
     for (const track of tracks) {
-      if (track.prop === 'albedo') {
-        loweredTracks.albedo = lowerTrackKeyframes(track.keyframes, track.ease, groupEase, duration);
-        loweredTypes.albedo = 'number';
-      } else if (track.prop === 'emissive') {
-        loweredTracks.emissive = lowerTrackKeyframes(track.keyframes, track.ease, groupEase, duration);
-        loweredTypes.emissive = 'number';
-      } else if (track.prop === 'roughness') {
-        loweredTracks.roughness = lowerTrackKeyframes(track.keyframes, track.ease, groupEase, duration);
-        loweredTypes.roughness = 'number';
+      if (track.prop === "albedo") {
+        loweredTracks.albedo = lowerTrackKeyframes(
+          track.keyframes,
+          track.ease,
+          groupEase,
+          duration,
+        );
+        loweredTypes.albedo = "number";
+      } else if (track.prop === "emissive") {
+        loweredTracks.emissive = lowerTrackKeyframes(
+          track.keyframes,
+          track.ease,
+          groupEase,
+          duration,
+        );
+        loweredTypes.emissive = "number";
+      } else if (track.prop === "roughness") {
+        loweredTracks.roughness = lowerTrackKeyframes(
+          track.keyframes,
+          track.ease,
+          groupEase,
+          duration,
+        );
+        loweredTypes.roughness = "number";
       } else {
-        loweredTracks.metalness = lowerTrackKeyframes(track.keyframes, track.ease, groupEase, duration);
-        loweredTypes.metalness = 'number';
+        loweredTracks.metalness = lowerTrackKeyframes(
+          track.keyframes,
+          track.ease,
+          groupEase,
+          duration,
+        );
+        loweredTypes.metalness = "number";
       }
     }
 
@@ -1289,7 +1334,7 @@ export function clipToUseGpuAnimateProps(clip: ReversibleAnimationClip): Lowered
 // ---------------------------------------------------------------------------
 
 function resolveAnimationSafeOptimizeTransforms(
-  optimize: BuildGlbOptions['optimize'],
+  optimize: BuildGlbOptions["optimize"],
 ): Transform[] {
   if (optimize === false) return [];
 
@@ -1339,7 +1384,7 @@ export async function encodeAnimatedGlb(
     attachClipToDocument(built.document, clip);
   }
 
-  const io = createAnimatedGlbIO(options?.vertexLayout ?? 'separate');
+  const io = createAnimatedGlbIO(options?.vertexLayout ?? "separate");
   const glb = await io.writeBinary(built.document);
 
   return {

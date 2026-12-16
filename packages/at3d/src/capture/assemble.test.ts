@@ -1,9 +1,9 @@
-import { describe, expect, it } from 'vitest';
-import { parseBinaryGLTF } from '../../../gltf/src/parse';
-import { buildGlb } from '../glb';
-import { createAt3dBundle, normalizeAt3dScene } from '../scene';
-import { toArrayBuffer } from '../source';
-import { assembleCapturedDraw, BAKE_VEC4_STRIDE, groupCapturedDraws } from './assemble';
+import { describe, expect, it } from "vitest";
+import { parseBinaryGLTF } from "../../../gltf/src/parse";
+import { buildGlb } from "../glb";
+import { createAt3dBundle, normalizeAt3dScene } from "../scene";
+import { toArrayBuffer } from "../source";
+import { assembleCapturedDraw, BAKE_VEC4_STRIDE, groupCapturedDraws } from "./assemble";
 
 function writeShadedSurfaceVertex(
   buf: Float32Array,
@@ -19,7 +19,7 @@ function writeShadedSurfaceVertex(
     material: [number, number, number, number];
   },
 ) {
-  const base = idx * BAKE_VEC4_STRIDE['shaded-surface'] * 4;
+  const base = idx * BAKE_VEC4_STRIDE["shaded-surface"] * 4;
   buf.set(v.world, base);
   buf.set(v.normal, base + 4);
   buf.set(v.tangent ?? [1, 0, 0, 1], base + 8);
@@ -30,10 +30,10 @@ function writeShadedSurfaceVertex(
   buf.set(v.material, base + 28);
 }
 
-describe('assembleCapturedDraw', () => {
-  it('lifts uniform PBR surface attributes into CapturedMaterial and drops redundant COLOR_0', async () => {
+describe("assembleCapturedDraw", () => {
+  it("lifts uniform PBR surface attributes into CapturedMaterial and drops redundant COLOR_0", async () => {
     // 2 triangles: 1 valid + 1 spacer (world.w === 0)
-    const packed = new Float32Array(6 * BAKE_VEC4_STRIDE['shaded-surface'] * 4);
+    const packed = new Float32Array(6 * BAKE_VEC4_STRIDE["shaded-surface"] * 4);
     const tri: [number, number, number][] = [
       [0, 0, 0],
       [1, 0, 0],
@@ -52,10 +52,10 @@ describe('assembleCapturedDraw', () => {
     // Vertices 3..5 left all-zero (segment == 0 spacer triangle)
 
     const assembled = assembleCapturedDraw({
-      label: 'CopperTri',
-      group: { name: 'CopperPart', rkey: 'copper-part' },
-      mode: 'shaded-surface',
-      topology: 'triangle-list',
+      label: "CopperTri",
+      group: { name: "CopperPart", rkey: "copper-part" },
+      mode: "shaded-surface",
+      topology: "triangle-list",
       doubleSided: false,
       vertexCount: 6,
       instanceCount: 1,
@@ -79,22 +79,26 @@ describe('assembleCapturedDraw', () => {
     const built = await buildGlb(groups[0].meshes, { name: groups[0].name });
     const parsed = parseBinaryGLTF(toArrayBuffer(built.glb));
     const json = parsed?.json as {
-      materials: Array<{ pbrMetallicRoughness: { metallicFactor: number; roughnessFactor: number } }>;
+      materials: Array<{
+        pbrMetallicRoughness: { metallicFactor: number; roughnessFactor: number };
+      }>;
     };
     expect(json.materials[0].pbrMetallicRoughness.metallicFactor).toBeCloseTo(0.75, 4);
     expect(json.materials[0].pbrMetallicRoughness.roughnessFactor).toBeCloseTo(0.2, 4);
 
     const bundle = await createAt3dBundle({
-      name: 'Baked Scene',
-      models: [{ rkey: groups[0].rkey, name: groups[0].name, glb: built.glb, metadata: built.metadata }],
+      name: "Baked Scene",
+      models: [
+        { rkey: groups[0].rkey, name: groups[0].name, glb: built.glb, metadata: built.metadata },
+      ],
     });
     const norm = normalizeAt3dScene(bundle.scene);
     expect(norm.entities).toHaveLength(1);
     expect(norm.issues).toEqual([]);
   });
 
-  it('preserves per-vertex COLOR_0 when surface albedo varies spatially and culls scissored triangles', () => {
-    const packed = new Float32Array(6 * BAKE_VEC4_STRIDE['shaded-surface'] * 4);
+  it("preserves per-vertex COLOR_0 when surface albedo varies spatially and culls scissored triangles", () => {
+    const packed = new Float32Array(6 * BAKE_VEC4_STRIDE["shaded-surface"] * 4);
     // Triangle 0: gradient colors
     writeShadedSurfaceVertex(packed, 0, {
       world: [0, 0, 0, 1],
@@ -126,8 +130,8 @@ describe('assembleCapturedDraw', () => {
     }
 
     const assembled = assembleCapturedDraw({
-      mode: 'shaded-surface',
-      topology: 'triangle-list',
+      mode: "shaded-surface",
+      topology: "triangle-list",
       doubleSided: true,
       vertexCount: 6,
       instanceCount: 1,
@@ -143,7 +147,7 @@ describe('assembleCapturedDraw', () => {
     expect(assembled!.primitive.material?.doubleSided).toBe(true);
   });
 
-  it('expands multi-instance triangle-strips per instance without bridging across instances', () => {
+  it("expands multi-instance triangle-strips per instance without bridging across instances", () => {
     // 2 instances, each a 4-vertex quad strip (2 triangles per instance = 4 total)
     const packed = new Float32Array(8 * BAKE_VEC4_STRIDE.solid * 4);
     const setSolid = (idx: number, x: number, y: number, z: number) => {
@@ -166,8 +170,8 @@ describe('assembleCapturedDraw', () => {
     setSolid(7, 1, 1, 5);
 
     const assembled = assembleCapturedDraw({
-      mode: 'solid',
-      topology: 'triangle-strip',
+      mode: "solid",
+      topology: "triangle-strip",
       doubleSided: false,
       vertexCount: 4,
       instanceCount: 2,

@@ -15,7 +15,7 @@ import type {
   At3dModelRecord,
   At3dSceneRecord,
   AtUri,
-} from './types';
+} from "./types";
 
 export type ResolvedSceneAsset = {
   uri: AtUri;
@@ -72,29 +72,25 @@ export type StaticAssetManifest = {
 
 function isGltfData(data: At3dModelData, format: string): data is At3dGltfData {
   return (
-    (data.$type === 'app.at3d.model#gltfData' || (data.$type === undefined && format === 'gltf')) &&
-    'model' in data
+    (data.$type === "app.at3d.model#gltfData" || (data.$type === undefined && format === "gltf")) &&
+    "model" in data
   );
 }
 
 function isExternalData(data: At3dModelData, format: string): data is At3dExternalData {
   return (
-    (data.$type === 'app.at3d.model#externalData' ||
-      (data.$type === undefined && format === 'external')) &&
-    'uri' in data
+    (data.$type === "app.at3d.model#externalData" ||
+      (data.$type === undefined && format === "external")) &&
+    "uri" in data
   );
 }
 
-function isStaticSceneEntry(
-  entry: At3dSceneRecord | StaticSceneEntry,
-): entry is StaticSceneEntry {
-  return 'record' in entry && typeof entry.record === 'object' && entry.record !== null;
+function isStaticSceneEntry(entry: At3dSceneRecord | StaticSceneEntry): entry is StaticSceneEntry {
+  return "record" in entry && typeof entry.record === "object" && entry.record !== null;
 }
 
-function isStaticModelEntry(
-  entry: At3dModelRecord | StaticModelEntry,
-): entry is StaticModelEntry {
-  return 'record' in entry && typeof entry.record === 'object' && entry.record !== null;
+function isStaticModelEntry(entry: At3dModelRecord | StaticModelEntry): entry is StaticModelEntry {
+  return "record" in entry && typeof entry.record === "object" && entry.record !== null;
 }
 
 /**
@@ -115,10 +111,7 @@ export function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
  * `At3dBundle`, attaching binary `.glb` bytes from `bundle.blobs` for
  * `gltfData` records or `externalUrl` for `externalData` records.
  */
-export function resolveBundleModel(
-  bundle: At3dBundle,
-  modelRef: AtUri,
-): ResolvedModelAsset | null {
+export function resolveBundleModel(bundle: At3dBundle, modelRef: AtUri): ResolvedModelAsset | null {
   const record = bundle.models[modelRef];
   if (!record) return null;
 
@@ -169,7 +162,8 @@ export function createBundleAssetSource(bundle: At3dBundle): At3dAssetSource {
 
 async function fetchGlbBytes(url: string, fetchFn?: FetchLike): Promise<Uint8Array> {
   const fetcher: FetchLike | undefined =
-    fetchFn ?? (typeof globalThis.fetch === 'function' ? globalThis.fetch.bind(globalThis) : undefined);
+    fetchFn ??
+    (typeof globalThis.fetch === "function" ? globalThis.fetch.bind(globalThis) : undefined);
 
   if (!fetcher) {
     throw new Error(`Cannot fetch "${url}": no fetch implementation available.`);
@@ -177,7 +171,9 @@ async function fetchGlbBytes(url: string, fetchFn?: FetchLike): Promise<Uint8Arr
 
   const response = await fetcher(url);
   if (!response.ok) {
-    const detail = response.statusText ? `${response.status} ${response.statusText}` : `${response.status}`;
+    const detail = response.statusText
+      ? `${response.status} ${response.statusText}`
+      : `${response.status}`;
     throw new Error(`Failed to fetch GLB asset "${url}": ${detail}`);
   }
 
@@ -231,7 +227,7 @@ export function createStaticAssetSource(
         const blobEntry = link ? manifest.blobs[link] : undefined;
         if (blobEntry instanceof Uint8Array) {
           glb = blobEntry;
-        } else if (typeof blobEntry === 'string') {
+        } else if (typeof blobEntry === "string") {
           glb = await fetchGlbBytes(blobEntry, fetchFn);
         }
       }

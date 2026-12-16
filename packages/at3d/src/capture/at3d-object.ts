@@ -6,14 +6,14 @@
  * remaining 100% transparent to live rendering.
  */
 
-import type { LC, PropsWithChildren } from '@use-gpu/live';
-import { makeContext, provide, useContext, useMemo } from '@use-gpu/live';
+import type { LC, PropsWithChildren } from "@use-gpu/live";
+import { makeContext, provide, useContext, useMemo } from "@use-gpu/live";
 
-import type { CaptureGroupMeta } from './assemble';
+import type { CaptureGroupMeta } from "./assemble";
 
 export const CaptureGroupContext = makeContext<CaptureGroupMeta | null>(
   null,
-  'At3dCaptureGroupContext',
+  "At3dCaptureGroupContext",
 );
 
 export const useCaptureGroupContext = () => useContext(CaptureGroupContext);

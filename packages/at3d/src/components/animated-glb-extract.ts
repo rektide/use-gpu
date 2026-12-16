@@ -4,22 +4,18 @@
  * imports).
  */
 
-import type { CPUGeometry } from '@use-gpu/core';
-import type { Material, Node as GltfNode, Primitive as GltfPrimitive } from '@gltf-transform/core';
+import type { CPUGeometry } from "@use-gpu/core";
+import type { Material, Node as GltfNode, Primitive as GltfPrimitive } from "@gltf-transform/core";
 
-import { Primitive as GltfTransformPrimitive } from '@gltf-transform/core';
+import { Primitive as GltfTransformPrimitive } from "@gltf-transform/core";
 
 import {
   clipToUseGpuAnimateProps,
   createAnimatedGlbIO,
   decodeDocumentAnimations,
-} from '../animation';
-import type {
-  LoweredClipAnimateProps,
-  ReversibleAnimationClip,
-  Vec4,
-} from '../animation';
-import type { Vec3 } from '../types';
+} from "../animation";
+import type { LoweredClipAnimateProps, ReversibleAnimationClip, Vec4 } from "../animation";
+import type { Vec3 } from "../types";
 
 export type ExtractedGlbMaterial = {
   albedo: Vec4;
@@ -27,7 +23,7 @@ export type ExtractedGlbMaterial = {
   metalness: number;
   emissive: Vec3;
   doubleSided: boolean;
-  alphaMode: 'OPAQUE' | 'MASK' | 'BLEND';
+  alphaMode: "OPAQUE" | "MASK" | "BLEND";
 };
 
 export type ExtractedGlbPrimitive = {
@@ -66,7 +62,7 @@ function extractPrimitiveGeometry(
     return null;
   }
 
-  const posAccessor = prim.getAttribute('POSITION');
+  const posAccessor = prim.getAttribute("POSITION");
   if (!posAccessor) return null;
 
   const vertexCount = posAccessor.getCount();
@@ -83,10 +79,10 @@ function extractPrimitiveGeometry(
     positions[o + 3] = 1;
   }
 
-  const attributes: CPUGeometry['attributes'] = { positions };
-  const formats: CPUGeometry['formats'] = { positions: 'vec4<f32>' };
+  const attributes: CPUGeometry["attributes"] = { positions };
+  const formats: CPUGeometry["formats"] = { positions: "vec4<f32>" };
 
-  const normAccessor = prim.getAttribute('NORMAL');
+  const normAccessor = prim.getAttribute("NORMAL");
   let hasNormals = false;
   if (normAccessor && normAccessor.getCount() === vertexCount) {
     const normals = new Float32Array(vertexCount * 4);
@@ -99,11 +95,11 @@ function extractPrimitiveGeometry(
       normals[o + 3] = 0;
     }
     attributes.normals = normals;
-    formats.normals = 'vec4<f32>';
+    formats.normals = "vec4<f32>";
     hasNormals = true;
   }
 
-  const uvAccessor = prim.getAttribute('TEXCOORD_0');
+  const uvAccessor = prim.getAttribute("TEXCOORD_0");
   if (uvAccessor && uvAccessor.getCount() === vertexCount) {
     const uvs = new Float32Array(vertexCount * 4);
     for (let i = 0; i < vertexCount; i++) {
@@ -115,10 +111,10 @@ function extractPrimitiveGeometry(
       uvs[o + 3] = 0;
     }
     attributes.uvs = uvs;
-    formats.uvs = 'vec4<f32>';
+    formats.uvs = "vec4<f32>";
   }
 
-  const colorAccessor = prim.getAttribute('COLOR_0');
+  const colorAccessor = prim.getAttribute("COLOR_0");
   if (colorAccessor && colorAccessor.getCount() === vertexCount) {
     const elemSize = colorAccessor.getElementSize();
     const colors = new Float32Array(vertexCount * 4);
@@ -131,7 +127,7 @@ function extractPrimitiveGeometry(
       colors[o + 3] = elemSize >= 4 ? (tmp[3] ?? 1) : 1;
     }
     attributes.colors = colors;
-    formats.colors = 'vec4<f32>';
+    formats.colors = "vec4<f32>";
   }
 
   const indicesAccessor = prim.getIndices();
@@ -150,14 +146,14 @@ function extractPrimitiveGeometry(
         indices[i] = indicesAccessor.getScalar(i);
       }
       attributes.indices = indices;
-      formats.indices = 'u16';
+      formats.indices = "u16";
     } else {
       const indices = new Uint32Array(indexCount);
       for (let i = 0; i < indexCount; i++) {
         indices[i] = indicesAccessor.getScalar(i);
       }
       attributes.indices = indices;
-      formats.indices = 'u32';
+      formats.indices = "u32";
     }
     count = indexCount;
   }
@@ -174,14 +170,14 @@ function extractMaterial(mat: Material | null): {
 } {
   if (!mat) {
     return {
-      materialName: '',
+      materialName: "",
       material: {
         albedo: [1, 1, 1, 1],
         roughness: 0.5,
         metalness: 0.0,
         emissive: [0, 0, 0],
         doubleSided: false,
-        alphaMode: 'OPAQUE',
+        alphaMode: "OPAQUE",
       },
     };
   }
@@ -254,7 +250,7 @@ export async function extractAnimatedGlbScene(
       .map((child, idx) => walkNode(child, `${pathId}.${idx}`));
 
     return {
-      id: `node:${pathId}:${name || 'unnamed'}`,
+      id: `node:${pathId}:${name || "unnamed"}`,
       name,
       translation: [t[0], t[1], t[2]],
       rotation: [r[0], r[1], r[2], r[3]],
@@ -267,7 +263,7 @@ export async function extractAnimatedGlbScene(
   const nodes = rootNodes.map((node, idx) => walkNode(node, String(idx)));
 
   return {
-    name: activeScene?.getName() || 'Scene',
+    name: activeScene?.getName() || "Scene",
     nodes,
     nodeCount,
     primitiveCount,

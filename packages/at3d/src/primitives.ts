@@ -8,14 +8,10 @@
  * layout (`vec4<f32>` positions/normals/uvs + `u16` indices).
  */
 
-import type { CPUGeometry } from '@use-gpu/core';
-import { makeNumberWriter } from '@use-gpu/core';
-import {
-  makeBoxGeometry,
-  makePlaneGeometry,
-  makeSphereGeometry,
-} from '@use-gpu/workbench';
-import type { At3dPrimitiveShape } from './types';
+import type { CPUGeometry } from "@use-gpu/core";
+import { makeNumberWriter } from "@use-gpu/core";
+import { makeBoxGeometry, makePlaneGeometry, makeSphereGeometry } from "@use-gpu/workbench";
+import type { At3dPrimitiveShape } from "./types";
 
 const TAU = Math.PI * 2;
 
@@ -159,10 +155,10 @@ export function makeCylinderGeometry({
     count,
     attributes: { positions, normals, uvs, indices },
     formats: {
-      positions: 'vec4<f32>',
-      normals: 'vec4<f32>',
-      uvs: 'vec4<f32>',
-      indices: 'u16',
+      positions: "vec4<f32>",
+      normals: "vec4<f32>",
+      uvs: "vec4<f32>",
+      indices: "u16",
     },
   };
 }
@@ -252,10 +248,10 @@ export function makeConeGeometry({
     count,
     attributes: { positions, normals, uvs, indices },
     formats: {
-      positions: 'vec4<f32>',
-      normals: 'vec4<f32>',
-      uvs: 'vec4<f32>',
-      indices: 'u16',
+      positions: "vec4<f32>",
+      normals: "vec4<f32>",
+      uvs: "vec4<f32>",
+      indices: "u16",
     },
   };
 }
@@ -326,10 +322,10 @@ export function makeTorusGeometry({
     count,
     attributes: { positions, normals, uvs, indices },
     formats: {
-      positions: 'vec4<f32>',
-      normals: 'vec4<f32>',
-      uvs: 'vec4<f32>',
-      indices: 'u16',
+      positions: "vec4<f32>",
+      normals: "vec4<f32>",
+      uvs: "vec4<f32>",
+      indices: "u16",
     },
   };
 }
@@ -428,10 +424,10 @@ export function makeCapsuleGeometry({
     count,
     attributes: { positions, normals, uvs, indices },
     formats: {
-      positions: 'vec4<f32>',
-      normals: 'vec4<f32>',
-      uvs: 'vec4<f32>',
-      indices: 'u16',
+      positions: "vec4<f32>",
+      normals: "vec4<f32>",
+      uvs: "vec4<f32>",
+      indices: "u16",
     },
   };
 }
@@ -442,19 +438,19 @@ export function makeCapsuleGeometry({
  */
 export function makePrimitiveGeometry(shape: At3dPrimitiveShape): CPUGeometry {
   switch (shape) {
-    case 'box':
+    case "box":
       return makeBoxGeometry({ width: 1, height: 1, depth: 1 });
-    case 'sphere':
-      return makeSphereGeometry({ width: 1, height: 1, depth: 1, axis: 'y' });
-    case 'plane':
-      return makePlaneGeometry({ width: 1, height: 1, axes: 'xy' });
-    case 'cylinder':
+    case "sphere":
+      return makeSphereGeometry({ width: 1, height: 1, depth: 1, axis: "y" });
+    case "plane":
+      return makePlaneGeometry({ width: 1, height: 1, axes: "xy" });
+    case "cylinder":
       return makeCylinderGeometry();
-    case 'cone':
+    case "cone":
       return makeConeGeometry();
-    case 'torus':
+    case "torus":
       return makeTorusGeometry();
-    case 'capsule':
+    case "capsule":
       return makeCapsuleGeometry();
   }
 }

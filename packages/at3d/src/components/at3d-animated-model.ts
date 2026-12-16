@@ -5,22 +5,22 @@
  * `<Node>` and `<PBRMaterial>`.
  */
 
-import type { GPUGeometry } from '@use-gpu/core';
-import type { LC, LiveElement } from '@use-gpu/live';
+import type { GPUGeometry } from "@use-gpu/core";
+import type { LC, LiveElement } from "@use-gpu/live";
 
-import { Animate } from '@use-gpu/frame';
-import { keyed, memo, use, useAwait, useCallback, useMemo, useVersion } from '@use-gpu/live';
-import { Mesh, Node, Scene } from '@use-gpu/scene';
-import { GeometryData, PBRMaterial } from '@use-gpu/workbench';
+import { Animate } from "@use-gpu/frame";
+import { keyed, memo, use, useAwait, useCallback, useMemo, useVersion } from "@use-gpu/live";
+import { Mesh, Node, Scene } from "@use-gpu/scene";
+import { GeometryData, PBRMaterial } from "@use-gpu/workbench";
 
-import type { LoweredClipAnimateProps, ReversibleAnimationClip } from '../animation';
-import { extractAnimatedGlbScene } from './animated-glb-extract';
+import type { LoweredClipAnimateProps, ReversibleAnimationClip } from "../animation";
+import { extractAnimatedGlbScene } from "./animated-glb-extract";
 import type {
   ExtractedAnimatedGlbScene,
   ExtractedGlbMaterial,
   ExtractedGlbNode,
   ExtractedGlbPrimitive,
-} from './animated-glb-extract';
+} from "./animated-glb-extract";
 
 export { extractAnimatedGlbScene };
 export type {
@@ -79,8 +79,8 @@ const AnimatedGlbPrimitiveView: LC<AnimatedGlbPrimitiveViewProps> = memo(
     const { primitive, lowered, paused, speed } = props;
     const { geometry, hasNormals, materialName, material } = primitive;
 
-    const isTransparent = material.alphaMode === 'BLEND' || material.albedo[3] < 1;
-    const side = material.doubleSided || isTransparent ? 'both' : 'front';
+    const isTransparent = material.alphaMode === "BLEND" || material.albedo[3] < 1;
+    const side = material.doubleSided || isTransparent ? "both" : "front";
 
     const renderMesh = useCallback(
       (mesh: GPUGeometry) =>
@@ -89,7 +89,7 @@ const AnimatedGlbPrimitiveView: LC<AnimatedGlbPrimitiveViewProps> = memo(
           shaded: true,
           flat: !hasNormals,
           side,
-          ...(isTransparent ? { mode: 'transparent', blend: 'alpha', depthWrite: false } : {}),
+          ...(isTransparent ? { mode: "transparent", blend: "alpha", depthWrite: false } : {}),
         }),
       [hasNormals, side, isTransparent],
     );
@@ -117,7 +117,7 @@ const AnimatedGlbPrimitiveView: LC<AnimatedGlbPrimitiveViewProps> = memo(
       children: pbrElement,
     });
   },
-  'AnimatedGlbPrimitiveView',
+  "AnimatedGlbPrimitiveView",
 );
 
 type AnimatedGlbNodeViewProps = {
@@ -172,7 +172,7 @@ const AnimatedGlbNodeView: LC<AnimatedGlbNodeViewProps> = memo(
       children: nodeElement,
     });
   },
-  'AnimatedGlbNodeView',
+  "AnimatedGlbNodeView",
 );
 
 export const At3dAnimatedModel: LC<At3dAnimatedModelProps> = memo(
@@ -221,9 +221,9 @@ export const At3dAnimatedModel: LC<At3dAnimatedModelProps> = memo(
     }, [extracted, clipIndex, clipName]);
 
     const activeClip =
-      extracted && activeIndex >= 0 ? extracted.clips[activeIndex] ?? null : null;
+      extracted && activeIndex >= 0 ? (extracted.clips[activeIndex] ?? null) : null;
     const activeLowered =
-      extracted && activeIndex >= 0 ? extracted.loweredClips[activeIndex] ?? null : null;
+      extracted && activeIndex >= 0 ? (extracted.loweredClips[activeIndex] ?? null) : null;
 
     useMemo(() => {
       if (extracted && onLoaded) {
@@ -257,5 +257,5 @@ export const At3dAnimatedModel: LC<At3dAnimatedModelProps> = memo(
       children: sceneChildren,
     });
   },
-  'At3dAnimatedModel',
+  "At3dAnimatedModel",
 );

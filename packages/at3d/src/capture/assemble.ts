@@ -13,15 +13,15 @@
  *   `emissiveFactor`); when colors vary spatially, preserves per-vertex `COLOR_0`.
  */
 
-import type { CapturedMaterial, CapturedMesh, CapturedPrimitive, CapturedTopology } from '../glb';
-import type { Vec3 } from '../types';
+import type { CapturedMaterial, CapturedMesh, CapturedPrimitive, CapturedTopology } from "../glb";
+import type { Vec3 } from "../types";
 
-export type BakeCaptureMode = 'shaded-surface' | 'shaded-vertex' | 'solid';
+export type BakeCaptureMode = "shaded-surface" | "shaded-vertex" | "solid";
 
 /** Number of `vec4<f32>` slots written per vertex for each compute bake mode. */
 export const BAKE_VEC4_STRIDE: Record<BakeCaptureMode, number> = {
-  'shaded-surface': 8,
-  'shaded-vertex': 6,
+  "shaded-surface": 8,
+  "shaded-vertex": 6,
   solid: 4,
 };
 
@@ -91,7 +91,12 @@ function isVertexValidAndUnscissored(
   const wy = packed[base + 1];
   const wz = packed[base + 2];
   const ww = packed[base + 3];
-  if (!Number.isFinite(wx) || !Number.isFinite(wy) || !Number.isFinite(wz) || !Number.isFinite(ww)) {
+  if (
+    !Number.isFinite(wx) ||
+    !Number.isFinite(wy) ||
+    !Number.isFinite(wz) ||
+    !Number.isFinite(ww)
+  ) {
     return false;
   }
   // Use.GPU marks null/spacer triangles (e.g. `segment == 0`) with `world = vec4(0)`
@@ -153,7 +158,7 @@ export function assembleCapturedDraw(raw: RawCapturedDraw): AssembledDraw | null
     );
   }
 
-  const scissorSlot = mode === 'shaded-surface' ? 4 : mode === 'shaded-vertex' ? 5 : 3;
+  const scissorSlot = mode === "shaded-surface" ? 4 : mode === "shaded-vertex" ? 5 : 3;
 
   // Collect surviving triangle vertex triplets `(i0, i1, i2)` in global vertex space
   const triIndices: number[] = [];
@@ -161,7 +166,7 @@ export function assembleCapturedDraw(raw: RawCapturedDraw): AssembledDraw | null
 
   for (let inst = 0; inst < instanceCount; inst++) {
     const instBase = inst * vertexCount;
-    if (topology === 'triangle-strip') {
+    if (topology === "triangle-strip") {
       const stripTris = vertexCount - 2;
       for (let t = 0; t < stripTris; t++) {
         const i0 = instBase + t;
@@ -203,13 +208,13 @@ export function assembleCapturedDraw(raw: RawCapturedDraw): AssembledDraw | null
 
   const activeTriangles = outVertCount / 3;
   const positions = new Float32Array(outVertCount * 3);
-  const normals = mode !== 'solid' ? new Float32Array(outVertCount * 3) : undefined;
-  const tangents = mode !== 'solid' ? new Float32Array(outVertCount * 4) : undefined;
+  const normals = mode !== "solid" ? new Float32Array(outVertCount * 3) : undefined;
+  const tangents = mode !== "solid" ? new Float32Array(outVertCount * 4) : undefined;
   const uvs = new Float32Array(outVertCount * 2);
   const rawColors = new Float32Array(outVertCount * 4);
 
-  const uvSlot = mode === 'solid' ? 1 : 3;
-  const colorSlot = mode === 'shaded-surface' ? 5 : mode === 'shaded-vertex' ? 4 : 2;
+  const uvSlot = mode === "solid" ? 1 : 3;
+  const colorSlot = mode === "shaded-surface" ? 5 : mode === "shaded-vertex" ? 4 : 2;
 
   let hasAnyNormal = false;
   let hasAnyTangent = false;
@@ -307,7 +312,7 @@ export function assembleCapturedDraw(raw: RawCapturedDraw): AssembledDraw | null
       colorUniform = false;
     }
 
-    if (mode === 'shaded-surface') {
+    if (mode === "shaded-surface") {
       // Slot 6 = emissive, Slot 7 = material (metalness, roughness, occlusion, _)
       emissiveR += Math.max(0, packed[src + 24] || 0);
       emissiveG += Math.max(0, packed[src + 25] || 0);
@@ -322,7 +327,10 @@ export function assembleCapturedDraw(raw: RawCapturedDraw): AssembledDraw | null
   let materialLifted = false;
 
   if (raw.materialOverride) {
-    material = { ...raw.materialOverride, doubleSided: raw.materialOverride.doubleSided ?? doubleSided };
+    material = {
+      ...raw.materialOverride,
+      doubleSided: raw.materialOverride.doubleSided ?? doubleSided,
+    };
     colors = colorUniform ? undefined : rawColors;
     materialLifted = true;
   } else {
@@ -331,8 +339,8 @@ export function assembleCapturedDraw(raw: RawCapturedDraw): AssembledDraw | null
       ? [refR, refG, refB, refA]
       : [1, 1, 1, 1];
 
-    const metallicFactor = mode === 'shaded-surface' ? clamp01(metalSum / outVertCount) : 0;
-    const roughnessFactor = mode === 'shaded-surface' ? clamp01(roughSum / outVertCount) : 0.8;
+    const metallicFactor = mode === "shaded-surface" ? clamp01(metalSum / outVertCount) : 0;
+    const roughnessFactor = mode === "shaded-surface" ? clamp01(roughSum / outVertCount) : 0.8;
 
     const avgEmissive: Vec3 = [
       emissiveR / outVertCount,
@@ -340,7 +348,7 @@ export function assembleCapturedDraw(raw: RawCapturedDraw): AssembledDraw | null
       emissiveB / outVertCount,
     ];
     const hasEmissive =
-      mode === 'shaded-surface' &&
+      mode === "shaded-surface" &&
       (avgEmissive[0] > EMISSIVE_EPS ||
         avgEmissive[1] > EMISSIVE_EPS ||
         avgEmissive[2] > EMISSIVE_EPS);
@@ -351,12 +359,12 @@ export function assembleCapturedDraw(raw: RawCapturedDraw): AssembledDraw | null
       metallicFactor,
       roughnessFactor,
       ...(hasEmissive ? { emissiveFactor: avgEmissive } : {}),
-      ...(isTranslucent ? { alphaMode: 'BLEND' } : {}),
+      ...(isTranslucent ? { alphaMode: "BLEND" } : {}),
       doubleSided,
     };
 
     colors = colorUniform ? undefined : rawColors;
-    materialLifted = colorUniform || mode === 'shaded-surface';
+    materialLifted = colorUniform || mode === "shaded-surface";
   }
 
   const primitive: CapturedPrimitive = {
@@ -366,7 +374,7 @@ export function assembleCapturedDraw(raw: RawCapturedDraw): AssembledDraw | null
     ...(tangents && hasAnyTangent ? { tangents } : {}),
     ...(hasAnyUV ? { uvs, uvStride: 2 } : {}),
     ...(colors ? { colors, colorStride: 4 } : {}),
-    topology: 'triangle-list',
+    topology: "triangle-list",
     material,
   };
 
@@ -387,7 +395,7 @@ export function assembleCapturedDraw(raw: RawCapturedDraw): AssembledDraw | null
  */
 export function groupCapturedDraws(
   draws: readonly AssembledDraw[],
-  defaultGroupName = 'CapturedScene',
+  defaultGroupName = "CapturedScene",
 ): CapturedModelGroup[] {
   const byKey = new Map<string, CapturedModelGroup>();
 
