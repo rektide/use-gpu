@@ -1,3 +1,4 @@
+export * from './animated-data';
 export * from './composite-geometry-data';
 export * from './data';
 export * from './geometry-data';

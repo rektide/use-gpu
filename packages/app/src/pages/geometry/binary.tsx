@@ -130,7 +130,6 @@ const positionShader = wgsl`
 const colorShader = wgsl`
   @link fn getMode() -> u32;
   @link fn getTransparent() -> u32;
-  @link fn getRange() -> vec2<f32>;
   @link fn getLevel() -> f32;
 
   @link fn getPosition(i: u32) -> vec4<u32>;
@@ -144,11 +143,9 @@ const colorShader = wgsl`
     let mode = getMode();
     let transparent = getTransparent();
 
-    let range = getRange();
     let level = getLevel();
     let count = f32(getCount(i));
 
-    let normalized = remap(count, 0.0, range.y);
     let leveled = count / level;
     let t = (4.0 + log(leveled) / log(10.0));
 
@@ -204,7 +201,7 @@ export const GeometryBinaryPage: LC = () => {
                   <DataShader
                     shader={colorShader}
                     sources={[positions, counts]}
-                    args={[mode, transparent, data.range, data.level]}
+                    args={[mode, transparent, data.level]}
                   />,
                 ]}
                 then={([positions, colors]: LambdaSource[]) => (<>

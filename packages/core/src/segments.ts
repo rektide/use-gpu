@@ -18,6 +18,32 @@ export const accumulateChunks = (
   return count;
 };
 
+/** Generate slice data for non-unwelded / non-looped data */
+export const generateChunkSlices = (
+  slices: VectorLike,
+  chunks: VectorLike,
+  groups: VectorLike | null | undefined,
+) => {
+  const n = chunks.length;
+
+  let pos = 0;
+  let o = 0;
+  let k = 0;
+  let g = 0;
+
+  for (let i = 0; i < n; ++i) {
+    const c = chunks[i];
+
+    // Accumulate final chunk lengths into per group slice length
+    if (g === 0) slices[k] = c;
+    else slices[k] += c;
+
+    if (!groups || (++g === groups[k])) { k++; g = 0; }
+
+    o += c;
+  }
+}
+
 /** Generate segment data for line-likes */
 export const generateChunkSegments = (
   to: TypedArray,

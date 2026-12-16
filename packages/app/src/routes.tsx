@@ -8,6 +8,7 @@ import { HTML } from '@use-gpu/react';
 import { FALLBACK_MESSAGE } from './fallback';
 
 import { Canvas2DPlotPage } from './pages/2d-canvas/plot';
+import { DataAnimatedPage } from './pages/data/animated';
 import { DataPointCloudPage } from './pages/data/point-cloud';
 import { DataSolarSystemPage } from './pages/data/solar';
 import { DebugAtlasPage } from './pages/debug/atlas';
@@ -73,6 +74,7 @@ export const makePages = () => [
   {path: "/plot/3d",                     title: "Plot - 3D Shapes",                  element: <Plot3DPage />},
   {path: "/plot/tubes",                  title: "Plot - Shaded Lines",               element: <PlotTubesPage />},
   {path: "/plot/picking",                title: "Plot - GPU Picking",                element: <PlotPickingPage />},
+  {path: "/data/animated",               title: "Data - Animated",                   element: <DataAnimatedPage />},
   {path: "/data/solar",                  title: "Data - Solar System",               element: <DataSolarSystemPage />},
   {path: "/data/point-cloud",            title: "Data - Point Cloud",                element: <DataPointCloudPage />},
   {path: "/interact/animate",            title: "Interact - Animate",                element: <InteractAnimatePage />},

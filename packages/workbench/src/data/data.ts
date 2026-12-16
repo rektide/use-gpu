@@ -16,7 +16,10 @@ import {
   normalizeSchema,
   allocateSchema,
   schemaToEmitters,
+
+  generateChunkSlices,
 } from '@use-gpu/core';
+import { seq } from '@use-gpu/math';
 import { QueueReconciler, useAnimationFrame, useNoAnimationFrame, useBufferedSize, useInspectable } from '@use-gpu/frame';
 import { sizeToChunkCounts, toChunkCounts, toVertexCount } from '@use-gpu/parse';
 
@@ -68,6 +71,9 @@ export type DataProps<S extends DataSchema> = {
   segments?: SegmentDecorator,
   /** Segments from tensor dimensions */
   tensor?: number[],
+  
+  /** Exclude schema fields from result even if used for counting */
+  exclude?: string[],
 
   /** Receive 1 source per field, in virtual struct-of-array format. Leave empty to yeet sources instead. */
   render?: (sources: FromSchema<S, StorageSource | LambdaSource>) => LiveElement,
@@ -109,6 +115,17 @@ export const Data: LiveComponent<DataProps<DataSchema>> = <S extends DataSchema>
   );
 
   if (keys.length === 0) return null;
+  
+  const dataMemoKey = useMemo(
+    () => Math.random(),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      skip, itemCount,
+      live ? NaN : virtual ? (version ?? NaN) : null,
+      propData, virtual,
+      ...(tensor ?? NO_TENSOR)
+    ]
+  );
 
   // Identify an array and index field (if any)
   const [countKey, indexedKey, isArray, isIndexed] = useMemo(() => {
@@ -135,7 +152,7 @@ export const Data: LiveComponent<DataProps<DataSchema>> = <S extends DataSchema>
   const [chunks, groups, vertexCount, indexCount] = useMemo(() => {
     let chunks = null;
     let groups = null;
-    let vertexCount = itemCount
+    let vertexCount = itemCount;
     let indexCount = itemCount;
 
     if (isArray) {
@@ -148,14 +165,14 @@ export const Data: LiveComponent<DataProps<DataSchema>> = <S extends DataSchema>
         if (indexedKey) [indexCount, chunks, groups] = getMultiChunkCount(schema, indexedKey, itemCount, data, virtual, skip);
       }
       else {
-        vertexCount = getVertexCount(schema, countKey, itemCount, data, virtual, skip);
-        if (indexedKey) indexCount = getVertexCount(schema, indexedKey, itemCount, data, virtual, skip);
+        [vertexCount, chunks] = getChunkCount(schema, countKey, itemCount, data, virtual, skip);
+        if (indexedKey) [indexCount, chunks] = getChunkCount(schema, indexedKey, itemCount, data, virtual, skip);
       }
     }
 
     return [chunks, groups, vertexCount, indexedKey ? indexCount : vertexCount];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isArray, segments, itemCount, countKey, indexedKey, schema, data, virtual, skip, ...(tensor ?? NO_TENSOR)]);
+  }, [schema, segments, countKey, indexedKey, isArray, dataMemoKey]);
 
   const allocItems = useBufferedSize(itemCount);
   const allocVertices = useBufferedSize(vertexCount);
@@ -180,22 +197,13 @@ export const Data: LiveComponent<DataProps<DataSchema>> = <S extends DataSchema>
   );
 
   // Blit all data into merged arrays if stale
-  const slices = useMemo(() => {
-    const slices = [];
-    const sliceKey = indexedKey ?? countKey;
-
+  useMemo(() => {
     // Fast path for single item TypedArrays
     if (isSingleTypedData) {
       for (const k in fields) {
         const {dims, prop = k} = fields[k];
-        const array = attributes[k] = fields[k].array = data[0][prop];
-
-        if (k === sliceKey) {
-          slices.push(array.length / dims);
-        }
+        attributes[k] = fields[k].array = data[0][prop];
       }
-
-      return slices;
     }
 
     // Get index offsets for chunks
@@ -224,14 +232,12 @@ export const Data: LiveComponent<DataProps<DataSchema>> = <S extends DataSchema>
 
       const {js} = schema[k];
       const {array, dims, depth, prop = k} = fields[k];
-      const slice = k === sliceKey;
 
       if (js) {
         (array as any).length = 0;
         for (let i = 0; i < itemCount; ++i) {
           const from = accessor ? accessor(i + skip) : data ? data[i + skip][prop] : 0;
           (array as any).push(...from);
-          if (slice) slices.push(from.length);
         }
         continue;
       }
@@ -249,26 +255,28 @@ export const Data: LiveComponent<DataProps<DataSchema>> = <S extends DataSchema>
         offset += copyRecursiveNumberArray(from, array, dimsIn, dimsIn, depth, offset, 1);
 
         if (indexed) offsetNumberArray(array, array, offsets[i] || 0, dimsIn, dimsIn, base, base, offset - base);
-        if (slice) slices.push((offset - base) / dimsIn + ((loops === true || (loops as boolean[])?.[i]) ? 3 : 0));
         base = offset;
       }
     }
 
-    return slices;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     schema,
     fields,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    live ? NaN : virtual ? (version ?? NaN) : null, propData,
-    itemCount, skip,
-    countKey, indexedKey,
     isSingleTypedData,
+    dataMemoKey,
   ]);
 
   // Get emitters for data + segment data
-  const [mergedSchema, emitters, total, indexed] = useMemo(() => {
-    if (!isArray || !segments) return [schema, schemaToEmitters(schema, attributes), vertexCount, indexCount, 0];
+  const [mergedSchema, emitters, total, indexed, slices] = useMemo(() => {
+    if (!isArray || !segments) {
+      let slices = undefined;
+      if (chunks) {
+        slices = [];
+        generateChunkSlices(slices, chunks, groups);
+      }
+      return [schema, schemaToEmitters(schema, attributes), vertexCount, indexCount, slices];
+    }
 
     const {array, dims} = fields[countKey];
 
@@ -289,7 +297,7 @@ export const Data: LiveComponent<DataProps<DataSchema>> = <S extends DataSchema>
     const mergedSchema = {...schema, ...segmentSchema};
     const emitters = schemaToEmitters(mergedSchema, {...attributes, ...rest});
 
-    return [mergedSchema, emitters, total, indexed];
+    return [mergedSchema, emitters, total, indexed, segmentData.slices];
   }, [schema, fields, countKey, attributes, segments, chunks, groups, loops, starts, ends, isArray, vertexCount, indexCount]);
 
   // Make aggregate chunk
@@ -308,16 +316,17 @@ export const Data: LiveComponent<DataProps<DataSchema>> = <S extends DataSchema>
   useMemo(() => {
     // Tag output with tensor size
     if (tensor) for (const k in sources) (sources as any)[k].size = tensor;
+    for (const k in sources) console.log(k, (sources as any)[k].length);
 
     // Tag positions with bounds
-    if (!fields.positions) return NO_BOUNDS;
+    if (!fields.positions) return;
 
     const {array, dims} = fields.positions;
     const bounds = toDataBounds(getBoundingBox(array, toCPUDims(dims)));
 
     if ('positions' in sources && bounds != null) (sources.positions as any).bounds = bounds;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fields, items, sources, ...(tensor ?? NO_TENSOR)]);
+  }, [fields, items, sources, indexed, total, ...(tensor ?? NO_TENSOR)]);
 
   if (live) useAnimationFrame();
   else useNoAnimationFrame();
@@ -331,7 +340,7 @@ export const Data: LiveComponent<DataProps<DataSchema>> = <S extends DataSchema>
 };
 
 // Resolve loop/start/end flags into array
-const resolveSegmentFlag = (
+export const resolveSegmentFlag = (
   count: number,
   flag?: BooleanList,
   skip: number = 0
@@ -350,7 +359,7 @@ const resolveSegmentFlag = (
 };
 
 // Get list of inner ragged chunk lengths plus outer ragged groupings
-const getMultiChunkCount = (
+export const getMultiChunkCount = (
   schema: Record<string, DataField>,
   key: string,
   itemCount: number,
@@ -383,8 +392,8 @@ const getMultiChunkCount = (
   return [count, chunks, groups];
 };
 
-// Get total vertex count
-const getVertexCount = (
+// Get total vertex/chunks count
+export const getChunkCount = (
   schema: Record<string, DataField>,
   key: string,
   itemCount: number,
@@ -403,7 +412,14 @@ const getVertexCount = (
     : data ? (i: number) => data[i][prop ?? key] : () => 0
   );
 
+  const chunks = [];
+
   let total = 0;
-  for (let i = 0; i < itemCount; ++i) total += toVertexCount(get(i + skip), dims);
-  return total;
+  for (let i = 0; i < itemCount; ++i) {
+    const count = toVertexCount(get(i + skip), dims);
+    chunks.push(count);
+  }
+  
+  const count = chunks.reduce((a, b) => a + b, 0);
+  return [count, chunks];
 };
