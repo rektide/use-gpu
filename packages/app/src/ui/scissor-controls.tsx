@@ -19,7 +19,7 @@ const STYLE = {
 
 type ScissorControlsProps = {
   container?: Element | null,
-  children?: ({light}: {
+  children?: ({shadowScissor}: {
     shadowScissor: boolean,
   }) => LiveElement
 };
