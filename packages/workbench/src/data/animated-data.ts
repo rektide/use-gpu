@@ -219,7 +219,6 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
 
         for (let c = 0; c < chunkCount; ++c) {
           fn(vertexIndex++);
-          resolvedVertexCount++;
         }
       }
     }
@@ -249,7 +248,6 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
           const ci = c < chunkCount ? chunkIndex++ : null;
           const lci = c < lastChunkCount ? lastChunkIndex++ : null;
           fn(ci, lci);
-          resolvedVertexCount++;
         }
       }
     }
@@ -271,45 +269,70 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
         const placement = enterExit.length;
         const baseIndex = dataIndex;
 
-        const itemChunks = chunks && groups ? chunks.slice(chunkIndex, chunkIndex + groups[i]) : chunks ? [chunks[i]] : [1];
-        chunkIndex += itemChunks.reduce((a, b) => a + b, 0);
-
-        const lastItemChunks = itemChunksByKey.get(key);
         const lastPlacement = placementByKey.get(key);
         pendingKeys.delete(key);
 
-        if (lastPlacement != null && lastItemChunks != null) {
-          reconcileChunks(itemChunks, lastItemChunks, (index, lastIndex) => {
-            if (index != null) {
-              if (lastIndex == null) enter(baseIndex + index);
-              else update(baseIndex + index, lastPlacement + lastIndex);
+        if (chunks) {
+          const itemChunks = groups ? chunks.slice(chunkIndex, chunkIndex + groups[i]) : [chunks[i]];
+          chunkIndex += itemChunks.reduce((a, b) => a + b, 0);
 
+          const lastItemChunks = itemChunksByKey.get(key);
+          if (lastPlacement != null) {
+            reconcileChunks(itemChunks, lastItemChunks, (index, lastIndex) => {
+              if (index != null) {
+                if (lastIndex == null) enter(baseIndex + index);
+                else update(baseIndex + index, lastPlacement + lastIndex);
+
+                dataIndex++;
+              }
+              else if (lastIndex != null) exit(lastPlacement + lastIndex);
+              resolvedVertexCount++;
+            });
+          }
+          else {
+            iterateChunks(itemChunks, (index) => {
+              enter(baseIndex + index);
               dataIndex++;
-            }
-            else if (lastIndex != null) exit(lastPlacement + lastIndex);
-          });
+              resolvedVertexCount++;
+            });
+          }
+        
+          itemChunksByKey.set(key, itemChunks);
         }
         else {
-          iterateChunks(itemChunks, (index) => {
-            enter(baseIndex + index);
-            dataIndex++;
-          });
+          if (lastPlacement == null) {
+            enter(baseIndex);
+          }
+          else {
+            update(baseIndex, lastPlacement);
+          }
+          resolvedVertexCount++;
+          dataIndex++;
         }
-        
-        itemChunksByKey.set(key, itemChunks);
+
         placementByKey.set(key, placement);
       }
       resolvedItemCount++;
     }
 
     for (const key of pendingKeys.values()) {
-      const lastItemChunks = itemChunksByKey.get(key);
       const lastPlacement = placementByKey.get(key);
-      iterateChunks(lastItemChunks, (index) => {
-        exit(lastPlacement);
-      });
+      
+      if (lastPlacement != null) {
+        const lastItemChunks = itemChunksByKey.get(key);
+        if (lastItemChunks) {
+          iterateChunks(lastItemChunks, (index) => {
+            exit(lastPlacement + index);
+            resolvedVertexCount++;
+          });
+          itemChunksByKey.delete(key);
+        }
+        else {
+          exit(lastPlacement);
+          resolvedVertexCount++;
+        }
+      }
 
-      itemChunksByKey.delete(key);
       placementByKey.delete(key);
       resolvedItemCount++;
     }
@@ -341,6 +364,8 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
   );
 
   console.log({fields, attributes, archetype});
+  
+  return null;
   
   /*
   const lastAttributesRef = useRef(attributes);
