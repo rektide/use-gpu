@@ -55,6 +55,7 @@
     "./contour/scan.wgsl": "./src/contour/scan.wgsl.ts",
     "./contour/solve.wgsl": "./src/contour/solve.wgsl.ts",
     "./contour/types.wgsl": "./src/contour/types.wgsl.ts",
+    "./data/animated-attribute.wgsl": "./src/data/animated-attribute.wgsl.ts",
     "./debug/print-helper.wgsl": "./src/debug/print-helper.wgsl.ts",
     "./debug/print.wgsl": "./src/debug/print.wgsl.ts",
     "./display/alpha.wgsl": "./src/display/alpha.wgsl.ts",

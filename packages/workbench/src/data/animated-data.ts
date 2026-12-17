@@ -1,7 +1,8 @@
 import type { LiveComponent, LiveElement } from '@use-gpu/live';
 import type { ArrowFunction, FromSchema, TypedArray, StorageSource, LambdaSource, DataSchema, DataField, DataBounds, VectorLike, UniformType } from '@use-gpu/core';
 
-import { useOne, useMemo, useRenderProp, useRef } from '@use-gpu/live';
+import { fence, useCallback, useOne, useMemo, useRenderProp, useRef } from '@use-gpu/live';
+import { clamp } from '@use-gpu/math';
 import {
   toCPUDims,
   isUniformArrayType,
@@ -9,7 +10,7 @@ import {
   getUniformDims,
 
   copyRecursiveNumberArray,
-  offsetNumberArray,
+  getUniformElementType,
   getBoundingBox,
   toDataBounds,
 
@@ -17,9 +18,18 @@ import {
   allocateSchema,
   schemaToEmitters,
 } from '@use-gpu/core';
-import { QueueReconciler, useAnimationFrame, useNoAnimationFrame, useBufferedSize, useInspectable } from '@use-gpu/frame';
+import { QueueReconciler, useAnimationFrame, useNoAnimationFrame, useBufferedSize, useInspectable, useTimeContext } from '@use-gpu/frame';
+import { useAggregator } from '../hooks/useAggregator';
+import { useShaderRef } from '../hooks/useShaderRef';
+import { getShader } from '../hooks/useShader';
+import { getLambdaSource } from '../hooks/useLambdaSource';
 
 import { resolveSegmentFlag, getMultiChunkCount, getChunkCount } from './data';
+
+import { wgsl } from '@use-gpu/shader/wgsl';
+
+// Inlined to avoid type mismatches at attribute bindings due to late inferred type
+//import { getAnimatedAttribute } from '@use-gpu/wgsl/data/animated-attribute.wgsl';
 
 const {signal} = QueueReconciler;
 const NO_TENSOR: number[] = [];
@@ -43,6 +53,10 @@ export type AnimatedDataProps<S extends DataSchema> = {
 
   /** Generate transition data for attributes */
   transition?: Record<string, TransitionType>,
+  
+  /** Timing */
+  duration?: number,
+  speed?: number,
 
   /** Global flag or per item `isLoop` accessor */
   loop?: BooleanList,
@@ -76,6 +90,8 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
     end,
     segments,
     tensor,
+    duration = 0.1,
+    speed = 1,
   } = props;
 
   const schema = useOne(() => normalizeSchema(propSchema), propSchema);
@@ -104,46 +120,46 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
   // Identify an array and index field (if any)
   const [countKey, isArray, isIndexed, isJS] = useMemo(() => {
     const countKey = keys.find(k => isUniformArrayType(schema[k].format as any));
-    const indexedKey = keys.find(k => schema[k].index && transition[k]);
+    const indexedKey = keys.find(k => schema[k].index);
     const jsKey = keys.find(k => schema[k].js && transition[k]);
 
     const isArray = !!countKey;
     const isIndexed = !!indexedKey;
     const isJS = !!jsKey;
-    
+
     return [countKey ?? keys[0], isArray, isIndexed];
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [schema, transition, ...keys]);
 
-  if (isIndexed) throw new Error("<AnimatedData> Cannot animate indexed data");
+  if (isIndexed) throw new Error("<AnimatedData> Cannot handle indexed data");
   if (isJS) throw new Error("<AnimatedData> Cannot animate JS-only data");
 
   // Make transition schema
-  const transitionSchema = useMemo(() => {
-    const transitionSchema = {
-      enterExit: {format: isArray ? 'array<i8>' : 'i8'},
-    };
+  const [transitionSchema, uploadedSchema] = useMemo(() => {
+    const transitionSchema = {};
+    const uploadedSchema = {};
 
-    for (const k in transition) {
+    for (const k in schema) {
       const {format} = schema[k];
       transitionSchema[k + 'To'] = schema[k];
       transitionSchema[k + 'From'] = {format};
-    }
 
-    console.log({transition, transitionSchema});
+      uploadedSchema[k + 'To'] = schema[k];
+      if (transition[k]) uploadedSchema[k + 'From'] = {format};
+    }
     
-    return transitionSchema;
+    return [transitionSchema, uploadedSchema];
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [schema, transition, isArray, ...keys]);
 
   // Resolve segment flags
-  //const [loops, starts, ends] = useMemo(() => {
-  //  const loops  = resolveSegmentFlag(itemCount, loop, skip);
-  //  const starts = resolveSegmentFlag(itemCount, start, skip);
-  //  const ends   = resolveSegmentFlag(itemCount, end, skip);
-  //
-  //  return [loops, starts, ends];
-  //}, [itemCount, loop, start, end, skip]);
+  const [loops, starts, ends] = useMemo(() => {
+    const loops  = resolveSegmentFlag(itemCount, loop, skip);
+    const starts = resolveSegmentFlag(itemCount, start, skip);
+    const ends   = resolveSegmentFlag(itemCount, end, skip);
+  
+    return [loops, starts, ends];
+  }, [itemCount, loop, start, end, skip]);
 
   // Resolve chunk/group counts
   const [chunks, groups, vertexCount] = useMemo(() => {
@@ -171,35 +187,50 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
   // Keep last data state
   const placementByKey = useMemo(() => new Map<ItemKey, number>(), [schema, transition]);
   const itemChunksByKey = useMemo(() => new Map<ItemKey, number[] | null>(), [schema, transition]);
+  const loopsByKey = useMemo(() => new Map<ItemKey, boolean>(), [schema, transition]);
+  const startsByKey = useMemo(() => new Map<ItemKey, boolean>(), [schema, transition]);
+  const endsByKey = useMemo(() => new Map<ItemKey, boolean>(), [schema, transition]);
 
   // Reconcile data and chunk/group mapping
-  const [resolvedChunks, resolvedGroups, resolvedVertexCount, resolvedItemCount, enterExit, dataMappingFrom, dataMappingTo] = useMemo(() => {
+  const [
+    resolvedChunks,
+    resolvedGroups,
+    resolvedVertexCount,
+    resolvedItemCount,
+
+    resolvedLoops,
+    resolvedStarts,
+    resolvedEnds,
+    
+    dataMappingFrom,
+    dataMappingTo,
+  ] = useMemo(() => {
 
     let resolvedItemCount = 0;
     let resolvedVertexCount = 0;
     const resolvedChunks = chunks ? [] : null;
     const resolvedGroups = groups ? [] : null;
+    
+    const resolvedLoops = Array.isArray(loops) ? [] : loops;
+    const resolvedStarts = Array.isArray(starts) ? [] : starts;
+    const resolvedEnds = Array.isArray(ends) ? [] : ends;
 
     const dataMappingFrom = [];
     const dataMappingTo = [];
-    const enterExit = [];
 
     const pendingKeys = new Set(placementByKey.keys());
 
     const enter = (to: number) => {
-      enterExit.push(1);
       dataMappingTo.push(to);
       dataMappingFrom.push(null);
     };
 
     const update = (to: number, from: number) => {
-      enterExit.push(0);
       dataMappingTo.push(to);
       dataMappingFrom.push(from);
     };
 
     const exit = (from: number) => {
-      enterExit.push(-1);
       dataMappingTo.push(null);
       dataMappingFrom.push(from);
     };
@@ -259,14 +290,30 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
     let dataIndex = 0;
     for (let i = 0; i < itemCount; ++i) {
       const key = keyAccessor ? keyAccessor(i + skip) : data ? data[i + skip].key : null;
-      const keys = keysAccessor ? keysAccessor(i + skip) : data ? data[i + skip].keys : null;
-
-      if (key == null && keys == null) throw new Error(`<AnimatedData> Missing key(s) for item ${i + skip}`);
-
-      if (keys) {
+      //const keys = keysAccessor ? keysAccessor(i + skip) : data ? data[i + skip].keys : null;
+      
+      if (Array.isArray(resolvedLoops)) {
+        const loop = !!loops[i];
+        resolvedLoops.push(loop);
+        loopsByKey.set(key, loop);
       }
-      else {
-        const placement = enterExit.length;
+      if (Array.isArray(resolvedStarts)) {
+        const start = !!starts[i];
+        resolvedStarts.push(start);
+        startsByKey.set(key, loop);
+      }
+      if (Array.isArray(resolvedEnds)) {
+        const end = !!ends[i];
+        resolvedEnds.push(end);
+        endsByKey.set(key, end);
+      }
+
+      if (key == null/* && keys == null*/) throw new Error(`<AnimatedData> Missing key(s) for item ${i + skip}`);
+
+      //if (keys) {
+      //}
+      //else {
+        const placement = dataMappingTo.length;
         const baseIndex = dataIndex;
 
         const lastPlacement = placementByKey.get(key);
@@ -311,7 +358,7 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
         }
 
         placementByKey.set(key, placement);
-      }
+      //}
       resolvedItemCount++;
     }
 
@@ -333,15 +380,38 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
         }
       }
 
+      if (Array.isArray(resolvedLoops)) {
+        resolvedLoops.push(!!loopsByKey.get(key));
+        loopsByKey.remove(key);
+      }
+      if (Array.isArray(resolvedStarts)) {
+        resolvedLoops.push(!!startsByKey.get(key));
+        startsByKey.remove(key);
+      }
+      if (Array.isArray(resolvedEnds)) {
+        resolvedLoops.push(!!endsByKey.get(key));
+        endsByKey.remove(key);
+      }
+
       placementByKey.delete(key);
       resolvedItemCount++;
     }
     
-    return [resolvedChunks, resolvedGroups, resolvedVertexCount, resolvedItemCount, enterExit, dataMappingFrom, dataMappingTo];
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [transitionSchema, placementByKey, itemChunksByKey, dataMemoKey]);
+    return [
+      resolvedChunks,
+      resolvedGroups,
+      resolvedVertexCount,
+      resolvedItemCount,
 
-  console.log({resolvedChunks, resolvedGroups, resolvedVertexCount, resolvedItemCount, enterExit, dataMappingFrom, dataMappingTo})
+      resolvedLoops,
+      resolvedStarts,
+      resolvedEnds,
+    
+      dataMappingFrom,
+      dataMappingTo,
+    ];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [transitionSchema, placementByKey, itemChunksByKey, loopsByKey, startsByKey, endsByKey, dataMemoKey]);
 
   // Make arrays for merged attributes
   const {fields, attributes, archetype} = useMemo(
@@ -354,7 +424,7 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
     ),
     // Reallocate on data change to double buffer values
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [enterExit, dataMappingFrom, dataMappingTo],
+    [dataMappingFrom, dataMappingTo],
   );
 
   // Update attributes data from last attributes
@@ -363,20 +433,16 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
     const {current: lastAttributes} = lastAttributesRef;
 
     // Arrange enter/update/exit
-    const n = enterExit.length;
-    const {array} = fields.enterExit;
-    for (let i = 0; i < n; ++i) {
-      array[i] = enterExit[i];
-    }
+    const n = dataMappingTo.length;
 
-    for (const k in transition) if (schema[k]) {
+    for (const k in schema) {
       const accessor = virtual?.[k];
       if (!accessor && !data) continue;
 
-      const {dims, depth, prop} = fields[k + 'To'];
       const t = transition[k];
 
       // Keep CPU-only layout, as useAggregator will widen for us
+      const {dims, depth, prop} = fields[k + 'To'];
       const dimsIn = toCPUDims(dims);
 
       const lastTo = lastAttributes[k + 'To'];
@@ -392,25 +458,42 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
           base += copyRecursiveNumberArray(from, currentFrom, dimsIn, dimsIn, depth, base, 1);
         }
       }
-      
+
       // Re-arrange current data from (temporary) current From to current To
       {
-
         let base = 0;
         for (let i = 0; i < n; ++i) {
           const toIndex = dataMappingTo[i];
 
           if (toIndex != null) {
             // Enter or Update
-            for (let i = 0; i < dimsIn; ++i) currentTo[base + i] = currentFrom[toIndex + i];
+            const t = toIndex * dimsIn;
+            for (let i = 0; i < dimsIn; ++i) currentTo[base + i] = currentFrom[t + i];
           }
 
           base += dimsIn;
         }
       }
 
-      // Copy old data from last From/To to current From
-      {
+      // (no transition) Copy old data from last To to current To
+      if (t == null) {
+        let base = 0;
+        for (let i = 0; i < n; ++i) {
+          const fromIndex = dataMappingFrom[i];
+          const toIndex = dataMappingTo[i];
+
+          if (fromIndex != null && toIndex == null) {
+            // Exit
+            const f = fromIndex * dimsIn;
+            for (let i = 0; i < dimsIn; ++i) currentTo[base + i] = lastTo[f + i];
+          }
+
+          base += dimsIn;
+        }
+      }
+      
+      // (transition) Copy old data from last From/To to current From
+      if (t) {
         let base = 0;
         for (let i = 0; i < n; ++i) {
           const fromIndex = dataMappingFrom[i];
@@ -418,15 +501,16 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
           if (fromIndex != null) {
             // Update or Exit
             // TODO: lerp lastFrom/lastTo
-            for (let i = 0; i < dimsIn; ++i) currentFrom[base + i] = lastTo[fromIndex + i];
+            const f = fromIndex * dimsIn;
+            for (let i = 0; i < dimsIn; ++i) currentFrom[base + i] = lastTo[f + i];
           }
 
           base += dimsIn;
         }
       }
       
-      // Set target for enter/exit
-      {
+      // (transition) Set target for enter/exit
+      if (t) {
         let base = 0;
 
         if (t === 'value') {
@@ -435,10 +519,10 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
             const toIndex = dataMappingTo[i];
 
             if (fromIndex == null && toIndex != null) {
-              for (let i = 0; i < dimsIn; ++i) currentFrom[base + i] = currentTo[fromIndex + i];
+              for (let i = 0; i < dimsIn; ++i) currentFrom[base + i] = currentTo[base + i];
             }
             else if (fromIndex != null && toIndex == null) {
-              for (let i = 0; i < dimsIn; ++i) currentTo[base + i] = currentFrom[fromIndex + i];
+              for (let i = 0; i < dimsIn; ++i) currentTo[base + i] = currentFrom[base + i];
             }
             base += dimsIn;
           }
@@ -450,10 +534,10 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
             const toIndex = dataMappingTo[i];
 
             if (fromIndex == null && toIndex != null) {
-              for (let i = 0; i < dimsIn; ++i) currentFrom[base + i] = i < 3 ? currentTo[fromIndex + i] : 0;
+              for (let i = 0; i < dimsIn; ++i) currentFrom[base + i] = i < 3 ? currentTo[base + i] : 0;
             }
             else if (fromIndex != null && toIndex == null) {
-              for (let i = 0; i < dimsIn; ++i) currentTo[base + i] = i < 3 ? currentFrom[fromIndex + i] : 0;
+              for (let i = 0; i < dimsIn; ++i) currentTo[base + i] = i < 3 ? currentFrom[base + i] : 0;
             }
             base += dimsIn;
           }
@@ -473,6 +557,7 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
             base += dimsIn;
           }
         }
+
       }
     }
     
@@ -480,184 +565,6 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [attributes]);
 
-  console.log({fields, attributes, archetype});
-  
-  return null;
-  
-  /*
-
-  // Blit all data into merged arrays if updated
-  useMemo(() => {
-    const {current: lastAttributes} = lastAttributesRef;
-
-    const froms = {};
-    const tos = {};
-    for (const k in transition) {
-      froms[k] = [lastattributes[k], attributes[k + 'From']];
-      tos[k] = [attributes[k], attributes[k + 'From']];
-    }
-    
-    // Blit new data
-    {
-      let base = 0;
-      for (const k in fields) if (schema[k]) {
-        const accessor = virtual?.[k];
-        if (!accessor && !data) continue;
-
-        const {array, dims, depth, prop = k} = fields[k];
-
-        // Keep CPU-only layout, as useAggregator will widen for us
-        const dimsIn = toCPUDims(dims);
-
-        let base = 0;
-        let offset = 0;
-
-        for (let i = 0; i < itemCount; ++i) {
-          const from = accessor ? accessor(i + skip) : data ? data[i + skip][prop] : 0;
-          offset += copyRecursiveNumberArray(from, array, dimsIn, dimsIn, depth, offset, 1);
-          base = offset;
-        }
-      }
-    }
-
-    // Calculate enter/exit state
-    const keyAccessor = virtual?.key;
-    const keysAccessor = virtual?.keys;
-
-    const {array: enterExit} = fields.enterExit;    
-    const seenKeys = new Set(keyMap.keys());
-
-    const enter = (to: number) => {
-      enterExit[to] = 1;
-
-      for (const k in fields) if (schema[k]) {
-        const {array, dims} = fields[k];
-        const from = 
-
-        const t = transition[k];
-        if (t === 'value') {
-          copyRawNumberArray(array, )
-        }
-      }
-    };
-
-    const update = (from: number, to: number) => {
-      enterExit[to] = 0;
-    };
-
-    const exit = (from: number, to: number) => {
-      enterExit[to] = -1;
-    };
-
-    for (let i = 0; i < itemCount; ++i) {
-      const key = keyAccessor ? keyAccessor(i + skip) : data ? data[i + skip].key : null;
-      const keys = keysAccessor ? keysAccessor(i + skip) : data ? data[i + skip].keys : null;
-
-      if (key == null || keys == null) throw new Error(`<AnimatedData> Missing key(s) for item ${i + skip}`);
-
-      if (isArray && keys) {
-      }
-      else if (isArray) {
-      }
-      else {
-        const c = chunks?.[i] ?? 1;
-        const lc = lastChunks?.[i] ?? 1;
-
-        const from = keyMap.get(key);
-        if (from == null) {
-          for (let j = 0; j < c; ++j) enter(base++);
-        }
-        else {
-          for (let j = 0; j < c; ++j) update(base++, from + Math.min(lc, j));
-          seenKeys.delete(key);
-        }
-      }
-    }
-    for (let i = itemCount; i < resolvedItemCount; ++i) {
-      exit(base++, i);
-    }
-
-    
-  }, [
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    attributes,
-  ]);
-  
-  */
-
-  /*
-
-  // Blit all data into merged arrays if stale
-  useMemo(() => {
-    // Fast path for single item TypedArrays
-    if (isSingleTypedData) {
-      for (const k in fields) {
-        const {dims, prop = k} = fields[k];
-        attributes[k] = fields[k].array = data[0][prop];
-      }
-    }
-
-    // Get index offsets for chunks
-    const offsets: number[] = [0];
-    if (isIndexed) {
-      const {dims, prop = countKey} = fields[countKey];
-      const dimsIn = toCPUDims(dims);
-
-      let last = 0;
-
-      const accessor = virtual?.[countKey];
-      if (accessor || data) {
-        for (let i = 0; i < itemCount; ++i) {
-          const from = accessor ? accessor(i + skip) : data ? data[i + skip][prop] : 0;
-          const length = from.length / dimsIn;
-          last += length;
-          offsets.push(last);
-        }
-      }
-    }
-
-    // Blit data
-    for (const k in fields) {
-      const accessor = virtual?.[k];
-      if (!accessor && !data) continue;
-
-      const {js} = schema[k];
-      const {array, dims, depth, prop = k} = fields[k];
-
-      if (js) {
-        (array as any).length = 0;
-        for (let i = 0; i < itemCount; ++i) {
-          const from = accessor ? accessor(i + skip) : data ? data[i + skip][prop] : 0;
-          (array as any).push(...from);
-        }
-        continue;
-      }
-
-      const indexed = schema[k].index;
-
-      // Keep CPU-only layout, as useAggregator will widen for us
-      const dimsIn = toCPUDims(dims);
-
-      let base = 0;
-      let offset = 0;
-
-      for (let i = 0; i < itemCount; ++i) {
-        const from = accessor ? accessor(i + skip) : data ? data[i + skip][prop] : 0;
-        offset += copyRecursiveNumberArray(from, array, dimsIn, dimsIn, depth, offset, 1);
-
-        if (indexed) offsetNumberArray(array, array, offsets[i] || 0, dimsIn, dimsIn, base, base, offset - base);
-        base = offset;
-      }
-    }
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    schema,
-    fields,
-    isSingleTypedData,
-    dataMemoKey,
-  ]);
-  
   // Get emitters for data + segment data
   const [mergedSchema, emitters, total, indexed, slices] = useMemo(() => {
     if (!isArray || !segments) {
@@ -666,30 +573,30 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
         slices = [];
         generateChunkSlices(slices, chunks, groups);
       }
-      return [schema, schemaToEmitters(schema, attributes), vertexCount, indexCount, slices];
+      return [uploadedSchema, schemaToEmitters(uploadedSchema, attributes), resolvedVertexCount, resolvedVertexCount, slices];
     }
 
-    const {array, dims} = fields[countKey];
+    const {array, dims} = fields[countKey + 'To'] ?? fields[countKey];
 
     const segmentData = segments({
         // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-        chunks: chunks!,
-        groups: groups,
+        chunks: resolvedChunks!,
+        groups: resolvedGroups,
         positions: array,
         dims: toCPUDims(dims),
-        loops,
-        starts,
-        ends,
+        loops: resolvedLoops,
+        starts: resolvedStarts,
+        ends: resolvedEnds,
     });
 
-    const {count: total, indexed, schema: segmentSchema, ...rest} = segmentData;
+    const {count: total, schema: segmentSchema, ...rest} = segmentData;
     for (const k in rest) if (attributes[k]) throw new Error(`Attribute name '${k}' reserved for segment data.`);
 
-    const mergedSchema = {...schema, ...segmentSchema};
+    const mergedSchema = {...uploadedSchema, ...segmentSchema};
     const emitters = schemaToEmitters(mergedSchema, {...attributes, ...rest});
 
-    return [mergedSchema, emitters, total, indexed, segmentData.slices];
-  }, [schema, fields, countKey, attributes, segments, chunks, groups, loops, starts, ends, isArray, vertexCount, indexCount]);
+    return [mergedSchema, emitters, total, total, segmentData.slices];
+  }, [uploadedSchema, fields, countKey, attributes, segments, resolvedChunks, resolvedGroups, resolvedLoops, resolvedStarts, resolvedEnds, isArray, vertexCount]);
 
   // Make aggregate chunk
   const items = useMemo(() => [{
@@ -702,27 +609,85 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
   }], [total, indexed, itemCount, slices, archetype, emitters]);
 
   // Aggregate into struct buffers by access policy
-  const {sources} = useAggregator(mergedSchema, items);
-  
-  useMemo(() => {
-    // Tag output with tensor size
-    if (tensor) for (const k in sources) (sources as any)[k].size = tensor;
+  const {sources: rawSources} = useAggregator(mergedSchema, items);
 
-    // Tag positions with bounds
-    if (!fields.positions) return NO_BOUNDS;
+  inspect({ data: { schema, virtual, data: propData, items, sources: rawSources }});
 
-    const {array, dims} = fields.positions;
-    const bounds = toDataBounds(getBoundingBox(array, toCPUDims(dims)));
+  const timeRef = useOne(() => ({current: 0}), dataMemoKey);
 
-    if ('positions' in sources && bounds != null) (sources.positions as any).bounds = bounds;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fields, items, sources, ...(tensor ?? NO_TENSOR)]);
+  const Run = useCallback(() => {  
+    const {elapsed, delta} = useTimeContext();
 
-  inspect({ data: { schema, virtual, data: propData, items, sources }});
+    useOne(() => {
+      // Increment clock
+      timeRef.current += delta * speed;
+    }, elapsed);
 
-  const trigger = useOne(() => signal(), items);
+    const time = Math.max(0, timeRef.current / 1000);
+    const fraction = clamp(time / duration, 0, 1);
+    const finished = fraction === 1;
+    
+    const f = useShaderRef(fraction);
 
-  const view = useRenderProp(props, sources as any);
-  return [trigger, view];
-  */
+    // Run if not paused or not converged
+    if (!finished) useAnimationFrame();
+    else useNoAnimationFrame();
+
+    const trigger = useOne(() => signal(), elapsed);
+
+    // Create animated sources
+    const sources = useMemo(() => {
+      const sources = {};
+      for (const k in schema) {
+        if (transition[k]) {
+          const {format} = schema[k];
+          const type = getUniformElementType(format);
+
+          sources[k] = getLambdaSource(getShader(
+            wgsl`
+@link fn getFrom(i: u32) -> ${type};
+@link fn getTo(i: u32) -> ${type};
+@link fn getFraction(i: u32) -> f32;
+
+@export fn getAnimatedAttribute(i: u32) -> ${type} {
+  let f = getFrom(i);
+  let t = getTo(i);
+  let fraction = getFraction(i);
+  return mix(f, t, smoothstep(0.0, 1.0, fraction));
+};
+            `,
+            [
+              rawSources[k + 'From'].shader,
+              rawSources[k + 'To'].shader,
+              f
+            ],
+          ), rawSources[k + 'To']);
+        }
+        else {
+          sources[k] = rawSources[k + 'To'];
+        }
+      }
+
+      return sources;
+    }, [rawSources]);
+
+    useMemo(() => {
+      // Tag output with tensor size
+      if (tensor) for (const k in sources) (sources as any)[k].size = tensor;
+
+      // Tag positions with bounds
+      if (!fields.positions) return;
+
+      const {array, dims} = fields.positions;
+      const bounds = toDataBounds(getBoundingBox(array, toCPUDims(dims)));
+
+      if ('positions' in sources && bounds != null) (sources.positions as any).bounds = bounds;
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [fields, items, sources, total, ...(tensor ?? NO_TENSOR)]);
+
+    const view = useRenderProp(props, sources as any);
+    return [trigger, view];
+  }, [fields, items, rawSources, total, duration, speed, tensor]);
+
+  return fence(null, Run);
 };

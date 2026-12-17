@@ -14,8 +14,9 @@ const randomPosition = () => [Math.random(), Math.random()];
 const randomColor = () => {
   const v = vec3.fromValues(Math.random(), 0, Math.random());
   vec3.normalize(v, v);
-  return [v[0], v[0] + v[2], v[2], 1];
+  return [v[0], Math.min(1, v[0] + v[2]), v[2], 1];
 };
+const randomSize = () => 5 + Math.random() * 40;
 
 const pointSchema = {
   positions: {format: 'vec2<f32>', prop: 'position'},
@@ -31,7 +32,7 @@ const pointTransition = {
 
 export const DataAnimatedPage: LC = () => {  
   return (<>
-    <InfoBox>Animate data sets through transitions with D3-style enter/exit.</InfoBox>
+    <InfoBox>Animate data sets through GPU-driven transitions with D3-style enter/update/exit based on keys.</InfoBox>
     <Cursor cursor="move" />
 
     <LinearRGB tonemap="aces">
@@ -58,8 +59,8 @@ const AnimatedDataPlot: LC<AnimatedDataProps> = (props: AnimatedDataProps) => {
       key: i,
       position: randomPosition(),
       color: randomColor(),
-      size: 20,
-    })).filter(p => Math.random() > 0.5),
+      size: randomSize(),
+    })).filter(() => Math.random() > 0.25),
     [version]
   );
 
@@ -67,7 +68,7 @@ const AnimatedDataPlot: LC<AnimatedDataProps> = (props: AnimatedDataProps) => {
     <Plot>
       <Cartesian range={[[0, 1], [0, 1]]} scale={.5}>
         <Grid zBias={-5} />
-        <AnimatedData schema={pointSchema} data={pointData} transition={pointTransition}>{
+        <AnimatedData duration={.75} schema={pointSchema} data={pointData} transition={pointTransition}>{
           (props: GPUAttributes) => (<>
             <PointLayer {...props} mode="transparent" />
           </>)

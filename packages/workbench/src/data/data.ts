@@ -313,7 +313,6 @@ export const Data: LiveComponent<DataProps<DataSchema>> = <S extends DataSchema>
   useMemo(() => {
     // Tag output with tensor size
     if (tensor) for (const k in sources) (sources as any)[k].size = tensor;
-    for (const k in sources) console.log(k, (sources as any)[k].length);
 
     // Tag positions with bounds
     if (!fields.positions) return;
@@ -323,7 +322,7 @@ export const Data: LiveComponent<DataProps<DataSchema>> = <S extends DataSchema>
 
     if ('positions' in sources && bounds != null) (sources.positions as any).bounds = bounds;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fields, items, sources, indexed, total, ...(tensor ?? NO_TENSOR)]);
+  }, [fields, items, sources, ...(tensor ?? NO_TENSOR)]);
 
   if (live) useAnimationFrame();
   else useNoAnimationFrame();
