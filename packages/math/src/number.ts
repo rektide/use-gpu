@@ -23,6 +23,8 @@ export const τ = 2*π;
 
 export const clamp = (x: number, a: number, b: number) => max(a, min(b, x));
 
+export const smoothStep = (x: number) => (3 - 2 * x) * x * x;
+
 export const cub = (x: number) => x * x * x;
 export const sqr = (x: number) => x * x;
 

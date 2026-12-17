@@ -71,7 +71,7 @@ export type DataProps<S extends DataSchema> = {
   segments?: SegmentDecorator,
   /** Segments from tensor dimensions */
   tensor?: number[],
-  
+
   /** Receive 1 source per field, in virtual struct-of-array format. Leave empty to yeet sources instead. */
   render?: (sources: FromSchema<S, StorageSource | LambdaSource>) => LiveElement,
   children?: (sources: FromSchema<S, StorageSource | LambdaSource>) => LiveElement,
@@ -112,7 +112,7 @@ export const Data: LiveComponent<DataProps<DataSchema>> = <S extends DataSchema>
   );
 
   if (keys.length === 0) return null;
-  
+
   const dataMemoKey = useMemo(
     () => Math.random(),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -415,7 +415,7 @@ export const getChunkCount = (
     const count = toVertexCount(get(i + skip), dims);
     chunks.push(count);
   }
-  
+
   const count = chunks.reduce((a, b) => a + b, 0);
   return [count, chunks];
 };
