@@ -126,7 +126,7 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
 
     for (const k in transition) {
       const {format} = schema[k];
-      transitionSchema[k] = schema[k];
+      transitionSchema[k + 'To'] = schema[k];
       transitionSchema[k + 'From'] = {format};
     }
 
@@ -354,21 +354,137 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
     ),
     // Reallocate on data change to double buffer values
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [
-      transitionSchema, keys,
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      virtual ? (version ?? NaN) : null, propData,
-      itemCount, skip,
-      countKey,
-    ],
+    [enterExit, dataMappingFrom, dataMappingTo],
   );
+
+  // Update attributes data from last attributes
+  const lastAttributesRef = useRef(attributes);
+  useMemo(() => {
+    const {current: lastAttributes} = lastAttributesRef;
+
+    // Arrange enter/update/exit
+    const n = enterExit.length;
+    const {array} = fields.enterExit;
+    for (let i = 0; i < n; ++i) {
+      array[i] = enterExit[i];
+    }
+
+    for (const k in transition) if (schema[k]) {
+      const accessor = virtual?.[k];
+      if (!accessor && !data) continue;
+
+      const {dims, depth, prop} = fields[k + 'To'];
+      const t = transition[k];
+
+      // Keep CPU-only layout, as useAggregator will widen for us
+      const dimsIn = toCPUDims(dims);
+
+      const lastTo = lastAttributes[k + 'To'];
+      const lastFrom = lastAttributes[k + 'From'];
+      const currentTo = attributes[k + 'To'];
+      const currentFrom = attributes[k + 'From'];
+
+      // Flatten current data into current From buffer (temporary)
+      {
+        let base = 0;
+        for (let i = 0; i < itemCount; ++i) {
+          const from = accessor ? accessor(i + skip) : data ? data[i + skip][prop] : 0;
+          base += copyRecursiveNumberArray(from, currentFrom, dimsIn, dimsIn, depth, base, 1);
+        }
+      }
+      
+      // Re-arrange current data from (temporary) current From to current To
+      {
+
+        let base = 0;
+        for (let i = 0; i < n; ++i) {
+          const toIndex = dataMappingTo[i];
+
+          if (toIndex != null) {
+            // Enter or Update
+            for (let i = 0; i < dimsIn; ++i) currentTo[base + i] = currentFrom[toIndex + i];
+          }
+
+          base += dimsIn;
+        }
+      }
+
+      // Copy old data from last From/To to current From
+      {
+        let base = 0;
+        for (let i = 0; i < n; ++i) {
+          const fromIndex = dataMappingFrom[i];
+
+          if (fromIndex != null) {
+            // Update or Exit
+            // TODO: lerp lastFrom/lastTo
+            for (let i = 0; i < dimsIn; ++i) currentFrom[base + i] = lastTo[fromIndex + i];
+          }
+
+          base += dimsIn;
+        }
+      }
+      
+      // Set target for enter/exit
+      {
+        let base = 0;
+
+        if (t === 'value') {
+          for (let i = 0; i < n; ++i) {
+            const fromIndex = dataMappingFrom[i];
+            const toIndex = dataMappingTo[i];
+
+            if (fromIndex == null && toIndex != null) {
+              for (let i = 0; i < dimsIn; ++i) currentFrom[base + i] = currentTo[fromIndex + i];
+            }
+            else if (fromIndex != null && toIndex == null) {
+              for (let i = 0; i < dimsIn; ++i) currentTo[base + i] = currentFrom[fromIndex + i];
+            }
+            base += dimsIn;
+          }
+        }
+
+        else if (t === 'opacity') {
+          for (let i = 0; i < n; ++i) {
+            const fromIndex = dataMappingFrom[i];
+            const toIndex = dataMappingTo[i];
+
+            if (fromIndex == null && toIndex != null) {
+              for (let i = 0; i < dimsIn; ++i) currentFrom[base + i] = i < 3 ? currentTo[fromIndex + i] : 0;
+            }
+            else if (fromIndex != null && toIndex == null) {
+              for (let i = 0; i < dimsIn; ++i) currentTo[base + i] = i < 3 ? currentFrom[fromIndex + i] : 0;
+            }
+            base += dimsIn;
+          }
+        }
+
+        else if (t === 'zero') {
+          for (let i = 0; i < n; ++i) {
+            const fromIndex = dataMappingFrom[i];
+            const toIndex = dataMappingTo[i];
+
+            if (fromIndex == null && toIndex != null) {
+              for (let i = 0; i < dimsIn; ++i) currentFrom[base + i] = 0;
+            }
+            else if (fromIndex != null && toIndex == null) {
+              for (let i = 0; i < dimsIn; ++i) currentTo[base + i] = 0;
+            }
+            base += dimsIn;
+          }
+        }
+      }
+    }
+    
+    lastAttributesRef.current = attributes;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [attributes]);
 
   console.log({fields, attributes, archetype});
   
   return null;
   
   /*
-  const lastAttributesRef = useRef(attributes);
 
   // Blit all data into merged arrays if updated
   useMemo(() => {

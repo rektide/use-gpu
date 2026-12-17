@@ -72,9 +72,6 @@ export type DataProps<S extends DataSchema> = {
   /** Segments from tensor dimensions */
   tensor?: number[],
   
-  /** Exclude schema fields from result even if used for counting */
-  exclude?: string[],
-
   /** Receive 1 source per field, in virtual struct-of-array format. Leave empty to yeet sources instead. */
   render?: (sources: FromSchema<S, StorageSource | LambdaSource>) => LiveElement,
   children?: (sources: FromSchema<S, StorageSource | LambdaSource>) => LiveElement,
