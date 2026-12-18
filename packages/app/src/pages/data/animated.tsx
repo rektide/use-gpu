@@ -1,11 +1,11 @@
-import type { LC, PropsWithChildren } from '@use-gpu/live';
+import type { LC } from '@use-gpu/live';
 import type { GPUAttributes } from '@use-gpu/core';
 
 import React, { useMemo } from '@use-gpu/live';
 import { Cursor } from '@use-gpu/interact';
 import { seq, τ } from '@use-gpu/math';
 import { Plot, Cartesian, Grid } from '@use-gpu/plot';
-import { AnimatedData, Data, FlatCamera, LinearRGB, LineLayer, Pass, PointLayer, getLineSegments } from '@use-gpu/workbench';
+import { AnimatedData, FlatCamera, LinearRGB, LineLayer, Pass, PointLayer, getLineSegments } from '@use-gpu/workbench';
 import { vec3 } from 'gl-matrix';
 
 import { InfoBox } from '../../ui/info-box';
@@ -76,6 +76,7 @@ const AnimatedDataPlot: LC<AnimatedDataProps> = (props: AnimatedDataProps) => {
       color: randomColor(),
       size: randomSize(),
     })).filter(() => Math.random() > 0.25),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [version]
   );
 
@@ -102,6 +103,7 @@ const AnimatedDataPlot: LC<AnimatedDataProps> = (props: AnimatedDataProps) => {
         loop,
       };
     }).filter(() => Math.random() > 0.25),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [version]
   );
 

@@ -2,7 +2,7 @@ import { ExternalTokenizer } from '@lezer/lr';
 import { untilEOL, untilCommentClose } from './wgsl.terms.ts';
 
 export const untilEOLToken = new ExternalTokenizer(
-  (input, stack) => {
+  (input) => {
     while (true) {
       const v = input.next;
       // \n\r\v\f | EOF
@@ -13,7 +13,7 @@ export const untilEOLToken = new ExternalTokenizer(
 );
 
 export const untilCommentCloseToken = new ExternalTokenizer(
-  (input, stack) => {
+  (input) => {
     // WGSL has block comment nesting
     let nesting = 1;
     while (true) {

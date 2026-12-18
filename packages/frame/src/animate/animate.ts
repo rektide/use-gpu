@@ -149,6 +149,7 @@ export const Animate: LC<AnimateProps<any>> = <T extends Lerpable | LerpableReco
 
   // But scalars can't be passed by reference, so track them
   const keys = Object.keys(script);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const scalars = useMemo(() => zipObject(keys.filter(k => typeof script[k][0].value === 'number')) as unknown as Record<string, number>, keys);
 
   const Run = useCallback(() => {

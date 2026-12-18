@@ -6,7 +6,7 @@ import { vec3 } from 'gl-matrix';
 
 import {
   Pass, LinearRGB, LoadingSpinner, GeometryData,
-  AmbientLight, DirectionalLight, OrbitCamera, Environment,
+  DirectionalLight, OrbitCamera, Environment,
   PBRMaterial,
 } from '@use-gpu/workbench';
 import {

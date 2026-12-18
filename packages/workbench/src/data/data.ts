@@ -1,5 +1,5 @@
 import type { LiveComponent, LiveElement } from '@use-gpu/live';
-import type { ArrowFunction, FromSchema, TypedArray, StorageSource, LambdaSource, DataSchema, DataField, DataBounds, VectorLike, UniformType } from '@use-gpu/core';
+import type { ArrowFunction, FromSchema, TypedArray, StorageSource, LambdaSource, DataSchema, DataField, VectorLike, UniformType } from '@use-gpu/core';
 
 import { useOne, useMemo, useRenderProp } from '@use-gpu/live';
 import {
@@ -19,7 +19,6 @@ import {
 
   generateChunkSlices,
 } from '@use-gpu/core';
-import { seq } from '@use-gpu/math';
 import { QueueReconciler, useAnimationFrame, useNoAnimationFrame, useBufferedSize, useInspectable } from '@use-gpu/frame';
 import { sizeToChunkCounts, toChunkCounts, toVertexCount } from '@use-gpu/parse';
 
@@ -77,8 +76,6 @@ export type DataProps<S extends DataSchema> = {
   children?: (sources: FromSchema<S, StorageSource | LambdaSource>) => LiveElement,
 };
 
-const NO_BOUNDS = {center: [], radius: 0, min: [], max: []} as DataBounds;
-
 /** Aggregate array-of-structs with fields `T | T[] | T[][]` into grouped storage sources. */
 export const Data: LiveComponent<DataProps<DataSchema>> = <S extends DataSchema>(props: DataProps<S>) => {
   const {
@@ -118,8 +115,10 @@ export const Data: LiveComponent<DataProps<DataSchema>> = <S extends DataSchema>
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
       skip, itemCount,
+      // eslint-disable-next-line react-hooks/exhaustive-deps
       live ? NaN : virtual ? (version ?? NaN) : null,
       propData, virtual,
+      // eslint-disable-next-line react-hooks/exhaustive-deps
       ...(tensor ?? NO_TENSOR)
     ]
   );
@@ -198,7 +197,7 @@ export const Data: LiveComponent<DataProps<DataSchema>> = <S extends DataSchema>
     // Fast path for single item TypedArrays
     if (isSingleTypedData) {
       for (const k in fields) {
-        const {dims, prop = k} = fields[k];
+        const {prop = k} = fields[k];
         attributes[k] = fields[k].array = data[0][prop];
       }
     }
@@ -409,8 +408,6 @@ export const getChunkCount = (
   );
 
   const chunks = [];
-
-  let total = 0;
   for (let i = 0; i < itemCount; ++i) {
     const count = toVertexCount(get(i + skip), dims);
     chunks.push(count);

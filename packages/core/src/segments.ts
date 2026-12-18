@@ -26,8 +26,6 @@ export const generateChunkSlices = (
 ) => {
   const n = chunks.length;
 
-  let pos = 0;
-  let o = 0;
   let k = 0;
   let g = 0;
 
@@ -39,8 +37,6 @@ export const generateChunkSlices = (
     else slices[k] += c;
 
     if (!groups || (++g === groups[k])) { k++; g = 0; }
-
-    o += c;
   }
 }
 

@@ -1,14 +1,12 @@
 import type { LiveComponent, LiveElement } from '@use-gpu/live';
-import type { ArrowFunction, FromSchema, TypedArray, StorageSource, LambdaSource, DataSchema, DataField, DataBounds, VectorLike, UniformType } from '@use-gpu/core';
+import type { FromSchema, StorageSource, LambdaSource, DataSchema, DataField, VectorLike } from '@use-gpu/core';
 
-import { fence, useCallback, useOne, useMemo, useRenderProp, useRef, useState } from '@use-gpu/live';
+import { fence, useOne, useMemo, useRenderProp, useRef, useState } from '@use-gpu/live';
 import { clamp, lerp, smoothStep } from '@use-gpu/math';
 import {
-  getUniformDims,
   getUniformElementType,
   incrementVersion,
   isUniformArrayType,
-  isTypedArray,
   toCPUDims,
 
   copyRecursiveNumberArray,
@@ -20,7 +18,7 @@ import {
   allocateSchema,
   schemaToEmitters,
 } from '@use-gpu/core';
-import { QueueReconciler, useAnimationFrame, useNoAnimationFrame, useBufferedSize, useInspectable, useTimeContext } from '@use-gpu/frame';
+import { QueueReconciler, useAnimationFrame, useNoAnimationFrame, useInspectable, useTimeContext } from '@use-gpu/frame';
 import { sizeToChunkCounts } from '@use-gpu/parse';
 
 import { useAggregator } from '../hooks/useAggregator';
@@ -118,8 +116,10 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
       skip, itemCount,
+      // eslint-disable-next-line react-hooks/exhaustive-deps
       virtual ? (version ?? NaN) : null,
       propData, virtual,
+      // eslint-disable-next-line react-hooks/exhaustive-deps
       ...(tensor ?? NO_TENSOR),
     ]
   );
@@ -169,38 +169,44 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
   }, [itemCount, loop, start, end, skip]);
 
   // Resolve chunk/group counts
-  const [chunks, groups, vertexCount] = useMemo(() => {
+  const [chunks, groups] = useMemo(() => {
     let chunks = null;
     let groups = null;
-    let vertexCount = itemCount;
 
     if (isArray) {
       if (tensor) {
         [chunks, groups] = sizeToChunkCounts(tensor);
-        vertexCount = tensor.reduce((a, b) => a * b, 1);
       }
       else if (segments) {
-        [vertexCount, chunks, groups] = getMultiChunkCount(schema, countKey, itemCount, data, virtual, skip);
+        [, chunks, groups] = getMultiChunkCount(schema, countKey, itemCount, data, virtual, skip);
       }
       else {
-        [vertexCount, chunks] = getChunkCount(schema, countKey, itemCount, data, virtual, skip);
+        [, chunks] = getChunkCount(schema, countKey, itemCount, data, virtual, skip);
       }
     }
 
-    return [chunks, groups, vertexCount];
+    return [chunks, groups];
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [schema, segments, countKey, isArray, dataMemoKey]);
 
   // Keep last data state
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const dataPlacementByKey = useMemo(() => new Map<ItemKey, number>(), [schema, transition]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const instancePlacementByKey = useMemo(() => new Map<ItemKey, number>(), [schema, transition]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const exitingKeys = useMemo(() => new Set<ItemKey>, [schema, transition]);
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const itemChunksByKey = useMemo(() => new Map<ItemKey, VectorLike | null>(), [schema, transition]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const mergedChunksByKey = useMemo(() => new Map<ItemKey, VectorLike | null>(), [schema, transition]);
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const loopsByKey = useMemo(() => new Map<ItemKey, boolean>(), [schema, transition]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const startsByKey = useMemo(() => new Map<ItemKey, boolean>(), [schema, transition]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const endsByKey = useMemo(() => new Map<ItemKey, boolean>(), [schema, transition]);
 
   const fractionRef = useOne(() => ({current: 0}));
@@ -266,22 +272,28 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
     }
     exitingKeys.clear();
 
-    const pendingDataKeys = chunks ? new Set(dataPlacementByKey.keys()) : null;
+    //const pendingDataKeys = chunks ? new Set(dataPlacementByKey.keys()) : null;
     const pendingInstanceKeys = new Set(instancePlacementByKey.keys());
 
     // Map vertices
     const enterData = (to: number) => {
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
       dataMappingTo!.push(to);
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
       dataMappingFrom!.push(null);
     };
 
     const updateData = (to: number, from: number) => {
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
       dataMappingTo!.push(to);
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
       dataMappingFrom!.push(from);
     };
 
     const exitData = (from: number) => {
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
       dataMappingTo!.push(null);
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
       dataMappingFrom!.push(from);
     };
 
@@ -328,8 +340,8 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
       lastMergedChunks: VectorLike,
       fn: (index: number, lastIndex: number) => void,
     ) => {
-      let chunkIndex = 0;
-      let lastChunkIndex = 0;
+      //let chunkIndex = 0;
+      //let lastChunkIndex = 0;
 
       const mergedChunks = [];
 
@@ -371,7 +383,7 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
     }
 
     const keyAccessor = virtual?.key;
-    const keysAccessor = virtual?.keys;
+    //const keysAccessor = virtual?.keys;
 
     let chunkIndex = 0;
     let dataIndex = 0;
@@ -406,6 +418,7 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
         if (chunks) {
           if (DEBUG_VERTICES) console.log('---');
 
+          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
           const dataPlacement = dataMappingTo!.length;
 
           const itemChunks = groups ? chunks.slice(chunkIndex, chunkIndex + groups[i]) : [chunks[i]];
@@ -475,6 +488,7 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
         const lastMergedChunks = mergedChunksByKey.get(key);
         const lastItemChunks = itemChunksByKey.get(key);
 
+        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
         const dataPlacement = dataMappingTo!.length;
 
         // Exit vertices
@@ -577,7 +591,9 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
       const currentFrom = attributes[k + 'From'];
 
       const isArrayAttribute = isUniformArrayType(format);
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
       const mappingFrom = isArrayAttribute ? dataMappingFrom! : instanceMappingFrom;
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
       const mappingTo = isArrayAttribute ? dataMappingTo! : instanceMappingTo;
 
       const n = mappingTo.length;
@@ -704,9 +720,9 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
   const [mergedSchema, emitters, total, slices] = useMemo(() => {
     if (!isArray || !segments) {
       let slices: number[] | undefined = undefined;
-      if (chunks) {
+      if (resolvedChunks) {
         slices = [];
-        generateChunkSlices(slices, chunks, groups);
+        generateChunkSlices(slices, resolvedChunks, resolvedGroups);
       }
       return [uploadedSchema, schemaToEmitters(uploadedSchema, attributes), resolvedVertexCount, slices];
     }
@@ -731,7 +747,7 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
     const emitters = schemaToEmitters(mergedSchema, {...attributes, ...rest});
 
     return [mergedSchema, emitters, total, segmentData.slices];
-  }, [uploadedSchema, fields, countKey, attributes, segments, resolvedChunks, resolvedGroups, resolvedLoops, resolvedStarts, resolvedEnds, isArray, vertexCount]);
+  }, [uploadedSchema, fields, countKey, attributes, segments, resolvedChunks, resolvedGroups, resolvedLoops, resolvedStarts, resolvedEnds, resolvedVertexCount, isArray]);
 
   // Make aggregate chunk
   const items = useMemo(() => [{
@@ -748,7 +764,7 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
 
   inspect({ data: { schema, virtual, data: propData, items, sources: rawSources }});
 
-  const Run = useCallback(() => {
+  const Run = () => {
     const {elapsed, delta} = useTimeContext();
 
     useOne(() => {
@@ -812,7 +828,8 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
       sources.trims = rawSources.trims;
 
       return sources;
-    }, [rawSources]);
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [rawSources, f]);
 
     useMemo(() => {
       // Tag output with tensor size
@@ -830,7 +847,7 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
 
     const view = useRenderProp(props, sources as any);
     return [trigger, view];
-  }, [fields, items, rawSources, total, duration, speed, tensor]);
+  };
 
   return fence(null, Run);
 };

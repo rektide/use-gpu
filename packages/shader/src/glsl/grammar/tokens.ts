@@ -2,7 +2,7 @@ import { ExternalTokenizer } from '@lezer/lr';
 import { UntilEOL, untilCommentClose } from './glsl.terms.ts';
 
 export const untilEOLToken = new ExternalTokenizer(
-  (input, stack) => {
+  (input) => {
     while (true) {
       const v = input.next;
       // \ + \n
@@ -15,7 +15,7 @@ export const untilEOLToken = new ExternalTokenizer(
 );
 
 export const untilCommentCloseToken = new ExternalTokenizer(
-  (input, stack) => {
+  (input) => {
     while (true) {
       // */
       const v = input.next;

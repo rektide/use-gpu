@@ -1,5 +1,5 @@
 import type { LC, PropsWithChildren } from '@use-gpu/live';
-import type { GPUGeometry, TextureSource } from '@use-gpu/core';
+import type { GPUGeometry } from '@use-gpu/core';
 
 import React, { Gather, useMemo, useOne, useState } from '@use-gpu/live';
 import { distanceToFrustum, makeFrustumPlanes, makeProjectionMatrix } from '@use-gpu/core';
@@ -7,13 +7,11 @@ import { mat4, vec3 } from 'gl-matrix';
 
 import {
   Pass, LinearRGB,
-  GeometryData, ImageCubeTexture,
+  GeometryData,
   OrbitCamera,
   AABBHelper,
-  BasicMaterial,
 
   makeSphereGeometry,
-  useShader,
 } from '@use-gpu/workbench';
 import {
   Cursor,
@@ -22,7 +20,7 @@ import {
 } from '@use-gpu/interact';
 
 import {
-  Scene, Node, Mesh,
+  Scene, Mesh,
 } from '@use-gpu/scene';
 
 import { InfoBox } from '../../ui/info-box';
