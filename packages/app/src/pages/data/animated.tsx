@@ -91,7 +91,7 @@ const AnimatedDataPlot: LC<AnimatedDataProps> = (props: AnimatedDataProps) => {
         return [cx * 100 + c * r, cy * 100 + s * r];
       });
 
-      const loop = Math.random() > .5;
+      const loop = i % 2;
 
       return {
         key: i,
