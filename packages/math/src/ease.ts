@@ -12,7 +12,7 @@ export const cubicBezierDt = (t: number, a: number, b: number, c: number, d: num
   b * ((9*t - 12)*t + 3) +
   c * (6 - 9*t) * t +
   d * 3*sqr(t);
-  
+
 // Cubic bezier 1D 2nd derivative
 export const cubicBezierDt2 = (t: number, a: number, b: number, c: number, d: number) =>
   a * (3*2*(1 - t)) +
@@ -298,7 +298,7 @@ export const makeArcLengthMap = (
     const d = l1 + l2;
     const e = min(l1 / l2, l2 / l1);
 
-    if ((force > 0 || (l / d < 1 - tolerance) || (e < evenness)) && (limit > 0)) {
+    if ((force > 0 || (l / d < 1 - tolerance) || (e && e < evenness)) && (limit > 0)) {
       range(a, m, l1, force - 1, limit - 1);
       range(m, b, l2, force - 1, limit - 1);
     }

@@ -2,11 +2,28 @@ import type { LC } from '@use-gpu/live';
 import type { GPUAttributes } from '@use-gpu/core';
 
 import React, { useMemo } from '@use-gpu/live';
-import { Cursor } from '@use-gpu/interact';
+import { Animate, automaticKeyframes } from '@use-gpu/frame';
+import { Cursor, OrbitControls } from '@use-gpu/interact';
 import { seq, τ } from '@use-gpu/math';
 import { Plot, Cartesian, Grid } from '@use-gpu/plot';
-import { AnimatedData, FlatCamera, LinearRGB, LineLayer, Pass, PointLayer, getLineSegments } from '@use-gpu/workbench';
-import { vec3 } from 'gl-matrix';
+import { Scene, Node, Mesh } from '@use-gpu/scene';
+import {
+    AmbientLight,
+    AnimatedData,
+    FlatCamera,
+    OrbitCamera,
+    GeometryData,
+    LinearRGB,
+    LineLayer,
+    Pass,
+    PBRMaterial,
+    PointLayer,
+    PointLight,
+    getLineSegments,
+    makeBoxGeometry,
+    makeSphereGeometry,
+} from '@use-gpu/workbench';
+import { quat, vec3 } from 'gl-matrix';
 
 import { InfoBox } from '../../ui/info-box';
 import { AnimatedDataControls } from '../../ui/animated-data-controls';
@@ -45,15 +62,33 @@ const lineTransition = {
   widths: 'zero',
 } as const;
 
+const boxGeometry = makeBoxGeometry({
+  width: 1,
+});
+
+const sphereGeometry = makeSphereGeometry({
+  width: 1,
+});
+
+const animationQuat = automaticKeyframes([
+  {time: 0, value: quat.fromValues(1, 0, 0, 0) },
+  {time: 5, value: quat.fromValues(0.707, 0, 0.707, 0) },
+  {time: 10, value: quat.fromValues(0, 0, 1, 0) },
+  {time: 15, value: quat.fromValues(-0.707, 0, 0.707, 0) },
+  {time: 20, value: quat.fromValues(-1, 0, 0, 0) },
+], 'quat', true);
+
+console.log(animationQuat)
+
 export const DataAnimatedPage: LC = () => {
   return (<>
     <InfoBox>Animate data sets through GPU-driven transitions with D3-style enter/update/exit based on keys.</InfoBox>
-    <Cursor cursor="move" />
 
     <LinearRGB tonemap="aces">
+      <Cursor cursor="move" />
       <FlatCamera relative>
 
-        <Pass>
+        <Pass lights>
           <AnimatedDataControls>{({ version }) => <AnimatedDataPlot version={version} />}</AnimatedDataControls>
         </Pass>
 
@@ -107,10 +142,31 @@ const AnimatedDataPlot: LC<AnimatedDataProps> = (props: AnimatedDataProps) => {
     [version]
   );
 
+  const q = quat.fromValues(0.2, 0.9, 0, 0.5);
+  quat.normalize(q, q);
+
   return (<>
+    <AmbientLight intensity={0.1} />
+    <PointLight position={[-15, 60, 3, 1]} color={[1, .5, .5, 1]} intensity={60*60} />
+    <PointLight position={[60, -9, 12, 1]} color={[.5, .75, 1, 1]} intensity={60*60} />
+
+    <Scene>
+      <Animate prop="quaternion" type="quat" keyframes={animationQuat} loop>
+        <Node>
+          <Node quaternion={q} scale={.3}>
+            <GeometryData {...boxGeometry}>{(mesh) =>
+              <PBRMaterial>
+                <Mesh mesh={mesh} shaded />
+              </PBRMaterial>
+            }</GeometryData>
+          </Node>
+        </Node>
+      </Animate>
+    </Scene>
+
     <Plot>
       <Cartesian
-        position={[-.6, 0]}
+        position={[-.8, 0]}
         range={[[0, 1], [0, 1]]}
         scale={.5}
       >
@@ -128,7 +184,7 @@ const AnimatedDataPlot: LC<AnimatedDataProps> = (props: AnimatedDataProps) => {
       </Cartesian>
 
       <Cartesian
-        position={[.6, 0]}
+        position={[.8, 0]}
         range={[[-150, 150], [-150, 150]]}
         scale={.5}
       >
@@ -149,3 +205,22 @@ const AnimatedDataPlot: LC<AnimatedDataProps> = (props: AnimatedDataProps) => {
     </Plot>
   </>);
 }
+
+
+const Camera = ({children}: PropsWithChildren<object>) => (
+  <OrbitControls
+    radius={5}
+    bearing={0.5}
+    pitch={0.3}
+    render={(radius: number, bearing: number, pitch: number, target: vec3) =>
+      <OrbitCamera
+        radius={radius}
+        bearing={bearing}
+        pitch={pitch}
+        target={target}
+      >
+        {children}
+      </OrbitCamera>
+    }
+  />
+);
