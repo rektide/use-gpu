@@ -28,7 +28,7 @@ import { useAggregator } from '../hooks/useAggregator';
 const {signal} = QueueReconciler;
 const NO_TENSOR: number[] = [];
 
-type BooleanList = boolean | boolean[] | ((i: number) => boolean);
+export type BooleanList = boolean | boolean[] | ((i: number) => boolean);
 
 export type SegmentsInfo = {
   positions: TypedArray,
@@ -267,7 +267,7 @@ export const Data: LiveComponent<DataProps<DataSchema>> = <S extends DataSchema>
   // Get emitters for data + segment data
   const [mergedSchema, emitters, total, indexed, slices] = useMemo(() => {
     if (!isArray || !segments) {
-      let slices = undefined;
+      let slices: number[] | undefined = undefined;
       if (chunks) {
         slices = [];
         generateChunkSlices(slices, chunks, groups);
@@ -396,7 +396,7 @@ export const getChunkCount = (
   data?: Record<string, any>[] | null,
   virtual?: Record<string, (i: number) => any>,
   skip: number = 0
-) => {
+): [number, number[]] => {
   const {format, prop} = schema[key];
   const accessor = virtual?.[key];
 

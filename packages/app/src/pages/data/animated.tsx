@@ -1,4 +1,5 @@
 import type { LC, PropsWithChildren } from '@use-gpu/live';
+import type { GPUAttributes } from '@use-gpu/core';
 
 import React, { useMemo } from '@use-gpu/live';
 import { Cursor } from '@use-gpu/interact';
@@ -30,7 +31,7 @@ const pointTransition = {
   positions: 'value',
   colors: 'opacity',
   sizes: 'zero',
-};
+} as const;
 
 const lineSchema = {
   positions: {format: 'array<vec2<f32>>', prop: 'path'},
@@ -42,7 +43,7 @@ const lineTransition = {
   positions: 'value',
   colors: 'opacity',
   widths: 'zero',
-};
+} as const;
 
 export const DataAnimatedPage: LC = () => {
   return (<>
@@ -91,7 +92,7 @@ const AnimatedDataPlot: LC<AnimatedDataProps> = (props: AnimatedDataProps) => {
         return [cx * 100 + c * r, cy * 100 + s * r];
       });
 
-      const loop = i % 2;
+      const loop = !!(i % 2);
 
       return {
         key: i,
