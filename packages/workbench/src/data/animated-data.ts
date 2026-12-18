@@ -30,6 +30,8 @@ import { BooleanList, SegmentDecorator, resolveSegmentFlag, getMultiChunkCount, 
 
 import { wgsl } from '@use-gpu/shader/wgsl';
 
+const { floor, max, random, round } = Math;
+
 const DEBUG_VERTICES = false;
 const DEBUG_INSTANCES = false;
 
@@ -39,6 +41,7 @@ const DEBUG_INSTANCES = false;
 const {signal} = QueueReconciler;
 const NO_TENSOR: number[] = [];
 
+export type MappingType = 'vertices' | 'triangles' | 'quads';
 export type TransitionType = 'value' | 'opacity' | 'zero';
 export type ItemKey = string | number;
 
@@ -58,6 +61,7 @@ export type AnimatedDataProps<S extends DataSchema> = {
 
   /** Generate transition data for attributes */
   transition?: Record<string, TransitionType>,
+  mapping?: MappingType,
 
   /** Timing */
   duration?: number,
@@ -90,6 +94,7 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
     schema: propSchema,
     virtual,
     transition,
+    mapping,
     loop,
     start,
     end,
@@ -101,7 +106,7 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
 
   const schema = useOne(() => normalizeSchema(propSchema), propSchema);
   const data: Record<string, any>[] | null = propData ? Array.isArray(propData) ? propData : [propData] : null;
-  const itemCount = Math.max(0, count ?? ((data?.length || 0) - skip));
+  const itemCount = max(0, count ?? ((data?.length || 0) - skip));
 
   const inspect = useInspectable();
 
@@ -112,7 +117,7 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
   );
 
   const dataMemoKey = useMemo(
-    () => Math.random(),
+    () => random(),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
       skip, itemCount,
@@ -148,7 +153,7 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
 
     for (const k in schema) {
       const {format} = schema[k];
-      transitionSchema[k + 'To'] = schema[k];
+      transitionSchema[k + 'To'] = {prop: k, ...schema[k]};
       transitionSchema[k + 'From'] = {format};
 
       uploadedSchema[k + 'To'] = schema[k];
@@ -348,7 +353,7 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
       const groupCount = chunks.length;
       const lastGroupCount = lastChunks.length;
 
-      const maxGroupCount = Math.max(groupCount, lastGroupCount);
+      const maxGroupCount = max(groupCount, lastGroupCount);
       const lastMergedGroupCount = lastMergedChunks.length;
 
       if (resolvedGroups) resolvedGroups.push(maxGroupCount);
@@ -357,7 +362,7 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
         const chunkCount = g < groupCount ? chunks[g] : 0;
         const lastChunkCount = g < lastGroupCount ? lastChunks[g] : 0;
 
-        const maxChunkCount = Math.max(chunkCount, lastChunkCount);
+        const maxChunkCount = max(chunkCount, lastChunkCount);
         const lastMergedChunkCount = g < lastMergedGroupCount ? lastMergedChunks[g] : 0;
 
         if (resolvedChunks) resolvedChunks.push(maxChunkCount);
@@ -367,15 +372,39 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
           //const ci = c < chunkCount ? chunkIndex++ : chunkCount ? chunkIndex - 1 : null;
           //const lci = c < lastChunkCount ? lastChunkIndex++ : lastChunkCount ? lastChunkIndex - 1 : null;
 
-          //const ci = Math.round(c / (maxChunkCount - 1) * (chunkCount - 1));
-          //const lci = Math.round(c / (maxChunkCount - 1) * (lastChunkCount - 1));
+          //const ci = round(c / (maxChunkCount - 1) * (chunkCount - 1));
+          //const lci = round(c / (maxChunkCount - 1) * (lastChunkCount - 1));
 
-          const ci = Math.round(c / (maxChunkCount - 1) * (chunkCount - 1));
-          const lci = Math.round(
-            Math.round(c / (maxChunkCount - 1) * (lastChunkCount - 1))
-            / (lastChunkCount - 1) * (lastMergedChunkCount - 1)
-          );
-          fn(ci, lci);
+          if (mapping === 'quads') {
+            const v = c % 6;
+            const f = floor(c / 6);
+
+            const ci = round(f / (floor(maxChunkCount / 6) - 1) * (floor(chunkCount / 6) - 1));
+            const lci = round(
+              round(f / (floor(maxChunkCount / 6) - 1) * (floor(lastChunkCount / 6) - 1))
+              / (floor(lastChunkCount / 6) - 1) * (floor(lastMergedChunkCount / 6) - 1)
+            );
+            fn(ci * 6 + v, lci * 6 + v);
+          }
+          else if (mapping === 'triangles') {
+            const v = c % 3;
+            const f = floor(c / 3);
+            
+            const ci = round(f / (floor(maxChunkCount / 3) - 1) * (floor(chunkCount / 3) - 1));
+            const lci = round(
+              round(f / (floor(maxChunkCount / 3) - 1) * (floor(lastChunkCount / 3) - 1))
+              / (floor(lastChunkCount / 3) - 1) * (floor(lastMergedChunkCount / 3) - 1)
+            );
+            fn(ci * 3 + v, lci * 3 + v);
+          }
+          else {
+            const ci = round(c / (maxChunkCount - 1) * (chunkCount - 1));
+            const lci = round(
+              round(c / (maxChunkCount - 1) * (lastChunkCount - 1))
+              / (lastChunkCount - 1) * (lastMergedChunkCount - 1)
+            );
+            fn(ci, lci);
+          }
         }
       }
 
@@ -388,7 +417,7 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
     let chunkIndex = 0;
     let dataIndex = 0;
     for (let i = 0; i < itemCount; ++i) {
-      const key = keyAccessor ? keyAccessor(i + skip) : data ? data[i + skip].key : null;
+      const key = (keyAccessor ? keyAccessor(i + skip) : data ? data[i + skip].key : null) ?? i;
       //const keys = keysAccessor ? keysAccessor(i + skip) : data ? data[i + skip].keys : null;
 
       if (Array.isArray(resolvedLoops)) {
@@ -582,7 +611,7 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
       const t = transition?.[k];
 
       // Keep CPU-only layout, as useAggregator will widen for us
-      const {format, dims, depth, prop = k} = fields[k + 'To'];
+      const {format, dims, depth, prop} = fields[k + 'To'];
       const dimsIn = toCPUDims(dims);
 
       const lastTo = lastAttributes[k + 'To'];
@@ -774,7 +803,7 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
 
     const wasFinished = fractionRef.current === 1;
 
-    const time = Math.max(0, timeRef.current / 1000);
+    const time = max(0, timeRef.current / 1000);
     const fraction = fractionRef.current = smoothStep(clamp(time / duration, 0, 1));
     const finished = fraction === 1;
 

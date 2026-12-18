@@ -2,16 +2,15 @@ import type { LC } from '@use-gpu/live';
 import type { GPUAttributes } from '@use-gpu/core';
 
 import React, { useMemo } from '@use-gpu/live';
-import { Animate, automaticKeyframes } from '@use-gpu/frame';
-import { Cursor, OrbitControls } from '@use-gpu/interact';
+import { Animate } from '@use-gpu/frame';
 import { seq, τ } from '@use-gpu/math';
 import { Plot, Cartesian, Grid } from '@use-gpu/plot';
 import { Scene, Node, Mesh } from '@use-gpu/scene';
 import {
     AmbientLight,
     AnimatedData,
+    AnimatedGeometryData,
     FlatCamera,
-    OrbitCamera,
     GeometryData,
     LinearRGB,
     LineLayer,
@@ -67,25 +66,25 @@ const boxGeometry = makeBoxGeometry({
 });
 
 const sphereGeometry = makeSphereGeometry({
-  width: 1,
+  width: 1.414,
+  detail: [16, 32],
 });
 
-const animationQuat = automaticKeyframes([
-  {time: 0, value: quat.fromValues(1, 0, 0, 0) },
-  {time: 5, value: quat.fromValues(0.707, 0, 0.707, 0) },
-  {time: 10, value: quat.fromValues(0, 0, 1, 0) },
-  {time: 15, value: quat.fromValues(-0.707, 0, 0.707, 0) },
-  {time: 20, value: quat.fromValues(-1, 0, 0, 0) },
-], 'quat', true);
+const rotationKeyframes = [
+  {time: 0, value: [0, 0, 0]},
+  {time: 10, value: [0, 360, 0]},
+];
 
-console.log(animationQuat)
+const meshTransition = {
+  positions: 'value',
+  normals: 'value',
+} as const;
 
 export const DataAnimatedPage: LC = () => {
   return (<>
     <InfoBox>Animate data sets through GPU-driven transitions with D3-style enter/update/exit based on keys.</InfoBox>
 
     <LinearRGB tonemap="aces">
-      <Cursor cursor="move" />
       <FlatCamera relative>
 
         <Pass lights>
@@ -103,6 +102,8 @@ type AnimatedDataProps = {
 
 const AnimatedDataPlot: LC<AnimatedDataProps> = (props: AnimatedDataProps) => {
   const {version} = props;
+  
+  const geometryData = useMemo(() => version % 2 ? sphereGeometry : boxGeometry, [version]);
 
   const pointData = useMemo(
     () => seq(100).map(i => ({
@@ -151,17 +152,22 @@ const AnimatedDataPlot: LC<AnimatedDataProps> = (props: AnimatedDataProps) => {
     <PointLight position={[60, -9, 12, 1]} color={[.5, .75, 1, 1]} intensity={60*60} />
 
     <Scene>
-      <Animate prop="quaternion" type="quat" keyframes={animationQuat} loop>
-        <Node>
-          <Node quaternion={q} scale={.3}>
-            <GeometryData {...boxGeometry}>{(mesh) =>
+      <Node rotation={[30, 30, 0]} scale={.3}>
+        <Animate prop="rotation" keyframes={rotationKeyframes} ease="linear" loop>
+          <Node>
+            <AnimatedGeometryData
+              {...geometryData}
+              mapping="quads"
+              transition={meshTransition}
+              duration={.75}
+            >{(mesh) =>
               <PBRMaterial>
                 <Mesh mesh={mesh} shaded />
               </PBRMaterial>
-            }</GeometryData>
+            }</AnimatedGeometryData>
           </Node>
-        </Node>
-      </Animate>
+        </Animate>
+      </Node>
     </Scene>
 
     <Plot>

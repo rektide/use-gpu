@@ -40,47 +40,47 @@ export const makeBoxGeometry = ({
   const emitUVW = (x: number, y: number, z: number) =>
     uvEmitter(x * tile[0] + offset[0], y * tile[1] + offset[1], z * ((tile as any)[2] ?? 1) + ((offset as any)[2] ?? 0), 0);
 
+  emitPosition(-1, 1, -1);
   emitPosition(1, 1, -1);
   emitPosition(-1, -1, -1);
-  emitPosition(-1, 1, -1);
-  emitPosition(1, -1, -1);
   emitPosition(-1, -1, -1);
   emitPosition(1, 1, -1);
-
-  emitPosition(1, 1, 1);
   emitPosition(1, -1, -1);
+
   emitPosition(1, 1, -1);
-  emitPosition(1, -1, 1);
+  emitPosition(1, 1, 1);
+  emitPosition(1, -1, -1);
   emitPosition(1, -1, -1);
   emitPosition(1, 1, 1);
-
-  emitPosition(-1, 1, 1);
   emitPosition(1, -1, 1);
+
   emitPosition(1, 1, 1);
-  emitPosition(-1, -1, 1);
+  emitPosition(-1, 1, 1);
+  emitPosition(1, -1, 1);
   emitPosition(1, -1, 1);
   emitPosition(-1, 1, 1);
+  emitPosition(-1, -1, 1);
 
+  emitPosition(-1, 1, 1);
   emitPosition(-1, 1, -1);
   emitPosition(-1, -1, 1);
-  emitPosition(-1, 1, 1);
+  emitPosition(-1, -1, 1);
+  emitPosition(-1, 1, -1);
   emitPosition(-1, -1, -1);
-  emitPosition(-1, -1, 1);
-  emitPosition(-1, 1, -1);
 
+  emitPosition(-1, 1, 1);
   emitPosition(1, 1, 1);
   emitPosition(-1, 1, -1);
-  emitPosition(-1, 1, 1);
   emitPosition(-1, 1, -1);
   emitPosition(1, 1, 1);
   emitPosition(1, 1, -1);
 
-  emitPosition(1, -1, -1);
-  emitPosition(-1, -1, 1);
   emitPosition(-1, -1, -1);
-  emitPosition(1, -1, 1);
+  emitPosition(1, -1, -1);
+  emitPosition(-1, -1, 1);
   emitPosition(-1, -1, 1);
   emitPosition(1, -1, -1);
+  emitPosition(1, -1, 1);
 
   for (let i = 0; i < 6; ++i) emitNormal( 0, 0,-1);
   for (let i = 0; i < 6; ++i) emitNormal( 1, 0, 0);
@@ -90,90 +90,90 @@ export const makeBoxGeometry = ({
   for (let i = 0; i < 6; ++i) emitNormal( 0,-1, 0);
 
   if (uvw) {
+    emitUVW(-1, 1, -1);
     emitUVW(1, 1, -1);
     emitUVW(-1, -1, -1);
-    emitUVW(-1, 1, -1);
-    emitUVW(1, -1, -1);
     emitUVW(-1, -1, -1);
     emitUVW(1, 1, -1);
-
-    emitUVW(1, 1, 1);
     emitUVW(1, -1, -1);
+
     emitUVW(1, 1, -1);
-    emitUVW(1, -1, 1);
+    emitUVW(1, 1, 1);
+    emitUVW(1, -1, -1);
     emitUVW(1, -1, -1);
     emitUVW(1, 1, 1);
-
-    emitUVW(-1, 1, 1);
     emitUVW(1, -1, 1);
+
     emitUVW(1, 1, 1);
-    emitUVW(-1, -1, 1);
+    emitUVW(-1, 1, 1);
+    emitUVW(1, -1, 1);
     emitUVW(1, -1, 1);
     emitUVW(-1, 1, 1);
+    emitUVW(-1, -1, 1);
 
+    emitUVW(-1, 1, 1);
     emitUVW(-1, 1, -1);
     emitUVW(-1, -1, 1);
-    emitUVW(-1, 1, 1);
+    emitUVW(-1, -1, 1);
+    emitUVW(-1, 1, -1);
     emitUVW(-1, -1, -1);
-    emitUVW(-1, -1, 1);
-    emitUVW(-1, 1, -1);
 
+    emitUVW(-1, 1, 1);
     emitUVW(1, 1, 1);
     emitUVW(-1, 1, -1);
-    emitUVW(-1, 1, 1);
     emitUVW(-1, 1, -1);
     emitUVW(1, 1, 1);
     emitUVW(1, 1, -1);
 
-    emitUVW(1, -1, -1);
-    emitUVW(-1, -1, 1);
     emitUVW(-1, -1, -1);
-    emitUVW(1, -1, 1);
+    emitUVW(1, -1, -1);
+    emitUVW(-1, -1, 1);
     emitUVW(-1, -1, 1);
     emitUVW(1, -1, -1);
+    emitUVW(1, -1, 1);
   }
   else {
-    emitUV(0, 0);
-    emitUV(1, 1);
     emitUV(1, 0);
-    emitUV(0, 1);
-    emitUV(1, 1);
-    emitUV(0, 0);
-
     emitUV(0, 0);
     emitUV(1, 1);
-    emitUV(1, 0);
-    emitUV(0, 1);
-    emitUV(1, 1);
-    emitUV(0, 0);
-
-    emitUV(0, 0);
-    emitUV(1, 1);
-    emitUV(1, 0);
-    emitUV(0, 1);
-    emitUV(1, 1);
-    emitUV(0, 0);
-
-    emitUV(0, 0);
-    emitUV(1, 1);
-    emitUV(1, 0);
-    emitUV(0, 1);
-    emitUV(1, 1);
-    emitUV(0, 0);
-
-    emitUV(0, 0);
-    emitUV(1, 1);
-    emitUV(1, 0);
     emitUV(1, 1);
     emitUV(0, 0);
     emitUV(0, 1);
 
-    emitUV(0, 0);
-    emitUV(1, 1);
     emitUV(1, 0);
-    emitUV(0, 1);
+    emitUV(0, 0);
+    emitUV(1, 1);
     emitUV(1, 1);
     emitUV(0, 0);
+    emitUV(0, 1);
+
+    emitUV(1, 0);
+    emitUV(0, 0);
+    emitUV(1, 1);
+    emitUV(1, 1);
+    emitUV(0, 0);
+    emitUV(0, 1);
+
+    emitUV(1, 0);
+    emitUV(0, 0);
+    emitUV(1, 1);
+    emitUV(1, 1);
+    emitUV(0, 0);
+    emitUV(0, 1);
+
+    emitUV(1, 0);
+    emitUV(0, 0);
+    emitUV(1, 1);
+    emitUV(1, 1);
+    emitUV(0, 0);
+    emitUV(0, 1);
+
+    emitUV(1, 0);
+    emitUV(0, 0);
+    emitUV(1, 1);
+    emitUV(1, 1);
+    emitUV(0, 0);
+    emitUV(0, 1);
   }
 
   return {
