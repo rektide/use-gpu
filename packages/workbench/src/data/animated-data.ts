@@ -379,29 +379,29 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
             const v = c % 6;
             const f = floor(c / 6);
 
-            const ci = round(f / (floor(maxChunkCount / 6) - 1) * (floor(chunkCount / 6) - 1));
+            const ci = round(f / max(1, floor(maxChunkCount / 6) - 1) * max(0, floor(chunkCount / 6) - 1));
             const lci = round(
-              round(f / (floor(maxChunkCount / 6) - 1) * (floor(lastChunkCount / 6) - 1))
-              / (floor(lastChunkCount / 6) - 1) * (floor(lastMergedChunkCount / 6) - 1)
+              round(f / max(1, floor(maxChunkCount / 6) - 1) * max(0, floor(lastChunkCount / 6) - 1))
+              / max(1, floor(lastChunkCount / 6) - 1) * max(0, floor(lastMergedChunkCount / 6) - 1)
             );
             fn(ci * 6 + v, lci * 6 + v);
           }
           else if (mapping === 'triangles') {
             const v = c % 3;
             const f = floor(c / 3);
-            
-            const ci = round(f / (floor(maxChunkCount / 3) - 1) * (floor(chunkCount / 3) - 1));
+
+            const ci = round(f / max(1, floor(maxChunkCount / 3) - 1) * max(0, floor(chunkCount / 3) - 1));
             const lci = round(
-              round(f / (floor(maxChunkCount / 3) - 1) * (floor(lastChunkCount / 3) - 1))
-              / (floor(lastChunkCount / 3) - 1) * (floor(lastMergedChunkCount / 3) - 1)
+              round(f / max(1, floor(maxChunkCount / 3) - 1) * max(0, floor(lastChunkCount / 3) - 1))
+              / max(1, floor(lastChunkCount / 3) - 1) * max(0, floor(lastMergedChunkCount / 3) - 1)
             );
             fn(ci * 3 + v, lci * 3 + v);
           }
           else {
-            const ci = round(c / (maxChunkCount - 1) * (chunkCount - 1));
+            const ci = round(c / max(1, maxChunkCount - 1) * max(1, chunkCount - 1));
             const lci = round(
-              round(c / (maxChunkCount - 1) * (lastChunkCount - 1))
-              / (lastChunkCount - 1) * (lastMergedChunkCount - 1)
+              round(c / max(1, maxChunkCount - 1) * max(1, lastChunkCount - 1))
+              / max(1, lastChunkCount - 1) * max(1, lastMergedChunkCount - 1)
             );
             fn(ci, lci);
           }
@@ -631,7 +631,7 @@ export const AnimatedData: LiveComponent<AnimatedDataProps<DataSchema>> = <S ext
       {
         let base = 0;
         for (let i = 0; i < itemCount; ++i) {
-          const from = accessor ? accessor(i + skip) : data ? data[i + skip][prop] : 0;
+          const from = accessor ? accessor(i + skip) : data ? data[i + skip][prop!] : 0;
           base += copyRecursiveNumberArray(from, currentFrom, dimsIn, dimsIn, depth, base, 1);
         }
       }

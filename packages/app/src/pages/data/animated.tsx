@@ -11,7 +11,6 @@ import {
     AnimatedData,
     AnimatedGeometryData,
     FlatCamera,
-    GeometryData,
     LinearRGB,
     LineLayer,
     Pass,
@@ -67,12 +66,12 @@ const boxGeometry = makeBoxGeometry({
 
 const sphereGeometry = makeSphereGeometry({
   width: 1.414,
-  detail: [16, 32],
+  detail: [17, 33],
 });
 
 const rotationKeyframes = [
   {time: 0, value: [0, 0, 0]},
-  {time: 10, value: [0, 360, 0]},
+  {time: 11.731, value: [0, 360, 0]},
 ];
 
 const meshTransition = {
@@ -102,7 +101,7 @@ type AnimatedDataProps = {
 
 const AnimatedDataPlot: LC<AnimatedDataProps> = (props: AnimatedDataProps) => {
   const {version} = props;
-  
+
   const geometryData = useMemo(() => version % 2 ? sphereGeometry : boxGeometry, [version]);
 
   const pointData = useMemo(
@@ -211,22 +210,3 @@ const AnimatedDataPlot: LC<AnimatedDataProps> = (props: AnimatedDataProps) => {
     </Plot>
   </>);
 }
-
-
-const Camera = ({children}: PropsWithChildren<object>) => (
-  <OrbitControls
-    radius={5}
-    bearing={0.5}
-    pitch={0.3}
-    render={(radius: number, bearing: number, pitch: number, target: vec3) =>
-      <OrbitCamera
-        radius={radius}
-        bearing={bearing}
-        pitch={pitch}
-        target={target}
-      >
-        {children}
-      </OrbitCamera>
-    }
-  />
-);

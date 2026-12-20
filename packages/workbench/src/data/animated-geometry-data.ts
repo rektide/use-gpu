@@ -21,9 +21,8 @@ export type AnimatedGeometryDataProps = CPUGeometry & {
   children?: (source: GPUGeometry) => LiveElement,
 };
 
-export const AnimatedGeometryData: LiveComponent<GeometryDataProps> = (props: GeometryDataProps) => {
+export const AnimatedGeometryData: LiveComponent<AnimatedGeometryDataProps> = (props: AnimatedGeometryDataProps) => {
   const {
-    count,
     topology,
     attributes,
     formats,
@@ -37,24 +36,25 @@ export const AnimatedGeometryData: LiveComponent<GeometryDataProps> = (props: Ge
 
   const resolvedAttributes = useMemo(() => {
     const {indices} = attributes;
-    if (!indices) return attributes;
 
-    const attr = {};
-    for (const k in attributes) if (k !== 'indices') {
-      const dims = toCPUDims(getUniformDims(formats[k]));
-      attr[k] = !unwelded?.[k] ? toUnweldedArray(attributes[k], indices, dims) : attributes[k];
+    const attr = indices ? {} : attributes;
+    if (indices) {
+      for (const k in attributes) if (k !== 'indices') {
+        const dims = toCPUDims(getUniformDims(formats[k]));
+        attr[k] = !unwelded?.[k] ? toUnweldedArray(attributes[k], indices, dims) : attributes[k];
+      }
     }
 
     return attr;
-  }, [attributes, formats]);
-  
+  }, [attributes, formats, unwelded]);
+
   const schema = useMemo(() =>
     mapValues(resolvedAttributes, (_, k) => ({
       format: `array<${formats[k]}>`,
     })),
     [resolvedAttributes, formats],
   );
-  
+
   const resolvedSchema = useOne(() => schema, toMurmur53(schema));
 
   return (

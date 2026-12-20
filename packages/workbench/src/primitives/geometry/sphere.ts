@@ -64,13 +64,13 @@ export const makeSphereGeometry = ({
   const ia = 1 / detailAround;
   const ib = 1 / detailAxis;
   for (let b = 0; b <= detailAxis; ++b) {
-    const v = b * ib;
+    const v = 1 - b * ib;
     const theta = (v - .5) * τ/2;
     const ct = Math.cos(theta);
     const st = Math.sin(theta);
 
     for (let a = 0; a <= detailAround; ++a) {
-      const u = a * ia;
+      const u = 1 - a * ia;
       const phi = u * τ;
       const c = Math.cos(phi);
       const s = Math.sin(phi);
