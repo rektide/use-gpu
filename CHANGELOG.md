@@ -1,5 +1,6 @@
 0.22.0
 - `@use-gpu/app`: Add frustum debugging example
+- `@use-gpu/workbench`: Add `<AnimatedData>` and `<AnimatedGeometryData>` for data-driven enter/exit animations.
 - `@use-gpu/workbench`: Add explicit `shadowScissor` flag to layers to scissor shadow casters
 
 0.21.0
