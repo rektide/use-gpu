@@ -1,16 +1,8 @@
 {
   "extends": "../../tsconfig.pkg.json",
-  "references": [
-    { "path": "../core" },
-    { "path": "../live" },
-    { "path": "../frame" },
-    { "path": "../2d-canvas" },
-  ],
   "compilerOptions": {
     "rootDir": "..",
-    "baseUrl": "src",
     "outDir": "../../build/ts",
-    "tsBuildInfoFile": "./tsconfig.tsbuildinfo"
   },
   "include": ["src/**/*.ts", "types.ts"]
 }

@@ -1,31 +1,9 @@
 {
   "extends": "../../tsconfig.pkg.json",
-  "references": [
-    { "path": "../at3d" },
-    { "path": "../live" },
-    { "path": "../parse" },
-    { "path": "../traits" },
-    { "path": "../core" },
-    { "path": "../shader" },
-    { "path": "../wgsl" },
-    { "path": "../glyph" },
-    { "path": "../workbench" },
-    { "path": "../webgpu" },
-    { "path": "../gltf" },
-    { "path": "../layout" },
-    { "path": "../map" },
-    { "path": "../plot" },
-    { "path": "../present" },
-    { "path": "../scene" },
-    { "path": "../voxel" },
-    { "path": "../inspect" },
-    { "path": "../inspect-gpu" }
-  ],
   "compilerOptions": {
     "rootDir": "..",
-    "baseUrl": "src",
     "outDir": "../../build/ts",
-    "tsBuildInfoFile": "./tsconfig.tsbuildinfo"
+    "types": ["node", "@webgpu/types", "vite/client"]
   },
   "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.json", "../wgsl/**/*.wgsl", "../live/jsx.ts", "../workbench/types.ts"]
 }

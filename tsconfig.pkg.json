@@ -1,7 +1,5 @@
 {
   "compilerOptions": {
-    "composite": true,
-    "incremental": true,
     "target": "esnext",
     "module": "esnext",
     "moduleResolution": "bundler",
@@ -10,12 +8,12 @@
     "checkJs": false,
     "jsx": "preserve",
     "declaration": true,
+    "emitDeclarationOnly": true,
     "sourceMap": true,
     "outDir": "build",
     "rootDir": "./",
     "isolatedModules": true,
     "strict": true,
-    "baseUrl": "./",
     "paths": {},
     "rootDirs": [],
     "types": ["node", "@webgpu/types"],

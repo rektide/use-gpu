@@ -1,49 +1,28 @@
 {
   "extends": "./tsconfig.pkg.json",
   "compilerOptions": {
-    "types": ["@webgpu/types", "node"],
+    "noEmit": true,
+    "resolveJsonModule": true,
+    "types": ["@webgpu/types", "node", "vite/client"],
     "typeRoots": [
-       "./node_modules/@types",
-       "./node_modules",
+      "./node_modules/@types",
+      "./node_modules"
     ]
   },
-  "references": [
-    { "path": "./packages/math" },
-    { "path": "./packages/state" },
-    { "path": "./packages/wgsl" },
-    { "path": "./packages/live" },
-    { "path": "./packages/parse" },
-    { "path": "./packages/traits" },
-    { "path": "./packages/core" },
-    { "path": "./packages/shader" },
-    { "path": "./packages/glsl-loader" },
-    { "path": "./packages/wgsl-loader" },
-    { "path": "./packages/react" },
-    { "path": "./packages/glyph" },
-    { "path": "./packages/frame" },
-    { "path": "./packages/2d-canvas" },
-    { "path": "./packages/2d-plot" },
-    { "path": "./packages/workbench" },
-    { "path": "./packages/scene" },
-    { "path": "./packages/webgpu" },
-    { "path": "./packages/gltf" },
-    { "path": "./packages/at3d" },
-    { "path": "./packages/map" },
-    { "path": "./packages/layout" },
-    { "path": "./packages/plot" },
-    { "path": "./packages/interact" },
-    { "path": "./packages/present" },
-    { "path": "./packages/voxel" },
-    { "path": "./packages/inspect" },
-    { "path": "./packages/inspect-gpu" },
-    { "path": "./packages/app" }
+  "include": [
+    "packages/*/src/**/*.ts",
+    "packages/*/src/**/*.tsx",
+    "packages/*/types.ts",
+    "packages/live/jsx.ts",
+    "packages/at3d/scripts/**/*.ts",
+    "packages/app/vite.config.ts"
   ],
-  "incremental": true,
   "exclude": [
-    "babel.config.*",
     "*/coverage/*",
+    "packages/shader/src/docs.ts",
     "**/*.test.ts",
     "node_modules",
-    "build"
+    "build",
+    "dist"
   ]
 }
