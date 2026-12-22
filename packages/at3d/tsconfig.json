@@ -17,7 +17,14 @@
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
-    "jsx": "preserve"
+    "jsx": "preserve",
+    "plugins": [
+      {
+        "name": "@effect/language-service",
+        "diagnostics": true,
+        "ignoreEffectSuggestionsInTscExitCode": true
+      }
+    ]
   },
   "include": ["src", "scripts"]
 }
