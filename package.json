@@ -8,8 +8,6 @@
   "private": true,
   "devDependencies": {
     "@rollup/pluginutils": "^5.1.0",
-    "@swc/cli": "^0.8.0",
-    "@swc/core": "^1.15.11",
     "@types/earcut": "^2.1.4",
     "@types/lodash": "^4.14.176",
     "@types/lru-cache": "^5.1.1",
@@ -18,9 +16,7 @@
     "magic-string": "^0.26.2",
     "react": "^18",
     "react-dom": "^18",
-    "tsup": "^9.0.0",
     "tsx": "^4.23.15",
-    "typescript": "5.7",
     "vite": "npm:@voidzero-dev/vite-plus-core@latest",
     "vite-plugin-wasm": "^3.6.0",
     "vite-plus": "^1.11.1",

@@ -9,8 +9,8 @@ cache:
     - rust/use-gpu-text/target/
 
 before_script:
-  - yarn install --frozen-lockfile --check-files --non-interactive
-  - yarn build-ci
+  - pnpm install --frozen-lockfile
+  - vp run build-ci
   - echo "@use-gpu:registry=https://${CI_SERVER_HOST}/api/v4/projects/${CI_PROJECT_ID}/packages/npm/" > .npmrc
   - echo "//${CI_SERVER_HOST}/api/v4/projects/${CI_PROJECT_ID}/packages/npm/:_authToken=${CI_JOB_TOKEN}" >> .npmrc
 
@@ -35,4 +35,3 @@ publish:
     - ./scripts/npm-publish-ci.sh
   rules:
     - if: $CI_COMMIT_BRANCH == "rc"
-
