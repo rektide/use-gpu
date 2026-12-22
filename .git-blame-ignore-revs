@@ -1,2 +1,8 @@
 # Format packages/at3d with oxfmt
 ec72589fd25be2f4df52a7175e1ca2cfdbb425e3
+
+# Experiment: wire @effect/tsgo with tsrs and vite-plus (non-Effect repo evaluation)
+e1957ef281d86023e8f84eb90acaae0c8ee056a7
+# Revert: @effect/tsgo experiment (no non-Effect diagnostic value beyond stock oxlint/tsrs)
+be9517b05164885bb728ec7f0f70c8a533e4a2ab
+
