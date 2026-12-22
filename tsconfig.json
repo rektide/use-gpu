@@ -7,13 +7,6 @@
     "typeRoots": [
       "./node_modules/@types",
       "./node_modules"
-    ],
-    "plugins": [
-      {
-        "name": "@effect/language-service",
-        "diagnostics": true,
-        "ignoreEffectSuggestionsInTscExitCode": true
-      }
     ]
   },
   "include": [

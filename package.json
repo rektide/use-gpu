@@ -7,7 +7,6 @@
   "license": "MIT",
   "private": true,
   "devDependencies": {
-    "@effect/tsgo": "^0.79.0",
     "@rollup/pluginutils": "^5.1.0",
     "@swc/cli": "^0.8.0",
     "@swc/core": "^1.15.11",

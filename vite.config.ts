@@ -1,4 +1,3 @@
-import { recommended as effectRecommended } from "@effect/tsgo/oxlint-presets";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
@@ -14,7 +13,6 @@ export default defineConfig({
     fmt: false,
   },
   lint: {
-    extends: [effectRecommended],
     plugins: ["typescript", "unicorn", "oxc"],
     ignorePatterns: [
       "build/**",
@@ -44,13 +42,13 @@ export default defineConfig({
   run: {
     tasks: {
       typecheck: {
-        command: "TSRS_FAST=1 effect-tsgo tsrs --noEmit",
+        command: "TSRS_FAST=1 tsrs --noEmit",
       },
       "typecheck:at3d": {
-        command: "TSRS_FAST=1 effect-tsgo tsrs --noEmit -p packages/at3d/tsconfig.json",
+        command: "TSRS_FAST=1 tsrs --noEmit -p packages/at3d/tsconfig.json",
       },
       "lint:packages": {
-        command: "effect-tsgo vp lint packages",
+        command: "vp lint packages",
       },
       "fmt:check": {
         command:
