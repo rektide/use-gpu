@@ -3,7 +3,7 @@
   "compilerOptions": {
     "noEmit": true,
     "resolveJsonModule": true,
-    "types": ["@webgpu/types", "node", "vite/client"],
+    "types": ["@webgpu/types", "node"],
     "typeRoots": [
       "./node_modules/@types",
       "./node_modules"
@@ -15,7 +15,8 @@
     "packages/*/types.ts",
     "packages/live/jsx.ts",
     "packages/at3d/scripts/**/*.ts",
-    "packages/app/vite.config.ts"
+    "packages/app/vite.config.ts",
+    "vite.config.ts"
   ],
   "exclude": [
     "*/coverage/*",

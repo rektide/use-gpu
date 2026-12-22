@@ -6,3 +6,6 @@ shamefullyHoist: true
 allowBuilds:
   '@swc/core': true
   esbuild: true
+
+overrides:
+  vite: npm:@voidzero-dev/vite-plus-core@latest

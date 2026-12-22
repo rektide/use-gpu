@@ -32,12 +32,12 @@
     "build:grammar:wgsl": "pnpm exec lezer-generator --typeScript src/wgsl/grammar/wgsl.grammar -o src/wgsl/grammar/wgsl.ts",
     "build:grammar:wgsl-highlight": "tsx build.ts && pnpm exec lezer-generator --typeScript src/wgsl/highlight/wgsl.grammar -o src/wgsl/highlight/wgsl.ts",
     "build:bin": "mkdir bin 2>/dev/null; (cd scripts && tsup && mv dist/transpile2ts.mjs ../bin/shader2ts.mjs && chmod +x ../bin/shader2ts.mjs)",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "lint": "eslint src",
-    "coverage": "vitest --coverage",
-    "types": "tsc --noEmit",
-    "types:watch": "pnpm run types -- --watch"
+    "test": "vp test run",
+    "test:watch": "vp test",
+    "lint": "vp lint src",
+    "coverage": "vp test run --coverage",
+    "types": "TSRS_FAST=1 tsrs --noEmit",
+    "types:watch": "tsrs --noEmit --watch"
   },
   "keywords": [
     "use-gpu",

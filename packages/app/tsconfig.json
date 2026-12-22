@@ -2,8 +2,7 @@
   "extends": "../../tsconfig.pkg.json",
   "compilerOptions": {
     "rootDir": "..",
-    "outDir": "../../build/ts",
-    "types": ["node", "@webgpu/types", "vite/client"]
+    "outDir": "../../build/ts"
   },
   "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.json", "../wgsl/**/*.wgsl", "../live/jsx.ts", "../workbench/types.ts"]
 }
