@@ -1,7 +1,7 @@
 {
   "name": "@use-gpu/wgsl-loader",
   "version": "0.21.0",
-  "main": "src/webpack.ts",
+  "main": "./src/webpack.ts",
   "author": "Steven Wittens <steven@acko.net>",
   "type": "module",
   "license": "MIT",
@@ -17,7 +17,7 @@
     "./webpack": "./src/webpack.ts"
   },
   "scripts": {
-    "build": "NPM_PACKAGE=wgsl-loader ../../scripts/build-mjs-cjs.sh",
+    "build": "vp pack src/webpack.ts src/rollup.ts src/esbuild.ts --platform node",
     "test": "vp test run",
     "test:watch": "vp test",
     "lint": "vp lint src",
@@ -32,5 +32,32 @@
   "keywords": [
     "use-gpu",
     "use-gpu-loader"
-  ]
+  ],
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "main": "./dist/webpack.js",
+    "types": "./dist/webpack.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/webpack.d.ts",
+        "import": "./dist/webpack.js"
+      },
+      "./esbuild": {
+        "types": "./dist/esbuild.d.ts",
+        "import": "./dist/esbuild.js"
+      },
+      "./rollup": {
+        "types": "./dist/rollup.d.ts",
+        "import": "./dist/rollup.js"
+      },
+      "./webpack": {
+        "types": "./dist/webpack.d.ts",
+        "import": "./dist/webpack.js"
+      }
+    }
+  }
 }

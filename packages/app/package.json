@@ -29,8 +29,6 @@
     "dev": "vp dev",
     "preview": "vp preview",
     "build:app": "vp build",
-    "build": "pnpm run build:wgsl && pnpm run build:pkg",
-    "build:pkg": "NPM_PACKAGE=app ../../scripts/build-mjs-cjs.sh",
     "build:wgsl": "../shader/bin/shader2ts.mjs --noEmit --typeDef src",
     "test": "vp test run",
     "test:watch": "vp test",

@@ -1,13 +1,12 @@
 {
   "name": "@use-gpu/inspect",
   "version": "0.21.0",
-  "main": "src/index.ts",
+  "main": "./src/index.ts",
   "author": "Steven Wittens <steven@acko.net>",
   "type": "module",
   "license": "MIT",
   "scripts": {
-    "build": "NPM_PACKAGE=inspect ../../scripts/build-mjs-cjs.sh && pnpm run build:css",
-    "build:css": "cp theme.css ../../build/packages/inspect",
+    "build": "vp pack",
     "test": "vp test run",
     "test:watch": "vp test",
     "lint": "vp lint src",
@@ -21,7 +20,8 @@
     "@use-gpu/live": "^0.21.0",
     "@use-gpu/react": "^0.21.0",
     "@use-gpu/state": "^0.21.0",
-    "lodash": "^4.17.21"
+    "lodash": "^4.17.21",
+    "@use-gpu/math": "^0.21.0"
   },
   "devDependencies": {
     "@types/react": "^18.2.6",
@@ -37,5 +37,26 @@
   ],
   "sideEffects": [
     "*.css"
-  ]
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./theme.css": "./theme.css"
+  },
+  "files": [
+    "dist",
+    "theme.css",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./theme.css": "./theme.css"
+    }
+  }
 }

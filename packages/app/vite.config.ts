@@ -272,5 +272,14 @@ export default defineConfig(({ command, mode, isPreview }) => {
         },
       },
     },
+    run: {
+      tasks: {
+        build: {
+          command: "vp run build:wgsl && vp run build:app",
+          dependsOn: ["@use-gpu/shader#build", "@use-gpu/wgsl#build", "@use-gpu/glyph#build"],
+          cache: false,
+        },
+      },
+    },
   };
 });

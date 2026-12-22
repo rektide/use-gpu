@@ -1,7 +1,7 @@
 {
   "name": "@use-gpu/scene",
   "version": "0.21.0",
-  "main": "src/index.ts",
+  "main": "./src/index.ts",
   "author": "Steven Wittens <steven@acko.net>",
   "type": "module",
   "license": "MIT",
@@ -13,7 +13,7 @@
     "@use-gpu/shader": "^0.21.0"
   },
   "scripts": {
-    "build": "NPM_PACKAGE=scene ../../scripts/build-mjs-cjs.sh",
+    "build": "vp pack",
     "test": "vp test run",
     "test:watch": "vp test",
     "lint": "vp lint src",
@@ -25,5 +25,23 @@
     "use-gpu",
     "use-gpu-components"
   ],
-  "sideEffects": false
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      }
+    }
+  }
 }

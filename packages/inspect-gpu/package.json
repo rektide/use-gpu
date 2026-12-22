@@ -1,7 +1,7 @@
 {
   "name": "@use-gpu/inspect-gpu",
   "version": "0.21.0",
-  "main": "src/index.ts",
+  "main": "./src/index.ts",
   "author": "Steven Wittens <steven@acko.net>",
   "type": "module",
   "license": "MIT",
@@ -27,7 +27,7 @@
     "file-saver": "^2.0.5"
   },
   "scripts": {
-    "build": "NPM_PACKAGE=inspect-gpu ../../scripts/build-mjs-cjs.sh",
+    "build": "vp pack",
     "test": "vp test run",
     "test:watch": "vp test",
     "lint": "vp lint src",
@@ -42,5 +42,23 @@
   "sideEffects": false,
   "devDependencies": {
     "@types/file-saver": "^2.0.5"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      }
+    }
   }
 }

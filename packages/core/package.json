@@ -1,7 +1,7 @@
 {
   "name": "@use-gpu/core",
   "version": "0.21.0",
-  "main": "src/index.ts",
+  "main": "./src/index.ts",
   "author": "Steven Wittens <steven@acko.net>",
   "type": "module",
   "license": "MIT",
@@ -19,11 +19,29 @@
     "coverage": "vp test run --coverage",
     "types": "TSRS_FAST=1 tsrs --noEmit",
     "types:watch": "tsrs --noEmit --watch",
-    "build": "NPM_PACKAGE=core ../../scripts/build-mjs-cjs.sh"
+    "build": "vp pack"
   },
   "keywords": [
     "use-gpu",
     "use-gpu-library"
   ],
-  "sideEffects": false
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      }
+    }
+  }
 }

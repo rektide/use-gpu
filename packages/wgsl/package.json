@@ -1,7 +1,7 @@
 {
   "name": "@use-gpu/wgsl",
   "version": "0.21.0",
-  "main": "src/index.ts",
+  "main": "./src/index.ts",
   "author": "Steven Wittens <steven@acko.net>",
   "type": "module",
   "license": "MIT",
@@ -12,16 +12,15 @@
     "coverage": "vp test run --coverage",
     "types": "TSRS_FAST=1 tsrs --noEmit",
     "types:watch": "tsrs --noEmit --watch",
-    "build": "pnpm run build:ts; pnpm run build:exports-ts; pnpm run build:pkg; pnpm run build:cjs; pnpm run build:mjs; pnpm run build:exports-js; pnpm run build:ts-out",
-    "build:pkg": "rm -rf ../../build/packages/wgsl 2>/dev/null; mkdir -p ../../build/packages/wgsl && cp README.md package.json ../../build/packages/wgsl; NPM_PACKAGE=wgsl tsx ../../scripts/package-json-version.ts",
     "build:ts": "../shader/bin/shader2ts.mjs --output ./src --basePath ./wgsl --importRoot @use-gpu/wgsl --input ./wgsl --types --exports --sourceMap",
-    "build:cjs": "../shader/bin/shader2ts.mjs --output ../../build/packages/wgsl/cjs --basePath ./wgsl --importRoot @use-gpu/wgsl --input ./wgsl --minify --typeDef --cjs --sourceMap",
-    "build:mjs": "../shader/bin/shader2ts.mjs --output ../../build/packages/wgsl/mjs --basePath ./wgsl --importRoot @use-gpu/wgsl --input ./wgsl --minify --typeDef --sourceMap",
+    "build:dist": "rm -rf dist && ../shader/bin/shader2ts.mjs --output ./dist --basePath ./wgsl --importRoot @use-gpu/wgsl --input ./wgsl --minify --typeDef --sourceMap",
     "build:exports-ts": "tsx --tsconfig ../../tsconfig.json scripts/exports-ts.ts",
     "build:exports-js": "tsx --tsconfig ../../tsconfig.json scripts/exports-js.ts",
-    "build:ts-out": "rm -rf ../../build/ts/wgsl 2>/dev/null; mkdir -p ../../build/ts/wgsl; cp -r ../../build/packages/wgsl/cjs ../../build/ts/wgsl/src",
     "watch": "npm-watch",
-    "dev": "pnpm run build; pnpm run watch"
+    "dev": "pnpm run build && pnpm run watch"
+  },
+  "dependencies": {
+    "@use-gpu/shader": "^0.21.0"
   },
   "watch": {
     "build:ts": {
@@ -258,5 +257,868 @@
     "./use/ssao.wgsl": "./src/use/ssao.wgsl.ts",
     "./use/types.wgsl": "./src/use/types.wgsl.ts",
     "./use/view.wgsl": "./src/use/view.wgsl.ts"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./codec/cubemap.wgsl": {
+        "types": "./dist/codec/cubemap.wgsl.d.ts",
+        "import": "./dist/codec/cubemap.wgsl.js"
+      },
+      "./codec/f16.wgsl": {
+        "types": "./dist/codec/f16.wgsl.d.ts",
+        "import": "./dist/codec/f16.wgsl.js"
+      },
+      "./codec/normal16.wgsl": {
+        "types": "./dist/codec/normal16.wgsl.d.ts",
+        "import": "./dist/codec/normal16.wgsl.js"
+      },
+      "./codec/octahedral.wgsl": {
+        "types": "./dist/codec/octahedral.wgsl.d.ts",
+        "import": "./dist/codec/octahedral.wgsl.js"
+      },
+      "./codec/rgbm.wgsl": {
+        "types": "./dist/codec/rgbm.wgsl.d.ts",
+        "import": "./dist/codec/rgbm.wgsl.js"
+      },
+      "./compute/memo2.wgsl": {
+        "types": "./dist/compute/memo2.wgsl.d.ts",
+        "import": "./dist/compute/memo2.wgsl.js"
+      },
+      "./contour/fit-linear.wgsl": {
+        "types": "./dist/contour/fit-linear.wgsl.d.ts",
+        "import": "./dist/contour/fit-linear.wgsl.js"
+      },
+      "./contour/fit-quadratic.wgsl": {
+        "types": "./dist/contour/fit-quadratic.wgsl.d.ts",
+        "import": "./dist/contour/fit-quadratic.wgsl.js"
+      },
+      "./contour/scan.wgsl": {
+        "types": "./dist/contour/scan.wgsl.d.ts",
+        "import": "./dist/contour/scan.wgsl.js"
+      },
+      "./contour/solve.wgsl": {
+        "types": "./dist/contour/solve.wgsl.d.ts",
+        "import": "./dist/contour/solve.wgsl.js"
+      },
+      "./contour/types.wgsl": {
+        "types": "./dist/contour/types.wgsl.d.ts",
+        "import": "./dist/contour/types.wgsl.js"
+      },
+      "./debug/print-helper.wgsl": {
+        "types": "./dist/debug/print-helper.wgsl.d.ts",
+        "import": "./dist/debug/print-helper.wgsl.js"
+      },
+      "./debug/print.wgsl": {
+        "types": "./dist/debug/print.wgsl.d.ts",
+        "import": "./dist/debug/print.wgsl.js"
+      },
+      "./display/alpha.wgsl": {
+        "types": "./dist/display/alpha.wgsl.d.ts",
+        "import": "./dist/display/alpha.wgsl.js"
+      },
+      "./display/cube-alpha.wgsl": {
+        "types": "./dist/display/cube-alpha.wgsl.d.ts",
+        "import": "./dist/display/cube-alpha.wgsl.js"
+      },
+      "./display/cube-color.wgsl": {
+        "types": "./dist/display/cube-color.wgsl.d.ts",
+        "import": "./dist/display/cube-color.wgsl.js"
+      },
+      "./display/cube-depth.wgsl": {
+        "types": "./dist/display/cube-depth.wgsl.d.ts",
+        "import": "./dist/display/cube-depth.wgsl.js"
+      },
+      "./display/cube-grid.wgsl": {
+        "types": "./dist/display/cube-grid.wgsl.d.ts",
+        "import": "./dist/display/cube-grid.wgsl.js"
+      },
+      "./display/depth.wgsl": {
+        "types": "./dist/display/depth.wgsl.d.ts",
+        "import": "./dist/display/depth.wgsl.js"
+      },
+      "./display/float.wgsl": {
+        "types": "./dist/display/float.wgsl.d.ts",
+        "import": "./dist/display/float.wgsl.js"
+      },
+      "./display/int.wgsl": {
+        "types": "./dist/display/int.wgsl.d.ts",
+        "import": "./dist/display/int.wgsl.js"
+      },
+      "./display/log-rgb.wgsl": {
+        "types": "./dist/display/log-rgb.wgsl.d.ts",
+        "import": "./dist/display/log-rgb.wgsl.js"
+      },
+      "./display/motion-xy.wgsl": {
+        "types": "./dist/display/motion-xy.wgsl.d.ts",
+        "import": "./dist/display/motion-xy.wgsl.js"
+      },
+      "./display/motion-z.wgsl": {
+        "types": "./dist/display/motion-z.wgsl.d.ts",
+        "import": "./dist/display/motion-z.wgsl.js"
+      },
+      "./display/multiview.wgsl": {
+        "types": "./dist/display/multiview.wgsl.d.ts",
+        "import": "./dist/display/multiview.wgsl.js"
+      },
+      "./display/picking.wgsl": {
+        "types": "./dist/display/picking.wgsl.d.ts",
+        "import": "./dist/display/picking.wgsl.js"
+      },
+      "./display/rgb.wgsl": {
+        "types": "./dist/display/rgb.wgsl.d.ts",
+        "import": "./dist/display/rgb.wgsl.js"
+      },
+      "./display/stencil.wgsl": {
+        "types": "./dist/display/stencil.wgsl.d.ts",
+        "import": "./dist/display/stencil.wgsl.js"
+      },
+      "./fragment/bayer.wgsl": {
+        "types": "./dist/fragment/bayer.wgsl.d.ts",
+        "import": "./dist/fragment/bayer.wgsl.js"
+      },
+      "./fragment/gain.wgsl": {
+        "types": "./dist/fragment/gain.wgsl.d.ts",
+        "import": "./dist/fragment/gain.wgsl.js"
+      },
+      "./fragment/lod-bias.wgsl": {
+        "types": "./dist/fragment/lod-bias.wgsl.d.ts",
+        "import": "./dist/fragment/lod-bias.wgsl.js"
+      },
+      "./fragment/noise.wgsl": {
+        "types": "./dist/fragment/noise.wgsl.d.ts",
+        "import": "./dist/fragment/noise.wgsl.js"
+      },
+      "./fragment/pbr.wgsl": {
+        "types": "./dist/fragment/pbr.wgsl.d.ts",
+        "import": "./dist/fragment/pbr.wgsl.js"
+      },
+      "./fragment/sdf-2d.wgsl": {
+        "types": "./dist/fragment/sdf-2d.wgsl.d.ts",
+        "import": "./dist/fragment/sdf-2d.wgsl.js"
+      },
+      "./geometry/anchor.wgsl": {
+        "types": "./dist/geometry/anchor.wgsl.d.ts",
+        "import": "./dist/geometry/anchor.wgsl.js"
+      },
+      "./geometry/arrow.wgsl": {
+        "types": "./dist/geometry/arrow.wgsl.d.ts",
+        "import": "./dist/geometry/arrow.wgsl.js"
+      },
+      "./geometry/face.wgsl": {
+        "types": "./dist/geometry/face.wgsl.d.ts",
+        "import": "./dist/geometry/face.wgsl.js"
+      },
+      "./geometry/line.wgsl": {
+        "types": "./dist/geometry/line.wgsl.d.ts",
+        "import": "./dist/geometry/line.wgsl.js"
+      },
+      "./geometry/normal.wgsl": {
+        "types": "./dist/geometry/normal.wgsl.d.ts",
+        "import": "./dist/geometry/normal.wgsl.js"
+      },
+      "./geometry/quad.wgsl": {
+        "types": "./dist/geometry/quad.wgsl.d.ts",
+        "import": "./dist/geometry/quad.wgsl.js"
+      },
+      "./geometry/segment.wgsl": {
+        "types": "./dist/geometry/segment.wgsl.d.ts",
+        "import": "./dist/geometry/segment.wgsl.js"
+      },
+      "./geometry/strip.wgsl": {
+        "types": "./dist/geometry/strip.wgsl.d.ts",
+        "import": "./dist/geometry/strip.wgsl.js"
+      },
+      "./geometry/trim.wgsl": {
+        "types": "./dist/geometry/trim.wgsl.d.ts",
+        "import": "./dist/geometry/trim.wgsl.js"
+      },
+      "./geometry/tube.wgsl": {
+        "types": "./dist/geometry/tube.wgsl.d.ts",
+        "import": "./dist/geometry/tube.wgsl.js"
+      },
+      "./instance/compute/arc-length.wgsl": {
+        "types": "./dist/instance/compute/arc-length.wgsl.d.ts",
+        "import": "./dist/instance/compute/arc-length.wgsl.js"
+      },
+      "./instance/compute/arc-prefix-sum.wgsl": {
+        "types": "./dist/instance/compute/arc-prefix-sum.wgsl.d.ts",
+        "import": "./dist/instance/compute/arc-prefix-sum.wgsl.js"
+      },
+      "./instance/effect/fresnel-effect.wgsl": {
+        "types": "./dist/instance/effect/fresnel-effect.wgsl.d.ts",
+        "import": "./dist/instance/effect/fresnel-effect.wgsl.js"
+      },
+      "./instance/fragment/deferred-emissive.wgsl": {
+        "types": "./dist/instance/fragment/deferred-emissive.wgsl.d.ts",
+        "import": "./dist/instance/fragment/deferred-emissive.wgsl.js"
+      },
+      "./instance/fragment/deferred-environment.wgsl": {
+        "types": "./dist/instance/fragment/deferred-environment.wgsl.d.ts",
+        "import": "./dist/instance/fragment/deferred-environment.wgsl.js"
+      },
+      "./instance/fragment/deferred-light.wgsl": {
+        "types": "./dist/instance/fragment/deferred-light.wgsl.d.ts",
+        "import": "./dist/instance/fragment/deferred-light.wgsl.js"
+      },
+      "./instance/fragment/lit.wgsl": {
+        "types": "./dist/instance/fragment/lit.wgsl.d.ts",
+        "import": "./dist/instance/fragment/lit.wgsl.js"
+      },
+      "./instance/fragment/normal.wgsl": {
+        "types": "./dist/instance/fragment/normal.wgsl.d.ts",
+        "import": "./dist/instance/fragment/normal.wgsl.js"
+      },
+      "./instance/fragment/sdf-rectangle.wgsl": {
+        "types": "./dist/instance/fragment/sdf-rectangle.wgsl.d.ts",
+        "import": "./dist/instance/fragment/sdf-rectangle.wgsl.js"
+      },
+      "./instance/fragment/solid.wgsl": {
+        "types": "./dist/instance/fragment/solid.wgsl.d.ts",
+        "import": "./dist/instance/fragment/solid.wgsl.js"
+      },
+      "./instance/identity.wgsl": {
+        "types": "./dist/instance/identity.wgsl.d.ts",
+        "import": "./dist/instance/identity.wgsl.js"
+      },
+      "./instance/index/anchor.wgsl": {
+        "types": "./dist/instance/index/anchor.wgsl.d.ts",
+        "import": "./dist/instance/index/anchor.wgsl.js"
+      },
+      "./instance/index/face.wgsl": {
+        "types": "./dist/instance/index/face.wgsl.d.ts",
+        "import": "./dist/instance/index/face.wgsl.js"
+      },
+      "./instance/index/interleave.wgsl": {
+        "types": "./dist/instance/index/interleave.wgsl.d.ts",
+        "import": "./dist/instance/index/interleave.wgsl.js"
+      },
+      "./instance/index/lookup.wgsl": {
+        "types": "./dist/instance/index/lookup.wgsl.d.ts",
+        "import": "./dist/instance/index/lookup.wgsl.js"
+      },
+      "./instance/index/repeat.wgsl": {
+        "types": "./dist/instance/index/repeat.wgsl.d.ts",
+        "import": "./dist/instance/index/repeat.wgsl.js"
+      },
+      "./instance/surface/g-buffer-ssao-surface.wgsl": {
+        "types": "./dist/instance/surface/g-buffer-ssao-surface.wgsl.d.ts",
+        "import": "./dist/instance/surface/g-buffer-ssao-surface.wgsl.js"
+      },
+      "./instance/surface/g-buffer-surface.wgsl": {
+        "types": "./dist/instance/surface/g-buffer-surface.wgsl.d.ts",
+        "import": "./dist/instance/surface/g-buffer-surface.wgsl.js"
+      },
+      "./instance/surface/masked-surface.wgsl": {
+        "types": "./dist/instance/surface/masked-surface.wgsl.d.ts",
+        "import": "./dist/instance/surface/masked-surface.wgsl.js"
+      },
+      "./instance/surface/material-surface.wgsl": {
+        "types": "./dist/instance/surface/material-surface.wgsl.d.ts",
+        "import": "./dist/instance/surface/material-surface.wgsl.js"
+      },
+      "./instance/surface/normal-map-surface.wgsl": {
+        "types": "./dist/instance/surface/normal-map-surface.wgsl.d.ts",
+        "import": "./dist/instance/surface/normal-map-surface.wgsl.js"
+      },
+      "./instance/surface/raytrace-surface.wgsl": {
+        "types": "./dist/instance/surface/raytrace-surface.wgsl.d.ts",
+        "import": "./dist/instance/surface/raytrace-surface.wgsl.js"
+      },
+      "./instance/surface/solid-surface.wgsl": {
+        "types": "./dist/instance/surface/solid-surface.wgsl.d.ts",
+        "import": "./dist/instance/surface/solid-surface.wgsl.js"
+      },
+      "./instance/surface/solid-to-shaded.wgsl": {
+        "types": "./dist/instance/surface/solid-to-shaded.wgsl.d.ts",
+        "import": "./dist/instance/surface/solid-to-shaded.wgsl.js"
+      },
+      "./instance/surface/ssao-surface.wgsl": {
+        "types": "./dist/instance/surface/ssao-surface.wgsl.d.ts",
+        "import": "./dist/instance/surface/ssao-surface.wgsl.js"
+      },
+      "./instance/vertex/arc-label.wgsl": {
+        "types": "./dist/instance/vertex/arc-label.wgsl.d.ts",
+        "import": "./dist/instance/vertex/arc-label.wgsl.js"
+      },
+      "./instance/vertex/arrow.wgsl": {
+        "types": "./dist/instance/vertex/arrow.wgsl.d.ts",
+        "import": "./dist/instance/vertex/arrow.wgsl.js"
+      },
+      "./instance/vertex/deferred-light.wgsl": {
+        "types": "./dist/instance/vertex/deferred-light.wgsl.d.ts",
+        "import": "./dist/instance/vertex/deferred-light.wgsl.js"
+      },
+      "./instance/vertex/dual-contour.wgsl": {
+        "types": "./dist/instance/vertex/dual-contour.wgsl.d.ts",
+        "import": "./dist/instance/vertex/dual-contour.wgsl.js"
+      },
+      "./instance/vertex/face.wgsl": {
+        "types": "./dist/instance/vertex/face.wgsl.d.ts",
+        "import": "./dist/instance/vertex/face.wgsl.js"
+      },
+      "./instance/vertex/full-screen-view.wgsl": {
+        "types": "./dist/instance/vertex/full-screen-view.wgsl.d.ts",
+        "import": "./dist/instance/vertex/full-screen-view.wgsl.js"
+      },
+      "./instance/vertex/full-screen.wgsl": {
+        "types": "./dist/instance/vertex/full-screen.wgsl.d.ts",
+        "import": "./dist/instance/vertex/full-screen.wgsl.js"
+      },
+      "./instance/vertex/instanced.wgsl": {
+        "types": "./dist/instance/vertex/instanced.wgsl.d.ts",
+        "import": "./dist/instance/vertex/instanced.wgsl.js"
+      },
+      "./instance/vertex/label.wgsl": {
+        "types": "./dist/instance/vertex/label.wgsl.d.ts",
+        "import": "./dist/instance/vertex/label.wgsl.js"
+      },
+      "./instance/vertex/line.wgsl": {
+        "types": "./dist/instance/vertex/line.wgsl.d.ts",
+        "import": "./dist/instance/vertex/line.wgsl.js"
+      },
+      "./instance/vertex/quad.wgsl": {
+        "types": "./dist/instance/vertex/quad.wgsl.d.ts",
+        "import": "./dist/instance/vertex/quad.wgsl.js"
+      },
+      "./instance/vertex/sdf-rectangle.wgsl": {
+        "types": "./dist/instance/vertex/sdf-rectangle.wgsl.d.ts",
+        "import": "./dist/instance/vertex/sdf-rectangle.wgsl.js"
+      },
+      "./instance/vertex/tick.wgsl": {
+        "types": "./dist/instance/vertex/tick.wgsl.d.ts",
+        "import": "./dist/instance/vertex/tick.wgsl.js"
+      },
+      "./layout/clip.wgsl": {
+        "types": "./dist/layout/clip.wgsl.d.ts",
+        "import": "./dist/layout/clip.wgsl.js"
+      },
+      "./layout/layout.wgsl": {
+        "types": "./dist/layout/layout.wgsl.d.ts",
+        "import": "./dist/layout/layout.wgsl.js"
+      },
+      "./layout/rectangle.wgsl": {
+        "types": "./dist/layout/rectangle.wgsl.d.ts",
+        "import": "./dist/layout/rectangle.wgsl.js"
+      },
+      "./layout/scroll.wgsl": {
+        "types": "./dist/layout/scroll.wgsl.d.ts",
+        "import": "./dist/layout/scroll.wgsl.js"
+      },
+      "./layout/shift.wgsl": {
+        "types": "./dist/layout/shift.wgsl.d.ts",
+        "import": "./dist/layout/shift.wgsl.js"
+      },
+      "./mask/color.wgsl": {
+        "types": "./dist/mask/color.wgsl.d.ts",
+        "import": "./dist/mask/color.wgsl.js"
+      },
+      "./mask/loading.wgsl": {
+        "types": "./dist/mask/loading.wgsl.d.ts",
+        "import": "./dist/mask/loading.wgsl.js"
+      },
+      "./mask/masked.wgsl": {
+        "types": "./dist/mask/masked.wgsl.d.ts",
+        "import": "./dist/mask/masked.wgsl.js"
+      },
+      "./mask/passthru.wgsl": {
+        "types": "./dist/mask/passthru.wgsl.d.ts",
+        "import": "./dist/mask/passthru.wgsl.js"
+      },
+      "./mask/point.wgsl": {
+        "types": "./dist/mask/point.wgsl.d.ts",
+        "import": "./dist/mask/point.wgsl.js"
+      },
+      "./mask/scissor.wgsl": {
+        "types": "./dist/mask/scissor.wgsl.d.ts",
+        "import": "./dist/mask/scissor.wgsl.js"
+      },
+      "./mask/sdf.wgsl": {
+        "types": "./dist/mask/sdf.wgsl.d.ts",
+        "import": "./dist/mask/sdf.wgsl.js"
+      },
+      "./mask/sphere.wgsl": {
+        "types": "./dist/mask/sphere.wgsl.d.ts",
+        "import": "./dist/mask/sphere.wgsl.js"
+      },
+      "./mask/textured.wgsl": {
+        "types": "./dist/mask/textured.wgsl.d.ts",
+        "import": "./dist/mask/textured.wgsl.js"
+      },
+      "./material/env/field.wgsl": {
+        "types": "./dist/material/env/field.wgsl.d.ts",
+        "import": "./dist/material/env/field.wgsl.js"
+      },
+      "./material/env/park.wgsl": {
+        "types": "./dist/material/env/park.wgsl.d.ts",
+        "import": "./dist/material/env/park.wgsl.js"
+      },
+      "./material/env/pisa.wgsl": {
+        "types": "./dist/material/env/pisa.wgsl.d.ts",
+        "import": "./dist/material/env/pisa.wgsl.js"
+      },
+      "./material/env/road.wgsl": {
+        "types": "./dist/material/env/road.wgsl.d.ts",
+        "import": "./dist/material/env/road.wgsl.js"
+      },
+      "./material/light.wgsl": {
+        "types": "./dist/material/light.wgsl.d.ts",
+        "import": "./dist/material/light.wgsl.js"
+      },
+      "./material/lights-default-env.wgsl": {
+        "types": "./dist/material/lights-default-env.wgsl.d.ts",
+        "import": "./dist/material/lights-default-env.wgsl.js"
+      },
+      "./material/lights-default.wgsl": {
+        "types": "./dist/material/lights-default.wgsl.d.ts",
+        "import": "./dist/material/lights-default.wgsl.js"
+      },
+      "./material/lights.wgsl": {
+        "types": "./dist/material/lights.wgsl.d.ts",
+        "import": "./dist/material/lights.wgsl.js"
+      },
+      "./material/pbr-apply.wgsl": {
+        "types": "./dist/material/pbr-apply.wgsl.d.ts",
+        "import": "./dist/material/pbr-apply.wgsl.js"
+      },
+      "./material/pbr-default.wgsl": {
+        "types": "./dist/material/pbr-default.wgsl.d.ts",
+        "import": "./dist/material/pbr-default.wgsl.js"
+      },
+      "./material/pbr-environment.wgsl": {
+        "types": "./dist/material/pbr-environment.wgsl.d.ts",
+        "import": "./dist/material/pbr-environment.wgsl.js"
+      },
+      "./material/pbr-material.wgsl": {
+        "types": "./dist/material/pbr-material.wgsl.d.ts",
+        "import": "./dist/material/pbr-material.wgsl.js"
+      },
+      "./motion/motion-sample.wgsl": {
+        "types": "./dist/motion/motion-sample.wgsl.d.ts",
+        "import": "./dist/motion/motion-sample.wgsl.js"
+      },
+      "./oit/oit-resolve.wgsl": {
+        "types": "./dist/oit/oit-resolve.wgsl.d.ts",
+        "import": "./dist/oit/oit-resolve.wgsl.js"
+      },
+      "./oit/oit.wgsl": {
+        "types": "./dist/oit/oit.wgsl.d.ts",
+        "import": "./dist/oit/oit.wgsl.js"
+      },
+      "./outline/outline-resolve.wgsl": {
+        "types": "./dist/outline/outline-resolve.wgsl.d.ts",
+        "import": "./dist/outline/outline-resolve.wgsl.js"
+      },
+      "./outline/outline-sample.wgsl": {
+        "types": "./dist/outline/outline-sample.wgsl.d.ts",
+        "import": "./dist/outline/outline-sample.wgsl.js"
+      },
+      "./outline/outline-weight.wgsl": {
+        "types": "./dist/outline/outline-weight.wgsl.d.ts",
+        "import": "./dist/outline/outline-weight.wgsl.js"
+      },
+      "./plot/array.wgsl": {
+        "types": "./dist/plot/array.wgsl.d.ts",
+        "import": "./dist/plot/array.wgsl.js"
+      },
+      "./plot/axis.wgsl": {
+        "types": "./dist/plot/axis.wgsl.d.ts",
+        "import": "./dist/plot/axis.wgsl.js"
+      },
+      "./plot/grid-auto.wgsl": {
+        "types": "./dist/plot/grid-auto.wgsl.d.ts",
+        "import": "./dist/plot/grid-auto.wgsl.js"
+      },
+      "./plot/grid.wgsl": {
+        "types": "./dist/plot/grid.wgsl.d.ts",
+        "import": "./dist/plot/grid.wgsl.js"
+      },
+      "./plot/loop.wgsl": {
+        "types": "./dist/plot/loop.wgsl.d.ts",
+        "import": "./dist/plot/loop.wgsl.js"
+      },
+      "./plot/scale.wgsl": {
+        "types": "./dist/plot/scale.wgsl.d.ts",
+        "import": "./dist/plot/scale.wgsl.js"
+      },
+      "./plot/surface-normal.wgsl": {
+        "types": "./dist/plot/surface-normal.wgsl.d.ts",
+        "import": "./dist/plot/surface-normal.wgsl.js"
+      },
+      "./plot/surface.wgsl": {
+        "types": "./dist/plot/surface.wgsl.d.ts",
+        "import": "./dist/plot/surface.wgsl.js"
+      },
+      "./plot/volume.wgsl": {
+        "types": "./dist/plot/volume.wgsl.d.ts",
+        "import": "./dist/plot/volume.wgsl.js"
+      },
+      "./pmrem/pmrem-blur.wgsl": {
+        "types": "./dist/pmrem/pmrem-blur.wgsl.d.ts",
+        "import": "./dist/pmrem/pmrem-blur.wgsl.js"
+      },
+      "./pmrem/pmrem-copy.wgsl": {
+        "types": "./dist/pmrem/pmrem-copy.wgsl.d.ts",
+        "import": "./dist/pmrem/pmrem-copy.wgsl.js"
+      },
+      "./pmrem/pmrem-debug.wgsl": {
+        "types": "./dist/pmrem/pmrem-debug.wgsl.d.ts",
+        "import": "./dist/pmrem/pmrem-debug.wgsl.js"
+      },
+      "./pmrem/pmrem-diffuse-render.wgsl": {
+        "types": "./dist/pmrem/pmrem-diffuse-render.wgsl.d.ts",
+        "import": "./dist/pmrem/pmrem-diffuse-render.wgsl.js"
+      },
+      "./pmrem/pmrem-diffuse-sh.wgsl": {
+        "types": "./dist/pmrem/pmrem-diffuse-sh.wgsl.d.ts",
+        "import": "./dist/pmrem/pmrem-diffuse-sh.wgsl.js"
+      },
+      "./pmrem/pmrem-init.wgsl": {
+        "types": "./dist/pmrem/pmrem-init.wgsl.d.ts",
+        "import": "./dist/pmrem/pmrem-init.wgsl.js"
+      },
+      "./pmrem/pmrem-read.wgsl": {
+        "types": "./dist/pmrem/pmrem-read.wgsl.d.ts",
+        "import": "./dist/pmrem/pmrem-read.wgsl.js"
+      },
+      "./present/fragment.wgsl": {
+        "types": "./dist/present/fragment.wgsl.d.ts",
+        "import": "./dist/present/fragment.wgsl.js"
+      },
+      "./present/mask.wgsl": {
+        "types": "./dist/present/mask.wgsl.d.ts",
+        "import": "./dist/present/mask.wgsl.js"
+      },
+      "./present/motion.wgsl": {
+        "types": "./dist/present/motion.wgsl.d.ts",
+        "import": "./dist/present/motion.wgsl.js"
+      },
+      "./present/screen.wgsl": {
+        "types": "./dist/present/screen.wgsl.d.ts",
+        "import": "./dist/present/screen.wgsl.js"
+      },
+      "./render/copy/copy-depth-sample.wgsl": {
+        "types": "./dist/render/copy/copy-depth-sample.wgsl.d.ts",
+        "import": "./dist/render/copy/copy-depth-sample.wgsl.js"
+      },
+      "./render/copy/copy-depth.wgsl": {
+        "types": "./dist/render/copy/copy-depth.wgsl.d.ts",
+        "import": "./dist/render/copy/copy-depth.wgsl.js"
+      },
+      "./render/copy/copy-sample.wgsl": {
+        "types": "./dist/render/copy/copy-sample.wgsl.d.ts",
+        "import": "./dist/render/copy/copy-sample.wgsl.js"
+      },
+      "./render/copy/copy-select-depth-sample-2.wgsl": {
+        "types": "./dist/render/copy/copy-select-depth-sample-2.wgsl.d.ts",
+        "import": "./dist/render/copy/copy-select-depth-sample-2.wgsl.js"
+      },
+      "./render/copy/copy-select-depth-sample.wgsl": {
+        "types": "./dist/render/copy/copy-select-depth-sample.wgsl.d.ts",
+        "import": "./dist/render/copy/copy-select-depth-sample.wgsl.js"
+      },
+      "./render/copy/copy-select-sample-2.wgsl": {
+        "types": "./dist/render/copy/copy-select-sample-2.wgsl.d.ts",
+        "import": "./dist/render/copy/copy-select-sample-2.wgsl.js"
+      },
+      "./render/fragment/deferred-light.wgsl": {
+        "types": "./dist/render/fragment/deferred-light.wgsl.d.ts",
+        "import": "./dist/render/fragment/deferred-light.wgsl.js"
+      },
+      "./render/fragment/deferred-shaded.wgsl": {
+        "types": "./dist/render/fragment/deferred-shaded.wgsl.d.ts",
+        "import": "./dist/render/fragment/deferred-shaded.wgsl.js"
+      },
+      "./render/fragment/deferred-solid.wgsl": {
+        "types": "./dist/render/fragment/deferred-solid.wgsl.d.ts",
+        "import": "./dist/render/fragment/deferred-solid.wgsl.js"
+      },
+      "./render/fragment/depth-only.wgsl": {
+        "types": "./dist/render/fragment/depth-only.wgsl.d.ts",
+        "import": "./dist/render/fragment/depth-only.wgsl.js"
+      },
+      "./render/fragment/depth-shaded.wgsl": {
+        "types": "./dist/render/fragment/depth-shaded.wgsl.d.ts",
+        "import": "./dist/render/fragment/depth-shaded.wgsl.js"
+      },
+      "./render/fragment/depth.wgsl": {
+        "types": "./dist/render/fragment/depth.wgsl.d.ts",
+        "import": "./dist/render/fragment/depth.wgsl.js"
+      },
+      "./render/fragment/normal.wgsl": {
+        "types": "./dist/render/fragment/normal.wgsl.d.ts",
+        "import": "./dist/render/fragment/normal.wgsl.js"
+      },
+      "./render/fragment/oit-shaded.wgsl": {
+        "types": "./dist/render/fragment/oit-shaded.wgsl.d.ts",
+        "import": "./dist/render/fragment/oit-shaded.wgsl.js"
+      },
+      "./render/fragment/oit-solid.wgsl": {
+        "types": "./dist/render/fragment/oit-solid.wgsl.d.ts",
+        "import": "./dist/render/fragment/oit-solid.wgsl.js"
+      },
+      "./render/fragment/pick.wgsl": {
+        "types": "./dist/render/fragment/pick.wgsl.d.ts",
+        "import": "./dist/render/fragment/pick.wgsl.js"
+      },
+      "./render/fragment/shaded.wgsl": {
+        "types": "./dist/render/fragment/shaded.wgsl.d.ts",
+        "import": "./dist/render/fragment/shaded.wgsl.js"
+      },
+      "./render/fragment/solid.wgsl": {
+        "types": "./dist/render/fragment/solid.wgsl.d.ts",
+        "import": "./dist/render/fragment/solid.wgsl.js"
+      },
+      "./render/fragment/ui.wgsl": {
+        "types": "./dist/render/fragment/ui.wgsl.d.ts",
+        "import": "./dist/render/fragment/ui.wgsl.js"
+      },
+      "./render/lookup/pick.wgsl": {
+        "types": "./dist/render/lookup/pick.wgsl.d.ts",
+        "import": "./dist/render/lookup/pick.wgsl.js"
+      },
+      "./render/sample/cube-to-omni.wgsl": {
+        "types": "./dist/render/sample/cube-to-omni.wgsl.d.ts",
+        "import": "./dist/render/sample/cube-to-omni.wgsl.js"
+      },
+      "./render/sample/depth-cube-to-omni.wgsl": {
+        "types": "./dist/render/sample/depth-cube-to-omni.wgsl.d.ts",
+        "import": "./dist/render/sample/depth-cube-to-omni.wgsl.js"
+      },
+      "./render/sample/depth-quads-to-hemi.wgsl": {
+        "types": "./dist/render/sample/depth-quads-to-hemi.wgsl.d.ts",
+        "import": "./dist/render/sample/depth-quads-to-hemi.wgsl.js"
+      },
+      "./render/sample/equi-to-cube.wgsl": {
+        "types": "./dist/render/sample/equi-to-cube.wgsl.d.ts",
+        "import": "./dist/render/sample/equi-to-cube.wgsl.js"
+      },
+      "./render/sample/quads-to-hemi.wgsl": {
+        "types": "./dist/render/sample/quads-to-hemi.wgsl.d.ts",
+        "import": "./dist/render/sample/quads-to-hemi.wgsl.js"
+      },
+      "./render/vertex/virtual-copy.wgsl": {
+        "types": "./dist/render/vertex/virtual-copy.wgsl.d.ts",
+        "import": "./dist/render/vertex/virtual-copy.wgsl.js"
+      },
+      "./render/vertex/virtual-depth.wgsl": {
+        "types": "./dist/render/vertex/virtual-depth.wgsl.d.ts",
+        "import": "./dist/render/vertex/virtual-depth.wgsl.js"
+      },
+      "./render/vertex/virtual-light.wgsl": {
+        "types": "./dist/render/vertex/virtual-light.wgsl.d.ts",
+        "import": "./dist/render/vertex/virtual-light.wgsl.js"
+      },
+      "./render/vertex/virtual-normal.wgsl": {
+        "types": "./dist/render/vertex/virtual-normal.wgsl.d.ts",
+        "import": "./dist/render/vertex/virtual-normal.wgsl.js"
+      },
+      "./render/vertex/virtual-pick.wgsl": {
+        "types": "./dist/render/vertex/virtual-pick.wgsl.d.ts",
+        "import": "./dist/render/vertex/virtual-pick.wgsl.js"
+      },
+      "./render/vertex/virtual-shaded.wgsl": {
+        "types": "./dist/render/vertex/virtual-shaded.wgsl.d.ts",
+        "import": "./dist/render/vertex/virtual-shaded.wgsl.js"
+      },
+      "./render/vertex/virtual-solid.wgsl": {
+        "types": "./dist/render/vertex/virtual-solid.wgsl.d.ts",
+        "import": "./dist/render/vertex/virtual-solid.wgsl.js"
+      },
+      "./render/vertex/virtual-ui.wgsl": {
+        "types": "./dist/render/vertex/virtual-ui.wgsl.d.ts",
+        "import": "./dist/render/vertex/virtual-ui.wgsl.js"
+      },
+      "./render/wireframe/wireframe-indirect.wgsl": {
+        "types": "./dist/render/wireframe/wireframe-indirect.wgsl.d.ts",
+        "import": "./dist/render/wireframe/wireframe-indirect.wgsl.js"
+      },
+      "./render/wireframe/wireframe-list.wgsl": {
+        "types": "./dist/render/wireframe/wireframe-list.wgsl.d.ts",
+        "import": "./dist/render/wireframe/wireframe-list.wgsl.js"
+      },
+      "./render/wireframe/wireframe-strip.wgsl": {
+        "types": "./dist/render/wireframe/wireframe-strip.wgsl.d.ts",
+        "import": "./dist/render/wireframe/wireframe-strip.wgsl.js"
+      },
+      "./scissor/scissor-box.wgsl": {
+        "types": "./dist/scissor/scissor-box.wgsl.d.ts",
+        "import": "./dist/scissor/scissor-box.wgsl.js"
+      },
+      "./scissor/scissor-combine.wgsl": {
+        "types": "./dist/scissor/scissor-combine.wgsl.d.ts",
+        "import": "./dist/scissor/scissor-combine.wgsl.js"
+      },
+      "./scissor/scissor-level.wgsl": {
+        "types": "./dist/scissor/scissor-level.wgsl.d.ts",
+        "import": "./dist/scissor/scissor-level.wgsl.js"
+      },
+      "./scissor/scissor-plane.wgsl": {
+        "types": "./dist/scissor/scissor-plane.wgsl.d.ts",
+        "import": "./dist/scissor/scissor-plane.wgsl.js"
+      },
+      "./shadow/debug.wgsl": {
+        "types": "./dist/shadow/debug.wgsl.d.ts",
+        "import": "./dist/shadow/debug.wgsl.js"
+      },
+      "./shadow/directional.wgsl": {
+        "types": "./dist/shadow/directional.wgsl.d.ts",
+        "import": "./dist/shadow/directional.wgsl.js"
+      },
+      "./shadow/hemi.wgsl": {
+        "types": "./dist/shadow/hemi.wgsl.d.ts",
+        "import": "./dist/shadow/hemi.wgsl.js"
+      },
+      "./shadow/point.wgsl": {
+        "types": "./dist/shadow/point.wgsl.d.ts",
+        "import": "./dist/shadow/point.wgsl.js"
+      },
+      "./shadow/spot.wgsl": {
+        "types": "./dist/shadow/spot.wgsl.d.ts",
+        "import": "./dist/shadow/spot.wgsl.js"
+      },
+      "./ssao/ssao-accum.wgsl": {
+        "types": "./dist/ssao/ssao-accum.wgsl.d.ts",
+        "import": "./dist/ssao/ssao-accum.wgsl.js"
+      },
+      "./ssao/ssao-resolve.wgsl": {
+        "types": "./dist/ssao/ssao-resolve.wgsl.d.ts",
+        "import": "./dist/ssao/ssao-resolve.wgsl.js"
+      },
+      "./ssao/ssao-sample.wgsl": {
+        "types": "./dist/ssao/ssao-sample.wgsl.d.ts",
+        "import": "./dist/ssao/ssao-sample.wgsl.js"
+      },
+      "./ssao/ssao-weight.wgsl": {
+        "types": "./dist/ssao/ssao-weight.wgsl.d.ts",
+        "import": "./dist/ssao/ssao-weight.wgsl.js"
+      },
+      "./texture/downsample.wgsl": {
+        "types": "./dist/texture/downsample.wgsl.d.ts",
+        "import": "./dist/texture/downsample.wgsl.js"
+      },
+      "./texture/level-index.wgsl": {
+        "types": "./dist/texture/level-index.wgsl.d.ts",
+        "import": "./dist/texture/level-index.wgsl.js"
+      },
+      "./texture/level.wgsl": {
+        "types": "./dist/texture/level.wgsl.d.ts",
+        "import": "./dist/texture/level.wgsl.js"
+      },
+      "./texture/raw-offset.wgsl": {
+        "types": "./dist/texture/raw-offset.wgsl.d.ts",
+        "import": "./dist/texture/raw-offset.wgsl.js"
+      },
+      "./texture/raw.wgsl": {
+        "types": "./dist/texture/raw.wgsl.d.ts",
+        "import": "./dist/texture/raw.wgsl.js"
+      },
+      "./tonemap/aces.wgsl": {
+        "types": "./dist/tonemap/aces.wgsl.d.ts",
+        "import": "./dist/tonemap/aces.wgsl.js"
+      },
+      "./tonemap/hable.wgsl": {
+        "types": "./dist/tonemap/hable.wgsl.d.ts",
+        "import": "./dist/tonemap/hable.wgsl.js"
+      },
+      "./tonemap/reinhard.wgsl": {
+        "types": "./dist/tonemap/reinhard.wgsl.d.ts",
+        "import": "./dist/tonemap/reinhard.wgsl.js"
+      },
+      "./tonemap/unreal.wgsl": {
+        "types": "./dist/tonemap/unreal.wgsl.d.ts",
+        "import": "./dist/tonemap/unreal.wgsl.js"
+      },
+      "./transform/cartesian-4d.wgsl": {
+        "types": "./dist/transform/cartesian-4d.wgsl.d.ts",
+        "import": "./dist/transform/cartesian-4d.wgsl.js"
+      },
+      "./transform/cartesian.wgsl": {
+        "types": "./dist/transform/cartesian.wgsl.d.ts",
+        "import": "./dist/transform/cartesian.wgsl.js"
+      },
+      "./transform/diff-chain.wgsl": {
+        "types": "./dist/transform/diff-chain.wgsl.d.ts",
+        "import": "./dist/transform/diff-chain.wgsl.js"
+      },
+      "./transform/diff-epsilon.wgsl": {
+        "types": "./dist/transform/diff-epsilon.wgsl.d.ts",
+        "import": "./dist/transform/diff-epsilon.wgsl.js"
+      },
+      "./transform/diff-matrix.wgsl": {
+        "types": "./dist/transform/diff-matrix.wgsl.d.ts",
+        "import": "./dist/transform/diff-matrix.wgsl.js"
+      },
+      "./transform/instance.wgsl": {
+        "types": "./dist/transform/instance.wgsl.d.ts",
+        "import": "./dist/transform/instance.wgsl.js"
+      },
+      "./transform/polar.wgsl": {
+        "types": "./dist/transform/polar.wgsl.d.ts",
+        "import": "./dist/transform/polar.wgsl.js"
+      },
+      "./transform/scissor.wgsl": {
+        "types": "./dist/transform/scissor.wgsl.d.ts",
+        "import": "./dist/transform/scissor.wgsl.js"
+      },
+      "./transform/spherical.wgsl": {
+        "types": "./dist/transform/spherical.wgsl.d.ts",
+        "import": "./dist/transform/spherical.wgsl.js"
+      },
+      "./transform/stereographic-4d.wgsl": {
+        "types": "./dist/transform/stereographic-4d.wgsl.d.ts",
+        "import": "./dist/transform/stereographic-4d.wgsl.js"
+      },
+      "./transform/stereographic.wgsl": {
+        "types": "./dist/transform/stereographic.wgsl.d.ts",
+        "import": "./dist/transform/stereographic.wgsl.js"
+      },
+      "./transform/web-mercator.wgsl": {
+        "types": "./dist/transform/web-mercator.wgsl.d.ts",
+        "import": "./dist/transform/web-mercator.wgsl.js"
+      },
+      "./use/array.wgsl": {
+        "types": "./dist/use/array.wgsl.d.ts",
+        "import": "./dist/use/array.wgsl.js"
+      },
+      "./use/color.wgsl": {
+        "types": "./dist/use/color.wgsl.d.ts",
+        "import": "./dist/use/color.wgsl.js"
+      },
+      "./use/gamma.wgsl": {
+        "types": "./dist/use/gamma.wgsl.d.ts",
+        "import": "./dist/use/gamma.wgsl.js"
+      },
+      "./use/light.wgsl": {
+        "types": "./dist/use/light.wgsl.d.ts",
+        "import": "./dist/use/light.wgsl.js"
+      },
+      "./use/shadow.wgsl": {
+        "types": "./dist/use/shadow.wgsl.d.ts",
+        "import": "./dist/use/shadow.wgsl.js"
+      },
+      "./use/ssao.wgsl": {
+        "types": "./dist/use/ssao.wgsl.d.ts",
+        "import": "./dist/use/ssao.wgsl.js"
+      },
+      "./use/types.wgsl": {
+        "types": "./dist/use/types.wgsl.d.ts",
+        "import": "./dist/use/types.wgsl.js"
+      },
+      "./use/view.wgsl": {
+        "types": "./dist/use/view.wgsl.d.ts",
+        "import": "./dist/use/view.wgsl.js"
+      }
+    }
   }
 }

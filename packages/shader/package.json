@@ -1,7 +1,7 @@
 {
   "name": "@use-gpu/shader",
   "version": "0.21.0",
-  "main": "src/index.ts",
+  "main": "./src/index.ts",
   "author": "Steven Wittens <steven@acko.net>",
   "type": "module",
   "license": "MIT",
@@ -25,13 +25,13 @@
     "magic-string": "^0.30.11"
   },
   "scripts": {
-    "build": "pnpm run build:grammar && pnpm run build:bin && pnpm run build:pkg",
-    "build:pkg": "NPM_PACKAGE=shader ../../scripts/build-mjs-cjs.sh",
-    "build:grammar": "pnpm run build:grammar:glsl && pnpm run build:grammar:wgsl && pnpm run build:grammar:wgsl-highlight",
-    "build:grammar:glsl": "pnpm exec lezer-generator --typeScript src/glsl/grammar/glsl.grammar -o src/glsl/grammar/glsl.ts",
-    "build:grammar:wgsl": "pnpm exec lezer-generator --typeScript src/wgsl/grammar/wgsl.grammar -o src/wgsl/grammar/wgsl.ts",
-    "build:grammar:wgsl-highlight": "tsx build.ts && pnpm exec lezer-generator --typeScript src/wgsl/highlight/wgsl.grammar -o src/wgsl/highlight/wgsl.ts",
-    "build:bin": "mkdir bin 2>/dev/null; (cd scripts && tsup && mv dist/transpile2ts.mjs ../bin/shader2ts.mjs && chmod +x ../bin/shader2ts.mjs)",
+    "build": "vp run build:grammar && vp run build:bin && vp run build:pkg",
+    "build:pkg": "vp pack",
+    "build:grammar": "vp run build:grammar:glsl && vp run build:grammar:wgsl && vp run build:grammar:wgsl-highlight",
+    "build:grammar:glsl": "lezer-generator --typeScript src/glsl/grammar/glsl.grammar -o src/glsl/grammar/glsl.ts",
+    "build:grammar:wgsl": "lezer-generator --typeScript src/wgsl/grammar/wgsl.grammar -o src/wgsl/grammar/wgsl.ts",
+    "build:grammar:wgsl-highlight": "tsx build.ts && lezer-generator --typeScript src/wgsl/highlight/wgsl.grammar -o src/wgsl/highlight/wgsl.ts",
+    "build:bin": "vp -C scripts pack",
     "test": "vp test run",
     "test:watch": "vp test",
     "lint": "vp lint src",
@@ -43,5 +43,30 @@
     "use-gpu",
     "use-gpu-library"
   ],
-  "sideEffects": false
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "bin",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./glsl": {
+        "types": "./dist/glsl/index.d.ts",
+        "import": "./dist/glsl/index.js"
+      },
+      "./wgsl": {
+        "types": "./dist/wgsl/index.d.ts",
+        "import": "./dist/wgsl/index.js"
+      }
+    }
+  }
 }

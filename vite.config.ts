@@ -1,10 +1,15 @@
 import { defineConfig } from "vite-plus";
+import { libraryPackConfig } from "./scripts/pack-config.ts";
 
 export default defineConfig({
   defaultPackage: {
     dev: "./packages/app",
     build: "./packages/app",
     preview: "./packages/app",
+  },
+  pack: {
+    workspace: ["packages/*"],
+    ...libraryPackConfig,
   },
   fmt: {},
   check: {
@@ -17,6 +22,8 @@ export default defineConfig({
     ignorePatterns: [
       "build/**",
       "dist/**",
+      "packages/*/dist/**",
+      "packages/shader/bin/**",
       "examples/**",
       "rust/**",
       "scripts/**",
@@ -52,7 +59,7 @@ export default defineConfig({
       },
       "fmt:check": {
         command:
-          "vp fmt --check packages/at3d/src packages/at3d/scripts vite.config.ts packages/app/vite.config.ts",
+          "vp fmt --check packages/at3d/src packages/at3d/scripts scripts/pack-config.ts vite.config.ts packages/app/vite.config.ts packages/shader/vite.config.ts packages/shader/scripts/vite.config.ts packages/glyph/vite.config.ts packages/map/vite.config.ts packages/wgsl/vite.config.ts packages/wgsl/scripts/exports-ts.ts packages/wgsl/scripts/exports-js.ts",
       },
       verify: {
         command: "true",

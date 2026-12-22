@@ -1,7 +1,7 @@
 {
   "name": "@use-gpu/state",
   "version": "0.21.0",
-  "main": "src/index.ts",
+  "main": "./src/index.ts",
   "author": "Steven Wittens <steven@acko.net>",
   "type": "module",
   "license": "MIT",
@@ -11,7 +11,7 @@
     "./react": "./src/index-react.ts"
   },
   "scripts": {
-    "build": "NPM_PACKAGE=state ../../scripts/build-mjs-cjs.sh",
+    "build": "vp pack src/index.ts src/index-live.ts src/index-react.ts",
     "test": "vp test run",
     "test:watch": "vp test",
     "lint": "vp lint src",
@@ -26,5 +26,28 @@
     "use-gpu",
     "use-gpu-live"
   ],
-  "sideEffects": false
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./live": {
+        "types": "./dist/index-live.d.ts",
+        "import": "./dist/index-live.js"
+      },
+      "./react": {
+        "types": "./dist/index-react.d.ts",
+        "import": "./dist/index-react.js"
+      }
+    }
+  }
 }

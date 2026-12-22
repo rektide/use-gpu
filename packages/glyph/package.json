@@ -1,7 +1,7 @@
 {
   "name": "@use-gpu/glyph",
   "version": "0.21.0",
-  "main": "src/index.ts",
+  "main": "./src/index.ts",
   "author": "Steven Wittens <steven@acko.net>",
   "type": "module",
   "license": "MIT",
@@ -13,10 +13,9 @@
     "@use-gpu/state": "^0.21.0"
   },
   "scripts": {
-    "build": "pnpm run build:wasm && pnpm run build:js && pnpm run build:pkg",
-    "build:js": "NPM_PACKAGE=glyph ../../scripts/build-mjs-cjs.sh",
-    "build:wasm": "rm -rf pkg; cd ../../rust/use-gpu-text; wasm-pack build; cp -r pkg/ ../../packages/glyph/pkg/; rm ../../packages/glyph/pkg/.gitignore",
-    "build:pkg": "cp -r pkg ../../build/packages/glyph/",
+    "build": "vp run build:wasm && vp run build:js",
+    "build:js": "vp pack",
+    "build:wasm": "(cd ../../rust/use-gpu-text && if command -v wasm-bindgen >/dev/null 2>&1; then wasm-pack build --mode no-install; else wasm-pack build; fi) && rm -rf pkg && cp -r ../../rust/use-gpu-text/pkg/ ./pkg/ && rm -f ./pkg/.gitignore",
     "test": "vp test run",
     "test:watch": "vp test",
     "lint": "vp lint src",
@@ -28,5 +27,25 @@
     "use-gpu",
     "use-gpu-library"
   ],
-  "sideEffects": false
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "pkg",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./sdf": {
+        "types": "./dist/sdf.d.ts",
+        "import": "./dist/sdf.js"
+      }
+    }
+  }
 }

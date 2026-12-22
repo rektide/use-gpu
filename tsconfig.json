@@ -15,7 +15,10 @@
     "packages/*/types.ts",
     "packages/live/jsx.ts",
     "packages/at3d/scripts/**/*.ts",
-    "packages/app/vite.config.ts",
+    "packages/*/vite.config.ts",
+    "packages/shader/scripts/vite.config.ts",
+    "packages/wgsl/scripts/**/*.ts",
+    "scripts/pack-config.ts",
     "vite.config.ts"
   ],
   "exclude": [
