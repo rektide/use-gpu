@@ -3,14 +3,18 @@
  * primitive shapes (`box`, `sphere`, `cylinder`, `cone`, `torus`, `capsule`,
  * `plane`).
  *
- * Delegates `box`, `sphere`, and `plane` to `@use-gpu/workbench` and implements
+ * Delegates `box`, `sphere`, and `plane` to `@use-gpu/workbench/geometry` and implements
  * `cylinder`, `cone`, `torus`, and `capsule` in the exact same `CPUGeometry`
  * layout (`vec4<f32>` positions/normals/uvs + `u16` indices).
  */
 
 import type { CPUGeometry } from "@use-gpu/core";
 import { makeNumberWriter } from "@use-gpu/core";
-import { makeBoxGeometry, makePlaneGeometry, makeSphereGeometry } from "@use-gpu/workbench";
+import {
+  makeBoxGeometry,
+  makePlaneGeometry,
+  makeSphereGeometry,
+} from "@use-gpu/workbench/geometry";
 import type { At3dPrimitiveShape } from "./types";
 
 const TAU = Math.PI * 2;

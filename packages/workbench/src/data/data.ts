@@ -1,5 +1,5 @@
 import type { LiveComponent, LiveElement } from '@use-gpu/live';
-import type { ArrowFunction, FromSchema, TypedArray, StorageSource, LambdaSource, DataSchema, DataField, VectorLike, UniformType } from '@use-gpu/core';
+import type { ArrowFunction, FromSchema, StorageSource, LambdaSource, DataSchema, DataField, VectorLike, UniformType } from '@use-gpu/core';
 
 import { useOne, useMemo, useRenderProp } from '@use-gpu/live';
 import {
@@ -29,17 +29,8 @@ const NO_TENSOR: number[] = [];
 
 export type BooleanList = boolean | boolean[] | ((i: number) => boolean);
 
-export type SegmentsInfo = {
-  positions: TypedArray,
-  dims: number,
-  chunks: number[] | TypedArray,
-  groups: number[] | TypedArray | null,
-  loops: boolean[] | boolean,
-  starts: boolean[] | boolean,
-  ends: boolean[] | boolean,
-};
-
-export type SegmentDecorator = (args: SegmentsInfo) => Record<string, any>;
+import type { SegmentDecorator, SegmentsInfo } from '../layers/segments';
+export type { SegmentDecorator, SegmentsInfo };
 
 export type DataProps<S extends DataSchema> = {
   /** WGSL schema of input data + accessors */

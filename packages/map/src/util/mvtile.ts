@@ -1,5 +1,5 @@
 import type { ArchetypeSchema, AggregateItem, ColorLike, FieldArray, TypedArray, VectorEmitter, VectorLike, XY } from '@use-gpu/core';
-import type { SegmentDecorator } from '@use-gpu/workbench';
+import type { SegmentDecorator } from '@use-gpu/workbench/geometry';
 import type { MVTStyleSheet, MVTStyleProperties } from '../types';
 import type { VectorTile } from '@mapbox/vector-tile';
 
@@ -17,7 +17,7 @@ import { toChunkCounts } from '@use-gpu/parse';
 
 import { cutPolygons, clipLines, clipPoints, clipPolygons, classifyRings } from './tesselate';
 
-import { getLineSegments, getArcSegments, getFaceSegmentsConcave, POINT_CLOUD_SCHEMA, LINE_SCHEMA, FACE_SCHEMA, LABEL_SCHEMA, ARC_GEOMETRY_SCHEMA, ARC_LABEL_SCHEMA } from '@use-gpu/workbench';
+import { getLineSegments, getArcSegments, getFaceSegmentsConcave, POINT_CLOUD_SCHEMA, LINE_SCHEMA, FACE_SCHEMA, LABEL_SCHEMA, ARC_GEOMETRY_SCHEMA, ARC_LABEL_SCHEMA } from '@use-gpu/workbench/geometry';
 
 const DEBUG_LAYERS = false;
 const DEBUG_UNSTYLED = true;

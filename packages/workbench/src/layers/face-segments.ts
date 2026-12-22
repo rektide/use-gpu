@@ -1,50 +1,11 @@
 import type { VectorLike, TypedArray } from '@use-gpu/core';
 
 import { useMemo, useNoMemo, useOne, useNoOne } from '@use-gpu/live';
-import { accumulateChunks, generateChunkFaces, generateConcaveIndices, alignSizeTo } from '@use-gpu/core';
 import { useRawSource, useNoRawSource } from '../hooks/useRawSource';
-import { FACE_SEGMENTS_SCHEMA } from './schemas';
+import { getFaceSegments, getFaceSegmentsConcave } from './segments';
 
-export type FaceSegmentsData = {
-  count: number,
-  segments: TypedArray,
-  slices: TypedArray,
-};
-
-export const getFaceSegments = ({
-  chunks,
-  groups,
-}: {
-  chunks: VectorLike,
-  groups?: VectorLike | null,
-}) => {
-  const count = accumulateChunks(chunks);
-
-  const segments = new Int16Array(alignSizeTo(count, 2));
-  const slices = new Uint32Array(groups?.length ?? chunks.length);
-
-  generateChunkFaces(segments, slices, chunks, groups);
-
-  return {count, segments, slices, schema: FACE_SEGMENTS_SCHEMA};
-};
-
-export const getFaceSegmentsConcave = ({
-  chunks, groups, positions, dims,
-}: {
-  chunks: VectorLike,
-  groups?: VectorLike | null,
-  positions: TypedArray,
-  dims: number,
-}) => {
-  const count = accumulateChunks(chunks);
-
-  const indices = new Uint32Array(count * 4);
-  const slices = new Uint32Array(groups?.length ?? chunks.length);
-
-  const indexed = generateConcaveIndices(indices, slices, chunks, groups, positions, dims);
-
-  return {count, indexed, indices, slices, schema: FACE_SEGMENTS_SCHEMA};
-};
+export { getFaceSegments, getFaceSegmentsConcave } from './segments';
+export type { FaceSegmentsData } from './segments';
 
 export const useFaceSegmentsSource = (
   chunks: VectorLike,

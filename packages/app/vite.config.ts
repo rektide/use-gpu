@@ -174,33 +174,6 @@ function extraAssetDirPlugin(extraAssetDir: string | null, base: string): Plugin
   };
 }
 
-function stubUnusedWorkerGlyphPlugin(): Plugin {
-  return {
-    name: "stub-unused-worker-use-gpu-glyph",
-    enforce: "pre",
-    resolveId(id) {
-      if (id === "@use-gpu/glyph" || id.startsWith("@use-gpu/glyph/")) {
-        return "\0virtual:use-gpu-glyph-worker-stub";
-      }
-      return null;
-    },
-    load(id) {
-      if (id === "\0virtual:use-gpu-glyph-worker-stub") {
-        return `
-export const RustText = () => { throw new Error("@use-gpu/glyph is unavailable in worker bundles."); };
-export const packStrings = () => { throw new Error("@use-gpu/glyph is unavailable in worker bundles."); };
-export const glyphToSDF = () => { throw new Error("@use-gpu/glyph is unavailable in worker bundles."); };
-export const glyphToRGBA = () => { throw new Error("@use-gpu/glyph is unavailable in worker bundles."); };
-export const rgbaToSDF = () => { throw new Error("@use-gpu/glyph is unavailable in worker bundles."); };
-export const padRectangle = () => { throw new Error("@use-gpu/glyph is unavailable in worker bundles."); };
-export default {};
-`;
-      }
-      return null;
-    },
-  };
-}
-
 export default defineConfig(({ command, mode, isPreview }) => {
   const isDevServer = command === "serve" && !isPreview;
   const nodeEnv = isDevServer
@@ -243,13 +216,6 @@ export default defineConfig(({ command, mode, isPreview }) => {
     },
     optimizeDeps: {
       exclude: ["@use-gpu/glyph", "mikktspace"],
-    },
-    worker: {
-      // packages/map/src/mvtiles.ts constructs a classic Worker (`new Worker(new URL(...))`).
-      // Its worker imports geometry helpers from @use-gpu/workbench, whose barrel re-exports
-      // @use-gpu/glyph (side-effectful wasm-pack init with top-level await, invalid in IIFE).
-      // Stub @use-gpu/glyph only inside the worker build where it is unused.
-      plugins: () => [stubUnusedWorkerGlyphPlugin()],
     },
     server: {
       port,

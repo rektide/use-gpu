@@ -1,35 +1,11 @@
-import type { TypedArray, VectorLike } from '@use-gpu/core';
+import type { VectorLike } from '@use-gpu/core';
 
 import { useMemo } from '@use-gpu/live';
-import { accumulateChunks, generateChunkSegments, alignSizeTo } from '@use-gpu/core';
 import { useRawSource } from '../hooks/useRawSource';
-import { LINE_SEGMENTS_SCHEMA } from './schemas';
+import { getLineSegments } from './segments';
 
-export type LineSegmentsData = {
-  count: number,
-  segments: TypedArray,
-  slices: TypedArray,
-  unwelds: TypedArray,
-};
-
-/** Make index data for line segments data */
-export const getLineSegments = ({
-  chunks, groups, loops,
-}: {
-  chunks: VectorLike,
-  groups?: VectorLike | null,
-  loops?: boolean[] | boolean | null,
-}) => {
-  const count = accumulateChunks(chunks, loops);
-
-  const segments = new Int8Array(alignSizeTo(count, 4));
-  const slices = new Uint32Array(groups?.length ?? chunks.length);
-  const unwelds = loops ? new Uint32Array(count) : undefined;
-
-  generateChunkSegments(segments, slices, unwelds, chunks, groups, loops);
-
-  return {count, segments, slices, unwelds, schema: LINE_SEGMENTS_SCHEMA};
-};
+export { getLineSegments } from './segments';
+export type { LineSegmentsData } from './segments';
 
 export const useLineSegmentsSource = ({
   chunks, groups, loops,

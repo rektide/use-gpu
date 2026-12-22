@@ -1,17 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
-
-// `@use-gpu/workbench`'s root barrel re-exports `@use-gpu/glyph` (Rust WASM)
-// and `.wgsl` modules, which are unavailable in plain Node Vitest runs.
-// Redirect `@use-gpu/workbench` to the real pure-CPU geometry builders so all
-// 7 primitive shapes are tested against the actual Use.GPU implementations.
-vi.mock("@use-gpu/workbench", async () => {
-  const [{ makeBoxGeometry }, { makePlaneGeometry }, { makeSphereGeometry }] = await Promise.all([
-    import("../../workbench/src/primitives/geometry/box"),
-    import("../../workbench/src/primitives/geometry/plane"),
-    import("../../workbench/src/primitives/geometry/sphere"),
-  ]);
-  return { makeBoxGeometry, makePlaneGeometry, makeSphereGeometry };
-});
+import { describe, expect, it } from "vitest";
 
 import {
   makeCapsuleGeometry,

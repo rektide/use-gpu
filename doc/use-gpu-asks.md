@@ -77,7 +77,7 @@ A running log of concrete capabilities we want in `use.gpu` discovered while bui
 - **What it enables:**
   - Running fast Node/Vitest unit tests on geometry/scene packages without building Rust WASM or mocking shaders.
   - Smaller browser bundles via tree-shaking when apps only need geometry constructors or non-text workbench pieces.
-- **Current workaround:** Direct subpath/relative imports or self-contained geometry builders in tests.
+- **Local fork status:** Implemented locally as `@use-gpu/workbench/geometry` ([packages/workbench/src/geometry.ts](../packages/workbench/src/geometry.ts), [packages/workbench/src/layers/segments.ts](../packages/workbench/src/layers/segments.ts)), consumed by `@use-gpu/map`'s MVT worker and `@use-gpu/at3d`'s primitive builders without `@use-gpu/glyph` WASM, `.wgsl`, or WebGPU runtime imports. Still worth upstreaming to `use.gpu`.
 
 ---
 
