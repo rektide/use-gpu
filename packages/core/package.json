@@ -13,11 +13,12 @@
     "lodash": "^4.17.21"
   },
   "scripts": {
-    "test": "vitest --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "lint": "eslint src",
     "coverage": "vitest --coverage",
     "types": "tsc --noEmit",
-    "types:watch": "yarn run types -- --watch",
+    "types:watch": "pnpm run types -- --watch",
     "build": "NPM_PACKAGE=core ../../scripts/build-mjs-cjs.sh"
   },
   "keywords": [

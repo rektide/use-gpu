@@ -13,15 +13,16 @@
     "@use-gpu/state": "^0.21.0"
   },
   "scripts": {
-    "build": "yarn run build:wasm && yarn run build:js && yarn run build:pkg",
+    "build": "pnpm run build:wasm && pnpm run build:js && pnpm run build:pkg",
     "build:js": "NPM_PACKAGE=glyph ../../scripts/build-mjs-cjs.sh",
     "build:wasm": "rm -rf pkg; cd ../../rust/use-gpu-text; wasm-pack build; cp -r pkg/ ../../packages/glyph/pkg/; rm ../../packages/glyph/pkg/.gitignore",
     "build:pkg": "cp -r pkg ../../build/packages/glyph/",
-    "test": "vitest --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "lint": "eslint src",
     "coverage": "vitest --coverage",
     "types": "tsc --noEmit",
-    "types:watch": "yarn run types -- --watch"
+    "types:watch": "pnpm run types -- --watch"
   },
   "keywords": [
     "use-gpu",

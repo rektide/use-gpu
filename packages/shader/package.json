@@ -25,18 +25,19 @@
     "magic-string": "^0.30.11"
   },
   "scripts": {
-    "build": "yarn run build:grammar && yarn run build:bin && yarn run build:pkg",
+    "build": "pnpm run build:grammar && pnpm run build:bin && pnpm run build:pkg",
     "build:pkg": "NPM_PACKAGE=shader ../../scripts/build-mjs-cjs.sh",
-    "build:grammar": "yarn run build:grammar:glsl && yarn run build:grammar:wgsl && yarn run build:grammar:wgsl-highlight",
-    "build:grammar:glsl": "yarn run lezer-generator --typeScript src/glsl/grammar/glsl.grammar -o src/glsl/grammar/glsl.ts",
-    "build:grammar:wgsl": "yarn run lezer-generator --typeScript src/wgsl/grammar/wgsl.grammar -o src/wgsl/grammar/wgsl.ts",
-    "build:grammar:wgsl-highlight": "tsx build.ts && yarn run lezer-generator --typeScript src/wgsl/highlight/wgsl.grammar -o src/wgsl/highlight/wgsl.ts",
+    "build:grammar": "pnpm run build:grammar:glsl && pnpm run build:grammar:wgsl && pnpm run build:grammar:wgsl-highlight",
+    "build:grammar:glsl": "pnpm exec lezer-generator --typeScript src/glsl/grammar/glsl.grammar -o src/glsl/grammar/glsl.ts",
+    "build:grammar:wgsl": "pnpm exec lezer-generator --typeScript src/wgsl/grammar/wgsl.grammar -o src/wgsl/grammar/wgsl.ts",
+    "build:grammar:wgsl-highlight": "tsx build.ts && pnpm exec lezer-generator --typeScript src/wgsl/highlight/wgsl.grammar -o src/wgsl/highlight/wgsl.ts",
     "build:bin": "mkdir bin 2>/dev/null; (cd scripts && tsup && mv dist/transpile2ts.mjs ../bin/shader2ts.mjs && chmod +x ../bin/shader2ts.mjs)",
-    "test": "vitest --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "lint": "eslint src",
     "coverage": "vitest --coverage",
     "types": "tsc --noEmit",
-    "types:watch": "yarn run types -- --watch"
+    "types:watch": "pnpm run types -- --watch"
   },
   "keywords": [
     "use-gpu",

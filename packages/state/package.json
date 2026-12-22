@@ -11,13 +11,16 @@
     "./react": "./src/index-react.ts"
   },
   "scripts": {
-    "#build": "# Type-only dependency on live, wait for build.",
-    "build": "sleep 1; while [ ! -f ../../build/ts/live/src/index.d.ts ]; do sleep 1; done; NPM_PACKAGE=state ../../scripts/build-mjs-cjs.sh",
-    "test": "vitest --watch",
+    "build": "NPM_PACKAGE=state ../../scripts/build-mjs-cjs.sh",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "lint": "eslint src",
     "coverage": "vitest --coverage",
     "types": "tsc --noEmit",
-    "types:watch": "yarn run types -- --watch"
+    "types:watch": "pnpm run types -- --watch"
+  },
+  "devDependencies": {
+    "@use-gpu/live": "^0.21.0"
   },
   "keywords": [
     "use-gpu",

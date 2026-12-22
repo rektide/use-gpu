@@ -6,11 +6,12 @@
   "type": "module",
   "license": "MIT",
   "scripts": {
-    "test": "vitest --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "lint": "eslint src",
     "coverage": "vitest --coverage",
     "types": "tsc --noEmit",
-    "types:watch": "yarn run types -- --watch",
+    "types:watch": "pnpm run types -- --watch",
     "build": "NPM_PACKAGE=math ../../scripts/build-mjs-cjs.sh"
   },
   "keywords": [

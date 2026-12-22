@@ -14,11 +14,12 @@
   },
   "scripts": {
     "build": "NPM_PACKAGE=plot ../../scripts/build-mjs-cjs.sh",
-    "test": "vitest --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "lint": "eslint src",
     "coverage": "vitest --coverage",
     "types": "tsc --noEmit",
-    "types:watch": "yarn run types -- --watch"
+    "types:watch": "pnpm run types -- --watch"
   },
   "keywords": [
     "use-gpu",
