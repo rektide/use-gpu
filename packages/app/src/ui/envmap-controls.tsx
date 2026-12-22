@@ -64,12 +64,12 @@ export const ENVIRONMENTS = {
   park:
     <ImageCubeTexture
       urls={[
-        "/textures/cube/park2/px.jpg",
-        "/textures/cube/park2/nx.jpg",
-        "/textures/cube/park2/py.jpg",
-        "/textures/cube/park2/ny.jpg",
-        "/textures/cube/park2/pz.jpg",
-        "/textures/cube/park2/nz.jpg",
+        base + "textures/cube/park2/px.jpg",
+        base + "textures/cube/park2/nx.jpg",
+        base + "textures/cube/park2/py.jpg",
+        base + "textures/cube/park2/ny.jpg",
+        base + "textures/cube/park2/pz.jpg",
+        base + "textures/cube/park2/nz.jpg",
       ]}
       format="jpg"
     />,
@@ -77,19 +77,19 @@ export const ENVIRONMENTS = {
   pisa:
     <ImageCubeTexture
       urls={[
-        "/textures/cube/pisaRGBM16/px.png",
-        "/textures/cube/pisaRGBM16/nx.png",
-        "/textures/cube/pisaRGBM16/py.png",
-        "/textures/cube/pisaRGBM16/ny.png",
-        "/textures/cube/pisaRGBM16/pz.png",
-        "/textures/cube/pisaRGBM16/nz.png",
+        base + "textures/cube/pisaRGBM16/px.png",
+        base + "textures/cube/pisaRGBM16/nx.png",
+        base + "textures/cube/pisaRGBM16/py.png",
+        base + "textures/cube/pisaRGBM16/ny.png",
+        base + "textures/cube/pisaRGBM16/pz.png",
+        base + "textures/cube/pisaRGBM16/nz.png",
       ]}
       format='rgbm16'
     />,
 
   road:
     <ImageTexture
-      url='/textures/equi/rural_asphalt_road_1k.hdr'
+      url={base + 'textures/equi/rural_asphalt_road_1k.hdr'}
       format='hdr'
     >{
       (texture: TextureSource | null) => <PanoramaMap texture={texture} gain={0.5} />
@@ -97,7 +97,7 @@ export const ENVIRONMENTS = {
 
   field:
     <ImageTexture
-      url='/textures/equi/graveyard_pathways_1k.hdr'
+      url={base + 'textures/equi/graveyard_pathways_1k.hdr'}
       format='hdr'
     >{
       (texture: TextureSource | null) => <PanoramaMap texture={texture} />
