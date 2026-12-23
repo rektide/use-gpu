@@ -1,7 +1,23 @@
-import { defineConfig } from "vite-plus";
+import { defaultServerConditions, defineConfig } from "vite-plus";
 import { libraryPackConfig } from "./scripts/pack-config.ts";
 
 export default defineConfig({
+  resolve: {
+    conditions: ["@use-gpu/source", ...defaultServerConditions],
+  },
+  ssr: {
+    resolve: {
+      conditions: ["@use-gpu/source", ...defaultServerConditions],
+      externalConditions: ["@use-gpu/source", ...defaultServerConditions],
+    },
+  },
+  test: {
+    server: {
+      deps: {
+        inline: [/^@use-gpu\//],
+      },
+    },
+  },
   defaultPackage: {
     dev: "./packages/app",
     build: "./packages/app",

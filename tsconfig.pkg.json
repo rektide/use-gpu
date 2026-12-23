@@ -3,6 +3,7 @@
     "target": "esnext",
     "module": "esnext",
     "moduleResolution": "bundler",
+    "customConditions": ["@use-gpu/source"],
     "lib": ["esnext", "dom"],
     "allowJs": true,
     "checkJs": false,

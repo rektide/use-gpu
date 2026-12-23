@@ -2,7 +2,13 @@ import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { defineConfig, loadEnv, type Connect, type Plugin } from "vite-plus";
+import {
+  defaultClientConditions,
+  defineConfig,
+  loadEnv,
+  type Connect,
+  type Plugin,
+} from "vite-plus";
 import wasm from "vite-plugin-wasm";
 import wgslRollup from "@use-gpu/wgsl-loader/rollup";
 
@@ -198,6 +204,9 @@ export default defineConfig(({ command, mode, isPreview }) => {
     publicDir,
     envDir: repoRoot,
     appType: "spa",
+    resolve: {
+      conditions: ["@use-gpu/source", ...defaultClientConditions],
+    },
     plugins,
     oxc: {
       jsx: {

@@ -1,10 +1,19 @@
 {
   "name": "@use-gpu/at3d",
   "version": "0.21.0",
-  "main": "./src/index.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts",
-    "./core": "./src/core.ts"
+    ".": {
+      "@use-gpu/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./core": {
+      "@use-gpu/source": "./src/core.ts",
+      "types": "./dist/core.d.ts",
+      "import": "./dist/core.js"
+    }
   },
   "author": "Steven Wittens <steven@acko.net>",
   "type": "module",

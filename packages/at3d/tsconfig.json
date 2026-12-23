@@ -3,6 +3,7 @@
     "target": "ES2023",
     "module": "ESNext",
     "moduleResolution": "Bundler",
+    "customConditions": ["@use-gpu/source"],
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "types": ["@webgpu/types", "node"],
     "strict": true,
