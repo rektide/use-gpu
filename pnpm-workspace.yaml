@@ -2,7 +2,9 @@ packages:
   - packages/*
 
 linkWorkspacePackages: true
-shamefullyHoist: true
+publicHoistPattern:
+  - "tsrs"
+  - "*types*"
 allowBuilds:
   esbuild: true
 
