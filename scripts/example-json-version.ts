@@ -1,6 +1,4 @@
-import { statSync, readFileSync, writeFileSync } from 'fs';
-import glob from 'glob';
-import mapValues from 'lodash/mapValues.js';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 const {version} = JSON.parse(readFileSync('./package.json').toString());
 

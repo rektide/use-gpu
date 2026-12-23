@@ -1,4 +1,4 @@
-import fs from 'fs';
+import fs from 'node:fs';
 
 const BASE_GRAMMAR = './src/wgsl/grammar/wgsl.grammar';
 const BASE_TOKENS = './src/wgsl/grammar/tokens.ts';

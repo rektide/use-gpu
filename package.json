@@ -3,7 +3,7 @@
   "version": "0.21.0",
   "main": "index.js",
   "author": "Steven Wittens <steven@acko.net>",
-  "xtype": "module",
+  "type": "module",
   "license": "MIT",
   "private": true,
   "devDependencies": {
@@ -16,7 +16,6 @@
     "magic-string": "^0.26.2",
     "react": "^18",
     "react-dom": "^18",
-    "tsx": "^4.23.15",
     "vite": "npm:@voidzero-dev/vite-plus-core@latest",
     "vite-plugin-wasm": "^3.6.0",
     "vite-plus": "^1.11.1",
@@ -29,7 +28,7 @@
   "scripts": {
     "build": "vp run -r build && vp run build-examples",
     "build-ci": "vp run build && vp run ci-test",
-    "build-examples": "tsx ./scripts/example-json-version.ts",
+    "build-examples": "node ./scripts/example-json-version.ts",
     "build-app": "vp run build:app && ./scripts/copy-app-to-docs.sh",
     "build:app": "vp -C packages/app build",
     "dev": "vp -C packages/app dev",
