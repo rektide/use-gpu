@@ -65,7 +65,7 @@ export const Readback: LC<ReadbackProps> = memo((props: ReadbackProps) => {
       dispatched = true;
 
       const commands = readbacks.map(r => r.dispatchCopy()).filter(r => !!r);
-      if (commands.some(c => !!c)) stalledRef.current = true;
+      if (commands.length < readbacks.length) stalledRef.current = true;
       return commands;
     },
     readback: async () => {
