@@ -1,11 +1,17 @@
 #!/bin/bash
+set -euo pipefail
 
 if [ $# -eq 0 ]; then
-  echo "No version supplied"
-  exit
+  echo "Usage: $0 <version>" >&2
+  exit 1
 fi
 
-git checkout master
+VERSION="$1"
+BASE_BRANCH="${BASE_BRANCH:-master}"
+REMOTE="${REMOTE:-gitlab}"
+
+git checkout "$BASE_BRANCH"
 git checkout -B rc
-yarn version --new-version $1 && git push gitlab rc --force
-git checkout master; echo
+pnpm version "$VERSION"
+git push "$REMOTE" rc --force
+git checkout "$BASE_BRANCH"
