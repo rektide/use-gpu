@@ -16,13 +16,17 @@
     "@lezer/lr": "^1.4.2",
     "@stitches/react": "^1.2.8",
     "@uiw/codemirror-themes": "^4.23.0",
+    "@use-gpu/core": "^0.21.0",
+    "@use-gpu/frame": "^0.21.0",
     "@use-gpu/inspect": "^0.21.0",
     "@use-gpu/layout": "^0.21.0",
+    "@use-gpu/live": "^0.21.0",
+    "@use-gpu/react": "^0.21.0",
     "@use-gpu/shader": "^0.21.0",
+    "@use-gpu/state": "^0.21.0",
     "@use-gpu/webgpu": "^0.21.0",
-    "@use-gpu/frame": "^0.21.0",
-    "@use-gpu/workbench": "^0.21.0",
     "@use-gpu/wgsl": "^0.21.0",
+    "@use-gpu/workbench": "^0.21.0",
     "codemirror": "^6.0.1",
     "file-saver": "^2.0.5"
   },
@@ -41,7 +45,9 @@
   ],
   "sideEffects": false,
   "devDependencies": {
-    "@types/file-saver": "^2.0.5"
+    "@types/file-saver": "^2.0.5",
+    "@types/react": "^18.2.6",
+    "@types/react-dom": "^18.2.4"
   },
   "exports": {
     ".": "./src/index.ts"
@@ -60,5 +66,9 @@
         "import": "./dist/index.js"
       }
     }
+  },
+  "peerDependencies": {
+    "react": "*",
+    "react-dom": "*"
   }
 }

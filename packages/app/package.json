@@ -7,23 +7,36 @@
   "license": "MIT",
   "private": true,
   "dependencies": {
+    "@stitches/react": "^1.2.8",
+    "@use-gpu/2d-canvas": "^0.21.0",
+    "@use-gpu/2d-plot": "^0.21.0",
     "@use-gpu/at3d": "^0.21.0",
     "@use-gpu/core": "^0.21.0",
+    "@use-gpu/frame": "^0.21.0",
+    "@use-gpu/gltf": "^0.21.0",
+    "@use-gpu/glyph": "^0.21.0",
+    "@use-gpu/inspect": "^0.21.0",
+    "@use-gpu/inspect-gpu": "^0.21.0",
+    "@use-gpu/interact": "^0.21.0",
     "@use-gpu/layout": "^0.21.0",
     "@use-gpu/live": "^0.21.0",
-    "@use-gpu/frame": "^0.21.0",
     "@use-gpu/map": "^0.21.0",
-    "@use-gpu/inspect": "^0.21.0",
-    "@use-gpu/interact": "^0.21.0",
-    "@use-gpu/present": "^0.21.0",
+    "@use-gpu/math": "^0.21.0",
+    "@use-gpu/parse": "^0.21.0",
     "@use-gpu/plot": "^0.21.0",
+    "@use-gpu/present": "^0.21.0",
+    "@use-gpu/react": "^0.21.0",
     "@use-gpu/scene": "^0.21.0",
     "@use-gpu/shader": "^0.21.0",
     "@use-gpu/state": "^0.21.0",
+    "@use-gpu/voxel": "^0.21.0",
     "@use-gpu/webgpu": "^0.21.0",
-    "@use-gpu/workbench": "^0.21.0",
     "@use-gpu/wgsl": "^0.21.0",
-    "file-saver": "^2.0.5"
+    "@use-gpu/workbench": "^0.21.0",
+    "file-saver": "^2.0.5",
+    "gl-matrix": "^3.4.4",
+    "react": "^18",
+    "react-dom": "^18"
   },
   "scripts": {
     "dev": "vp dev",
@@ -42,6 +55,7 @@
     "use-gpu-dev"
   ],
   "devDependencies": {
-    "@types/file-saver": "^2.0.5"
+    "@types/file-saver": "^2.0.5",
+    "@use-gpu/wgsl-loader": "^0.21.0"
   }
 }

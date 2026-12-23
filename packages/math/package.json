@@ -36,5 +36,8 @@
         "import": "./dist/index.js"
       }
     }
+  },
+  "devDependencies": {
+    "gl-matrix": "^3.4.4"
   }
 }

@@ -20,7 +20,9 @@
     "types:watch": "tsrs --noEmit --watch"
   },
   "devDependencies": {
-    "@use-gpu/live": "^0.21.0"
+    "@use-gpu/live": "^0.21.0",
+    "lodash": "^4.17.21",
+    "react": "^18"
   },
   "keywords": [
     "use-gpu",
@@ -48,6 +50,18 @@
         "types": "./dist/index-react.d.ts",
         "import": "./dist/index-react.js"
       }
+    }
+  },
+  "peerDependencies": {
+    "@use-gpu/live": "^0.21.0",
+    "react": "*"
+  },
+  "peerDependenciesMeta": {
+    "@use-gpu/live": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
     }
   }
 }

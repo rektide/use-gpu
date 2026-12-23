@@ -8,12 +8,18 @@
   "dependencies": {
     "@mapbox/vector-tile": "^2.0.4",
     "@use-gpu/core": "^0.21.0",
-    "@use-gpu/live": "^0.21.0",
-    "@use-gpu/shader": "^0.21.0",
     "@use-gpu/frame": "^0.21.0",
-    "@use-gpu/workbench": "^0.21.0",
+    "@use-gpu/live": "^0.21.0",
+    "@use-gpu/math": "^0.21.0",
+    "@use-gpu/parse": "^0.21.0",
     "@use-gpu/plot": "^0.21.0",
+    "@use-gpu/shader": "^0.21.0",
+    "@use-gpu/state": "^0.21.0",
+    "@use-gpu/traits": "^0.21.0",
+    "@use-gpu/wgsl": "^0.21.0",
+    "@use-gpu/workbench": "^0.21.0",
     "comlink": "^4.4.1",
+    "gl-matrix": "^3.4.4",
     "pbf": "^4.0.1"
   },
   "scripts": {

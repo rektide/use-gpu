@@ -62,6 +62,9 @@ importers:
       '@use-gpu/live':
         specifier: ^0.21.0
         version: link:../live
+      gl-matrix:
+        specifier: ^3.4.4
+        version: 3.4.4
 
   packages/2d-plot:
     dependencies:
@@ -77,9 +80,33 @@ importers:
       '@use-gpu/live':
         specifier: ^0.21.0
         version: link:../live
+      '@use-gpu/math':
+        specifier: ^0.21.0
+        version: link:../math
+      '@use-gpu/parse':
+        specifier: ^0.21.0
+        version: link:../parse
+      '@use-gpu/traits':
+        specifier: ^0.21.0
+        version: link:../traits
+      gl-matrix:
+        specifier: ^3.4.4
+        version: 3.4.4
+      lodash:
+        specifier: ^4.17.21
+        version: 4.17.21
 
   packages/app:
     dependencies:
+      '@stitches/react':
+        specifier: ^1.2.8
+        version: 1.2.8(react@18.2.0)
+      '@use-gpu/2d-canvas':
+        specifier: ^0.21.0
+        version: link:../2d-canvas
+      '@use-gpu/2d-plot':
+        specifier: ^0.21.0
+        version: link:../2d-plot
       '@use-gpu/at3d':
         specifier: ^0.21.0
         version: link:../at3d
@@ -89,9 +116,18 @@ importers:
       '@use-gpu/frame':
         specifier: ^0.21.0
         version: link:../frame
+      '@use-gpu/gltf':
+        specifier: ^0.21.0
+        version: link:../gltf
+      '@use-gpu/glyph':
+        specifier: ^0.21.0
+        version: link:../glyph
       '@use-gpu/inspect':
         specifier: ^0.21.0
         version: link:../inspect
+      '@use-gpu/inspect-gpu':
+        specifier: ^0.21.0
+        version: link:../inspect-gpu
       '@use-gpu/interact':
         specifier: ^0.21.0
         version: link:../interact
@@ -104,12 +140,21 @@ importers:
       '@use-gpu/map':
         specifier: ^0.21.0
         version: link:../map
+      '@use-gpu/math':
+        specifier: ^0.21.0
+        version: link:../math
+      '@use-gpu/parse':
+        specifier: ^0.21.0
+        version: link:../parse
       '@use-gpu/plot':
         specifier: ^0.21.0
         version: link:../plot
       '@use-gpu/present':
         specifier: ^0.21.0
         version: link:../present
+      '@use-gpu/react':
+        specifier: ^0.21.0
+        version: link:../react
       '@use-gpu/scene':
         specifier: ^0.21.0
         version: link:../scene
@@ -119,6 +164,9 @@ importers:
       '@use-gpu/state':
         specifier: ^0.21.0
         version: link:../state
+      '@use-gpu/voxel':
+        specifier: ^0.21.0
+        version: link:../voxel
       '@use-gpu/webgpu':
         specifier: ^0.21.0
         version: link:../webgpu
@@ -131,10 +179,22 @@ importers:
       file-saver:
         specifier: ^2.0.5
         version: 2.0.5
+      gl-matrix:
+        specifier: ^3.4.4
+        version: 3.4.4
+      react:
+        specifier: ^18
+        version: 18.2.0
+      react-dom:
+        specifier: ^18
+        version: 18.2.0(react@18.2.0)
     devDependencies:
       '@types/file-saver':
         specifier: ^2.0.5
         version: 2.0.5
+      '@use-gpu/wgsl-loader':
+        specifier: ^0.21.0
+        version: link:../wgsl-loader
 
   packages/at3d:
     dependencies:
@@ -219,6 +279,15 @@ importers:
       '@use-gpu/traits':
         specifier: ^0.21.0
         version: link:../traits
+      comlink:
+        specifier: ^4.4.1
+        version: 4.4.1
+      gl-matrix:
+        specifier: ^3.4.4
+        version: 3.4.4
+      lodash:
+        specifier: ^4.17.21
+        version: 4.17.21
 
   packages/glsl-loader:
     dependencies:
@@ -250,6 +319,9 @@ importers:
       '@use-gpu/live':
         specifier: ^0.21.0
         version: link:../live
+      '@use-gpu/math':
+        specifier: ^0.21.0
+        version: link:../math
       '@use-gpu/shader':
         specifier: ^0.21.0
         version: link:../shader
@@ -259,12 +331,18 @@ importers:
       '@use-gpu/workbench':
         specifier: ^0.21.0
         version: link:../workbench
+      gl-matrix:
+        specifier: ^3.4.4
+        version: 3.4.4
       mikktspace:
         specifier: ^1.1.1
         version: 1.1.1
 
   packages/glyph:
     dependencies:
+      '@use-gpu/math':
+        specifier: ^0.21.0
+        version: link:../math
       '@use-gpu/state':
         specifier: ^0.21.0
         version: link:../state
@@ -338,6 +416,9 @@ importers:
       '@uiw/codemirror-themes':
         specifier: ^4.23.0
         version: 4.23.0(@codemirror/language@6.10.2)(@codemirror/state@6.4.1)(@codemirror/view@6.33.0)
+      '@use-gpu/core':
+        specifier: ^0.21.0
+        version: link:../core
       '@use-gpu/frame':
         specifier: ^0.21.0
         version: link:../frame
@@ -347,9 +428,18 @@ importers:
       '@use-gpu/layout':
         specifier: ^0.21.0
         version: link:../layout
+      '@use-gpu/live':
+        specifier: ^0.21.0
+        version: link:../live
+      '@use-gpu/react':
+        specifier: ^0.21.0
+        version: link:../react
       '@use-gpu/shader':
         specifier: ^0.21.0
         version: link:../shader
+      '@use-gpu/state':
+        specifier: ^0.21.0
+        version: link:../state
       '@use-gpu/webgpu':
         specifier: ^0.21.0
         version: link:../webgpu
@@ -365,24 +455,24 @@ importers:
       file-saver:
         specifier: ^2.0.5
         version: 2.0.5
+      react:
+        specifier: '*'
+        version: 18.2.0
+      react-dom:
+        specifier: '*'
+        version: 18.2.0(react@18.2.0)
     devDependencies:
       '@types/file-saver':
         specifier: ^2.0.5
         version: 2.0.5
+      '@types/react':
+        specifier: ^18.2.6
+        version: 18.2.6
+      '@types/react-dom':
+        specifier: ^18.2.4
+        version: 18.2.4
 
   packages/interact:
-    dependencies:
-      '@use-gpu/frame':
-        specifier: ^0.21.0
-        version: link:../frame
-      '@use-gpu/plot':
-        specifier: ^0.21.0
-        version: link:../plot
-      '@use-gpu/workbench':
-        specifier: ^0.21.0
-        version: link:../workbench
-
-  packages/layout:
     dependencies:
       '@use-gpu/core':
         specifier: ^0.21.0
@@ -393,6 +483,42 @@ importers:
       '@use-gpu/live':
         specifier: ^0.21.0
         version: link:../live
+      '@use-gpu/math':
+        specifier: ^0.21.0
+        version: link:../math
+      '@use-gpu/parse':
+        specifier: ^0.21.0
+        version: link:../parse
+      '@use-gpu/plot':
+        specifier: ^0.21.0
+        version: link:../plot
+      '@use-gpu/traits':
+        specifier: ^0.21.0
+        version: link:../traits
+      '@use-gpu/workbench':
+        specifier: ^0.21.0
+        version: link:../workbench
+      gl-matrix:
+        specifier: ^3.4.4
+        version: 3.4.4
+
+  packages/layout:
+    dependencies:
+      '@use-gpu/core':
+        specifier: ^0.21.0
+        version: link:../core
+      '@use-gpu/frame':
+        specifier: ^0.21.0
+        version: link:../frame
+      '@use-gpu/glyph':
+        specifier: ^0.21.0
+        version: link:../glyph
+      '@use-gpu/live':
+        specifier: ^0.21.0
+        version: link:../live
+      '@use-gpu/parse':
+        specifier: ^0.21.0
+        version: link:../parse
       '@use-gpu/shader':
         specifier: ^0.21.0
         version: link:../shader
@@ -412,7 +538,11 @@ importers:
         specifier: 3.4.3
         version: 3.4.3
 
-  packages/live: {}
+  packages/live:
+    devDependencies:
+      '@use-gpu/math':
+        specifier: ^0.21.0
+        version: link:../math
 
   packages/map:
     dependencies:
@@ -428,29 +558,54 @@ importers:
       '@use-gpu/live':
         specifier: ^0.21.0
         version: link:../live
+      '@use-gpu/math':
+        specifier: ^0.21.0
+        version: link:../math
+      '@use-gpu/parse':
+        specifier: ^0.21.0
+        version: link:../parse
       '@use-gpu/plot':
         specifier: ^0.21.0
         version: link:../plot
       '@use-gpu/shader':
         specifier: ^0.21.0
         version: link:../shader
+      '@use-gpu/state':
+        specifier: ^0.21.0
+        version: link:../state
+      '@use-gpu/traits':
+        specifier: ^0.21.0
+        version: link:../traits
+      '@use-gpu/wgsl':
+        specifier: ^0.21.0
+        version: link:../wgsl
       '@use-gpu/workbench':
         specifier: ^0.21.0
         version: link:../workbench
       comlink:
         specifier: ^4.4.1
         version: 4.4.1
+      gl-matrix:
+        specifier: ^3.4.4
+        version: 3.4.4
       pbf:
         specifier: ^4.0.1
         version: 4.0.1
 
-  packages/math: {}
+  packages/math:
+    devDependencies:
+      gl-matrix:
+        specifier: ^3.4.4
+        version: 3.4.4
 
   packages/parse:
     dependencies:
       '@use-gpu/core':
         specifier: ^0.21.0
         version: link:../core
+      '@use-gpu/math':
+        specifier: ^0.21.0
+        version: link:../math
       gl-matrix:
         specifier: 3.4.3
         version: 3.4.3
@@ -466,24 +621,66 @@ importers:
       '@use-gpu/live':
         specifier: ^0.21.0
         version: link:../live
+      '@use-gpu/math':
+        specifier: ^0.21.0
+        version: link:../math
+      '@use-gpu/parse':
+        specifier: ^0.21.0
+        version: link:../parse
       '@use-gpu/shader':
         specifier: ^0.21.0
         version: link:../shader
+      '@use-gpu/traits':
+        specifier: ^0.21.0
+        version: link:../traits
+      '@use-gpu/wgsl':
+        specifier: ^0.21.0
+        version: link:../wgsl
       '@use-gpu/workbench':
         specifier: ^0.21.0
         version: link:../workbench
+      gl-matrix:
+        specifier: ^3.4.4
+        version: 3.4.4
+      lodash:
+        specifier: ^4.17.21
+        version: 4.17.21
 
   packages/present:
     dependencies:
+      '@use-gpu/core':
+        specifier: ^0.21.0
+        version: link:../core
       '@use-gpu/frame':
         specifier: ^0.21.0
         version: link:../frame
       '@use-gpu/layout':
         specifier: ^0.21.0
         version: link:../layout
+      '@use-gpu/live':
+        specifier: ^0.21.0
+        version: link:../live
+      '@use-gpu/math':
+        specifier: ^0.21.0
+        version: link:../math
+      '@use-gpu/parse':
+        specifier: ^0.21.0
+        version: link:../parse
+      '@use-gpu/shader':
+        specifier: ^0.21.0
+        version: link:../shader
+      '@use-gpu/traits':
+        specifier: ^0.21.0
+        version: link:../traits
+      '@use-gpu/wgsl':
+        specifier: ^0.21.0
+        version: link:../wgsl
       '@use-gpu/workbench':
         specifier: ^0.21.0
         version: link:../workbench
+      lodash:
+        specifier: ^4.17.21
+        version: 4.17.21
 
   packages/react:
     dependencies:
@@ -508,12 +705,24 @@ importers:
       '@use-gpu/live':
         specifier: ^0.21.0
         version: link:../live
+      '@use-gpu/parse':
+        specifier: ^0.21.0
+        version: link:../parse
       '@use-gpu/shader':
         specifier: ^0.21.0
         version: link:../shader
+      '@use-gpu/state':
+        specifier: ^0.21.0
+        version: link:../state
+      '@use-gpu/traits':
+        specifier: ^0.21.0
+        version: link:../traits
       '@use-gpu/workbench':
         specifier: ^0.21.0
         version: link:../workbench
+      gl-matrix:
+        specifier: ^3.4.4
+        version: 3.4.4
 
   packages/shader:
     dependencies:
@@ -550,27 +759,58 @@ importers:
       '@use-gpu/live':
         specifier: ^0.21.0
         version: link:../live
+      lodash:
+        specifier: ^4.17.21
+        version: 4.17.21
+      react:
+        specifier: ^18
+        version: 18.2.0
 
   packages/traits:
     dependencies:
       '@use-gpu/live':
         specifier: ^0.21.0
         version: link:../live
+    devDependencies:
+      react:
+        specifier: ^18
+        version: 18.2.0
 
   packages/voxel:
     dependencies:
+      '@use-gpu/core':
+        specifier: ^0.21.0
+        version: link:../core
+      '@use-gpu/frame':
+        specifier: ^0.21.0
+        version: link:../frame
+      '@use-gpu/live':
+        specifier: ^0.21.0
+        version: link:../live
       '@use-gpu/scene':
         specifier: ^0.21.0
         version: link:../scene
+      '@use-gpu/shader':
+        specifier: ^0.21.0
+        version: link:../shader
+      '@use-gpu/wgsl':
+        specifier: ^0.21.0
+        version: link:../wgsl
       '@use-gpu/workbench':
         specifier: ^0.21.0
         version: link:../workbench
+      gl-matrix:
+        specifier: ^3.4.4
+        version: 3.4.4
 
   packages/webgpu:
     dependencies:
       '@use-gpu/core':
         specifier: ^0.21.0
         version: link:../core
+      '@use-gpu/frame':
+        specifier: ^0.21.0
+        version: link:../frame
       '@use-gpu/live':
         specifier: ^0.21.0
         version: link:../live

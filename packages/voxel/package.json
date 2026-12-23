@@ -6,8 +6,14 @@
   "type": "module",
   "license": "MIT",
   "dependencies": {
+    "@use-gpu/core": "^0.21.0",
+    "@use-gpu/frame": "^0.21.0",
+    "@use-gpu/live": "^0.21.0",
     "@use-gpu/scene": "^0.21.0",
-    "@use-gpu/workbench": "^0.21.0"
+    "@use-gpu/shader": "^0.21.0",
+    "@use-gpu/wgsl": "^0.21.0",
+    "@use-gpu/workbench": "^0.21.0",
+    "gl-matrix": "^3.4.4"
   },
   "scripts": {
     "build": "vp pack",

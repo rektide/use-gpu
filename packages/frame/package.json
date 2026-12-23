@@ -6,12 +6,15 @@
   "type": "module",
   "license": "MIT",
   "dependencies": {
-    "@use-gpu/math": "^0.21.0",
     "@use-gpu/core": "^0.21.0",
     "@use-gpu/live": "^0.21.0",
+    "@use-gpu/math": "^0.21.0",
     "@use-gpu/parse": "^0.21.0",
     "@use-gpu/state": "^0.21.0",
-    "@use-gpu/traits": "^0.21.0"
+    "@use-gpu/traits": "^0.21.0",
+    "comlink": "^4.4.1",
+    "gl-matrix": "^3.4.4",
+    "lodash": "^4.17.21"
   },
   "scripts": {
     "build": "vp pack",

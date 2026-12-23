@@ -49,5 +49,16 @@
         "import": "./dist/index-react.js"
       }
     }
+  },
+  "peerDependencies": {
+    "react": "*"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "react": "^18"
   }
 }
