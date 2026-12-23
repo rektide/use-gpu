@@ -1,6 +1,6 @@
 import type { TextureDataLayout, TextureSource } from '@use-gpu/core';
 
-import { useMemo, useOne, useResource } from '@use-gpu/live';
+import { useMemo, useOne, useRef, useResource } from '@use-gpu/live';
 
 import { seq } from '@use-gpu/math';
 import { makeTextureReadbackDataLayout, getTextureStorageType, getUniformArrayType } from '@use-gpu/core';
@@ -26,10 +26,11 @@ export const useReadbackTexture = (
   let layout: TextureDataLayout | null = null;
   const mapped = useOne(() => seq(buffers).map(() => false));
 
-  let cancelled = false;
-  useResource((dispose) => dispose(() => cancelled = true));
+  const cancelledRef = useRef<boolean>(false);
+  useResource((dispose) => dispose(() => cancelledRef.current = true));
 
   const dispatchCopy = () => {
+    const {current: cancelled} = cancelledRef;
     if (cancelled) return null;
 
     const i = requested = mapped.indexOf(false);
@@ -51,7 +52,6 @@ export const useReadbackTexture = (
       return commandEncoder.finish();
     }
     else {
-      console.warn(`Ran out of readback buffers`);
       return null;
     }
   };
@@ -65,6 +65,7 @@ export const useReadbackTexture = (
       mapped[i] = true;
       await buffer.mapAsync(GPUMapMode.READ);
 
+      const {current: cancelled} = cancelledRef;
       if (cancelled) {
         buffer.unmap();
         mapped[i] = false;

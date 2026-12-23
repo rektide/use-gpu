@@ -1,6 +1,6 @@
 import type { StorageSource, UniformType } from '@use-gpu/core';
 
-import { useMemo, useOne, useResource } from '@use-gpu/live';
+import { useMemo, useOne, useRef, useResource } from '@use-gpu/live';
 
 import { seq } from '@use-gpu/math';
 import { getUniformArraySize, getUniformArrayType } from '@use-gpu/core';
@@ -25,10 +25,11 @@ export const useReadbackStorage = (
   let requested = -1;
   const mapped = useOne(() => seq(buffers).map(() => false));
 
-  let cancelled = false;
-  useResource((dispose) => dispose(() => cancelled = true));
+  const cancelledRef = useRef<boolean>(false);
+  useResource((dispose) => dispose(() => cancelledRef.current = true));
 
   const dispatchCopy = () => {
+    const {current: cancelled} = cancelledRef;
     if (cancelled) return null;
 
     const i = requested = mapped.indexOf(false);
@@ -42,7 +43,6 @@ export const useReadbackStorage = (
       return commandEncoder.finish();
     }
     else {
-      console.warn(`Ran out of readback buffers`);
       return null;
     }
   };
@@ -56,6 +56,7 @@ export const useReadbackStorage = (
       mapped[i] = true;
       await buffer.mapAsync(GPUMapMode.READ);
 
+      const {current: cancelled} = cancelledRef;
       if (cancelled) {
         buffer.unmap();
         mapped[i] = false;
