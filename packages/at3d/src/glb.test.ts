@@ -10,6 +10,105 @@ function toExactArrayBuffer(bytes: Uint8Array): ArrayBuffer {
   return copy.buffer;
 }
 
+describe("generated mesh sources", () => {
+  function piece(name: string): CapturedMesh {
+    return { name, primitives: [{ positions: new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]) }] };
+  }
+
+  it("round-trips nested pieces in yield order, including TRS and reused buffers", async () => {
+    async function* stairs(): AsyncGenerator<CapturedMesh> {
+      const step = piece("step 1");
+      yield step;
+      step.primitives[0].positions[3] = 2;
+      yield { ...step, name: "step 2", translation: [0, 1, 0] };
+    }
+    async function* plinth(): AsyncGenerator<CapturedMesh> {
+      yield* [piece("base")];
+      yield* stairs();
+      yield { ...piece("rim"), translation: [5, 3, 0], rotation: [0, 0, 2, 0], scale: [2, 3, 1] };
+    }
+
+    const built = await buildGlb(plinth(), { optimize: false });
+    expect(built.metadata.triangleCount).toBe(4);
+    expect(built.bounds).toEqual({ min: [0, 0, 0], max: [5, 3, 0] });
+    const doc = await readGlbDocument(built.glb);
+    const nodes = doc.getRoot().getDefaultScene()!.listChildren();
+    expect(nodes.map((node) => node.getName())).toEqual(["base", "step 1", "step 2", "rim"]);
+    expect(
+      nodes
+        .slice(1, 3)
+        .map(
+          (node) => node.getMesh()!.listPrimitives()[0].getAttribute("POSITION")!.getArray()![3],
+        ),
+    ).toEqual([1, 2]);
+    expect(nodes[3].getTranslation()).toEqual([5, 3, 0]);
+    expect(nodes[3].getRotation()).toEqual([0, 0, 1, 0]);
+    expect(nodes[3].getScale()).toEqual([2, 3, 1]);
+  });
+
+  it("consumes arrays and sync iterables before returning control", async () => {
+    const base = piece("base");
+    function* parts() {
+      yield base;
+    }
+    const builds = [buildGlb([base]), buildGlb(parts())];
+    base.primitives[0].positions.fill(0);
+    for (const built of await Promise.all(builds)) expect(built.metadata.triangleCount).toBe(1);
+  });
+
+  it("closes on invalid geometry before pulling more and preserves producer errors", async () => {
+    const events: string[] = [];
+    async function* invalid() {
+      try {
+        yield { primitives: [{ positions: new Float32Array(5) }] };
+        events.push("over-read");
+      } finally {
+        await Promise.resolve();
+        events.push("closed");
+      }
+    }
+    await expect(buildGlb(invalid())).rejects.toThrow(/positions length/);
+    expect(events).toEqual(["closed"]);
+
+    const failure = new Error("rim failed");
+    async function* broken() {
+      yield piece("base");
+      throw failure;
+    }
+    await expect(buildGlb(broken())).rejects.toBe(failure);
+  });
+
+  it("rejects a pending pull promptly on abort, requesting return exactly once", async () => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    const events: string[] = [];
+    let release!: () => void;
+    const blocked = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const source: AsyncIterable<CapturedMesh> = {
+      [Symbol.asyncIterator]: () => ({
+        async next() {
+          events.push("pull");
+          await blocked;
+          throw new Error("late producer failure");
+        },
+        async return() {
+          events.push("close");
+          await blocked;
+          throw new Error("late cleanup failure");
+        },
+      }),
+    };
+    const pending = buildGlb(source, { signal });
+    controller.abort(new Error("superseded"));
+    await expect(pending).rejects.toBe(signal.reason);
+    await expect(buildGlb(source, { signal })).rejects.toBe(signal.reason);
+    release();
+    expect(events).toEqual(["pull", "close"]);
+  });
+});
+
 describe("buildGlb & readGlbDocument", () => {
   it("builds an indexed mesh with full PBR attributes and parses cleanly via @use-gpu/gltf parseBinaryGLTF", async () => {
     const meshes: CapturedMesh[] = [

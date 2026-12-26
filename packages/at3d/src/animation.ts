@@ -33,7 +33,12 @@ import { dedup, prune, weld } from "@gltf-transform/functions";
 import type { Keyframe } from "@use-gpu/frame";
 
 import { buildGlb } from "./glb";
-import type { BuildGlbOptions, BuiltGlbResult, CapturedMesh, GlbOptimizeOptions } from "./glb";
+import type {
+  BuildGlbOptions,
+  BuiltGlbResult,
+  CapturedMeshSource,
+  GlbOptimizeOptions,
+} from "./glb";
 import type { Vec3 } from "./types";
 
 // ---------------------------------------------------------------------------
@@ -1359,7 +1364,7 @@ function resolveAnimationSafeOptimizeTransforms(
  * and one or more `ReversibleAnimationClip`s (core TRS + `KHR_animation_pointer`).
  */
 export async function encodeAnimatedGlb(
-  meshes: CapturedMesh[],
+  meshes: CapturedMeshSource,
   clips: ReversibleAnimationClip[],
   options?: BuildGlbOptions,
 ): Promise<BuiltGlbResult> {
@@ -1376,6 +1381,7 @@ export async function encodeAnimatedGlb(
     const transforms = resolveAnimationSafeOptimizeTransforms(options?.optimize);
     if (transforms.length > 0) {
       await built.document.transform(...transforms);
+      options?.signal?.throwIfAborted();
       built.metadata.materialCount = built.document.getRoot().listMaterials().length;
     }
   }
@@ -1386,6 +1392,7 @@ export async function encodeAnimatedGlb(
 
   const io = createAnimatedGlbIO(options?.vertexLayout ?? "separate");
   const glb = await io.writeBinary(built.document);
+  options?.signal?.throwIfAborted();
 
   return {
     ...built,

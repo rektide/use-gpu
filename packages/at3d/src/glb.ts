@@ -12,6 +12,7 @@ import { Accessor, Document, Logger, Primitive, VertexLayout, WebIO } from "@glt
 import type { Material, Transform } from "@gltf-transform/core";
 import { dedup, getBounds, prune, weld } from "@gltf-transform/functions";
 
+import { consumeMeshes } from "./mesh-source";
 import { normalizeFiniteNumber } from "./numeric";
 import type { At3dModelMetadata, Vec3 } from "./types";
 
@@ -65,6 +66,9 @@ export type CapturedMesh = {
   scale?: Vec3;
 };
 
+/** Ordered pieces, including arrays, sync generators and async generators. */
+export type CapturedMeshSource = Iterable<CapturedMesh> | AsyncIterable<CapturedMesh>;
+
 export type GlbOptimizeOptions = {
   /** Merge duplicate vertices and index geometry (`@gltf-transform/functions` `weld`). */
   weld?: boolean;
@@ -77,6 +81,8 @@ export type GlbOptimizeOptions = {
 export type BuildGlbOptions = {
   name?: string;
   generator?: string;
+  /** Stop reading meshes and reject with the abort reason. Pass this to producer I/O too. */
+  signal?: AbortSignal;
   /**
    * Skip zero-area / collinear / all-zero spacer triangles (such as Use.GPU
    * `segment == 0` strip spacers). Defaults to `true`.
@@ -572,13 +578,15 @@ function resolveOptimizeTransforms(optimize: BuildGlbOptions["optimize"]): Trans
 
 /**
  * Build a binary glTF 2.0 (`.glb`) asset and `app.at3d.model` metadata from
- * captured CPU or WebGPU mesh buffers.
+ * captured CPU or WebGPU mesh buffers. Each mesh is consumed before pulling
+ * the next one; optimization and serialization run once after the last piece.
  */
 export async function buildGlb(
-  meshes: CapturedMesh[],
+  meshes: CapturedMeshSource,
   options?: BuildGlbOptions,
 ): Promise<BuiltGlbResult> {
   const cullDegenerate = options?.cullDegenerate ?? true;
+  const signal = options?.signal;
 
   const document = new Document();
   document.setLogger(new Logger(Logger.Verbosity.WARN));
@@ -588,7 +596,7 @@ export async function buildGlb(
   const scene = document.createScene(options?.name ?? "Scene");
   document.getRoot().setDefaultScene(scene);
 
-  for (const capturedMesh of meshes) {
+  const addMesh = (capturedMesh: CapturedMesh) => {
     const gltfMesh = document.createMesh(capturedMesh.name ?? "");
     let primitiveCount = 0;
 
@@ -661,7 +669,7 @@ export async function buildGlb(
 
     if (primitiveCount === 0) {
       gltfMesh.dispose();
-      continue;
+      return;
     }
 
     const node = document.createNode(capturedMesh.name ?? "").setMesh(gltfMesh);
@@ -669,11 +677,14 @@ export async function buildGlb(
     if (capturedMesh.rotation) node.setRotation(normalizeQuaternion(capturedMesh.rotation));
     if (capturedMesh.scale) node.setScale(capturedMesh.scale);
     scene.addChild(node);
-  }
+  };
 
+  await consumeMeshes(meshes, addMesh, signal);
+  signal?.throwIfAborted();
   const transforms = resolveOptimizeTransforms(options?.optimize);
   if (transforms.length > 0) {
     await document.transform(...transforms);
+    signal?.throwIfAborted();
   }
 
   // Compute accurate post-transform statistics & world-space bounding box.
@@ -731,6 +742,7 @@ export async function buildGlb(
     options?.vertexLayout === "interleaved" ? VertexLayout.INTERLEAVED : VertexLayout.SEPARATE,
   );
   const glb = await io.writeBinary(document);
+  signal?.throwIfAborted();
 
   return {
     glb,
