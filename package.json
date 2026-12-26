@@ -32,6 +32,7 @@
     "build-app": "vp run build:app && ./scripts/copy-app-to-docs.sh",
     "build:app": "vp -C packages/app build",
     "dev": "vp -C packages/app dev",
+    "dev:navigator": "pnpm --dir ../at3d-tile run dev --open '/?navigator'",
     "preview": "vp -C packages/app preview",
     "clear": "rm -rf packages/glyph/pkg rust/use-gpu-text/pkg packages/shader/glsl/grammar/glsl.js packages/shader/glsl/grammar/glsl.terms.js packages/shader/wgsl/grammar/wgsl.js packages/shader/wgsl/grammar/wgsl.terms.js packages/*/dist; rm -rf packages/wgsl/src",
     "publish": "./scripts/npm-publish.sh",
