@@ -315,6 +315,10 @@
         "types": "./dist/contour/types.wgsl.d.ts",
         "import": "./dist/contour/types.wgsl.js"
       },
+      "./data/animated-attribute.wgsl": {
+        "types": "./dist/data/animated-attribute.wgsl.d.ts",
+        "import": "./dist/data/animated-attribute.wgsl.js"
+      },
       "./debug/print-helper.wgsl": {
         "types": "./dist/debug/print-helper.wgsl.d.ts",
         "import": "./dist/debug/print-helper.wgsl.js"
