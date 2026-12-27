@@ -127,7 +127,7 @@ type AnimatedGlbNodeViewProps = {
   speed: number;
 };
 
-const AnimatedGlbNodeView: LC<AnimatedGlbNodeViewProps> = memo(
+export const AnimatedGlbNodeView: LC<AnimatedGlbNodeViewProps> = memo(
   (props: AnimatedGlbNodeViewProps) => {
     const { node, lowered, paused, speed } = props;
 

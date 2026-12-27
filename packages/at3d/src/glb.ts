@@ -391,7 +391,7 @@ function compactAttribute(
   return out;
 }
 
-function normalizePrimitive(
+export function normalizePrimitive(
   prim: CapturedPrimitive,
   cullDegenerate: boolean,
 ): NormalizedPrimitiveGeometry | null {
@@ -550,7 +550,7 @@ function createGltfMaterial(document: Document, mat: CapturedMaterial): Material
   return gltfMat;
 }
 
-function normalizeQuaternion(
+export function normalizeQuaternion(
   q: [number, number, number, number],
 ): [number, number, number, number] {
   const lenSq = q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3];
