@@ -14,7 +14,7 @@ import { resolveBundleModel } from "../source";
 import type { ResolvedModelAsset } from "../source";
 import type { At3dBundle, At3dSceneRecord, AtUri, NormalizedScene } from "../types";
 
-import { At3dLight } from "./at3d-light";
+import { At3dLight, type At3dLightProps } from "./at3d-light";
 import { At3dModel } from "./at3d-model";
 import { At3dPrimitive } from "./at3d-primitive";
 
@@ -25,6 +25,8 @@ export type At3dSceneProps = {
   scene?: At3dSceneRecord;
   /** Pre-resolved `app.at3d.model` assets keyed by AT URI (checked before `bundle`). */
   models?: Record<AtUri, ResolvedModelAsset>;
+  /** Enable directional lights marked `castShadow` in a `<Pass lights shadows>`. */
+  directionalShadowMap?: At3dLightProps["directionalShadowMap"];
   /** Fallback element shown while models load (or when no scene is provided). */
   fallback?: LiveElement;
   /** Whether to inherit parent `<Node>` / `MatrixContext` transforms (default `true`). */
@@ -54,7 +56,9 @@ export const At3dScene: LC<At3dSceneProps> = memo((props: At3dSceneProps) => {
   const children: LiveElement[] = [];
 
   for (const light of normalized.lights) {
-    children.push(keyed(At3dLight, light.id, { light }));
+    children.push(
+      keyed(At3dLight, light.id, { light, directionalShadowMap: props.directionalShadowMap }),
+    );
   }
 
   for (const entity of normalized.entities) {

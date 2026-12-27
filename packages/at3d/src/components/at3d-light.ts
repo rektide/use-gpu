@@ -10,6 +10,7 @@ import { memo, use } from "@use-gpu/live";
 import {
   AmbientLight,
   DirectionalLight,
+  type DirectionalLightProps,
   DomeLight,
   PointLight,
   SpotLight,
@@ -22,6 +23,8 @@ export { eulerRadToLightDirection, radiansToFovDeg } from "./light-utils";
 
 export type At3dLightProps = {
   light: NormalizedLightEntity;
+  /** Viewer-selected shadow volume and resolution for a shadow-casting directional light. */
+  directionalShadowMap?: DirectionalLightProps["shadowMap"];
 };
 
 export const At3dLight: LC<At3dLightProps> = memo((props: At3dLightProps) => {
@@ -55,6 +58,7 @@ export const At3dLight: LC<At3dLightProps> = memo((props: At3dLightProps) => {
       return use(DirectionalLight, {
         position,
         ...(direction ? { direction } : {}),
+        shadowMap: light.castShadow ? props.directionalShadowMap : undefined,
         color,
         intensity,
       });
