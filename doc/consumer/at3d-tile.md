@@ -7,13 +7,15 @@ status: active
 generated: { by: "model:openai/gpt-6.3-astra", at: 2026-12-26 }
 sources:
   - resource: "opencode://ses_d4b8e5df4ffeLWutGgTZhASjjQ"
-    title: Integrated the input instrument with AT3D Tile and exercised the lab in Chromium
+    title: Integrated the input instrument, woodland kit, live preview and shadowed export in Chromium
   - resource: "opencode://ses_d4b8bd7bcffeshT3LQI4akv5re"
     title: Implemented and verified the motion integrator, Live frame scheduling and mouse handoff
   - resource: /packages/at3d/src/navigator-camera.ts
     title: Orbit motion and command semantics
   - resource: "file:///home/rektide/src/at3d-tile/src/renderer/navigator-camera.ts"
     title: AT3D Tile camera fiber and DOM integration
+  - resource: "file:///home/rektide/src/at3d-tile/src/shrine/assembly.ts"
+    title: One mesh source for progressive display and portable GLB
 ---
 
 # Inspect AT3D exhibits with a SpaceNavigator
@@ -71,3 +73,18 @@ The [motion tests](../../packages/at3d/src/navigator-camera.test.ts) cover
 frame-rate independence, taps between frames, rolled pan and crossings of the
 poles. The [consumer browser test](file:///home/rektide/src/at3d-tile/tests/navigator-camera.mjs)
 checks rendered movement, release, mouse handoff, reset pixels and load count.
+
+## Woodland Shrine: the same pieces live and baked
+
+The [woodland kit](file:///home/rektide/src/at3d-tile/docs/woodland-shrine.md)
+supplies `shrinePieces()` to `buildGlb`, or a stepped factory to
+[`At3dGeneratedModel`](../../packages/at3d/src/components/at3d-generated-model.ts).
+The [Live story](file:///home/rektide/src/at3d-tile/stories/Shrine.stories.ts)
+keeps the camera and renderer mounted across generator restarts. Each run owns
+its own iterator. In the lab, changing dimensions aborts the previous export.
+
+The scene records a directional key with `castShadow`. The viewer supplies
+`directionalShadowMap` to `At3dScene` and enables `shadows` on the surrounding
+`Pass`. The volume and resolution belong to the viewer; the downloadable GLB
+contains the geometry and materials, while the AT3D tile carries the scene
+lighting and viewer.
